@@ -34,14 +34,14 @@ public sealed partial class MainWindow : Window
     private readonly DependencyManager _deps;
     private readonly OllamaClient _ollama = new();
     public IProcessRunner Runner { get => _deps.Runner; set => _deps.Runner = value; }
-    private readonly TextBlock _kiStatus = new() { Name = "ki-status", Text = "Nicht verbunden", Foreground = Brush.Parse("#93A4C3"), FontSize = Schrift.Hilfe };
+    private readonly TextBlock _kiStatus = new() { Name = "ki-status", Text = "Nicht verbunden", Foreground = SchriftFarbe("#93A4C3"), FontSize = Schrift.Hilfe };
     private readonly Ellipse _kiDot = new() { Width = 8, Height = 8, Fill = Brushes.Gray };
     private readonly TextBox _kiInput = new() { Name = "ki-input", PlaceholderText = "Deine Nachricht an Trendo …", IsEnabled = false, Margin = new Thickness(0, 8, 0, 0) };
     private readonly TextBlock _kiText = new() { Text = "Hallo! Ich bin noch nicht verbunden. Mit „KI einrichten“ installierst du die kostenlose lokale KI – danach kannst du mir Aufgaben geben, Studios öffnen oder Fragen stellen.", Foreground = Brush.Parse(C("#E6EDF7", "#353535")), FontSize = Schrift.Hilfe, TextWrapping = TextWrapping.Wrap };
     private readonly Button _kiSetup = new() { Name = "btn-ki-setup", Content = "KI einrichten", Margin = new Thickness(0, 6, 0, 0) };
     private bool _kiConnected; private int _tick;
     private readonly ProgressBar _depProgress = new() { Name = "deps-progress", IsIndeterminate = false, IsVisible = false, Height = 6, Margin = new Thickness(0, 6) };
-    private readonly TextBlock _depLog = new() { Name = "deps-log", Foreground = Brush.Parse("#93A4C3"), FontSize = Schrift.Hilfe, TextWrapping = TextWrapping.Wrap };
+    private readonly TextBlock _depLog = new() { Name = "deps-log", Foreground = SchriftFarbe("#93A4C3"), FontSize = Schrift.Hilfe, TextWrapping = TextWrapping.Wrap };
     private bool _depBusy;
     private readonly SystemMetrics _metrics = new();
     private readonly Grid _center = new();
@@ -579,7 +579,7 @@ public sealed partial class MainWindow : Window
     }
 
     // ---------- Schwebende Widgets: Uhr, echte Messwerte, eigene Projekte, selbst angeheftete Studios ----------
-    private readonly TextBlock _sysState = new() { Name = "sys-state", Text = "…", Foreground = Brush.Parse("#4ADE80"), FontSize = Schrift.Hilfe };
+    private readonly TextBlock _sysState = new() { Name = "sys-state", Text = "…", Foreground = SchriftFarbe("#4ADE80"), FontSize = Schrift.Hilfe };
     private readonly Ellipse _sysDot = new() { Width = 9, Height = 9, Fill = Brush.Parse("#4ADE80") };
 
     /// <summary>Nur Studios, die der Besitzer selbst angeheftet hat. Ohne Auswahl bleibt die Fläche leer.</summary>
@@ -1000,7 +1000,7 @@ public sealed partial class MainWindow : Window
                 grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
                 var st = Progress.GermanStatus(m.Module);
                 var ev = StatusRules.Tested(m.Module.Test) ? Evidence.Check(m.Module.Evidence, root) : (EvidenceState?)null;
-                var cells = new Control[] { P(m.Module.Id, null, 11), P(m.Module.Name + (m.Subs.Count > 0 ? $"  ·  {m.Subs.Count} Teilanforderungen" : "") + (ev is { } e ? "  ·  " + Evidence.Label(e) : ""), ev is EvidenceState.Invalid ? Brush.Parse("#F87171") : Text, 12),
+                var cells = new Control[] { P(m.Module.Id, null, 11), P(m.Module.Name + (m.Subs.Count > 0 ? $"  ·  {m.Subs.Count} Teilanforderungen" : "") + (ev is { } e ? "  ·  " + Evidence.Label(e) : ""), ev is EvidenceState.Invalid ? SchriftFarbe("#F87171") : Text, 12),
                     new Border { CornerRadius = new CornerRadius(6), Padding = new Thickness(6, 1), Margin = new Thickness(0, 1), HorizontalAlignment = HorizontalAlignment.Left,
                         Background = Brush.Parse(st switch { "Fertig & getestet" => "#3322C55E", "In Arbeit" or "Gebaut, Test offen" => "#33FACC15", _ => "#22FFFFFF" }),
                         Child = P(st, Text, 11) } };
@@ -1024,7 +1024,7 @@ public sealed partial class MainWindow : Window
         sp.Children.Add(links);
         var crashes = CrashLog.List(_core.DataRoot);
         sp.Children.Add(P($"Trendo OS {CrashLog.AppVersion()} · Updates kommen nur aus geprüften Versionen (main) · nicht code-signiert", Text));
-        sp.Children.Add(P(crashes.Count == 0 ? "Absturzprotokolle: keine – alles stabil." : $"Absturzprotokolle: {crashes.Count}, zuletzt {File.GetLastWriteTime(crashes[0]):dd.MM.yyyy HH:mm} (Ordner logs, ohne Benutzernamen)", crashes.Count == 0 ? null : Brush.Parse("#FACC15")));
+        sp.Children.Add(P(crashes.Count == 0 ? "Absturzprotokolle: keine – alles stabil." : $"Absturzprotokolle: {crashes.Count}, zuletzt {File.GetLastWriteTime(crashes[0]):dd.MM.yyyy HH:mm} (Ordner logs, ohne Benutzernamen)", crashes.Count == 0 ? null : SchriftFarbe("#FACC15")));
         var dataLine = P($"Benutzerdaten: {(pro ? _core.DataRoot : ShortPath(_core.DataRoot))} (bleiben bei Update und Deinstallation erhalten)"); dataLine.Name = "system-data";
         if (!pro) ToolTip.SetTip(dataLine, _core.DataRoot);
         sp.Children.Add(dataLine);
@@ -1265,8 +1265,8 @@ public sealed partial class MainWindow : Window
                     new TextBlock { Text = $"{c.Name}  ·  {c.License}", Foreground = Text, FontWeight = FontWeight.SemiBold },
                     P($"{c.Purpose} – {c.Reason}{(c.ApproxMb > 0 ? $" · ca. {c.ApproxMb} MB" : "")}", null, 11) } });
                 Control right;
-                if (c.Mode is DeliveryMode.Bundled or DeliveryMode.NotNeeded) right = P(c.Mode == DeliveryMode.Bundled ? "enthalten" : "—", Brush.Parse("#4ADE80"));
-                else if (inst) right = P("erkannt", Brush.Parse("#4ADE80"));
+                if (c.Mode is DeliveryMode.Bundled or DeliveryMode.NotNeeded) right = P(c.Mode == DeliveryMode.Bundled ? "enthalten" : "—", SchriftFarbe("#4ADE80"));
+                else if (inst) right = P("erkannt", SchriftFarbe("#4ADE80"));
                 else if (c.Mode == DeliveryMode.Guided)
                 {
                     var b = new Button { Name = "btn-guide-" + c.Id, Content = "Installieren (offiziell)", IsEnabled = !_core.Offline && c.OfficialUrl is not null };

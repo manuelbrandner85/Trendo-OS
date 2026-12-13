@@ -115,7 +115,7 @@ public partial class MainWindow
             var peer = p;
             body.Children.Add(Row(P(p.Label, Text, 12.5), Act($"ls-send-{i++}", "Senden", () => _ = LocalSendSend(peer, (file.Text ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(x => x.Trim('"')).ToList(), pin.Text))));
         }
-        if (_lsMsg.Length > 0) body.Children.Add(new TextBlock { Name = "ls-msg", Text = _lsMsg, TextWrapping = TextWrapping.Wrap, FontSize = 12, Foreground = _lsMsg.StartsWith('⚠') ? Brush.Parse("#F97316") : Text });
+        if (_lsMsg.Length > 0) body.Children.Add(new TextBlock { Name = "ls-msg", Text = _lsMsg, TextWrapping = TextWrapping.Wrap, FontSize = 12, Foreground = _lsMsg.StartsWith('⚠') ? SchriftFarbe("#F97316") : Text });
         return ToolCard("ls-card", Mdi.Wifi, "#93C5FD", "#1D4ED8", "Ans Handy senden (LocalSend)", "Schickt Dateien direkt an ein Handy im selben WLAN – dort muss die kostenlose App LocalSend geöffnet sein. Das Handy fragt, ob es annimmt.", body);
     }
 }

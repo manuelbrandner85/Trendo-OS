@@ -108,7 +108,7 @@ public partial class MainWindow
                 Act("mb-icons-search", "Suchen", () => _ = IconSearch(free[Math.Max(0, pick.SelectedIndex)].Prefix, q.Text ?? ""), true) } });
             sp.Children.Add(P($"{free.Count} freie Sätze, {_iconSets.Count - free.Count} wegen ihrer Lizenz ausgeblendet.", Muted, 11));
         }
-        if (IconMessage.Length > 0) sp.Children.Add(new TextBlock { Name = "mb-icons-msg", Text = IconMessage, TextWrapping = TextWrapping.Wrap, Foreground = IconMessage.StartsWith('⚠') ? Avalonia.Media.Brush.Parse("#F97316") : Text, FontSize = 12 });
+        if (IconMessage.Length > 0) sp.Children.Add(new TextBlock { Name = "mb-icons-msg", Text = IconMessage, TextWrapping = TextWrapping.Wrap, Foreground = IconMessage.StartsWith('⚠') ? SchriftFarbe("#F97316") : Text, FontSize = 12 });
         if (_icons is not null && IconHits.Count > 0)
         {
             var grid = new WrapPanel { Name = "mb-icons-grid" };

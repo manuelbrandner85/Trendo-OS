@@ -303,7 +303,7 @@ public partial class MainWindow
             var steps = new StackPanel { Name = "print-setup-steps", Spacing = 4 };
             foreach (var (s, i) in BambuSetup.Steps(model).Select((s, i) => (s, i)))
                 steps.Children.Add(new StackPanel { Spacing = 1, Children = { new TextBlock { Text = $"{i + 1}. {s.Title}", Foreground = Text, FontSize = 12.5, FontWeight = FontWeight.SemiBold }, P(s.How, Muted, 11.5) } });
-            steps.Children.Add(P("Achtung: Im Entwicklermodus geht die App „Bambu Handy“ nicht mehr.", Brush.Parse("#F5A524"), 11.5));
+            steps.Children.Add(P("Achtung: Im Entwicklermodus geht die App „Bambu Handy“ nicht mehr.", SchriftFarbe("#F5A524"), 11.5));
             var ips = _opt.Isolated ? [] : BambuNetPro.OwnIps();
             var same = Printer is { } p0 && BambuDiscovery.SameNetwork(ips, p0.Ip);
             steps.Children.Add(P(Printer is null ? "Danach „Drucker im Netz finden“." : same ? $"✓ „{Printer.Name}“ ({Printer.Ip}) ist im selben Netz wie dieser PC." : $"⚠ „{Printer.Name}“ ({Printer.Ip}) scheint in einem anderen Netz zu sein als dieser PC – beide müssen im selben WLAN bzw. Router hängen.",
@@ -363,7 +363,7 @@ public partial class MainWindow
             foreach (var ((text, fallback, url), i) in problems.Select((x, i) => (x, i)))
             {
                 var (what, todo) = text is { } t ? BambuHmsText.Split(t) : (fallback, "Drucker prüfen. Der Text zu diesem Code fehlt hier – „Nachschlagen“ öffnet die Hilfe von Bambu Lab.");
-                var box = new StackPanel { Name = $"print-problem-{i}", Spacing = 2, Children = { P("⚠ " + what, Brush.Parse("#F5A524"), 12.5), P("Was tun? " + todo, Text, 12) } };
+                var box = new StackPanel { Name = $"print-problem-{i}", Spacing = 2, Children = { P("⚠ " + what, SchriftFarbe("#F5A524"), 12.5), P("Was tun? " + todo, Text, 12) } };
                 AutomationProperties.SetName(box, $"Meldung: {what} Was tun: {todo}");
                 if (url.Length > 0) { var look = new Button { Name = $"print-hms-{i - (problems.Count - d.Hms.Count)}", Content = "Nachschlagen", Padding = new Thickness(8, 2) }; var u = url; look.Click += (_, _) => Launch(u); sp.Children.Add(new DockPanel { Children = { Dk(look, Avalonia.Controls.Dock.Right), box } }); }
                 else sp.Children.Add(box);
@@ -377,7 +377,7 @@ public partial class MainWindow
     {
         if (_bambu is not { } c) return null;
         var d = c.Details;
-        var sp = new StackPanel { Name = "print-control", Spacing = 6, Children = { H("Steuern", 14), P(d.WifiText, d.WifiDbm >= -67 || d.WifiDbm == int.MinValue ? Muted : Brush.Parse("#F5A524"), 12) } };
+        var sp = new StackPanel { Name = "print-control", Spacing = 6, Children = { H("Steuern", 14), P(d.WifiText, d.WifiDbm >= -67 || d.WifiDbm == int.MinValue ? Muted : SchriftFarbe("#F5A524"), 12) } };
         _prLightBtn = new Button { Name = "print-light", Content = d.LightOn == true ? "Licht aus" : "Licht an" }; _prLightBtn.Click += (_, _) => _ = PrinterLight(_bambu?.Details.LightOn != true);
         _prSpeedBox = new ComboBox { Name = "print-speed", ItemsSource = new[] { "Leise", "Normal", "Sport", "Maximal" }, SelectedIndex = d.SpeedLevel is >= 1 and <= 4 ? d.SpeedLevel - 1 : 1, Width = 110 };
         AutomationProperties.SetName(_prSpeedBox, "Drucktempo");

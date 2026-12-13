@@ -28,7 +28,7 @@ public partial class MainWindow
     public const string QuizKey = "quiz-programm", CourseKey = "kurse-programm";
     private void InitQuizKurse() { InitQuiz(); InitKurse(); } // T-0784: eindeutiger Name (T-0780 hat InitReferateZeitleisten)
 
-    static readonly IBrush WkCardBg = Brush.Parse("#1C1813"), WkGold = Brush.Parse("#C9A227"), WkLine = Brush.Parse("#3A3024");
+    static readonly IBrush WkGold = Brush.Parse("#C9A227"); static IBrush WkCardBg => Brush.Parse(C("#1C1813", "#FFFFFF")); static IBrush WkLine => Brush.Parse(C("#3A3024", "#D9CFB8")); // T-0830c: Karten folgen dem Design
     static Border WkCard(Control child, string? name = null, bool on = false) => new()
     {
         Name = name, Padding = new Thickness(14, 12), CornerRadius = new CornerRadius(12), Child = child, Background = WkCardBg,
@@ -968,7 +968,7 @@ public partial class MainWindow
                 var l = cap.Lektionen[i]; var lid = l.Id;
                 var done = who?.Erledigt.Contains(l.Id) == true; var open = who is null || KursKit.Offen(k, who, l.Id);
                 var b = new Button { Name = $"cs-l-{c}-{i}", HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, Padding = new Thickness(8, 5),
-                    Background = l.Id == cur ? Brush.Parse("#3A2F1A") : Brushes.Transparent, BorderBrush = l.Id == cur ? WkGold : WkLine, BorderThickness = new Thickness(1), Opacity = viewing && !open ? 0.5 : 1,
+                    Background = l.Id == cur ? Brush.Parse(C("#3A2F1A", "#F3E9C9")) : Brushes.Transparent, BorderBrush = l.Id == cur ? WkGold : WkLine, BorderThickness = new Thickness(1), Opacity = viewing && !open ? 0.5 : 1,
                     Content = new TextBlock { Text = (viewing ? (done ? "✓ " : open ? "" : "🔒 ") : "") + l.Titel + (KursKit.Quizze(l).Any() ? "  · Quiz" : ""), FontSize = 12.5, Foreground = done ? K4Good : Text, TextWrapping = TextWrapping.Wrap } };
                 b.Click += (_, _) => { if (viewing && !open) { _progMsg[CourseKey] = "Diese Lektion öffnet sich, wenn die vorige abgeschlossen ist."; Show(CourseKey); return; } d.Data["lek"] = lid; Show(CourseKey); };
                 if (!viewing)
@@ -1030,7 +1030,7 @@ public partial class MainWindow
             void SetB(string label, Action<KursBlock> a) => SetL(label, y => { if (ii < y.Bloecke.Count) a(y.Bloecke[ii]); });
             var sp = new StackPanel { Spacing = 6 };
             sp.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = {
-                new TextBlock { Text = KursKit.ArtName(b.Art), Foreground = WkGold, FontSize = 11, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center },
+                new TextBlock { Text = KursKit.ArtName(b.Art), Foreground = TextAkzent, FontSize = 11, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center },
                 Pos(new StackPanel { Orientation = Orientation.Horizontal, Children = { WkBtn(n + "-up", "↑", CourseKey, () => CourseBlockMove(d, ii, -1), "Nach oben"), WkBtn(n + "-down", "↓", CourseKey, () => CourseBlockMove(d, ii, 1), "Nach unten"), WkBtn(n + "-del", "✕", CourseKey, () => CourseBlockDelete(d, ii), "Baustein löschen") } }, 1) } });
             switch (b.Art)
             {
@@ -1087,7 +1087,7 @@ public partial class MainWindow
                     foreach (var x in b.Text.Split('\n').Where(x => x.Trim().Length > 0)) ul.Children.Add(new TextBlock { Text = "•  " + x.Trim(), FontSize = 15, Foreground = Text, TextWrapping = TextWrapping.Wrap });
                     sp.Children.Add(ul); break;
                 }
-                case "hinweis": sp.Children.Add(new Border { BorderBrush = WkGold, BorderThickness = new Thickness(4, 0, 0, 0), Background = Brush.Parse("#231C12"), Padding = new Thickness(12, 8), CornerRadius = new CornerRadius(6), Child = new TextBlock { Text = b.Text, FontSize = 15, Foreground = Text, TextWrapping = TextWrapping.Wrap } }); break;
+                case "hinweis": sp.Children.Add(new Border { BorderBrush = WkGold, BorderThickness = new Thickness(4, 0, 0, 0), Background = Brush.Parse(C("#231C12", "#FBF6E7")), Padding = new Thickness(12, 8), CornerRadius = new CornerRadius(6), Child = new TextBlock { Text = b.Text, FontSize = 15, Foreground = Text, TextWrapping = TextWrapping.Wrap } }); break;
                 case "bild":
                     if (CourseBitmap(b.Bild) is { } bmp) sp.Children.Add(new Image { Source = bmp, MaxHeight = 360, HorizontalAlignment = HorizontalAlignment.Left });
                     if (b.Text.Length > 0) sp.Children.Add(P(b.Text, Muted, 12));

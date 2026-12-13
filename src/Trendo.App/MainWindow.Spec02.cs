@@ -216,7 +216,7 @@ public partial class MainWindow
             var issues = Pcb.Check(pc);
             var info = new TextBlock { Name = "ek-pcb-info", Margin = new Thickness(0, 6, 0, 0), FontSize = 12, TextWrapping = TextWrapping.Wrap,
                 Text = (_pcbMsg.Length > 0 ? _pcbMsg + " · " : "") + (issues.Count == 0 ? "✓ Prüfung: keine Konflikte, alles verlegt" : "⚠ " + string.Join(" · ", issues.Take(4))) + $" · Platine {pc.Pcb.W:0} × {pc.Pcb.H:0} mm, 2 Lagen · ziehen verschiebt, R dreht",
-                Foreground = Brush.Parse(issues.Count == 0 ? "#4ADE80" : "#FACC15") };
+                Foreground = SchriftFarbe(issues.Count == 0 ? "#4ADE80" : "#FACC15") };
             var dp = new DockPanel(); DockPanel.SetDock(info, Avalonia.Controls.Dock.Bottom); dp.Children.Add(info); dp.Children.Add(new Border { CornerRadius = new CornerRadius(10), ClipToBounds = true, Child = cv });
             return dp;
         }
@@ -282,7 +282,7 @@ public partial class MainWindow
             if (st is not null && st.Parts.TryGetValue(p.Id, out var r))
             {
                 sp.Children.Add(H("Messung (live)", 12));
-                _simLive = new TextBlock { Name = "ek-live", Foreground = Brush.Parse("#7FD3FF"), FontSize = 12.5, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap,
+                _simLive = new TextBlock { Name = "ek-live", Foreground = SchriftFarbe("#7FD3FF"), FontSize = 12.5, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap,
                     Text = $"U {ElectronicsPlus.Fmt(Math.Abs(r.V), "V")} · I {ElectronicsPlus.Fmt(Math.Abs(r.I), "A")} · P {ElectronicsPlus.Fmt(Math.Abs(r.V * r.I), "W")}" };
                 sp.Children.Add(_simLive);
                 sp.Children.Add(P("Unten auf der Fläche läuft das Oszilloskop: grün Spannung, gelb Strom.", null, 11));
@@ -292,11 +292,11 @@ public partial class MainWindow
             {
                 sp.Children.Add(H("Frequenzgang", 12));
                 sp.Children.Add(Act2("ek-bode", "Bode-Diagramm hier (Anschluss 2)", () => { try { _bode = (sel, AcAnalysis.Sweep(c, (p.X2, p.Y2))); _bodeErr = ""; } catch (Exception ex) when (ex is InvalidOperationException or ArgumentException) { _bode = null; _bodeErr = ex.Message; } Show(EK); }));
-                if (_bodeErr.Length > 0) sp.Children.Add(new TextBlock { Name = "ek-bode-err", Text = "⚠ " + _bodeErr, Foreground = Brush.Parse("#F87171"), FontSize = 12, TextWrapping = TextWrapping.Wrap });
+                if (_bodeErr.Length > 0) sp.Children.Add(new TextBlock { Name = "ek-bode-err", Text = "⚠ " + _bodeErr, Foreground = SchriftFarbe("#F87171"), FontSize = 12, TextWrapping = TextWrapping.Wrap });
                 if (_bode is { } bd && bd.Part == sel)
                 {
                     var fc = AcAnalysis.Cutoff(bd.Pts);
-                    sp.Children.Add(new TextBlock { Name = "ek-bode-fc", Text = (fc is { } g ? $"Grenzfrequenz {AcAnalysis.Hz(g)} (−3 dB)" : "Keine −3-dB-Grenze im Bereich 10 Hz … 100 kHz") + $" · Verstärkung bei 10 Hz {bd.Pts[0].MagDb:0.#} dB", Foreground = Brush.Parse("#F5A524"), FontSize = 12, TextWrapping = TextWrapping.Wrap });
+                    sp.Children.Add(new TextBlock { Name = "ek-bode-fc", Text = (fc is { } g ? $"Grenzfrequenz {AcAnalysis.Hz(g)} (−3 dB)" : "Keine −3-dB-Grenze im Bereich 10 Hz … 100 kHz") + $" · Verstärkung bei 10 Hz {bd.Pts[0].MagDb:0.#} dB", Foreground = SchriftFarbe("#F5A524"), FontSize = 12, TextWrapping = TextWrapping.Wrap });
                     sp.Children.Add(new Border { Name = "ek-bode", Height = 170, CornerRadius = new CornerRadius(8), ClipToBounds = true, Child = new ShapeView((w, h) => AcAnalysis.Draw(bd.Pts, w, h), "#212121") });
                 }
             }
@@ -314,8 +314,8 @@ public partial class MainWindow
             {
                 var checks = Simulator.Check(c, st);
                 sp.Children.Add(H("Prüfung", 12));
-                if (checks.Count == 0) sp.Children.Add(new TextBlock { Name = "ek-check", Text = "✓ Keine Überlastung gefunden.", Foreground = Brush.Parse("#4ADE80"), FontSize = 12 });
-                else foreach (var m in checks) sp.Children.Add(new TextBlock { Name = "ek-check", Text = "⚠ " + m, Foreground = Brush.Parse("#F87171"), FontSize = 12, TextWrapping = TextWrapping.Wrap });
+                if (checks.Count == 0) sp.Children.Add(new TextBlock { Name = "ek-check", Text = "✓ Keine Überlastung gefunden.", Foreground = SchriftFarbe("#4ADE80"), FontSize = 12 });
+                else foreach (var m in checks) sp.Children.Add(new TextBlock { Name = "ek-check", Text = "⚠ " + m, Foreground = SchriftFarbe("#F87171"), FontSize = 12, TextWrapping = TextWrapping.Wrap });
             }
             var k = 0;
             foreach (var part in c.Parts.Where(x => x.Kind is not ("draht" or "masse")))

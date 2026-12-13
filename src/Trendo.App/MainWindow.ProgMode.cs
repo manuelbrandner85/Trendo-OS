@@ -150,7 +150,7 @@ public partial class MainWindow
         if (d.Text("material").Contains('%')) // Textiletikett sofort prüfen (EU-Textilverordnung)
         {
             var lab = FashionPlus.TextileLabel(d.Text("material"));
-            sp.Children.Add(new TextBlock { Name = "mode-label-check", Text = lab.Ok ? "✓ Etikett zulässig" : "⚠ " + string.Join(" · ", lab.Problems) + (lab.Label == "" ? "" : $" – Vorschlag: {lab.Label}"), FontSize = 11, TextWrapping = TextWrapping.Wrap, Foreground = Brush.Parse(lab.Ok ? "#4ADE80" : "#F5A524") });
+            sp.Children.Add(new TextBlock { Name = "mode-label-check", Text = lab.Ok ? "✓ Etikett zulässig" : "⚠ " + string.Join(" · ", lab.Problems) + (lab.Label == "" ? "" : $" – Vorschlag: {lab.Label}"), FontSize = 11, TextWrapping = TextWrapping.Wrap, Foreground = SchriftFarbe(lab.Ok ? "#4ADE80" : "#F5A524") });
         }
         Txt("description", "Beschreibung", true); Txt("care", "Pflege");
         Csv("sizes", "Größen (mit Komma)"); Csv("colors", "Farben (mit Komma)");
@@ -267,7 +267,7 @@ public partial class MainWindow
         var title = d.Text("name") + (sizeLabel.Length > 0 ? $" ({sizeLabel})" : "");
         bar.Children.Add(B("mode-marker-pdf", "Als PDF", () => { var f = ExportFrei(Path.Combine(WorkFolder("Produkte"), MarkerFile(d, derived ? MarkerSize : "", ".pdf"))); Marker.Pdf(f, title, pieces, lay, width); _progMsg[K] = "Gespeichert: " + f; NotifyFileResult(_progMsg[K]); }));
         bar.Children.Add(B("mode-marker-svg", "Als SVG (1:1)", () => { var f = ExportFrei(Path.Combine(WorkFolder("Produkte"), MarkerFile(d, derived ? MarkerSize : "", ".svg"))); File.WriteAllText(f, Marker.Svg(title, pieces, lay, width)); _progMsg[K] = "Gespeichert: " + f; NotifyFileResult(_progMsg[K]); }));
-        var facts = new TextBlock { Name = "mode-marker-facts", Text = $"Verbrauch {len / 100:0.00} m bei {width:0} cm Breite · Ausnutzung {eff * 100:0} % · Verschnitt {100 - eff * 100:0} %" + (bad.Count > 0 ? $" · ⚠ {bad.Count} Teile überlappen oder ragen über den Rand" : "") + (lay.Count == 0 && pieces.Count > 0 ? " · ⚠ ein Teil ist breiter als der Stoff" : ""), Foreground = bad.Count > 0 || (lay.Count == 0 && pieces.Count > 0) ? Brush.Parse("#F87171") : Text, FontSize = 12.5, TextWrapping = TextWrapping.Wrap };
+        var facts = new TextBlock { Name = "mode-marker-facts", Text = $"Verbrauch {len / 100:0.00} m bei {width:0} cm Breite · Ausnutzung {eff * 100:0} % · Verschnitt {100 - eff * 100:0} %" + (bad.Count > 0 ? $" · ⚠ {bad.Count} Teile überlappen oder ragen über den Rand" : "") + (lay.Count == 0 && pieces.Count > 0 ? " · ⚠ ein Teil ist breiter als der Stoff" : ""), Foreground = bad.Count > 0 || (lay.Count == 0 && pieces.Count > 0) ? SchriftFarbe("#F87171") : Text, FontSize = 12.5, TextWrapping = TextWrapping.Wrap };
         // Stoffbedarf aller Größen
         var run = new Grid { Name = "mode-marker-run", ColumnDefinitions = new ColumnDefinitions(string.Join(",", Enumerable.Repeat("Auto", sizes.Count + 1))) };
         if (sizes.Count > 1 && pieces.Count > 0)

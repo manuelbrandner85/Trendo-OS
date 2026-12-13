@@ -178,7 +178,7 @@ public partial class MainWindow
         var stop = new Button { Name = "au-rec-stop", Content = "■  Stopp", FontSize = 14, Background = Brush.Parse("#EF4444"), Foreground = Brushes.White, CornerRadius = new CornerRadius(8), VerticalAlignment = VerticalAlignment.Center };
         ToolTip.SetTip(stop, "Aufnahme beenden und an der Marke einfügen");
         stop.Click += (_, _) => _ = AuRecordStop();
-        var dot = new TextBlock { Text = "● Aufnahme", Foreground = Brush.Parse("#EF4444"), FontSize = 14, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center };
+        var dot = new TextBlock { Text = "● Aufnahme", Foreground = SchriftFarbe("#EF4444"), FontSize = 14, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center };
         var g = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,*,Auto"), ColumnSpacing = 12, Children = { dot, Pos(_auRecTime, 1), Pos(meter, 2), Pos(stop, 3) } };
         return new Border { Name = "au-rec-bar", Background = Brush.Parse("#2A1414"), BorderBrush = Brush.Parse("#66EF4444"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(12, 8), Margin = new Thickness(0, 0, 0, 8), Child = g };
     }

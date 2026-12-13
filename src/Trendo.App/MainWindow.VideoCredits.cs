@@ -61,7 +61,7 @@ public partial class MainWindow
         sp.Children.Add(box);
         sp.Children.Add(new WrapPanel { Children = { new TextBlock { Text = "Sekunden ", Foreground = Muted, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center, FontSize = 12 }, len, new Border { Width = 6 }, go } });
         var font = CreditsFontOverride ?? VideoEdit.FontFile();
-        if (font is not null) { var fc = Credits.CheckFont(font); sp.Children.Add(P($"Schrift {Path.GetFileName(font)}: {fc.Text}", fc.Light == "gruen" ? Muted : Brush.Parse("#FACC15"), 11)); }
+        if (font is not null) { var fc = Credits.CheckFont(font); sp.Children.Add(P($"Schrift {Path.GetFileName(font)}: {fc.Text}", fc.Light == "gruen" ? Muted : SchriftFarbe("#FACC15"), 11)); }
         sp.Children.Add(P("Je Zeile „Rolle: Name, Name“. Rollt von unten nach oben, blendet weich ein und aus.", Muted, 10.5));
         return sp;
     }

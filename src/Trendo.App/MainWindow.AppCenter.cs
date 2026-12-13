@@ -117,7 +117,7 @@ public partial class MainWindow
             P("Befehl, den Trendo gestartet hat:", Muted, 11),
             new SelectableTextBlock { Name = "appc-run-cmd", Text = run.Command, FontFamily = Mono, FontSize = 11.5, Foreground = Text, TextWrapping = TextWrapping.Wrap },
             bar, output,
-            run.Result is { } rr ? new SelectableTextBlock { Name = "appc-run-result", Text = AppRunText(run.Package, rr) + $"\nProtokoll: {rr.LogFile}", Foreground = rr.Verified ? Brush.Parse("#86EFAC") : Brush.Parse("#FACC15"), TextWrapping = TextWrapping.Wrap, FontSize = 12 } : new Panel(),
+            run.Result is { } rr ? new SelectableTextBlock { Name = "appc-run-result", Text = AppRunText(run.Package, rr) + $"\nProtokoll: {rr.LogFile}", Foreground = rr.Verified ? SchriftFarbe("#86EFAC") : SchriftFarbe("#FACC15"), TextWrapping = TextWrapping.Wrap, FontSize = 12 } : new Panel(),
             btn } });
     }
 
@@ -213,7 +213,7 @@ public partial class MainWindow
                         Pos(new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = {
                             new TextBlock { Text = name, Foreground = Text, FontSize = 14, FontWeight = FontWeight.SemiBold },
                             new TextBlock { Text = sub, Foreground = Muted, FontSize = 11, TextWrapping = TextWrapping.Wrap },
-                            new TextBlock { Text = "kostenlos · freie Lizenz", Foreground = Brush.Parse("#86EFAC"), FontSize = 10 } } }, 1) } } };
+                            new TextBlock { Text = "kostenlos · freie Lizenz", Foreground = SchriftFarbe("#86EFAC"), FontSize = 10 } } }, 1) } } };
                 ToolTip.SetTip(b, $"„{name}“ in der Paketverwaltung suchen – installiert wird erst nach deinem Klick auf „Installieren“");
                 b.Click += async (_, _) => { query.Text = nm; b.IsEnabled = false; try { await AppSearchAsync(nm); } catch (Exception ex) { _appMsg = $"Die Paketverwaltung antwortet nicht ({ex.Message})."; } Show("appcenter"); };
                 Hover(b); row.Children.Add(b);

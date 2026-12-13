@@ -147,8 +147,8 @@ public partial class MainWindow
         foreach (var (t, k) in TextTools.DiffWords(pr.Old, pr.New))
         {
             var run = new Avalonia.Controls.Documents.Run(t);
-            if (k < 0) { run.Foreground = Brush.Parse("#F87171"); run.TextDecorations = TextDecorations.Strikethrough; }
-            else if (k > 0) { run.Foreground = Brush.Parse("#4ADE80"); run.FontWeight = FontWeight.SemiBold; }
+            if (k < 0) { run.Foreground = SchriftFarbe("#F87171"); run.TextDecorations = TextDecorations.Strikethrough; }
+            else if (k > 0) { run.Foreground = SchriftFarbe("#4ADE80"); run.FontWeight = FontWeight.SemiBold; }
             tb.Inlines!.Add(run);
         }
         var accept = new Button { Name = "text-ai-accept", Content = "Übernehmen", Background = Accent, Padding = new Thickness(12, 4), Margin = new Thickness(0, 0, 6, 0), Focusable = false };
@@ -335,7 +335,7 @@ public partial class MainWindow
                 {
                     var did = id;
                     var b = new Button { Name = "text-design-" + id, Focusable = false, Width = 96, Height = 50, Background = Brushes.White, BorderThickness = new Thickness(pg.Design == id ? 3 : 1), BorderBrush = pg.Design == id ? Accent : Brush.Parse("#FFD8DEE8"),
-                        Content = new StackPanel { Children = { new TextBlock { Text = name, FontFamily = new FontFamily(font + ", Arial"), Foreground = Brush.Parse(color), FontWeight = FontWeight.Bold, FontSize = 13 }, new TextBlock { Text = "Aa Bb", FontFamily = new FontFamily(font + ", Arial"), Foreground = Brushes.Black, FontSize = 11 } } } };
+                        Content = new StackPanel { Children = { new TextBlock { Text = name, FontFamily = new FontFamily(font + ", Arial"), Foreground = SchriftFarbe(color), FontWeight = FontWeight.Bold, FontSize = 13 }, new TextBlock { Text = "Aa Bb", FontFamily = new FontFamily(font + ", Arial"), Foreground = Brushes.Black, FontSize = 11 } } } };
                     ToolTip.SetTip(b, $"Design „{name}“: Schrift {font}");
                     b.Click += (_, _) => { TextSetPage(x => x.Design = did); _txMsg = $"Design „{name}“."; Show("text"); };
                     designs.Children.Add(b);
@@ -487,8 +487,8 @@ public partial class MainWindow
         {
             var issues = TextTools.Accessibility(TextDocument);
             var box = new StackPanel { Name = "text-access-panel", Spacing = 4, Children = { H("Barrierefreiheit", 13) } };
-            if (issues.Count == 0) box.Children.Add(P("Keine Barrieren gefunden ✓", Brush.Parse("#4ADE80"), 12.5));
-            foreach (var i in issues) box.Children.Add(new StackPanel { Spacing = 1, Children = { P("⚠ " + i.Text, Brush.Parse("#FACC15"), 12.5), P(i.Fix, null, 12) } });
+            if (issues.Count == 0) box.Children.Add(P("Keine Barrieren gefunden ✓", SchriftFarbe("#4ADE80"), 12.5));
+            foreach (var i in issues) box.Children.Add(new StackPanel { Spacing = 1, Children = { P("⚠ " + i.Text, SchriftFarbe("#FACC15"), 12.5), P(i.Fix, null, 12) } });
             yield return Glass2(box, 10);
         }
         if (_txMerge && _txData is { } d)
@@ -496,7 +496,7 @@ public partial class MainWindow
             var box = new StackPanel { Name = "text-merge-panel", Spacing = 4, Children = { H("Serienbrief", 13), P($"Datenquelle: {Path.GetFileName(d.File)} · {d.Rows.Count} Zeilen", null, 12), P("Felder: " + string.Join(", ", d.Headers.Where(h => h.Length > 0)), null, 12) } };
             var used = TextTools.Fields(TextDocument);
             var missing = used.Where(u => !d.Headers.Any(h => h.Equals(u, StringComparison.CurrentCultureIgnoreCase))).ToList();
-            if (missing.Count > 0) box.Children.Add(P("Unbekannte Felder im Text: " + string.Join(", ", missing), Brush.Parse("#FACC15"), 12));
+            if (missing.Count > 0) box.Children.Add(P("Unbekannte Felder im Text: " + string.Join(", ", missing), SchriftFarbe("#FACC15"), 12));
             yield return Glass2(box, 10);
         }
     }

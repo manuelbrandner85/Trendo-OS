@@ -508,7 +508,7 @@ public partial class MainWindow
         if (PodKittlOn)
         {
             if (!_kittlChecked) _ = PodKittlCheck();
-            sp.Children.Add(new TextBlock { Name = "pod-kittl-state", Text = KittlConnect.Text(_kittlState), Foreground = _kittlState == KittlConnect.State.Verbunden ? Brush.Parse("#3DDC84") : Muted, FontSize = 12, Margin = new Thickness(0, 4, 0, 0) });
+            sp.Children.Add(new TextBlock { Name = "pod-kittl-state", Text = KittlConnect.Text(_kittlState), Foreground = _kittlState == KittlConnect.State.Verbunden ? SchriftFarbe("#3DDC84") : Muted, FontSize = 12, Margin = new Thickness(0, 4, 0, 0) });
             var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
             if (_kittlState != KittlConnect.State.Verbunden)
             {

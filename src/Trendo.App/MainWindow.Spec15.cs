@@ -89,7 +89,7 @@ public partial class MainWindow
         }
         var seg = rows[n.Index]; var len = Math.Max(1, seg.Seconds);
         _bcNowTitle.Text = $"{n.Index + 1}. {n.Title}"; _bcNowLeft!.Text = BroadcastDesk.Clock(n.LeftInSegment);
-        _bcNowLeft.Foreground = Brush.Parse(n.LeftInSegment.TotalSeconds <= 10 ? "#F87171" : n.LeftInSegment.TotalSeconds <= 30 ? "#FACC15" : "#FFFFFF");
+        _bcNowLeft.Foreground = SchriftFarbe(n.LeftInSegment.TotalSeconds <= 10 ? "#F87171" : n.LeftInSegment.TotalSeconds <= 30 ? "#FACC15" : "#FFFFFF");
         _bcNowNext!.Text = n.Next is null ? "Danach: Ende der Sendung" : $"Danach: {n.Next}"; _bcNowShow!.Text = $"Sendung noch {BroadcastDesk.Clock(n.LeftInShow)}";
         _bcNowBar!.Value = 100 * (1 - n.LeftInSegment.TotalSeconds / len);
     }
@@ -112,13 +112,13 @@ public partial class MainWindow
         bar.Children.Add(new TextBlock { Text = "Sendeplatz (min)", Foreground = Muted, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 4) });
         bar.Children.Add(Head("bc-slot", () => Broadcast.Plan.SlotMinutes.ToString(), 60, v => Broadcast.Plan.SlotMinutes = int.TryParse(v.Trim(), out var m) && m > 0 ? m : throw new FormatException("Sendeplatz bitte in ganzen Minuten.")));
         bar.Children.Add(Btn("bc-start-now", "Beginn = jetzt", () => BcRun(() => { var n = DateTime.Now; Broadcast.Plan.Start = new DateTime(n.Year, n.Month, n.Day, n.Hour, n.Minute, 0); Broadcast.Save(); BcMode = "onair"; })));
-        if (_bcMsg.Length == 0 && _w45Msg.Length > 0) bar.Children.Add(new TextBlock { Name = "bc-app-msg", Text = _w45Msg, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 4), TextWrapping = TextWrapping.Wrap, MaxWidth = 520, FontSize = 12, Foreground = Brush.Parse(_w45Msg.StartsWith('⚠') ? "#F87171" : "#7FD3FF") }); // Meldungen von „In OBS öffnen“
+        if (_bcMsg.Length == 0 && _w45Msg.Length > 0) bar.Children.Add(new TextBlock { Name = "bc-app-msg", Text = _w45Msg, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 4), TextWrapping = TextWrapping.Wrap, MaxWidth = 520, FontSize = 12, Foreground = SchriftFarbe(_w45Msg.StartsWith('⚠') ? "#F87171" : "#7FD3FF") }); // Meldungen von „In OBS öffnen“
         // T-0715: Rückgängig · Wiederholen (Hülle, 100 Schritte) in der vorhandenen Zeile hinter den Modi – keine zusätzliche Zeile
         var bcLink = BcLink; LinkCommit(bcLink);
         var (bcUndo, bcRedo) = LinkButtons(bcLink); bar.Children.Insert(3, bcRedo); bar.Children.Insert(3, bcUndo);
         if (LinkMsg(bcLink) is { } bcLm) bar.Children.Add(bcLm);
-        if (Broadcast.Newer || LiveShowState.Newer) bar.Children.Add(new TextBlock { Name = "bc-newer", Text = "⚠ Dieser Ablauf stammt aus einer neueren Trendo-Fassung – Änderungen werden nicht gespeichert, damit nichts verloren geht.", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 4), TextWrapping = TextWrapping.Wrap, MaxWidth = 520, FontSize = 12, Foreground = Brush.Parse("#F87171") });
-        if (_bcMsg.Length > 0) bar.Children.Add(new TextBlock { Name = "bc-msg", Text = _bcMsg, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 4), TextWrapping = TextWrapping.Wrap, MaxWidth = 520, FontSize = 12, Foreground = Brush.Parse(_bcMsg.StartsWith('⚠') ? "#F87171" : "#4ADE80") });
+        if (Broadcast.Newer || LiveShowState.Newer) bar.Children.Add(new TextBlock { Name = "bc-newer", Text = "⚠ Dieser Ablauf stammt aus einer neueren Trendo-Fassung – Änderungen werden nicht gespeichert, damit nichts verloren geht.", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 4), TextWrapping = TextWrapping.Wrap, MaxWidth = 520, FontSize = 12, Foreground = SchriftFarbe("#F87171") });
+        if (_bcMsg.Length > 0) bar.Children.Add(new TextBlock { Name = "bc-msg", Text = _bcMsg, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 4), TextWrapping = TextWrapping.Wrap, MaxWidth = 520, FontSize = 12, Foreground = SchriftFarbe(_bcMsg.StartsWith('⚠') ? "#F87171" : "#4ADE80") });
 
         Control main = BcMode == "onair" ? BcOnAir() : BcMode == "studio" ? new ScrollViewer { Content = new StackPanel { Spacing = 10, Children = { LiveSection(wide: true), Card(LiveServerCard()) } } } : BcRundown(); // Profi 27: Studio wie OBS
         var mid2 = new Border { Name = "bc-main", CornerRadius = new CornerRadius(14), Background = TileBg, BorderBrush = EdgeLit, BorderThickness = new Thickness(1), Padding = new Thickness(14), Child = main };
@@ -141,7 +141,7 @@ public partial class MainWindow
         var sp = new DockPanel();
         var over = Broadcast.Over; var rows = Broadcast.Rows();
         var head = new StackPanel { Spacing = 6 };
-        head.Children.Add(new TextBlock { Name = "bc-total", Text = $"{Broadcast.Plan.Show}: {BroadcastDesk.Clock(Broadcast.Total)} von {Broadcast.Plan.SlotMinutes} min" + (over > TimeSpan.Zero ? $" – {BroadcastDesk.Clock(over)} zu lang!" : $" – noch {BroadcastDesk.Clock(-over)} frei"), Foreground = over > TimeSpan.Zero ? Brush.Parse("#F87171") : Brush.Parse("#4ADE80"), FontSize = 14, FontWeight = FontWeight.SemiBold });
+        head.Children.Add(new TextBlock { Name = "bc-total", Text = $"{Broadcast.Plan.Show}: {BroadcastDesk.Clock(Broadcast.Total)} von {Broadcast.Plan.SlotMinutes} min" + (over > TimeSpan.Zero ? $" – {BroadcastDesk.Clock(over)} zu lang!" : $" – noch {BroadcastDesk.Clock(-over)} frei"), Foreground = over > TimeSpan.Zero ? SchriftFarbe("#F87171") : SchriftFarbe("#4ADE80"), FontSize = 14, FontWeight = FontWeight.SemiBold });
         // Zeitleiste: Programmpunkte nebeneinander, Ende des Sendeplatzes als Linie
         var slot = Broadcast.Plan.SlotMinutes * 60.0; var total = Broadcast.Total.TotalSeconds; var span = Math.Max(slot, total);
         string[] cols = ["#2F86F6", "#22B35E", "#F08A3C", "#7C4DFF", "#E5484D", "#14B8A6", "#EAB308"];
@@ -194,10 +194,10 @@ public partial class MainWindow
         _bcNowTitle = new TextBlock { Name = "bc-now-title", Foreground = Text, FontSize = 30, FontWeight = FontWeight.Bold, HorizontalAlignment = HorizontalAlignment.Center, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center };
         _bcNowLeft = new TextBlock { Name = "bc-now-left", Foreground = Brushes.White, FontSize = 96, FontWeight = FontWeight.Bold, FontFamily = new FontFamily("Consolas, monospace"), HorizontalAlignment = HorizontalAlignment.Center };
         _bcNowBar = new ProgressBar { Name = "bc-now-bar", Minimum = 0, Maximum = 100, Height = 10, MaxWidth = 700 };
-        _bcNowNext = new TextBlock { Name = "bc-now-next", Foreground = Brush.Parse("#7FD3FF"), FontSize = 20, HorizontalAlignment = HorizontalAlignment.Center };
+        _bcNowNext = new TextBlock { Name = "bc-now-next", Foreground = SchriftFarbe("#7FD3FF"), FontSize = 20, HorizontalAlignment = HorizontalAlignment.Center };
         _bcNowShow = new TextBlock { Name = "bc-now-show", Foreground = Muted, FontSize = 14, HorizontalAlignment = HorizontalAlignment.Center };
         BcTick();
-        return new StackPanel { Spacing = 14, VerticalAlignment = VerticalAlignment.Center, Children = { new TextBlock { Text = "ON AIR", Foreground = Brush.Parse("#F87171"), FontWeight = FontWeight.Bold, HorizontalAlignment = HorizontalAlignment.Center }, _bcNowTitle, _bcNowLeft, _bcNowBar, _bcNowNext, _bcNowShow } };
+        return new StackPanel { Spacing = 14, VerticalAlignment = VerticalAlignment.Center, Children = { new TextBlock { Text = "ON AIR", Foreground = SchriftFarbe("#F87171"), FontWeight = FontWeight.Bold, HorizontalAlignment = HorizontalAlignment.Center }, _bcNowTitle, _bcNowLeft, _bcNowBar, _bcNowNext, _bcNowShow } };
     }
 
     Control BcSide()

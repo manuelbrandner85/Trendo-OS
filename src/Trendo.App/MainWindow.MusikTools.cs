@@ -78,7 +78,7 @@ public partial class MainWindow
             Show(MS);
         }));
         if (s.Kind == "eigen")
-            sp.Children.Add(P("Eigene Aufnahme. Ein Cover davon (unten „In anderem Stil“) nur privat nutzen – wer ein Cover fremder Lieder veröffentlicht, braucht die Rechte (in Deutschland über die GEMA).", Brush.Parse("#FACC15"), 11));
+            sp.Children.Add(P("Eigene Aufnahme. Ein Cover davon (unten „In anderem Stil“) nur privat nutzen – wer ein Cover fremder Lieder veröffentlicht, braucht die Rechte (in Deutschland über die GEMA).", SchriftFarbe("#FACC15"), 11));
         return sp;
     }
 

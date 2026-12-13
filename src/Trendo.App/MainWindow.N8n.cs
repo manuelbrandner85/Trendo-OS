@@ -267,7 +267,7 @@ public partial class MainWindow
                     : "Lädt Node-RED (Apache-2.0, frei) aus der offiziellen npm-Quelle in den Trendo-Werkzeugordner – nur für diesen PC (127.0.0.1).", null, 12),
                 new WrapPanel { Children = { B("n8n-ask-yes", "Ja, einrichten", () => _ = AutomationInstall(_n8nAsk), true), B("n8n-ask-no", "Nein", () => { _n8nAsk = ""; Show("ablaeufe"); }) } } } }));
         }
-        if (_n8nMsg.Length > 0) center.Children.Add(new TextBlock { Name = "n8n-msg", Text = _n8nMsg, Foreground = _n8nMsg.StartsWith('⚠') ? Brush.Parse("#F5A524") : Text, FontSize = 12.5, TextWrapping = TextWrapping.Wrap });
+        if (_n8nMsg.Length > 0) center.Children.Add(new TextBlock { Name = "n8n-msg", Text = _n8nMsg, Foreground = _n8nMsg.StartsWith('⚠') ? SchriftFarbe("#F5A524") : Text, FontSize = 12.5, TextWrapping = TextWrapping.Wrap });
         if (_n8nPreview is { } pv)
         {
             var rv = N8n.Check(pv.ToJsonString());
@@ -280,8 +280,8 @@ public partial class MainWindow
                 if (i < rv.Nodes.Count - 1) flow.Children.Add(new TextBlock { Text = "  →  ", Foreground = GoldText(), FontSize = 16, VerticalAlignment = VerticalAlignment.Center });
             }
             var box = new StackPanel { Name = "n8n-preview", Spacing = 6, Children = { new TextBlock { Text = $"Vorschau: {rv.Name}", Foreground = Text, FontSize = 14, FontWeight = FontWeight.SemiBold }, P("Aus: " + _n8nPreviewName, Muted, 11), flow } };
-            foreach (var x in rv.External) box.Children.Add(P("⚠ Wirkt nach außen: " + x, Brush.Parse("#F5A524"), 11.5));
-            foreach (var x in rv.Problems) box.Children.Add(P("⚠ " + x, Brush.Parse("#F87171"), 11.5));
+            foreach (var x in rv.External) box.Children.Add(P("⚠ Wirkt nach außen: " + x, SchriftFarbe("#F5A524"), 11.5));
+            foreach (var x in rv.Problems) box.Children.Add(P("⚠ " + x, SchriftFarbe("#F87171"), 11.5));
             box.Children.Add(new WrapPanel { Children = { B("n8n-import", rv.External.Count > 0 ? "Ja, anlegen (wirkt nach außen)" : "Ja, in n8n anlegen", () => _ = N8nImport(), true), B("n8n-import-no", "Nein", () => { _n8nPreview = null; Show("ablaeufe"); }) } });
             center.Children.Add(Pane(box));
         }

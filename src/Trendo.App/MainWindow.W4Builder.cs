@@ -634,7 +634,7 @@ public partial class MainWindow
         var head = new StackPanel { Spacing = 0 };
         if (LinkRecoveryCard(link) is { } card) head.Children.Add(card);
         if (LinkMsg(link) is { } msg) head.Children.Add(msg);
-        if (_builderProblem is { } problem) head.Children.Add(P("⚠ " + problem, Brush.Parse("#F5A524"), 12));
+        if (_builderProblem is { } problem) head.Children.Add(P("⚠ " + problem, SchriftFarbe("#F5A524"), 12));
         if (BuilderFresh)
         {
             // T-0765: Leerzustand – der erste Schritt ist sichtbar (Vorlage aus der Beispielliste oder leer anfangen)

@@ -265,7 +265,7 @@ public partial class MainWindow
             var st = s;
             var cb = new CheckBox { Name = $"suite-step-{n++}", IsChecked = s.Done, Content = new TextBlock { Text = (s.Milestone ? "◆ " : "") + s.Text + (s.State == 1 ? "  (in Arbeit)" : ""), Foreground = Text, TextWrapping = TextWrapping.Wrap } };
             cb.IsCheckedChanged += (_, _) => { CreationSuite.Toggle(open, st.Line); Show(V); };
-            list.Children.Add(Row(cb, P(s.Due is { } d ? d.ToString("ddd dd.MM.", De) + (d < DateTime.Today && !s.Done ? " · überfällig" : "") : "", s.Due < DateTime.Today && !s.Done ? Brush.Parse("#F97316") : null, 11)));
+            list.Children.Add(Row(cb, P(s.Due is { } d ? d.ToString("ddd dd.MM.", De) + (d < DateTime.Today && !s.Done ? " · überfällig" : "") : "", s.Due < DateTime.Today && !s.Done ? SchriftFarbe("#F97316") : null, 11)));
         }
         var add = new TextBox { Name = "suite-add-text", PlaceholderText = "Eigener Schritt …", Width = 260 };
         list.Children.Add(new WrapPanel { Children = { add, Act("suite-add", "Hinzufügen", () => { CreationSuite.AddStep(open, add.Text ?? ""); Show(V); }) } });
@@ -291,7 +291,7 @@ public partial class MainWindow
                 stack.Children.Add(new Border { Background = TileBg, BorderBrush = Edge, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Padding = new Thickness(8, 6),
                     Child = new StackPanel { Spacing = 4, Children = {
                         new TextBlock { Text = (s.Milestone ? "• " : "") + s.Text, Foreground = Text, FontSize = 12.5, TextWrapping = TextWrapping.Wrap },
-                        Row(P(s.Due is { } d ? d.ToString("dd.MM.", De) : "", s.Due < DateTime.Today && c < 2 ? Brush.Parse("#F97316") : null, 10.5), moves) } } });
+                        Row(P(s.Due is { } d ? d.ToString("dd.MM.", De) : "", s.Due < DateTime.Today && c < 2 ? SchriftFarbe("#F97316") : null, 10.5), moves) } } });
             }
             Grid.SetColumn(stack, col * 2);
             grid.Children.Add(new Border { Background = Brush.Parse(C("#22000000", "#0F000000")), CornerRadius = new CornerRadius(10), Padding = new Thickness(8), Child = stack });
@@ -350,7 +350,7 @@ public partial class MainWindow
                 var b = bars[r]; var row = r;
                 var lb = new Button { Name = $"suite-plan-row-{r}", Height = GanttCanvas.RowH, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, Background = row == _planSel ? Brush.Parse("#33C9A227") : Brushes.Transparent, Padding = new Thickness(6, 0), CornerRadius = new CornerRadius(4),
                     Content = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = {
-                        new TextBlock { Text = $"{b.No}. " + (b.Step.Milestone ? "◆ " : "") + b.Step.Text, Foreground = b.Critical ? Brush.Parse("#FCA5A5") : Text, FontSize = 12, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis },
+                        new TextBlock { Text = $"{b.No}. " + (b.Step.Milestone ? "◆ " : "") + b.Step.Text, Foreground = b.Critical ? SchriftFarbe("#FCA5A5") : Text, FontSize = 12, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis },
                         new TextBlock { Text = $"{b.Start:dd.MM.}–{b.End:dd.MM.} · {b.Days} T" + (b.Slack > 0 ? $" · {b.Slack} T Puffer" : ""), Foreground = Muted, FontSize = 10 } } } };
                 lb.Click += (_, _) => { _planSel = row; Show(V); };
                 labels.Children.Add(lb);

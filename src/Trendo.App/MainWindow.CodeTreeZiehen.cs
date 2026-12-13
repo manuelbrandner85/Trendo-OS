@@ -332,7 +332,7 @@ public partial class MainWindow
     /// <summary>Hinweis beim Ziehen (z. B. „kann nicht in sich selbst abgelegt werden“) – erscheint ohne Neuzeichnen.</summary>
     Control CodeTreeDropHint(CodeTreeHost h)
     {
-        var t = new TextBlock { Name = h.Prefix + "-tree-drop-hint", IsVisible = false, Foreground = Brush.Parse("#FCA5A5"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap };
+        var t = new TextBlock { Name = h.Prefix + "-tree-drop-hint", IsVisible = false, Foreground = SchriftFarbe("#FCA5A5"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap };
         _ctHint[h.Prefix] = t;
         return t;
     }

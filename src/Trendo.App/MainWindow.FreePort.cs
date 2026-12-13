@@ -74,8 +74,8 @@ public partial class MainWindow
             actions.Children.Add(stop);
         }
         sp.Children.Add(actions);
-        if (blocked is not null && !FreePortBusy) sp.Children.Add(new TextBlock { Name = "fp-blocked", Text = "BLOCKIERT – " + blocked.Label + ": " + blocked.Detail, TextWrapping = TextWrapping.Wrap, Foreground = Brush.Parse("#F5A524"), FontSize = 12 });
-        if (FreePortLast is { } last) sp.Children.Add(new TextBlock { Name = "fp-outcome", Text = (last.Status switch { "fertig" => "✓ Fertig: ", "abgebrochen" => "Abgebrochen: ", "blockiert" => "BLOCKIERT: ", _ => "✕ Fehler: " }) + last.Message, TextWrapping = TextWrapping.Wrap, FontSize = 12, Foreground = last.Status == "fertig" ? Brush.Parse("#3DDC84") : Brush.Parse("#F5A524") });
+        if (blocked is not null && !FreePortBusy) sp.Children.Add(new TextBlock { Name = "fp-blocked", Text = "BLOCKIERT – " + blocked.Label + ": " + blocked.Detail, TextWrapping = TextWrapping.Wrap, Foreground = SchriftFarbe("#F5A524"), FontSize = 12 });
+        if (FreePortLast is { } last) sp.Children.Add(new TextBlock { Name = "fp-outcome", Text = (last.Status switch { "fertig" => "✓ Fertig: ", "abgebrochen" => "Abgebrochen: ", "blockiert" => "BLOCKIERT: ", _ => "✕ Fehler: " }) + last.Message, TextWrapping = TextWrapping.Wrap, FontSize = 12, Foreground = last.Status == "fertig" ? SchriftFarbe("#3DDC84") : SchriftFarbe("#F5A524") });
 
         sp.Children.Add(H("1 · Quelle und Lizenz", 13));
         var titles = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
@@ -111,7 +111,7 @@ public partial class MainWindow
         sp.Children.Add(H("2 · Voraussetzungen auf diesem PC", 13));
         var cl = new StackPanel { Name = "fp-checks", Spacing = 2 };
         foreach (var c in checks)
-            cl.Children.Add(new TextBlock { Name = "fp-check-" + c.Id, Text = $"{(c.Ok ? "✓" : "✕")} {c.Label}: {c.Detail}", TextWrapping = TextWrapping.Wrap, FontSize = 12, Foreground = c.Ok ? Text : Brush.Parse("#F5A524") });
+            cl.Children.Add(new TextBlock { Name = "fp-check-" + c.Id, Text = $"{(c.Ok ? "✓" : "✕")} {c.Label}: {c.Detail}", TextWrapping = TextWrapping.Wrap, FontSize = 12, Foreground = c.Ok ? Text : SchriftFarbe("#F5A524") });
         sp.Children.Add(cl);
         var recomp = new Button { Name = "fp-pick-recomp", Content = "PS2Recomp-Ordner wählen", Padding = new Thickness(12, 5), IsEnabled = !FreePortBusy };
         recomp.Click += async (_, _) => { if (await PickFolderPath("PS2Recomp-Ordner (kurzer Pfad, z. B. C:\\ps2recomp)") is { } f) ProgramRun(ConsoleKey, () => d.Set("fp_recomp", f, "PS2Recomp-Ordner")); };
@@ -123,7 +123,7 @@ public partial class MainWindow
             var stubs = new TextBox { Name = "fp-stubs", Text = string.Join("\n", FpStubs(d)), AcceptsReturn = true, MinHeight = 60, FontFamily = new FontFamily("Consolas, Courier New, monospace"), FontSize = 12, IsEnabled = !FreePortBusy };
             stubs.LostFocus += (_, _) => { var v = (stubs.Text ?? "").Replace("\r", ""); if (v != string.Join("\n", FpStubs(d))) ProgramRun(ConsoleKey, () => d.Set("fp_stubs", v, "Bindungen")); };
             sp.Children.Add(stubs);
-            if (FreePort.CheckStubs(FpStubs(d)) is { } bad) sp.Children.Add(new TextBlock { Name = "fp-stubs-bad", Text = bad, Foreground = Brush.Parse("#F5A524"), FontSize = 12 });
+            if (FreePort.CheckStubs(FpStubs(d)) is { } bad) sp.Children.Add(new TextBlock { Name = "fp-stubs-bad", Text = bad, Foreground = SchriftFarbe("#F5A524"), FontSize = 12 });
         }
 
         sp.Children.Add(H("3 · Schritte", 13));
@@ -150,7 +150,7 @@ public partial class MainWindow
             try { var info = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(result)); resultText = $"{Path.GetFileName(info?["programm"]?.ToString() ?? "")} · SHA-256 {info?["programm_sha256"]} · Datei: ergebnis.json"; }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException) { resultText = "✕ Die Ergebnisdatei ist beschädigt: " + FriendlyError.Say(ex); }
             sp.Children.Add(new TextBlock { Name = "fp-result", Text = resultText, Foreground = Text, FontSize = 12, TextWrapping = TextWrapping.Wrap });
-            if (target.Error is { } terr) sp.Children.Add(new TextBlock { Name = "fp-trial-blocked", Text = "✕ " + terr, Foreground = Brush.Parse("#F5A524"), FontSize = 12, TextWrapping = TextWrapping.Wrap });
+            if (target.Error is { } terr) sp.Children.Add(new TextBlock { Name = "fp-trial-blocked", Text = "✕ " + terr, Foreground = SchriftFarbe("#F5A524"), FontSize = 12, TextWrapping = TextWrapping.Wrap });
             var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
             var trial = new Button { Name = "fp-trial", Content = "Probelauf (20 s)", Padding = new Thickness(12, 5), IsEnabled = target.Error is null && !FreePortBusy };
             trial.Click += async (_, _) => await FreePortTrial(d);
@@ -158,7 +158,7 @@ public partial class MainWindow
             open.Click += (_, _) => Launch(FpWorkDir(d));
             row.Children.Add(trial); row.Children.Add(open);
             sp.Children.Add(row);
-            if (FreePortLastTrial is { } tr) sp.Children.Add(new TextBlock { Name = "fp-trial-state", Text = tr.Message, Foreground = tr.Status is "läuft" or "beendet" ? Brush.Parse("#3DDC84") : Brush.Parse("#F5A524"), FontSize = 12, TextWrapping = TextWrapping.Wrap });
+            if (FreePortLastTrial is { } tr) sp.Children.Add(new TextBlock { Name = "fp-trial-state", Text = tr.Message, Foreground = tr.Status is "läuft" or "beendet" ? SchriftFarbe("#3DDC84") : SchriftFarbe("#F5A524"), FontSize = 12, TextWrapping = TextWrapping.Wrap });
         }
         return sp;
     }

@@ -512,12 +512,12 @@ public partial class MainWindow
             var due = PrintMaintenance.Due(PrintDir, p.Serial, hours);
             sp.Children.Add(H("Wartung", 13));
             sp.Children.Add(P($"„{p.Name}“: {hours:0.#} Druckstunden aus Trendo.", Muted, 12));
-            if (due.Count == 0) sp.Children.Add(P("✓ Nichts fällig.", Brush.Parse("#2FBF71"), 12));
+            if (due.Count == 0) sp.Children.Add(P("✓ Nichts fällig.", SchriftFarbe("#2FBF71"), 12));
             foreach (var (t, since) in due)
             {
                 var tt = t; var ok = new Button { Name = "print-maint-" + t.Id, Content = "Erledigt", Padding = new Thickness(8, 2) };
                 ok.Click += (_, _) => { PrintMaintenance.Done(PrintDir, p.Serial, tt.Id, hours); _core.Audit.Append(Principal.LocalOwner.Name, "3ddruck.wartung", $"{p.Name}: {tt.Title}"); PrintRefresh(); };
-                sp.Children.Add(new DockPanel { Children = { Dk(ok, Avalonia.Controls.Dock.Right), new StackPanel { Children = { P($"⚠ {t.Title} (seit {since:0} h)", Brush.Parse("#F5A524"), 12), P(t.How, Muted, 11.5) } } } });
+                sp.Children.Add(new DockPanel { Children = { Dk(ok, Avalonia.Controls.Dock.Right), new StackPanel { Children = { P($"⚠ {t.Title} (seit {since:0} h)", SchriftFarbe("#F5A524"), 12), P(t.How, Muted, 11.5) } } } });
             }
         }
         return sp;
@@ -553,7 +553,7 @@ public partial class MainWindow
         sp.Children.Add(new DockPanel { Children = { Dk(dots, Avalonia.Controls.Dock.Right), new TextBlock { Name = "print-wizard-title", Text = $"Einrichten · Schritt {_prWizStep + 1} von {titles.Length}: {titles[_prWizStep]}", Foreground = Text, FontSize = 14, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center } } });
         // „Bild“ des Druckerbildschirms: wohin am Drucker tippen
         Control Screen(string path, string hint) => new Border { CornerRadius = new CornerRadius(10), Background = Brush.Parse("#0A0F18"), BorderBrush = Brush.Parse("#3A4558"), BorderThickness = new Thickness(6), Padding = new Thickness(12, 10),
-            Child = new StackPanel { Spacing = 4, Children = { new TextBlock { Text = "Druckerbildschirm", Foreground = Brush.Parse("#A3B1C6"), FontSize = 10.5 }, new TextBlock { Text = path, Foreground = Brush.Parse("#E2E8F0"), FontSize = 14, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap }, new TextBlock { Text = hint, Foreground = Brush.Parse("#94A3B8"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap } } } };
+            Child = new StackPanel { Spacing = 4, Children = { new TextBlock { Text = "Druckerbildschirm", Foreground = Brush.Parse("#A3B1C6"), FontSize = 10.5 }, new TextBlock { Text = path, Foreground = Brush.Parse("#E2E8F0"), FontSize = 14, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap }, new TextBlock { Text = hint, Foreground = SchriftFarbe("#94A3B8"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap } } } };
         Button Nav(string name, string text, Action a, bool primary = false) { var b = new Button { Name = name, Content = text, Margin = new Thickness(0, 0, 6, 0) }; if (primary) { b.Background = Accent; b.Foreground = OnAccent; } b.Click += (_, _) => a(); return b; }
         switch (_prWizStep)
         {

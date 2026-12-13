@@ -97,7 +97,7 @@ public partial class MainWindow
         var commercial = new CheckBox { Name = "bib-commercial", Content = "nur kommerziell nutzbar", IsChecked = BibCommercialOnly, Margin = new Thickness(8, 0, 0, 4), FontSize = 12 };
         commercial.IsCheckedChanged += (_, _) => { BibCommercialOnly = commercial.IsChecked == true; if (BibHits.Count > 0) Go(); };
         bar.Children.Add(commercial);
-        if (_bibMsg.Length > 0) bar.Children.Add(new TextBlock { Name = "bib-msg", Text = _bibMsg, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 4), FontSize = 12, TextWrapping = TextWrapping.Wrap, MaxWidth = 520, Foreground = Brush.Parse(_bibMsg.StartsWith('⚠') ? "#F87171" : _bibMsg.StartsWith('✓') ? "#4ADE80" : "#7FD3FF") });
+        if (_bibMsg.Length > 0) bar.Children.Add(new TextBlock { Name = "bib-msg", Text = _bibMsg, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 4), FontSize = 12, TextWrapping = TextWrapping.Wrap, MaxWidth = 520, Foreground = SchriftFarbe(_bibMsg.StartsWith('⚠') ? "#F87171" : _bibMsg.StartsWith('✓') ? "#4ADE80" : "#7FD3FF") });
 
         // Mitte: Treffer als Kacheln mit Vorschau
         Control center;
@@ -119,7 +119,7 @@ public partial class MainWindow
                     new TextBlock { Text = h.Name, Foreground = Text, FontSize = 12.5, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 156 },
                     new TextBlock { Text = h.SizeCm is { } s ? $"{s[0]:0} × {s[1]:0} × {s[2]:0} cm" : h.Category, Foreground = Muted, FontSize = 11 },
                     new TextBlock { Text = $"{h.License} · {h.Author}", Foreground = Muted, FontSize = 10.5, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 156 } } };
-                var act = have ? (Control)new TextBlock { Name = $"bib-have-{i}", Text = "✓ in der Bibliothek", Foreground = Brush.Parse("#4ADE80"), FontSize = 11.5, Margin = new Thickness(0, 4, 0, 0) }
+                var act = have ? (Control)new TextBlock { Name = $"bib-have-{i}", Text = "✓ in der Bibliothek", Foreground = SchriftFarbe("#4ADE80"), FontSize = 11.5, Margin = new Thickness(0, 4, 0, 0) }
                     : Btn($"bib-get-{i}", "Laden", () => { _ = BibDownload(hit); }, true);
                 grid.Children.Add(new Border { Name = $"bib-hit-{i}", Width = 176, Margin = new Thickness(0, 0, 10, 10), Padding = new Thickness(10), CornerRadius = new CornerRadius(12), Background = Brush.Parse("#2C2C2C"), BorderBrush = EdgeLit, BorderThickness = new Thickness(1),
                     Child = new StackPanel { Children = { new Border { CornerRadius = new CornerRadius(8), ClipToBounds = true, Child = pic }, info, act } } });

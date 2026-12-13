@@ -453,7 +453,7 @@ public partial class MainWindow
 
         // links: Szenen und Einstellungen
         var list = new StackPanel { Name = "film-shots", Spacing = 3 };
-        foreach (var p in b.Problems) list.Children.Add(P("Bitte prüfen: " + p, Brush.Parse("#F5A524"), 11.5));
+        foreach (var p in b.Problems) list.Children.Add(P("Bitte prüfen: " + p, SchriftFarbe("#F5A524"), 11.5));
         var lastScene = -1;
         foreach (var s in shots)
         {

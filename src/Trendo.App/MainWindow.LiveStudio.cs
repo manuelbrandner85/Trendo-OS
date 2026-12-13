@@ -211,7 +211,7 @@ public partial class MainWindow
         var mix = LiveShowState.Mix;
         var sp = new StackPanel { Name = "live-mixer", Spacing = 6 };
         sp.Children.Add(H("Tonmischer", 14));
-        var warn = new TextBlock { Name = "live-audio-warn", Text = _liveWarn ?? "", IsVisible = _liveWarn is not null, Foreground = Brush.Parse("#FFF8B26A"), FontSize = 12, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap };
+        var warn = new TextBlock { Name = "live-audio-warn", Text = _liveWarn ?? "", IsVisible = _liveWarn is not null, Foreground = SchriftFarbe("#FFF8B26A"), FontSize = 12, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap };
         sp.Children.Add(warn);
         Control Channel(string ch, string label, double db, bool muted, bool active, Action<double> setDb, Action<bool> setMute)
         {
@@ -263,7 +263,7 @@ public partial class MainWindow
     {
         var sp = new StackPanel { Name = "live-plan", Spacing = 4 };
         sp.Children.Add(H("Sendeplan", 14));
-        sp.Children.Add(new TextBlock { Name = "live-plan-now", Text = "", Foreground = Brush.Parse("#F1C870"), FontSize = 12.5, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
+        sp.Children.Add(new TextBlock { Name = "live-plan-now", Text = "", Foreground = SchriftFarbe("#F1C870"), FontSize = 12.5, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
         var show = LiveShowState;
         if (show.Plan.Count == 0) sp.Children.Add(P("Noch kein Sendeplan. Zeilen wie „00:00 Gleich geht's los – Begrüßung“ – oder Claude fragen: „Bau mir Szenen und einen Sendeplan für …“.", Muted, 11.5));
         foreach (var c in show.Plan)

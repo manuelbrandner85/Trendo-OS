@@ -459,7 +459,7 @@ public partial class MainWindow
         sp.Children.Add(new WrapPanel { Children = { Act("web-pub-pruefen", "Prüfen und Dateiliste zeigen", WebDesignPublishPrepare) } });
         if (_wdPlan is { } plan)
         {
-            foreach (var b in plan.Blockers.Take(10)) sp.Children.Add(P("✗ " + b, Brush.Parse("#F5A524"), 12));
+            foreach (var b in plan.Blockers.Take(10)) sp.Children.Add(P("✗ " + b, SchriftFarbe("#F5A524"), 12));
             foreach (var n in plan.Notes.Take(5)) sp.Children.Add(P("• " + n, Muted, 12));
             if (plan.Ok)
             {

@@ -364,7 +364,7 @@ public partial class MainWindow
         return sp;
     }
 
-    Control ChatStep(ClaudeChats.Step st) => new TextBlock { Text = (st.Error ? "⚠ " : st.Changes ? "• " : "") + st.Text, Foreground = st.Error ? Brush.Parse("#FFF87171") : ClaudeMuted, FontSize = 12, TextWrapping = TextWrapping.Wrap };
+    Control ChatStep(ClaudeChats.Step st) => new TextBlock { Text = (st.Error ? "⚠ " : st.Changes ? "• " : "") + st.Text, Foreground = st.Error ? SchriftFarbe("#FFF87171") : ClaudeMuted, FontSize = 12, TextWrapping = TextWrapping.Wrap };
 
     /// <summary>Nachricht an Claude (öffentlich für Tests über das aktive Fenster). Ohne offenes Projekt legt die erste Nachricht eins an.</summary>
     public Task ClaudeChatSend(string text) => Windows.Active?.Id is { } id && _claudeDocks.TryGetValue(id, out var d) ? ClaudeChatSend(d, text) : Task.CompletedTask;
@@ -544,7 +544,7 @@ public partial class MainWindow
         }
         // bestellte KI-Werkzeuge (Bild, Musik, …) kostenlos auf dem PC ausführen – die Dateien zählen zu den Änderungen dieser Antwort
         if (error is null && ClaudeTools.Parse(say.ToString()).Count > 0) { thinking.Text = "Trendo erzeugt Bilder, Musik … (auf diesem PC)"; steps.AddRange(await ClaudeRunTools(dock, chat.Id, say.ToString(), folder, ui.Cts?.Token ?? default,
-            t => { thinking.Text = t + " Zum Anhalten: ■ neben dem Eingabefeld."; thinking.Foreground = Brush.Parse("#FACC15"); })); } // T-0792 (N9)
+            t => { thinking.Text = t + " Zum Anhalten: ■ neben dem Eingabefeld."; thinking.Foreground = SchriftFarbe("#FACC15"); })); } // T-0792 (N9)
         var changes = snap?.Changes() ?? [];
         var changed = changes.Where(c => !c.File.Replace('\\', '/').StartsWith(".versionen/", StringComparison.Ordinal)).Select(c => $"{c.File} ({c.Change})").ToList(); // Versionsablage ist kein Ergebnis
         var answer = say.ToString().Trim();

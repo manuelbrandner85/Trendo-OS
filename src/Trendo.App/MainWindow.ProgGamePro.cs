@@ -52,17 +52,17 @@ public partial class MainWindow
         if (risks.Count > 0)
         {
             var rp = new StackPanel { Name = "game-risks", Spacing = 2, Children = { P("Angenommene Risiken:", Muted, 11.5) } };
-            foreach (var p in GamePro.Phases.Where(p => risks.ContainsKey(p.Id))) rp.Children.Add(P($"⚠ {p.Label}: {risks[p.Id]}", Brush.Parse("#F5A524"), 11.5));
+            foreach (var p in GamePro.Phases.Where(p => risks.ContainsKey(p.Id))) rp.Children.Add(P($"⚠ {p.Label}: {risks[p.Id]}", SchriftFarbe("#F5A524"), 11.5));
             sp.Children.Add(rp);
         }
         var allDone = GamePro.Phases.All(p => GamePro.Accepted(d.Data, p.Id));
-        if (allDone) sp.Children.Add(P("✓ Alle Phasen abgenommen – das Spiel ist veröffentlicht.", Brush.Parse("#2FBF71"), 12.5));
+        if (allDone) sp.Children.Add(P("✓ Alle Phasen abgenommen – das Spiel ist veröffentlicht.", SchriftFarbe("#2FBF71"), 12.5));
         else
         {
             sp.Children.Add(new TextBlock { Text = $"Phase „{cur.Label}“: {cur.Goal}", Foreground = Text, FontSize = 13, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
             var crit = GamePro.Criteria(d.Data, cur.Id);
             var list = new StackPanel { Name = "game-phase-criteria", Spacing = 2 };
-            foreach (var (t, ok) in crit) list.Children.Add(P((ok ? "✓ " : "✗ ") + t, ok ? Brush.Parse("#2FBF71") : Brush.Parse("#F5A524"), 12));
+            foreach (var (t, ok) in crit) list.Children.Add(P((ok ? "✓ " : "✗ ") + t, ok ? SchriftFarbe("#2FBF71") : SchriftFarbe("#F5A524"), 12));
             sp.Children.Add(list);
             // T-0640 E3: Urteil des Phasentors
             var gate = GameFlow.Judge(d.Data, cur.Id);
@@ -141,12 +141,12 @@ public partial class MainWindow
         for (var i = 0; i < reports.Count; i++)
         {
             var r = reports[i]; var li = i;
-            list.Children.Add(new TextBlock { Name = $"game-fair-{i + 1}", Text = $"{GameLevelName(d, i)}: " + (r.GoalReachable ? (GameDesign.View(d.Data) == "oben" ? "✓ Ziel erreichbar (Weg gefunden)" : $"✓ Ziel erreichbar ({r.Jumps} Sprünge)") : "✗ Ziel nicht erreichbar"), Foreground = r.GoalReachable ? Brush.Parse("#2FBF71") : Brush.Parse("#F06A6A"), FontSize = 12.5, FontWeight = FontWeight.SemiBold });
+            list.Children.Add(new TextBlock { Name = $"game-fair-{i + 1}", Text = $"{GameLevelName(d, i)}: " + (r.GoalReachable ? (GameDesign.View(d.Data) == "oben" ? "✓ Ziel erreichbar (Weg gefunden)" : $"✓ Ziel erreichbar ({r.Jumps} Sprünge)") : "✗ Ziel nicht erreichbar"), Foreground = r.GoalReachable ? SchriftFarbe("#2FBF71") : SchriftFarbe("#F06A6A"), FontSize = 12.5, FontWeight = FontWeight.SemiBold });
             for (var k = 0; k < r.Findings.Count; k++)
             {
                 var f = r.Findings[k];
                 var show = Act($"game-fair-show-{i + 1}-{k}", "Zeigen", () => { _gameLevelIdx = li; GameLayer = "spiel"; GameObjSel = (f.X, f.Y); GameTile = LevelCanvas.PickTool; _gameSection = "Level"; Show(GK); });
-                list.Children.Add(new DockPanel { Children = { Dk(show, Avalonia.Controls.Dock.Right), P($"{(f.Severe ? "⚠" : "•")} Spalte {f.X + 1}, Zeile {f.Y + 1}: {f.Text}", f.Severe ? Brush.Parse("#F5A524") : Text, 12) } });
+                list.Children.Add(new DockPanel { Children = { Dk(show, Avalonia.Controls.Dock.Right), P($"{(f.Severe ? "⚠" : "•")} Spalte {f.X + 1}, Zeile {f.Y + 1}: {f.Text}", f.Severe ? SchriftFarbe("#F5A524") : Text, 12) } });
             }
         }
         sp.Children.Add(list);
@@ -164,7 +164,7 @@ public partial class MainWindow
         if (notes.Count == 0) nl.Children.Add(P("Noch keine Notizen – im Bereich „Level“ auf „Im Fenster spielen“, dann unten „Notiz“ oder „Fehler“.", Muted, 12));
         sp.Children.Add(nl);
         var open = notes.Count(n => n["kind"].AsText() == "fehler" && n["done"]?.GetValueKind() != System.Text.Json.JsonValueKind.True);
-        sp.Children.Add(P(open == 0 ? "✓ Keine offenen Fehler." : $"{open} offene(r) Fehler – Beta kann erst danach abgenommen werden.", open == 0 ? Brush.Parse("#2FBF71") : Brush.Parse("#F5A524"), 12));
+        sp.Children.Add(P(open == 0 ? "✓ Keine offenen Fehler." : $"{open} offene(r) Fehler – Beta kann erst danach abgenommen werden.", open == 0 ? SchriftFarbe("#2FBF71") : SchriftFarbe("#F5A524"), 12));
         return sp;
     }
 

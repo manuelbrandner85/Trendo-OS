@@ -103,7 +103,7 @@ public partial class MainWindow
             stop.Click += async (_, _) => { await StopShareAsync(); Show("teilen"); };
             sp.Children.Add(stop);
         }
-        else if (ips.Count == 0) sp.Children.Add(P("Dieser PC ist gerade mit keinem Heimnetz verbunden. Verbinde ihn mit dem WLAN oder Netzwerkkabel.", Brush.Parse("#FACC15")));
+        else if (ips.Count == 0) sp.Children.Add(P("Dieser PC ist gerade mit keinem Heimnetz verbunden. Verbinde ihn mit dem WLAN oder Netzwerkkabel.", SchriftFarbe("#FACC15")));
         else
         {
             var folder = new TextBox { Name = "share-folder", PlaceholderText = "Ordner, z. B. C:\\Users\\…\\Pictures", Text = _shareFolder, Width = 360 };

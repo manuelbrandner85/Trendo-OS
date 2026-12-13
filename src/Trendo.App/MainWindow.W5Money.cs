@@ -26,7 +26,7 @@ public partial class MainWindow
         var chart = new BarChart { Name = "fin-chart", Height = 200, Labels = MonthShort, Foreground = Muted };
         chart.Series.Add(("Einnahmen", "#2FBF71", months.Select(m => (double)m.Income).ToArray()));
         chart.Series.Add(("Ausgaben", "#F0644B", months.Select(m => (double)m.Expense).ToArray()));
-        var legend = new WrapPanel { Children = { new TextBlock { Text = "Einnahmen", Foreground = Brush.Parse("#2FBF71"), FontSize = 12, Margin = new Thickness(0, 0, 14, 0) }, new TextBlock { Text = "Ausgaben", Foreground = Brush.Parse("#F0644B"), FontSize = 12 } } };
+        var legend = new WrapPanel { Children = { new TextBlock { Text = "Einnahmen", Foreground = SchriftFarbe("#2FBF71"), FontSize = 12, Margin = new Thickness(0, 0, 14, 0) }, new TextBlock { Text = "Ausgaben", Foreground = SchriftFarbe("#F0644B"), FontSize = 12 } } };
 
         // F4 Budgets
         var budgets = new StackPanel { Name = "fin-budgets", Spacing = 6 };
@@ -34,8 +34,8 @@ public partial class MainWindow
         {
             var color = b.Level switch { "über" => "#F0644B", "knapp" => "#F5A524", _ => "#2FBF71" };
             budgets.Children.Add(new StackPanel { Spacing = 2, Children = {
-                Row(new TextBlock { Text = b.Category, Foreground = Text, FontSize = 12.5 }, new TextBlock { Text = $"{Eu(b.Spent)} von {Eu(b.Limit)} €{(b.Level == "über" ? " – überschritten!" : b.Level == "knapp" ? " – fast aufgebraucht" : "")}", Foreground = Brush.Parse(color), FontSize = 12 }),
-                new ProgressBar { Value = Math.Min(100, b.Ratio * 100), Maximum = 100, Height = 8, Foreground = Brush.Parse(color) } } });
+                Row(new TextBlock { Text = b.Category, Foreground = Text, FontSize = 12.5 }, new TextBlock { Text = $"{Eu(b.Spent)} von {Eu(b.Limit)} €{(b.Level == "über" ? " – überschritten!" : b.Level == "knapp" ? " – fast aufgebraucht" : "")}", Foreground = SchriftFarbe(color), FontSize = 12 }),
+                new ProgressBar { Value = Math.Min(100, b.Ratio * 100), Maximum = 100, Height = 8, Foreground = SchriftFarbe(color) } } });
         }
         var bc = new ComboBox { Name = "fin-budget-cat", ItemsSource = FinanceExtra.AllCategories.Where(c => c != "Einnahmen").ToList(), SelectedIndex = 0, MinWidth = 150 };
         var ba = Field("fin-budget-amount", "€ pro Monat", 110);
@@ -44,7 +44,7 @@ public partial class MainWindow
 
         var last = new StackPanel { Spacing = 3 };
         foreach (var e in all.Take(5))
-            last.Children.Add(Row(P($"{e.Date:dd.MM.} · {e.Text}", Text, 12), new TextBlock { Text = $"{Eu(e.Amount)} €", Foreground = Brush.Parse(e.Amount < 0 ? "#F0644B" : "#2FBF71"), FontWeight = FontWeight.SemiBold }));
+            last.Children.Add(Row(P($"{e.Date:dd.MM.} · {e.Text}", Text, 12), new TextBlock { Text = $"{Eu(e.Amount)} €", Foreground = SchriftFarbe(e.Amount < 0 ? "#F0644B" : "#2FBF71"), FontWeight = FontWeight.SemiBold }));
         if (all.Count == 0) last.Children.Add(P("Noch keine Buchungen.", Text));
 
         return new StackPanel { Spacing = 10, Children = { kpis,

@@ -114,7 +114,7 @@ public partial class MainWindow
             sp.Children.Add(head); sp.Children.Add(body);
             if (lane >= 0)
             {
-                var bar = new ProgressBar { Name = $"ve-mix-level-{lane}", Minimum = 0, Maximum = 1, Height = 6, Value = Math.Min(1, EditLevelAt(d, lane, d.Number("playhead")) ?? 0), Foreground = Brush.Parse("#3DDC84") };
+                var bar = new ProgressBar { Name = $"ve-mix-level-{lane}", Minimum = 0, Maximum = 1, Height = 6, Value = Math.Min(1, EditLevelAt(d, lane, d.Number("playhead")) ?? 0), Foreground = SchriftFarbe("#3DDC84") };
                 sp.Children.Add(bar); _veMeters.Add((bar, lane));
             }
         }

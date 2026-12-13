@@ -388,7 +388,7 @@ public partial class MainWindow
             Busy3(Act("game-mixamo-prep", _mxBusy ? "Arbeitet …" : "Mit Blender aufbereiten", () => _ = MixamoPrep(d), true)), new Border { Width = 6 },
             Busy3(Act("game-mixamo-unreal", "Nach Unreal (IK Retargeter)", () => _ = MixamoToUnreal(d)), prepared), new Border { Width = 6 },
             Busy3(Act("game-mixamo-godot", "Nach Godot (glTF)", () => ProgramRun(GK, () => MixamoToGodot(d))), prepared) } });
-        if (_mxMsg.Length > 0) sp.Children.Add(new TextBlock { Name = "game-mixamo-msg", Text = _mxMsg, Foreground = _mxMsg.StartsWith('⚠') ? Brush.Parse("#F5A524") : Muted, FontSize = 12, TextWrapping = TextWrapping.Wrap });
+        if (_mxMsg.Length > 0) sp.Children.Add(new TextBlock { Name = "game-mixamo-msg", Text = _mxMsg, Foreground = _mxMsg.StartsWith('⚠') ? SchriftFarbe("#F5A524") : Muted, FontSize = 12, TextWrapping = TextWrapping.Wrap });
         return new Border { Padding = new Thickness(12, 10), Margin = new Thickness(0, 0, 0, 10), CornerRadius = new CornerRadius(12), Background = Brush.Parse(C("#14FFFFFF", "#08000000")), BorderBrush = Edge, BorderThickness = new Thickness(1), Child = sp };
     }
 

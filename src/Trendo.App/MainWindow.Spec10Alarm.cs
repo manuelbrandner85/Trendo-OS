@@ -267,7 +267,7 @@ public partial class MainWindow
             var row = new DockPanel { Margin = new Thickness(0, 2, 0, 0) };
             var del = B("twin-src-del-" + id, "Entfernen", () => { TwinRemoveSource(id); _twMsg = "Quelle entfernt."; });
             DockPanel.SetDock(del, Avalonia.Controls.Dock.Right); row.Children.Add(del);
-            row.Children.Add(new TextBlock { Name = "twin-src-item-" + id, Text = label + (s.LastError.Length > 0 ? "\n⚠ " + s.LastError : ""), FontSize = 11, Foreground = s.LastError.Length > 0 ? Brush.Parse("#F87171") : Text, TextWrapping = TextWrapping.Wrap, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center });
+            row.Children.Add(new TextBlock { Name = "twin-src-item-" + id, Text = label + (s.LastError.Length > 0 ? "\n⚠ " + s.LastError : ""), FontSize = 11, Foreground = s.LastError.Length > 0 ? SchriftFarbe("#F87171") : Text, TextWrapping = TextWrapping.Wrap, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center });
             sp.Children.Add(row);
         }
         if (Twin.Model.Sources.Count > 0) sp.Children.Add(B("twin-src-poll", "Quellen jetzt abfragen", () => { _twMsg = TwinPollSources(_ => _twMsg = _twSrcMsg) ? "Quellen werden gelesen …" : "Die Quellen werden gerade schon gelesen …"; }));
@@ -283,7 +283,7 @@ public partial class MainWindow
         foreach (var r in Twin.Model.Rules.Where(r => r.Asset == an && r.Sensor == sn))
         {
             var id = r.Id; var active = TwinRules.IsActive(r); // Gegenprüfung: gespeicherter Zustand, kein Nachrechnen beim Neuzeichnen
-            var on = new CheckBox { Name = "twin-rule-on-" + id, IsChecked = r.Enabled, Content = new TextBlock { Text = (active ? "● ausgelöst · " : r.Enabled ? "○ ruhig · " : "aus · ") + r.Describe(unit), FontSize = 11, TextWrapping = TextWrapping.Wrap, Foreground = active ? Brush.Parse("#F87171") : Text } };
+            var on = new CheckBox { Name = "twin-rule-on-" + id, IsChecked = r.Enabled, Content = new TextBlock { Text = (active ? "● ausgelöst · " : r.Enabled ? "○ ruhig · " : "aus · ") + r.Describe(unit), FontSize = 11, TextWrapping = TextWrapping.Wrap, Foreground = active ? SchriftFarbe("#F87171") : Text } };
             on.IsCheckedChanged += (_, _) => TwinRun(() => TwinToggleRule(id, on.IsChecked == true));
             var row = new DockPanel();
             var del = B("twin-rule-del-" + id, "Entfernen", () => { TwinRemoveRule(id); _twMsg = "Regel entfernt."; });

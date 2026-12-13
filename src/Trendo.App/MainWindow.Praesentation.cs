@@ -359,7 +359,7 @@ public partial class MainWindow
         {
             var path = f;
             var b = new Button { Name = $"praesentation-recent-{i++}", HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, Padding = new Thickness(10, 6),
-                Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Children = { new TextBlock { Text = "▭", FontSize = 18, Foreground = Brush.Parse("#F97316") },
+                Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Children = { new TextBlock { Text = "▭", FontSize = 18, Foreground = SchriftFarbe("#F97316") },
                     new StackPanel { Children = { new TextBlock { Text = Path.GetFileName(path), Foreground = Text, FontSize = 13 }, new TextBlock { Text = $"{Path.GetDirectoryName(path)} · {File.GetLastWriteTime(path):dd.MM.yyyy HH:mm}", Foreground = Muted, FontSize = 12 } } } } } };
             b.Click += (_, _) => { try { DeckOpen(path); } catch (Exception ex) when (ex is IOException or InvalidDataException or System.Xml.XmlException) { _dkMsg = "Öffnen ging nicht: " + Trendo.Core.FriendlyError.Say(ex); } Show("praesentation"); };
             sp.Children.Add(b);

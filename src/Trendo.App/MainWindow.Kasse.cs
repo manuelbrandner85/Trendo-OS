@@ -136,7 +136,7 @@ public partial class MainWindow
             var disc = new TextBox { Name = "kasse-discount", Text = _kasseDiscount, PlaceholderText = "Rabatt: 10 % oder 5 €", Width = 170 };
             disc.KeyDown += (_, e) => { if (e.Key == Avalonia.Input.Key.Enter) { _kasseDiscount = disc.Text ?? ""; Show(V); } };
             disc.LostFocus += (_, _) => { if ((disc.Text ?? "") != _kasseDiscount) { _kasseDiscount = disc.Text ?? ""; Show(V); } };
-            pay.Children.Add(new WrapPanel { Children = { disc, new TextBlock { Name = "kasse-discount-info", Text = discountErr ?? (discount > 0 ? $"  − {Eu(discount)} €" : ""), Foreground = discountErr is null ? GoldText() : Brush.Parse("#F87171"), FontSize = 13, VerticalAlignment = VerticalAlignment.Center } } });
+            pay.Children.Add(new WrapPanel { Children = { disc, new TextBlock { Name = "kasse-discount-info", Text = discountErr ?? (discount > 0 ? $"  − {Eu(discount)} €" : ""), Foreground = discountErr is null ? GoldText() : SchriftFarbe("#F87171"), FontSize = 13, VerticalAlignment = VerticalAlignment.Center } } });
         }
         pay.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { new TextBlock { Text = "Summe", Foreground = Text, FontSize = 18, VerticalAlignment = VerticalAlignment.Center },
             Pos(new TextBlock { Name = "kasse-total", Text = Eu(total) + " €", Foreground = GoldText(), FontSize = 30, FontWeight = FontWeight.Bold }, 1) } });
@@ -148,7 +148,7 @@ public partial class MainWindow
         {
             var given = new TextBox { Name = "kasse-given", Text = _kasseGiven, PlaceholderText = "gegeben €", Width = 120, FontSize = 16 };
             var change = new TextBlock { Name = "kasse-change", Foreground = Text, FontSize = 16, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 0) };
-            void Upd() { var ok = decimal.TryParse((given.Text ?? "").Replace("€", "").Trim(), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.GetCultureInfo("de-DE"), out var gv); _kasseGiven = given.Text ?? ""; change.Text = !ok || total == 0 ? "" : gv >= total ? $"Rückgeld {Eu(gv - total)} €" : $"Es fehlen {Eu(total - gv)} €"; change.Foreground = Brush.Parse(ok && gv < total ? "#F0644B" : "#2FBF71"); }
+            void Upd() { var ok = decimal.TryParse((given.Text ?? "").Replace("€", "").Trim(), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.GetCultureInfo("de-DE"), out var gv); _kasseGiven = given.Text ?? ""; change.Text = !ok || total == 0 ? "" : gv >= total ? $"Rückgeld {Eu(gv - total)} €" : $"Es fehlen {Eu(total - gv)} €"; change.Foreground = SchriftFarbe(ok && gv < total ? "#F0644B" : "#2FBF71"); }
             given.TextChanged += (_, _) => Upd(); Upd();
             var quick = new WrapPanel();
             foreach (var v in new[] { total, 5m, 10m, 20m, 50m, 100m }.Where(v => v >= total && total > 0).Distinct().Take(5))
@@ -181,7 +181,7 @@ public partial class MainWindow
             {
                 if (_kasseCancelAsk != id) row.Children.Add(Pos(Act($"kasse-storno-{i}", "Storno …", () => { _kasseCancelAsk = id; Show(V); }), 4));
                 else row.Children.Add(Pos(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = {
-                    new TextBlock { Text = "Wirklich stornieren?", Foreground = Brush.Parse("#F5A524"), VerticalAlignment = VerticalAlignment.Center },
+                    new TextBlock { Text = "Wirklich stornieren?", Foreground = SchriftFarbe("#F5A524"), VerticalAlignment = VerticalAlignment.Center },
                     Act($"kasse-storno-yes-{i}", "Ja", () => Try(V, () => { var kc = Kasse; kc.Cancel(id, DateTime.Now, Money); _kasseCancelAsk = null; _core.Audit.Append(Principal.LocalOwner.Name, "kasse.storno", s.No); Say(kc.NotRestocked.Count == 0 ? $"{s.No} storniert – Bestand und Geld sind zurückgebucht." : $"{s.No} storniert – Geld zurückgebucht. Bestand nicht zurückgebucht für {string.Join(", ", kc.NotRestocked.Select(x => "„" + x + "“"))}, den Artikel gibt es nicht mehr.", V); }), true),
                     Act($"kasse-storno-no-{i}", "Nein", () => { _kasseCancelAsk = null; Show(V); }) } }, 4));
             }

@@ -134,7 +134,7 @@ public partial class MainWindow
                 Content = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,10,*,Auto"), Children = { Avatar(c, 34),
                     Pos(new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { new TextBlock { Text = c.Name, Foreground = Text, FontSize = 13.5, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis },
                         new TextBlock { Text = sub, Foreground = Muted, FontSize = 11.5, TextTrimming = TextTrimming.CharacterEllipsis } } }, 2),
-                    Pos(new TextBlock { Text = c.Favorite ? "★" : "", Foreground = Brush.Parse("#FACC15"), VerticalAlignment = VerticalAlignment.Center }, 3) } } };
+                    Pos(new TextBlock { Text = c.Favorite ? "★" : "", Foreground = SchriftFarbe("#FACC15"), VerticalAlignment = VerticalAlignment.Center }, 3) } } };
             b.Click += (_, _) => { _abSel = id; _abEdit = false; _abDeleteAsk = null; _w45Msg = ""; Show(AB); }; Hover(b);
             list.Children.Add(b);
         }
@@ -232,7 +232,7 @@ public partial class MainWindow
             foreach (var c in g) row.Children.Add(new Border { Margin = new Thickness(0, 0, 8, 8), Padding = new Thickness(10), CornerRadius = new CornerRadius(10), Background = Brush.Parse("#10FFFFFF"), Width = 230,
                 Child = new StackPanel { Spacing = 2, Children = { new TextBlock { Text = c.Name, Foreground = Text, FontWeight = FontWeight.SemiBold }, new TextBlock { Text = string.Join("\n", new[] { c.Email, c.Mobile, c.Phone, c.Company }.Where(x => x.Length > 0)), Foreground = Muted, FontSize = 11.5 } } } });
             Control act = _abMergeAsk != key ? Act($"ab-merge-{i}", "Zusammenführen …", () => { _abMergeAsk = key; Show(AB); }, true)
-                : new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { new TextBlock { Text = $"{g.Count} Einträge zu einem zusammenführen?", Foreground = Brush.Parse("#F5A524"), VerticalAlignment = VerticalAlignment.Center },
+                : new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { new TextBlock { Text = $"{g.Count} Einträge zu einem zusammenführen?", Foreground = SchriftFarbe("#F5A524"), VerticalAlignment = VerticalAlignment.Center },
                     Act($"ab-merge-yes-{i}", "Ja", () => { var m = Mail.Merge(g[0].Id, g.Skip(1).Select(c => c.Id)); _abMergeAsk = null; _abSel = m.Id; Say($"Zusammengeführt: {m.Name}.", AB); }, true),
                     Act($"ab-merge-no-{i}", "Nein", () => { _abMergeAsk = null; Show(AB); }) } };
             sp.Children.Add(Card(new StackPanel { Spacing = 6, Children = { row, act } }));

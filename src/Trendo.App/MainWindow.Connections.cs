@@ -148,7 +148,7 @@ public partial class MainWindow
         if (!_ghChecked) { _ghChecked = true; _ = GitHubCheck().ContinueWith(_ => _ui.Post(() => { if (CurrentView == "verbindungen") Show("verbindungen"); })); }
         var gh = GhExe();
         var ghState = new TextBlock { Name = "conn-gh-state", Text = gh is null ? "GitHub CLI ist noch nicht installiert." : _ghUser is { } u ? $"✓ Angemeldet als {u}" : "Nicht angemeldet.",
-            Foreground = _ghUser is not null ? Brush.Parse("#4ADE80") : Text, FontSize = 13, FontWeight = FontWeight.SemiBold };
+            Foreground = _ghUser is not null ? SchriftFarbe("#4ADE80") : Text, FontSize = 13, FontWeight = FontWeight.SemiBold };
         var ghRow = gh is null ? ConnRow(Act("conn-gh-install", "GitHub CLI einrichten", () => _ = GitHubInstall(), true))
             : _ghUser is null ? ConnRow(Act("conn-gh-login", "Mit GitHub anmelden", () => _ = GitHubLogin(), true), Act("conn-gh-check", "Neu prüfen", () => { _ = GitHubCheck().ContinueWith(_ => _ui.Post(() => Show("verbindungen"))); }))
             : ConnRow(Act("conn-gh-logout", "Abmelden", () => ConnAsk("Von GitHub abmelden? Deine Repos bleiben, Trendo kann nur nichts mehr hochladen.", GitHubLogout)));
@@ -157,7 +157,7 @@ public partial class MainWindow
 
         // Netlify
         var nl = Netlify; var nlOn = nl.Connected;
-        var nlState = new TextBlock { Name = "conn-nl-state", Text = nlOn ? "✓ Verbunden – Webseiten veröffentlichst du im Claude-Chat mit „Netlify“." : "Nicht verbunden.", Foreground = nlOn ? Brush.Parse("#4ADE80") : Text, FontSize = 13, FontWeight = FontWeight.SemiBold };
+        var nlState = new TextBlock { Name = "conn-nl-state", Text = nlOn ? "✓ Verbunden – Webseiten veröffentlichst du im Claude-Chat mit „Netlify“." : "Nicht verbunden.", Foreground = nlOn ? SchriftFarbe("#4ADE80") : Text, FontSize = 13, FontWeight = FontWeight.SemiBold };
         Control nlRow;
         if (nlOn) nlRow = ConnRow(Act("conn-nl-disconnect", "Trennen", () => ConnAsk("Netlify trennen? Der Zugangsschlüssel wird gelöscht; deine Seiten bleiben online.", () => { nl.Disconnect(); _connMsg = "Netlify getrennt."; _core.Audit.Append(Principal.LocalOwner.Name, "netlify.getrennt", ""); Show("verbindungen"); return Task.CompletedTask; })));
         else

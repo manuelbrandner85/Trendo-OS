@@ -122,7 +122,7 @@ public partial class MainWindow
                         new TextBlock { Text = r.FullName.Split('/')[1], Foreground = Text, FontSize = 15, FontWeight = FontWeight.SemiBold },
                         new TextBlock { Text = $"{r.FullName}  ·  {r.Stars:N0}{(r.Language.Length > 0 ? "  ·  " + r.Language : "")}{(have is not null ? "  ·  ✓ eingerichtet" : "")}", Foreground = Muted, FontSize = 11.5 },
                         P(r.Description, Text, 12.5), OssAvailBadge(r, i), SourceBadge(r, i),
-                        P(OpenSource.Explain(r.LicenseId), kind == OpenSource.LicenseKind.Unklar ? Brush.Parse("#FACC15") : null, 11) } },
+                        P(OpenSource.Explain(r.LicenseId), kind == OpenSource.LicenseKind.Unklar ? SchriftFarbe("#FACC15") : null, 11) } },
                     Pos(buttons, 1) } },
                 _ossGerman.TryGetValue(r.FullName, out var de) ? new Border { Padding = new Thickness(10, 8), CornerRadius = new CornerRadius(10), Background = Brush.Parse("#1AC9A227"), Child = new StackPanel { Spacing = 3, Children = { new TextBlock { Text = "Auf Deutsch erklärt (KI)", Foreground = Text, FontSize = 12, FontWeight = FontWeight.SemiBold }, P(de, Text, 12) } } } : new Panel(),
                 new WrapPanel { Children = { box, explain } } } }));
@@ -137,7 +137,7 @@ public partial class MainWindow
         {
             var qq = query; var on = string.Equals(_ossQuery, query, StringComparison.OrdinalIgnoreCase);
             var b = new Button { Name = n, Content = label, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, Padding = new Thickness(10, 6), CornerRadius = new CornerRadius(8),
-                Background = on ? Brush.Parse("#2A2410") : Brushes.Transparent, Foreground = on ? Brush.Parse("#F5B83D") : Text, BorderThickness = new Thickness(0), FontSize = 12.5 };
+                Background = on ? Brush.Parse("#2A2410") : Brushes.Transparent, Foreground = on ? SchriftFarbe("#F5B83D") : Text, BorderThickness = new Thickness(0), FontSize = 12.5 };
             b.Click += (_, _) => _ = OssSearch(qq);
             cats.Children.Add(b);
         }
@@ -206,7 +206,7 @@ public partial class MainWindow
         var root = _ceRoot!;
         var sp = new StackPanel { Name = "ce-hints-box", Spacing = 4 };
         // B1: fest und ehrlich – Bauen ist Ausführen von fremdem Code
-        sp.Children.Add(new TextBlock { Name = "ce-hints-warn", Text = "⚠ " + OpenSource.BuildWarning, Foreground = Brush.Parse("#FACC15"), FontSize = 12, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
+        sp.Children.Add(new TextBlock { Name = "ce-hints-warn", Text = "⚠ " + OpenSource.BuildWarning, Foreground = SchriftFarbe("#FACC15"), FontSize = 12, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
         var wp = new WrapPanel { Name = "ce-hints" };
         wp.Children.Add(new TextBlock { Text = "Bauanleitung (erkannt):", Foreground = Muted, FontSize = 11.5, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 4) });
         var i = 0;

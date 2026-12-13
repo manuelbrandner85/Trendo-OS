@@ -276,7 +276,7 @@ public partial class MainWindow
         var wp = new WrapPanel { Name = name };
         foreach (var t in tags)
             wp.Children.Add(new Border { Background = Brush.Parse("#2A2410"), BorderBrush = Brush.Parse("#6B5520"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(8, 1), Margin = new Thickness(0, 2, 5, 2),
-                Child = new TextBlock { Text = t, FontSize = 11.5, Foreground = Brush.Parse("#F2D27A") } });
+                Child = new TextBlock { Text = t, FontSize = 11.5, Foreground = SchriftFarbe("#F2D27A") } });
         return wp;
     }
 

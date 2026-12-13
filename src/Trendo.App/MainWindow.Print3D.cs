@@ -587,7 +587,7 @@ public partial class MainWindow
         return new Border { Name = "print-confirm", Background = Brush.Parse("#33F59E0B"), CornerRadius = new CornerRadius(8), Padding = new Thickness(12), Child = new StackPanel { Spacing = 6, Children = {
             new TextBlock { Text = $"„{pp.Name}“ druckt „{Path.GetFileName(pf)}“.", Foreground = Text, FontSize = 14, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap },
             new TextBlock { Name = "print-confirm-numbers", Text = $"Dauer {t} · {g} Filament · {e}", Foreground = Text, FontSize = 16, FontWeight = FontWeight.Bold, TextWrapping = TextWrapping.Wrap },
-            P(!plan.Ok ? "⚠ " + string.Join(" ", plan.Warnings) : (trays.Count > 0 ? $"Filament laut Druckdatei aus dem AMS, Fach {string.Join(", ", trays)}." : "Filament von der Spule außen.") + (plan.Warnings.Count > 0 ? " " + string.Join(" ", plan.Warnings) : ""), plan.Ok && plan.Warnings.Count == 0 ? Muted : Brush.Parse("#F5A524"), 12),
+            P(!plan.Ok ? "⚠ " + string.Join(" ", plan.Warnings) : (trays.Count > 0 ? $"Filament laut Druckdatei aus dem AMS, Fach {string.Join(", ", trays)}." : "Filament von der Spule außen.") + (plan.Warnings.Count > 0 ? " " + string.Join(" ", plan.Warnings) : ""), plan.Ok && plan.Warnings.Count == 0 ? Muted : SchriftFarbe("#F5A524"), 12),
             P("Der Drucker heizt auf und bewegt sich. Ist die Druckplatte leer und sauber, und ist das richtige Filament eingelegt?", null, 13),
             TimelapseBox(), StartChecksPanel(),
             new WrapPanel { Children = { yes, new Border { Width = 6 }, no } } } } };

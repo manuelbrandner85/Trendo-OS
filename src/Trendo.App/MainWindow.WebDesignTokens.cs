@@ -80,7 +80,7 @@ public partial class MainWindow
         void Recheck()
         {
             var text = WebDesignTokensCheckText(Values());
-            check.Text = text; check.Foreground = text.StartsWith('✓') ? Muted : Brush.Parse("#F5A524");
+            check.Text = text; check.Foreground = text.StartsWith('✓') ? Muted : SchriftFarbe("#F5A524");
         }
         var grid = new WrapPanel();
         foreach (var k in WebColorKeys)
@@ -101,7 +101,7 @@ public partial class MainWindow
         sp.Children.Add(new WrapPanel { Children = { dark, new Border { Width = 12 }, Act("web-tok-apply", "Gestaltung übernehmen", () => WebDesignTokensApply(Values()), true) } });
         Recheck();
         sp.Children.Add(check);
-        if (_wdTokNote.Length > 0) sp.Children.Add(new TextBlock { Name = "web-tok-note", Text = _wdTokNote, FontSize = 12, TextWrapping = TextWrapping.Wrap, Foreground = Brush.Parse("#F5A524") });
+        if (_wdTokNote.Length > 0) sp.Children.Add(new TextBlock { Name = "web-tok-note", Text = _wdTokNote, FontSize = 12, TextWrapping = TextWrapping.Wrap, Foreground = SchriftFarbe("#F5A524") });
 
         // W1, Z4: Ansichten
         sp.Children.Add(new TextBlock { Text = "Geräte-Ansichten", FontSize = 13, FontWeight = FontWeight.SemiBold, Foreground = Text, Margin = new Thickness(0, 8, 0, 0) });

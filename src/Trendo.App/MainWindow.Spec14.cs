@@ -156,21 +156,21 @@ public partial class MainWindow
         var slider = new Slider { Name = "cnc-sim", Minimum = 0, Maximum = Math.Max(1e-6, total), Value = _cncT < 0 ? total : _cncT, Margin = new Thickness(8, 0) };
         slider.PropertyChanged += (_, e) => { if (e.Property == Slider.ValueProperty && slider.Tag is null) { CncStop(); CncSeek(slider.Value >= total - 1e-9 ? -1 : slider.Value); } };
         _cncSlider = slider;
-        var now = new TextBlock { Name = "cnc-now", Foreground = Brush.Parse("#F5A524"), FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
+        var now = new TextBlock { Name = "cnc-now", Foreground = SchriftFarbe("#F5A524"), FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
         _cncNow = now;
         var play = new Button { Name = "cnc-sim-play", Content = CncPlaying ? "⏸" : "▶", Padding = new Thickness(12, 4), Background = Accent, Foreground = OnAccent };
         play.Click += (_, _) => { CncPlay(); play.Content = CncPlaying ? "⏸" : "▶"; };
         var simBar = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), RowDefinitions = new RowDefinitions("Auto,Auto"), Margin = new Thickness(0, 6, 0, 0), Children = { play, Pos(slider, 1), Grid2(now, 1, 0, 2) } };
         // Hinweise mit Sprung zur Zeile
         var notes = new StackPanel { Name = "cnc-notes", Spacing = 2, Margin = new Thickness(0, 6, 0, 0) };
-        if (err is not null) notes.Children.Add(new TextBlock { Name = "cnc-error", Text = "⚠ " + err, Foreground = Brush.Parse("#F87171"), FontSize = 12, TextWrapping = TextWrapping.Wrap });
+        if (err is not null) notes.Children.Add(new TextBlock { Name = "cnc-error", Text = "⚠ " + err, Foreground = SchriftFarbe("#F87171"), FontSize = 12, TextWrapping = TextWrapping.Wrap });
         else if (rep is not null)
         {
-            if (rep.Warnings.Count == 0) notes.Children.Add(new TextBlock { Name = "cnc-ok", Text = "✓ Keine Auffälligkeiten.", Foreground = Brush.Parse("#4ADE80"), FontSize = 12 });
+            if (rep.Warnings.Count == 0) notes.Children.Add(new TextBlock { Name = "cnc-ok", Text = "✓ Keine Auffälligkeiten.", Foreground = SchriftFarbe("#4ADE80"), FontSize = 12 });
             for (var k = 0; k < rep.Warnings.Count; k++)
             {
                 var w = rep.Warnings[k]; var m = System.Text.RegularExpressions.Regex.Match(w, @"^Zeile (\d+)");
-                var b = new Button { Name = $"cnc-warn-{k}", Content = "⚠ " + w, Padding = new Thickness(6, 2), Foreground = Brush.Parse("#FACC15"), Background = Brushes.Transparent, HorizontalContentAlignment = HorizontalAlignment.Left, FontSize = 12 };
+                var b = new Button { Name = $"cnc-warn-{k}", Content = "⚠ " + w, Padding = new Thickness(6, 2), Foreground = SchriftFarbe("#FACC15"), Background = Brushes.Transparent, HorizontalContentAlignment = HorizontalAlignment.Left, FontSize = 12 };
                 if (m.Success) { var line = int.Parse(m.Groups[1].Value); b.Click += (_, _) => { CncStop(); var i = segs.FindIndex(s => s.Line >= line); if (i >= 0) CncSeek(segs.Take(i + 1).Sum(s => s.Minutes)); CncMarkLine(line); ed.Focus(); }; }
                 notes.Children.Add(b);
             }

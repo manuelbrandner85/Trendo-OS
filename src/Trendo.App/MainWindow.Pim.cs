@@ -182,7 +182,7 @@ public partial class MainWindow
         for (var c = 0; c < days; c++)
         {
             var d = first.AddDays(c);
-            var col = new StackPanel { Spacing = 1, Margin = new Thickness(2, 0, 2, 4), Children = { new TextBlock { Text = d.ToString(days == 1 ? "dddd, d. MMMM" : "ddd d.M.", De), Foreground = d == DateTime.Today ? Brush.Parse("#60A5FA") : Text, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center } } };
+            var col = new StackPanel { Spacing = 1, Margin = new Thickness(2, 0, 2, 4), Children = { new TextBlock { Text = d.ToString(days == 1 ? "dddd, d. MMMM" : "ddd d.M.", De), Foreground = d == DateTime.Today ? SchriftFarbe("#60A5FA") : Text, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center } } };
             foreach (var o in occ.Where(o => o.Event.AllDay && o.Start.Date <= d && o.End > d)) col.Children.Add(EventChip(o, k++));
             Grid.SetColumn(col, c + 1); head.Children.Add(col);
         }
@@ -417,7 +417,7 @@ public partial class MainWindow
         return card;
 
         Control Chip(string text, string color) => new Border { Margin = new Thickness(0, 0, 4, 0), Padding = new Thickness(6, 1), CornerRadius = new CornerRadius(6), Background = Brush.Parse("#33" + color.TrimStart('#')),
-            Child = new TextBlock { Text = text, FontSize = 11, Foreground = Brush.Parse(color == "#64748B" ? "#CBD5E1" : color) } };
+            Child = new TextBlock { Text = text, FontSize = 11, Foreground = SchriftFarbe(color == "#64748B" ? "#CBD5E1" : color) } };
     }
 
     Control TodoEditPanel(TodoItem t)

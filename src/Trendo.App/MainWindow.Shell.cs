@@ -44,7 +44,7 @@ public partial class MainWindow
     private static TextBlock StateBadge(string name, string text, bool on) => new()
     {
         Name = name, Text = text, FontSize = Schrift.Hilfe, FontWeight = FontWeight.SemiBold, Padding = new Thickness(7, 2), VerticalAlignment = VerticalAlignment.Center,
-        Foreground = Brush.Parse(on ? "#4ADE80" : "#C9D6EA"), Background = Brush.Parse(on ? "#2622C55E" : "#22FFFFFF"),
+        Foreground = SchriftFarbe(on ? "#4ADE80" : C("#C9D6EA", "#475467")), Background = Brush.Parse(on ? "#2622C55E" : "#22FFFFFF"),
     };
 
     private static Border Pill(TextBlock badge) => new() { CornerRadius = new CornerRadius(8), Background = badge.Background, Child = badge, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right };
@@ -454,7 +454,7 @@ public partial class MainWindow
     private void RefreshDesk()
     {
         var ki = _kiInput.IsEnabled;
-        void Set(TextBlock b, string text, bool on) { b.Text = text; b.FontSize = Schrift.Hilfe; b.FontWeight = FontWeight.SemiBold; b.Padding = new Thickness(7, 2); b.Foreground = Brush.Parse(on ? "#4ADE80" : "#C9D6EA"); if (b.Parent is Border p) p.Background = Brush.Parse(on ? "#2622C55E" : "#22FFFFFF"); }
+        void Set(TextBlock b, string text, bool on) { b.Text = text; b.FontSize = Schrift.Hilfe; b.FontWeight = FontWeight.SemiBold; b.Padding = new Thickness(7, 2); b.Foreground = SchriftFarbe(on ? "#4ADE80" : C("#C9D6EA", "#475467")); if (b.Parent is Border p) p.Background = Brush.Parse(on ? "#2622C55E" : "#22FFFFFF"); }
         Set(_routerLocal, ki ? "Aktiv" : "Einrichten", ki);
         var large = _deps.HasModel(DependencyCatalog.LargeModel);
         Set(_routerLarge, large ? "Bereit" : "Optional", large);

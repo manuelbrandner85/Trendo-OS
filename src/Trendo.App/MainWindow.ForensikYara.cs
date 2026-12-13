@@ -48,7 +48,7 @@ public partial class MainWindow
         Control action = YaraReady
             ? new WrapPanel { Children = { MSp(target), MSp(Act("for-yara-run", "Prüfen", () => _ = ForensicsYara(target.Text ?? ""), true)) } }
             : Act("for-yara-setup", "Regel-Prüfung einrichten (yara-x, kostenlos)", () => _ = ForensicsYaraSetup());
-        var msg = new SelectableTextBlock { Name = "for-yara-msg", Text = _yaraMsg, TextWrapping = TextWrapping.Wrap, Foreground = _yaraMsg.StartsWith('⚠') ? Brush.Parse("#F97316") : Text };
+        var msg = new SelectableTextBlock { Name = "for-yara-msg", Text = _yaraMsg, TextWrapping = TextWrapping.Wrap, Foreground = _yaraMsg.StartsWith('⚠') ? SchriftFarbe("#F97316") : Text };
         return ToolCard("for-card-yara", Mdi.Magnify, "#FCA5A5", "#B91C1C", "Auf Schadsoftware-Merkmale prüfen",
             "Prüft Dateien mit 310 geprüften Regeln (ReversingLabs) auf bekannte Erpressersoftware, Trojaner und Hackerwerkzeuge. Nur lesen – nichts wird gelöscht oder verschoben.", action, msg);
     }

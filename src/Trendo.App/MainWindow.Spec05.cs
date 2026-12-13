@@ -213,7 +213,7 @@ public partial class MainWindow
         // Ausgleichskurve
         if (s.Chart.X >= 0 && s.Chart.X < s.Columns.Count && s.Chart.Fit != "keine")
             foreach (var y in s.Chart.Ys.Where(y => y < s.Columns.Count))
-                if (Fitting.Fit(s, s.Chart.X, y, s.Chart.Fit) is { } f) { sp.Children.Add(H("Ausgleich", 12)); sp.Children.Add(new SelectableTextBlock { Name = "ms-fit", Text = $"{s.Columns[y].Name}: {f.Formula}\nR² = {Fach.F(f.R2, 4)}", Foreground = Brush.Parse("#7FD3FF"), FontSize = 12.5, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap }); }
+                if (Fitting.Fit(s, s.Chart.X, y, s.Chart.Fit) is { } f) { sp.Children.Add(H("Ausgleich", 12)); sp.Children.Add(new SelectableTextBlock { Name = "ms-fit", Text = $"{s.Columns[y].Name}: {f.Formula}\nR² = {Fach.F(f.R2, 4)}", Foreground = SchriftFarbe("#7FD3FF"), FontSize = 12.5, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap }); }
         // Import + Rechner
         sp.Children.Add(H("CSV laden", 12));
         var csv = Field("ms-csv-path", "CSV-Datei (Excel, Messgerät)", 140); sp.Children.Add(csv);

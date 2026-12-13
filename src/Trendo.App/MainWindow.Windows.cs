@@ -465,7 +465,7 @@ public partial class MainWindow
         var active = Windows.Active is { Minimized: false } aw ? aw.Id : null;
         if (Windows.Notice is { } note)
         {
-            var hint = new TextBlock { Name = "windows-notice", Text = note, Foreground = Brush.Parse("#FACC15"), FontSize = Schrift.Hilfe, VerticalAlignment = VerticalAlignment.Center, MaxWidth = 220, TextWrapping = TextWrapping.Wrap };
+            var hint = new TextBlock { Name = "windows-notice", Text = note, Foreground = SchriftFarbe("#FACC15"), FontSize = Schrift.Hilfe, VerticalAlignment = VerticalAlignment.Center, MaxWidth = 220, TextWrapping = TextWrapping.Wrap };
             ToolTip.SetTip(hint, note); Avalonia.Automation.AutomationProperties.SetName(hint, note);
             _taskbar.Children.Add(hint);
         }

@@ -136,7 +136,7 @@ public partial class MainWindow
             var fp = f.FullName; var on = fp == _mediaFile;
             var icon = MediaStudio.IsImage(fp) ? "🖼" : MediaStudio.IsAudio(fp) ? "🎵" : "🎬";
             var b = new Button { Name = $"media-file-{i++}", Content = $"{icon}  {f.Name}", HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, FontSize = 12, Padding = new Thickness(8, 4),
-                Background = on ? Brush.Parse("#2A2410") : Brushes.Transparent, Foreground = on ? Brush.Parse("#F5B83D") : Text, BorderThickness = new Thickness(0) };
+                Background = on ? Brush.Parse("#2A2410") : Brushes.Transparent, Foreground = on ? SchriftFarbe("#F5B83D") : Text, BorderThickness = new Thickness(0) };
             ToolTip.SetTip(b, fp); b.Click += (_, _) => MediaPick(fp); recent.Children.Add(b);
         }
         if (recent.Children.Count > 0) { left.Children.Add(P("Zuletzt benutzt", Muted, 11.5)); left.Children.Add(recent); }

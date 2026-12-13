@@ -49,7 +49,7 @@ public partial class MainWindow
                 PodProbeState.Abgelehnt => ("NUR TESTMODUS", "#F5A524"), _ => ("FEHLER", "#FF6B6B"),
             };
             var box = new StackPanel { Name = "pod-probe-" + p.Service.ToLowerInvariant(), Spacing = 2 };
-            box.Children.Add(new TextBlock { Text = $"{p.Service}: {label}", Foreground = Brush.Parse(color), FontSize = 12, FontWeight = FontWeight.SemiBold });
+            box.Children.Add(new TextBlock { Text = $"{p.Service}: {label}", Foreground = SchriftFarbe(color), FontSize = 12, FontWeight = FontWeight.SemiBold });
             box.Children.Add(new TextBlock { Text = p.Message, Foreground = Text, FontSize = 11, TextWrapping = TextWrapping.Wrap });
             var n = 1;
             foreach (var s in p.Steps) box.Children.Add(new TextBlock { Text = $"{n++}. {s}", Foreground = Muted, FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(10, 0, 0, 0) });

@@ -57,8 +57,8 @@ public partial class MainWindow
     {
         var all = r.Passed == r.Runs.Count;
         var col = new StackPanel { Spacing = 3, Margin = new Thickness(0, 6, 0, 0), Children = {
-            new TextBlock { Name = "ptest-result-" + r.Label.Replace(" ", "-"), Text = $"{r.Label}: {r.Passed} von {r.Runs.Count} Durchläufen bestanden", Foreground = all ? Brush.Parse("#4ADE80") : Brush.Parse("#FACC15"), FontSize = 13, FontWeight = FontWeight.SemiBold } } };
-        if (r.Runs.Any(x => !x.Answered)) col.Children.Add(P($"{r.Runs.Count(x => !x.Answered)} Durchläufe ohne Antwort: {r.Runs.First(x => !x.Answered).Answer}", Brush.Parse("#FACC15"), 11));
+            new TextBlock { Name = "ptest-result-" + r.Label.Replace(" ", "-"), Text = $"{r.Label}: {r.Passed} von {r.Runs.Count} Durchläufen bestanden", Foreground = all ? SchriftFarbe("#4ADE80") : SchriftFarbe("#FACC15"), FontSize = 13, FontWeight = FontWeight.SemiBold } } };
+        if (r.Runs.Any(x => !x.Answered)) col.Children.Add(P($"{r.Runs.Count(x => !x.Answered)} Durchläufe ohne Antwort: {r.Runs.First(x => !x.Answered).Answer}", SchriftFarbe("#FACC15"), 11));
         var answered = r.Runs.Where(x => x.Answered).ToList();
         if (answered.Count > 0)
             foreach (var label in answered[0].Checks.Select(c => c.Check.Label))

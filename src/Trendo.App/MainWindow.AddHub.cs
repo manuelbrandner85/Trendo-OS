@@ -125,7 +125,7 @@ public partial class MainWindow
             tabs.Children.Add(t);
         }
         sp.Children.Add(tabs);
-        if (_hubMsg.Length > 0) sp.Children.Add(P(_hubMsg, Brush.Parse("#4ADE80"), 12.5));
+        if (_hubMsg.Length > 0) sp.Children.Add(P(_hubMsg, SchriftFarbe("#4ADE80"), 12.5));
         FillHub(sp);
         return Page("Hinzufügen", sp);
     }
@@ -171,7 +171,7 @@ public partial class MainWindow
         var right = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Center };
         if (it.Installed)
         {
-            right.Children.Add(new TextBlock { Text = "✓ installiert", Foreground = Brush.Parse("#4ADE80"), FontSize = 12, VerticalAlignment = VerticalAlignment.Center });
+            right.Children.Add(new TextBlock { Text = "✓ installiert", Foreground = SchriftFarbe("#4ADE80"), FontSize = 12, VerticalAlignment = VerticalAlignment.Center });
             if (it.Open is { } open) { var o = new Button { Name = "hub-open-" + safe, Content = "Öffnen" }; o.Click += async (_, _) => await open(); right.Children.Add(o); }
             if (mine && it.Update is { } upd)
             {

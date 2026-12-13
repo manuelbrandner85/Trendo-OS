@@ -90,7 +90,7 @@ public partial class MainWindow
         sp.Children.Add(Card(new StackPanel { Spacing = 6, Children = { H("1. Angaben", 14), LinkUndoRow(fl), inputs } }));
         var ctx = FusionCtx(r); var missing = Fusion.Missing(r, ctx);
         var plan = new StackPanel { Spacing = 4, Children = { H("2. Plan", 14), P(Fusion.Plan(r), Text) } };
-        foreach (var m in missing) plan.Children.Add(P("• " + m, Brush.Parse("#FACC15")));
+        foreach (var m in missing) plan.Children.Add(P("• " + m, SchriftFarbe("#FACC15")));
         if (_fusionApproval is null)
         {
             var go = Act("fusion-request", "Plan freigeben …", FusionRequest, true); go.IsEnabled = missing.Count == 0;
@@ -103,7 +103,7 @@ public partial class MainWindow
         {
             var res = new StackPanel { Spacing = 3, Children = { H("3. Ergebnis", 14) } };
             var n = 0;
-            foreach (var x in _fusionResult) res.Children.Add(new TextBlock { Name = $"fusion-result-{n++}", Text = $"{(x.Ok ? "✓" : "✗")} {x.Label}: {x.Detail}", Foreground = x.Ok ? Text : Brush.Parse("#F97316"), TextWrapping = TextWrapping.Wrap });
+            foreach (var x in _fusionResult) res.Children.Add(new TextBlock { Name = $"fusion-result-{n++}", Text = $"{(x.Ok ? "✓" : "✗")} {x.Label}: {x.Detail}", Foreground = x.Ok ? Text : SchriftFarbe("#F97316"), TextWrapping = TextWrapping.Wrap });
             res.Children.Add(Act("fusion-folder", "Ergebnisse öffnen", () => Launch(FusionFolder)));
             sp.Children.Add(Card(res));
         }
@@ -302,7 +302,7 @@ public partial class MainWindow
                 var resFull = _core.Projects.ResolveInProject(BigProject!, res); var intact = BigBoardHandoff.ResultIntact(_core.Projects, BigProject!, cur);
                 right.Children.Add(H("Ergebnis", 13));
                 if (File.Exists(resFull)) right.Children.Add(BigPreview(resFull));
-                right.Children.Add(new TextBlock { Name = "big-result-name", Text = (intact ? "✓ " : "⚠ ") + Path.GetFileName(res)[(cid.Length + 1)..] + (intact ? " · Prüfsumme stimmt" : " · Datei verändert oder fehlt"), Foreground = intact ? Text : Brush.Parse("#F97316"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap });
+                right.Children.Add(new TextBlock { Name = "big-result-name", Text = (intact ? "✓ " : "⚠ ") + Path.GetFileName(res)[(cid.Length + 1)..] + (intact ? " · Prüfsumme stimmt" : " · Datei verändert oder fehlt"), Foreground = intact ? Text : SchriftFarbe("#F97316"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap });
                 right.Children.Add(Act("big-result-open", "Ergebnis öffnen", () => { if (File.Exists(resFull)) Launch(resFull); }, true));
             }
             var idx = board.Cards.FindIndex(x => x.Id == cid);
@@ -320,7 +320,7 @@ public partial class MainWindow
             {
                 var ok = BigBoards.Intact(_core.Projects, BigProject!, ev); var full = _core.Projects.ResolveInProject(BigProject!, ev.Path);
                 var eb = new Button { Name = $"big-ev-{ei++}", HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, Background = Brushes.Transparent, Padding = new Thickness(4, 2),
-                    Content = new StackPanel { Children = { new TextBlock { Text = (ok ? "✓ " : "⚠ ") + Path.GetFileName(ev.Path)[(cid.Length + 1)..], Foreground = ok ? Text : Brush.Parse("#F97316"), FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis },
+                    Content = new StackPanel { Children = { new TextBlock { Text = (ok ? "✓ " : "⚠ ") + Path.GetFileName(ev.Path)[(cid.Length + 1)..], Foreground = ok ? Text : SchriftFarbe("#F97316"), FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis },
                         new TextBlock { Text = (ev.Note.Length > 0 ? ev.Note + " · " : "") + (ok ? "Prüfsumme stimmt" : "Datei verändert oder fehlt") + $" · {ev.Added.LocalDateTime.ToString("dd.MM. HH:mm", De)}", Foreground = Muted, FontSize = 10.5, TextWrapping = TextWrapping.Wrap } } } };
                 ToolTip.SetTip(eb, "SHA-256: " + ev.Sha256); eb.Click += (_, _) => { if (File.Exists(full)) Launch(full); };
                 right.Children.Add(eb);

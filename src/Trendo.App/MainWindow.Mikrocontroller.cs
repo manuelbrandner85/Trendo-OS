@@ -449,20 +449,21 @@ public partial class MainWindow
     }
 
     /// <summary>Eigene, vereinfachte Zeichnung: Board von oben, Stifte in echter Reihenfolge. Belegte Stifte in Gold, Konflikte mit rotem Rand.</summary>
+    static readonly IBrush McGesperrt = new ImmutableSolidColorBrush(Color.Parse("#B8C4C0")); // T-0830c: das Board ist in jedem Design dunkelgrün
     Control McZeichnung(ProgramDocument d, McuProjekt p, McuBoard b, McuTeil? sel, List<McuBefund> bef)
     {
         const double Z = 24, PW = 68, X0 = 170, Breit = 190, T = 26; var n = Math.Max(b.Links.Length, b.Rechts.Length);
         var c = new Canvas { Name = "mc-zeichnung", Width = 2 * X0 + Breit, Height = n * Z + T + 14 };
         void An(Control x, double l, double t) { Canvas.SetLeft(x, l); Canvas.SetTop(x, t); c.Children.Add(x); }
         An(new Border { Width = Breit, Height = n * Z + 18, Background = McPlatine, CornerRadius = new CornerRadius(8), BorderBrush = GeldLinie, BorderThickness = new Thickness(1) }, X0, T - 10);
-        An(new Border { Width = 50, Height = 24, Background = Muted, CornerRadius = new CornerRadius(3), Child = new TextBlock { Text = "USB", Foreground = HbDunkel, FontSize = Schrift.Hilfe, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } }, X0 + Breit / 2 - 25, b.UsbUnten ? T + n * Z - 10 : 2);
-        An(new Border { Width = 46, Height = 90, Background = McStift, CornerRadius = new CornerRadius(4), Child = new LayoutTransformControl { LayoutTransform = new RotateTransform(90), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Child = new TextBlock { Text = b.Chip, Foreground = Text, FontSize = Schrift.Hilfe } } }, X0 + Breit / 2 - 23, T + n * Z / 2 - 45);
+        An(new Border { Width = 50, Height = 24, Background = Muted, CornerRadius = new CornerRadius(3), Child = new TextBlock { Text = "USB", Foreground = ThemeIsLight ? Brushes.White : HbDunkel, FontSize = Schrift.Hilfe, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } }, X0 + Breit / 2 - 25, b.UsbUnten ? T + n * Z - 10 : 2);
+        An(new Border { Width = 46, Height = 90, Background = McStift, CornerRadius = new CornerRadius(4), Child = new LayoutTransformControl { LayoutTransform = new RotateTransform(90), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Child = new TextBlock { Text = b.Chip, Foreground = Brushes.White, FontSize = Schrift.Hilfe } } }, X0 + Breit / 2 - 23, T + n * Z / 2 - 45);
         foreach (var (reihe, seite) in new[] { (b.Links, 0), (b.Rechts, 1) })
             for (var i = 0; i < reihe.Length; i++)
             {
                 var pin = reihe[i]; var id = pin.Id.Trim(); var y = T + (n - reihe.Length + i) * Z; var teile = p.Teile.Where(t => t.Pins.ContainsValue(pin.Id) && pin.IstGpio).ToList(); var x = seite == 0 ? X0 : X0 + Breit - PW;
                 var fehler = pin.IstGpio && bef.Any(q => q.Fehler && q.Pin == pin.Id);
-                var text = new TextBlock { Text = id, FontSize = Schrift.Hilfe, Foreground = pin.IstGpio && pin.Sperre.Length == 0 ? teile.Count > 0 ? HbDunkel : Text : Muted, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+                var text = new TextBlock { Text = id, FontSize = Schrift.Hilfe, Foreground = pin.IstGpio && pin.Sperre.Length == 0 ? teile.Count > 0 ? HbDunkel : Brushes.White : McGesperrt, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
                 if (pin.IstGpio && pin.Sperre.Length == 0)
                 {
                     var k = new Button { Name = "mc-pin-" + id, Width = PW, Height = Z - 1, MinHeight = 0, Padding = default, Content = text, HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center, Background = teile.Count > 0 ? McBelegt : McStift, BorderThickness = new Thickness(fehler ? 2 : 1), BorderBrush = fehler ? K4Bad : teile.Contains(sel!) ? Accent : GeldLinie, CornerRadius = new CornerRadius(3) };
@@ -471,7 +472,7 @@ public partial class MainWindow
                     var pid = pin.Id; k.Click += (_, _) => ProgramRun(McuKey, () => McPinKlick(d, pid)); An(k, x, y);
                 }
                 else { var s = new Border { Width = PW, Height = Z - 1, Child = text }; if (pin.Sperre.Length > 0) ToolTip.SetTip(s, pin.Sperre); An(s, x, y); }
-                if (teile.Count > 0) An(new TextBlock { Text = string.Join(", ", teile.Select(t => t.Name)), Width = X0 - 10, TextAlignment = seite == 0 ? TextAlignment.Right : TextAlignment.Left, TextTrimming = TextTrimming.CharacterEllipsis, Foreground = fehler ? K4Bad : Accent, FontSize = Schrift.Hilfe }, seite == 0 ? 0 : X0 + Breit + 10, y + 4);
+                if (teile.Count > 0) An(new TextBlock { Text = string.Join(", ", teile.Select(t => t.Name)), Width = X0 - 10, TextAlignment = seite == 0 ? TextAlignment.Right : TextAlignment.Left, TextTrimming = TextTrimming.CharacterEllipsis, Foreground = fehler ? K4Bad : TextAkzent, FontSize = Schrift.Hilfe }, seite == 0 ? 0 : X0 + Breit + 10, y + 4);
             }
         AutomationProperties.SetName(c, $"{b.Name} von oben, USB-Buchse {(b.UsbUnten ? "unten" : "oben")}");
         return new Viewbox { Child = c, Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Left };

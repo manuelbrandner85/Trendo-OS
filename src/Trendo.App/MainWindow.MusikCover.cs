@@ -90,7 +90,7 @@ public partial class MainWindow
         // T-0794 (3): in der festen Statusleiste nur die knappe Fassung (volle Warnung im Hinweis beim Darüberfahren und im Cover-Kasten) – die lange
         // Fassung machte die Leiste so hoch, dass der Bildlaufbereich mit „Idee des Tages“ darüber fast verschwand
         t.Text = _coverWarnShort.Length > 0 ? _coverWarnShort : _coverWarn; ToolTip.SetTip(t, _coverWarn);
-        t.Foreground = Brush.Parse("#FACC15"); /* T-0792 N1: dasselbe Gelb wie „bildki-card“ und die Lizenzhinweise */ t.VerticalAlignment = VerticalAlignment.Center; NieKuerzen(t);
+        t.Foreground = SchriftFarbe("#FACC15"); /* T-0792 N1: dasselbe Gelb wie „bildki-card“ und die Lizenzhinweise */ t.VerticalAlignment = VerticalAlignment.Center; NieKuerzen(t);
         var stop = new Button { Name = "ms-msg-cover-cancel", Content = "Cover abbrechen", FontSize = 12, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
         stop.Click += (_, _) => { MsCoverCancel(); _msMsg = "Cover wird abgebrochen …"; Show(MS); };
         // T-0794 (3): knapper Text und Knopf in einer Zeile – die Statusleiste wächst kaum und verdrängt „Idee des Tages“ darüber nicht
@@ -276,7 +276,7 @@ public partial class MainWindow
             var coverStop = new Button { Name = "ms-cover-cancel", Content = "Cover abbrechen", FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
             coverStop.Click += (_, _) => { MsCoverCancel(); _msMsg = "Cover wird abgebrochen …"; Show(MS); };
             var warnText = NieKuerzen(new TextBlock { Name = "ms-cover-warn-text", Text = _coverWarn.Length > 0 ? _coverWarn : "Das Cover entsteht …", TextWrapping = TextWrapping.Wrap, FontSize = 12,
-                Foreground = _coverWarn.Length > 0 ? Brush.Parse("#FACC15") : Text, VerticalAlignment = VerticalAlignment.Center });
+                Foreground = _coverWarn.Length > 0 ? SchriftFarbe("#FACC15") : Text, VerticalAlignment = VerticalAlignment.Center });
             var row = new DockPanel { Name = "ms-cover-warn", LastChildFill = true };
             DockPanel.SetDock(coverStop, Avalonia.Controls.Dock.Right); row.Children.Add(coverStop); row.Children.Add(warnText);
             var box = new Border { Name = "ms-cover-warn-box", Background = TileBg, BorderBrush = Accent, BorderThickness = new Thickness(4, 0, 0, 0), CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 8), Child = row };
@@ -286,7 +286,7 @@ public partial class MainWindow
         var hint = CoverModel() is null && CoverImageOverride is null
             ? P("Für gemalte Motive: in der KI-Bibliothek unter „Bilder erzeugen“ FLUX.2 klein einrichten (frei nutzbar, Apache-2.0). Bis dahin: eigenes Foto oder Farbfläche.", Muted, 11)
             : CoverImageOverride is null && CoverModel() is { Model.Image.LicenseNotice: { } lic } // T-0790: SD/SDXL Turbo nur mit sichtbarem Lizenzhinweis
-                ? NieKuerzen(P("Die Bild-KI malt ein Motiv zu Stil und Stimmung, Trendo setzt Titel und Name mit echter Schrift darauf (1400 × 1400). ⚠ " + lic, Brush.Parse("#FACC15"), 11))
+                ? NieKuerzen(P("Die Bild-KI malt ein Motiv zu Stil und Stimmung, Trendo setzt Titel und Name mit echter Schrift darauf (1400 × 1400). ⚠ " + lic, SchriftFarbe("#FACC15"), 11))
                 : P("Die Bild-KI malt ein Motiv zu Stil und Stimmung, Trendo setzt Titel und Name mit echter Schrift darauf (1400 × 1400).", Muted, 11);
         if (coverWarn is not null) sp.Children.Add(coverWarn); // gleich unter der Überschrift, nicht unten im Detailfenster
         sp.Children.Add(layouts); sp.Children.Add(artist); sp.Children.Add(new WrapPanel { Children = { make, Spacer(own) } }); sp.Children.Add(hint);

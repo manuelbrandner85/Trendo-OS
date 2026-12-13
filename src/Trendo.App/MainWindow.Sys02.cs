@@ -453,7 +453,7 @@ public partial class MainWindow
         long? free = null; try { free = new DriveInfo(Path.GetPathRoot(Path.GetFullPath(_core.DataRoot))!).AvailableFreeSpace; } catch (Exception) { }
         var warn = ResourceWarn.Check(m.RamPercent, free);
         sp.Children.Add(Card(Section("Hinweise zum Rechner", "Trendo warnt nur – es schließt oder löscht nichts von selbst.",
-            warn.Count == 0 ? P("Alles im grünen Bereich.", Text) : new StackPanel { Name = "res-warn", Children = { P(string.Join("\n", warn), Avalonia.Media.Brush.Parse("#F97316")) } })));
+            warn.Count == 0 ? P("Alles im grünen Bereich.", Text) : new StackPanel { Name = "res-warn", Children = { P(string.Join("\n", warn), SchriftFarbe("#F97316")) } })));
 
         var clips = new StackPanel { Spacing = 2 }; var i = 0;
         foreach (var c in Clips.All())

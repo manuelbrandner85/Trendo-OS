@@ -97,13 +97,13 @@ public partial class MainWindow
         var result = PodResult(d); var p = PodProductOf(d);
         var preview = PodPreview(d, p, result);
         var info = new StackPanel { Name = "pod-check", Spacing = 6 };
-        if (d.Text("motif").Length > 0 && !File.Exists(d.Text("motif"))) info.Children.Add(P("⚠ Die Motiv-Datei wurde nicht gefunden: " + IoPath.GetFileName(d.Text("motif")), Brush.Parse("#F5A524"), 12));
+        if (d.Text("motif").Length > 0 && !File.Exists(d.Text("motif"))) info.Children.Add(P("⚠ Die Motiv-Datei wurde nicht gefunden: " + IoPath.GetFileName(d.Text("motif")), SchriftFarbe("#F5A524"), 12));
         if (result is null) info.Children.Add(P("Wähle ein Motiv, dann prüft Trendo die Druckqualität. Ein Bild erzeugst du auch über die Zeile ganz oben.", Muted, 12));
         else
         {
             info.Children.Add(H(result.Level switch { PodLevel.Gut => "✓ Druckdatei passt", PodLevel.Pruefen => "Bitte prüfen", _ => "So nicht drucken" }, 14));
             info.Children.Add(P($"{result.Dpi.ToString("0", De)} DPI · Motiv {result.PrintedWidthCm.ToString("0.#", De)} × {result.PrintedHeightCm.ToString("0.#", De)} cm auf {p.PrintWidthCm.ToString("0.#", De)} × {p.PrintHeightCm.ToString("0.#", De)} cm Druckbereich", Text, 12));
-            foreach (var f in result.Findings) info.Children.Add(P((f.Level == PodLevel.Problem ? "✕ " : "⚠ ") + f.Text, Brush.Parse(f.Level == PodLevel.Problem ? "#FF6B6B" : "#F5A524"), 12));
+            foreach (var f in result.Findings) info.Children.Add(P((f.Level == PodLevel.Problem ? "✕ " : "⚠ ") + f.Text, SchriftFarbe(f.Level == PodLevel.Problem ? "#FF6B6B" : "#F5A524"), 12));
             info.Children.Add(P("Die Druckbereiche sind Richtwerte. Die genauen Maße nennt der Anbieter je Artikel.", Muted, 11));
         }
         sp.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("340,16,*"), Children = { preview, Pos(info, 2) } });
@@ -162,7 +162,7 @@ public partial class MainWindow
         Num("vat", "Umsatzsteuer (%), bei Kleinunternehmer 0");
         Num("gross", "Verkaufspreis (brutto, €)");
         var r = PodPrice.Calc(PodPriceOf(d), PodDec(d, "gross"));
-        var profit = new TextBlock { Name = "pod-profit", Text = r.Profit.ToString("0.00", De) + " €", FontSize = 26, FontWeight = FontWeight.Bold, Foreground = Brush.Parse(r.Profit > 0 ? "#3DDC84" : "#FF6B6B") };
+        var profit = new TextBlock { Name = "pod-profit", Text = r.Profit.ToString("0.00", De) + " €", FontSize = 26, FontWeight = FontWeight.Bold, Foreground = SchriftFarbe(r.Profit > 0 ? "#3DDC84" : "#FF6B6B") };
         sp.Children.Add(H("Gewinn je Stück", 14)); sp.Children.Add(profit);
         sp.Children.Add(P($"Netto {r.Net.ToString("0.00", De)} € · Steuer {r.Vat.ToString("0.00", De)} € · Gebühren {r.Fees.ToString("0.00", De)} € · Spanne {r.MarginPercent.ToString("0.#", De)} %", Muted, 12));
         var want = new TextBox { Name = "pod-want", Text = "8", Width = 80 };
@@ -184,7 +184,7 @@ public partial class MainWindow
         sp.Children.Add(H("Marken und fremde Figuren", 14));
         sp.Children.Add(PodField(d, "motifText", "Text oder Name des Motivs, z. B. der Spruch auf dem Shirt"));
         var hits = PodLegal.MarkHits($"{d.Text("motifText")} {d.Title} {d.Text("description")} {d.Text("tags")}");
-        sp.Children.Add(new TextBlock { Name = "pod-marks", TextWrapping = TextWrapping.Wrap, FontSize = 12, Foreground = Brush.Parse(hits.Count > 0 ? "#FF6B6B" : "#3DDC84"),
+        sp.Children.Add(new TextBlock { Name = "pod-marks", TextWrapping = TextWrapping.Wrap, FontSize = 12, Foreground = SchriftFarbe(hits.Count > 0 ? "#FF6B6B" : "#3DDC84"),
             Text = hits.Count > 0 ? "✕ Bekannte Marke oder Figur gefunden: " + string.Join(", ", hits) : "Keine der häufigsten Marken gefunden. Das heißt nicht, dass der Text frei ist. Bitte im Register suchen." });
         var dpma = new Button { Name = "pod-dpma", Content = "Deutsche Marken suchen (DPMA)", Padding = new Thickness(12, 5) };
         dpma.Click += (_, _) => Launch(PodLegal.DpmaSearch);

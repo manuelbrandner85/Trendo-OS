@@ -302,7 +302,7 @@ public partial class MainWindow
         });
         var scroll = new ScrollViewer { Content = tl, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
         // Spurnamen links neben der Zeitleiste
-        var labels = new Canvas { Width = 92, Height = tl.Height, Background = Brush.Parse("#0E131C") };
+        var labels = new Canvas { Width = 92, Height = tl.Height, Background = Brush.Parse(C("#0E131C", "#F4F5F7")) };
         void Lab(string text, double top, double h) { var t = new Border { Width = 92, Height = h, Child = new TextBlock { Text = text, Foreground = Muted, FontSize = 11.5, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0) } }; Canvas.SetTop(t, top); labels.Children.Add(t); }
         Lab("Zeit", 0, EditTimeline.Ruler); Lab("Bild", EditTimeline.VideoTop, EditTimeline.VideoH); 
         void Lane(string kind, int lane, string text, double top, double h)
@@ -334,7 +334,7 @@ public partial class MainWindow
         tlGrip.DragCompleted += (_, _) => SavePaneWidth("schnitt/zeitleiste", g.RowDefinitions[3].ActualHeight);
         Grid.SetRow(tlGrip, 2); g.Children.Add(tlGrip);
         // T-0695: Vollbild-Knopf oben rechts in der Vorschau (wie in Schnittprogrammen), Taste F
-        var full = new Button { Name = "ve-tp-full", Content = "Vollbild" /* T-0816c (D3): Wort statt Emoji-Zeichen */, FontSize = 12, Padding = new Thickness(8, 3), Background = Brush.Parse("#99000000"), Foreground = Text, BorderThickness = new Thickness(0),
+        var full = new Button { Name = "ve-tp-full", Content = "Vollbild" /* T-0816c (D3): Wort statt Emoji-Zeichen */, FontSize = 12, Padding = new Thickness(8, 3), Background = Brush.Parse("#99000000"), Foreground = Brushes.White, BorderThickness = new Thickness(0),
             HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 4, 4, 0) };
         ToolTip.SetTip(full, "Vorschau als Vollbild (F) – F oder Esc kehrt zurück"); full.Click += (_, _) => ProgramRun(VK, () => EditToggleFullscreen(d));
         g.Children.Add(new Border { Background = Brush.Parse("#05070C"), CornerRadius = new CornerRadius(10), Padding = new Thickness(6), Child = new Grid { Children = { view, full } }, MinHeight = 90 });
@@ -470,7 +470,7 @@ public partial class MainWindow
         sp.Children.Add(EditExportsPanel()); // „Meine Exporte“ mit Abspielen und Ordner öffnen
         sp.Children.Add(H("Projekt", 13));
         sp.Children.Add(P($"{(int)d.Number("width")} × {(int)d.Number("height")} · {(int)d.Number("fps", 30)} Bilder/s · Länge {Clock(VideoEdit.Duration(d.Data))}", Muted, 12));
-        if (FfmpegPath is null) outer.Children.Add(P("FFmpeg fehlt: Videos und Ton brauchen es für Länge, Vorschau und Export. Fotos gehen trotzdem.", Brush.Parse("#FACC15"), 12));
+        if (FfmpegPath is null) outer.Children.Add(P("FFmpeg fehlt: Videos und Ton brauchen es für Länge, Vorschau und Export. Fotos gehen trotzdem.", SchriftFarbe("#FACC15"), 12));
         // X15: verschobene Quelldateien wiederfinden
         if (VideoEdit.Missing(d.Data) is { Count: > 0 } miss)
         {

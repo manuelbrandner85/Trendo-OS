@@ -34,7 +34,7 @@ public partial class MainWindow
             Line(hf, he, Act("hash-run", "Vergleichen", () => Try(V, () =>
             {
                 var (ok, algo, act) = Web.VerifyHash(Clean(hf), he.Text ?? ""); ho.Children.Clear();
-                ho.Children.Add(P(ok ? $"✓ Stimmt überein ({algo})." : $"✗ Stimmt NICHT überein ({algo}). Datei nicht öffnen.\nBerechnet: {act}", ok ? Brush.Parse("#22C55E") : Brush.Parse("#EF4444"), 12.5));
+                ho.Children.Add(P(ok ? $"✓ Stimmt überein ({algo})." : $"✗ Stimmt NICHT überein ({algo}). Datei nicht öffnen.\nBerechnet: {act}", ok ? SchriftFarbe("#22C55E") : SchriftFarbe("#EF4444"), 12.5));
                 _core.Audit.Append("app", "hash.verify", $"{Path.GetFileName(Clean(hf))} {algo} {(ok ? "ok" : "abweichend")}");
             }), true)), ho)));
 

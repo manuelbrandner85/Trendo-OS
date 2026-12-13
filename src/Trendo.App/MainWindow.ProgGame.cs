@@ -131,8 +131,8 @@ public partial class MainWindow
         var scale = GameDesign.ScaleOf(d.Text("scale"));
         var warn = GameDesign.Check(d.Data);
         var w = new StackPanel { Name = "game-warnings", Spacing = 3 };
-        foreach (var x in warn) w.Children.Add(P("⚠ " + x, Brush.Parse("#F5A524"), 12));
-        if (warn.Count == 0) w.Children.Add(P("✓ Keine Probleme gefunden.", Brush.Parse("#2FBF71"), 12));
+        foreach (var x in warn) w.Children.Add(P("⚠ " + x, SchriftFarbe("#F5A524"), 12));
+        if (warn.Count == 0) w.Children.Add(P("✓ Keine Probleme gefunden.", SchriftFarbe("#2FBF71"), 12));
         var ms = d.List("milestones").OfType<JsonObject>().ToList(); var done = ms.Count(m => m["done"]?.GetValueKind() == System.Text.Json.JsonValueKind.True);
         return new StackPanel { Spacing = 10, Children = {
             new WrapPanel { Children = {
@@ -248,7 +248,7 @@ public partial class MainWindow
         else
         {
             var engines = _opt.Isolated ? [] : GameStudio.FindEngines();
-            sp.Children.Add(P(engines.Count > 0 ? $"Gefunden: Unreal Engine {string.Join(", ", engines.Select(e => e.Version))}." : "Unreal Engine 5 ist auf diesem PC nicht installiert. Sie ist kostenlos und kommt über den Epic Games Launcher.", engines.Count > 0 ? Text : Brush.Parse("#F5A524"), 12));
+            sp.Children.Add(P(engines.Count > 0 ? $"Gefunden: Unreal Engine {string.Join(", ", engines.Select(e => e.Version))}." : "Unreal Engine 5 ist auf diesem PC nicht installiert. Sie ist kostenlos und kommt über den Epic Games Launcher.", engines.Count > 0 ? Text : SchriftFarbe("#F5A524"), 12));
             sp.Children.Add(P("„Bauen“ legt ein spielbares Unreal-Spiel an: C++-Code mit deinen Leveln und Regeln plus Spielbibel (Ordner „Design“). " + (scale.Id is "aa" or "aaa" ? "Bei diesem Umfang schaltet Trendo zusätzlich fünf Bild-Einstellungen ein (Lumen für Licht und Spiegelungen, virtuelle Schatten, Distanzfelder). Mehr nicht: Welt, Figuren und Qualität eines großen Spiels entstehen erst durch die Arbeit in Unreal." : ""), null, 12));
             if (engines.Count == 0 && !_opt.Isolated) sp.Children.Add(Act("game-epic", "Epic Games Launcher (offizielle Seite)", () => Launch("https://www.unrealengine.com/de/download")));
         }
@@ -264,7 +264,7 @@ public partial class MainWindow
                 catch (Exception e) when (e is InvalidOperationException or IOException or TimeoutException) { _progMsg[GK] = e.Message; }
                 Show(GK);
             }));
-            if (LastBrowserCheck.Length > 0) sp.Children.Add(new TextBlock { Name = "game-browser-result", Text = LastBrowserCheck, Foreground = LastBrowserCheck.StartsWith("✓") ? Brush.Parse("#2FBF71") : Brush.Parse("#F5A524"), FontSize = 12, TextWrapping = TextWrapping.Wrap });
+            if (LastBrowserCheck.Length > 0) sp.Children.Add(new TextBlock { Name = "game-browser-result", Text = LastBrowserCheck, Foreground = LastBrowserCheck.StartsWith("✓") ? SchriftFarbe("#2FBF71") : SchriftFarbe("#F5A524"), FontSize = 12, TextWrapping = TextWrapping.Wrap });
         }
         sp.Children.Add(GameEngineSetupCard(d)); // T-0650 E1: Engine einrichten, nur Geprüftes gilt
         if (scale.Engine == "unreal") sp.Children.Add(GameUnrealView(d)); // 3D-Spiel in Unreal: kompilieren, prüfen, spielen
@@ -511,8 +511,8 @@ public partial class MainWindow
         tools.Children.Add(test);
         Control? levelBar = kind == "plattform" ? GameLevelBar(d, li) : null;
         var hints = new StackPanel { Name = "game-level-hints", Spacing = 2 };
-        foreach (var h in kind == "plattform" ? GameStudio.CheckPlatform(rows, top) : []) hints.Children.Add(P("⚠ " + h, Brush.Parse("#F5A524"), 12));
-        if (hints.Children.Count == 0 && kind == "plattform") hints.Children.Add(P(top ? "✓ Start und Ziel sind da – „Spielen“ startet sofort im Fenster, „Im Browser testen“ baut das fertige Spiel." : "✓ Start, Ziel und Boden sind da – „Spielen“ startet sofort im Fenster, „Im Browser testen“ baut das fertige Spiel.", Brush.Parse("#2FBF71"), 12));
+        foreach (var h in kind == "plattform" ? GameStudio.CheckPlatform(rows, top) : []) hints.Children.Add(P("⚠ " + h, SchriftFarbe("#F5A524"), 12));
+        if (hints.Children.Count == 0 && kind == "plattform") hints.Children.Add(P(top ? "✓ Start und Ziel sind da – „Spielen“ startet sofort im Fenster, „Im Browser testen“ baut das fertige Spiel." : "✓ Start, Ziel und Boden sind da – „Spielen“ startet sofort im Fenster, „Im Browser testen“ baut das fertige Spiel.", SchriftFarbe("#2FBF71"), 12));
         var stats = string.Concat(rows);
         var info = P(kind == "plattform" ? $"{rows.Max(x => x.Length)} × {rows.Count} Kacheln · {stats.Count(ch => ch == 'o')} Münzen · {stats.Count(ch => ch == 'E')} Gegner · {stats.Count(ch => ch == '^')} Stacheln" : $"{rows.Max(x => x.Length)} × {rows.Count} Kacheln", Muted, 11.5);
         Control scene = new ScrollViewer { Content = canvas, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled, MaxHeight = 16 * 22 + 20, VerticalAlignment = VerticalAlignment.Top };

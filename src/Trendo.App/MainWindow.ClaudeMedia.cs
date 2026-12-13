@@ -58,7 +58,7 @@ public partial class MainWindow
     Control? ClaudeMediaPreview(ClaudeActions.Step s)
     {
         if (s.Kind != "feld" || s.Value is not { Length: > 0 } v) return null;
-        TextBlock Warn(string t) => new() { Name = "claude-plan-warn", Text = "⚠ So nicht möglich: " + t, Foreground = Brush.Parse("#FFF8B26A"), FontSize = 12, TextWrapping = TextWrapping.Wrap };
+        TextBlock Warn(string t) => new() { Name = "claude-plan-warn", Text = "⚠ So nicht möglich: " + t, Foreground = SchriftFarbe("#FFF8B26A"), FontSize = 12, TextWrapping = TextWrapping.Wrap };
         if (s.Target == MediaClaudeSearch) return v.Trim().Length < 2 ? Warn("zu kurzes Suchwort") : null;
         if (s.Target != MediaClaudeCollect) return null;
         var (list, nums, err) = ParseCollect(v); if (list is null) return Warn(err!);
@@ -68,7 +68,7 @@ public partial class MainWindow
         {
             var h = MediaHits[n - 1]; var lic = h.License.ToLowerInvariant();
             var ok = !System.Text.RegularExpressions.Regex.IsMatch(lic, @"(^|[\s\-])(nc|nd)([\s\-]|$)");
-            sp.Children.Add(new TextBlock { Text = $"{(ok ? (h.Free ? "✓" : "✓ nennen") : "✕")} {n}. {h.Title} – {h.License}", Foreground = ok ? ClaudeFg : Brush.Parse("#FFF8B26A"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap });
+            sp.Children.Add(new TextBlock { Text = $"{(ok ? (h.Free ? "✓" : "✓ nennen") : "✕")} {n}. {h.Title} – {h.License}", Foreground = ok ? ClaudeFg : SchriftFarbe("#FFF8B26A"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap });
         }
         return sp;
     }

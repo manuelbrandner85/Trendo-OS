@@ -106,7 +106,7 @@ public partial class MainWindow
 
     void TwinRun(Action a) { try { a(); } catch (Exception ex) when (ex is IOException or ArgumentException or InvalidOperationException or FormatException or UnauthorizedAccessException) { _twMsg = "⚠ " + ex.Message; } Show("zwilling"); }
 
-    static IBrush LevelBrush(TwinLevel l) => Brush.Parse(l switch { TwinLevel.Alarm => "#F87171", TwinLevel.Warnung => "#FACC15", TwinLevel.Ok => "#4ADE80", _ => "#8FA3BF" });
+    static IBrush LevelBrush(TwinLevel l) => SchriftFarbe(l switch { TwinLevel.Alarm => "#F87171", TwinLevel.Warnung => "#FACC15", TwinLevel.Ok => "#4ADE80", _ => "#8FA3BF" });
 
     private Control TwinView()
     {
@@ -128,7 +128,7 @@ public partial class MainWindow
             var b = Btn("twin-range-" + id, label, () => { TwinRange = rid; Show("zwilling"); }); if (on) { b.Background = Brush.Parse("#C9A227"); b.Foreground = Brushes.White; }
             bar.Children.Add(b);
         }
-        if (_twMsg.Length > 0) bar.Children.Add(new TextBlock { Name = "twin-msg", Text = _twMsg, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center, Margin = new Thickness(8, 0), Foreground = Brush.Parse(_twMsg.StartsWith('⚠') ? "#F87171" : "#4ADE80"), FontSize = 12 });
+        if (_twMsg.Length > 0) bar.Children.Add(new TextBlock { Name = "twin-msg", Text = _twMsg, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center, Margin = new Thickness(8, 0), Foreground = SchriftFarbe(_twMsg.StartsWith('⚠') ? "#F87171" : "#4ADE80"), FontSize = 12 });
 
         // Links: Anlagenbaum
         var tree = new StackPanel { Name = "twin-tree", Spacing = 2 };
@@ -170,10 +170,10 @@ public partial class MainWindow
             var tile = new Border { Name = $"twin-tile-{s.Asset}-{s.Sensor}".Replace(' ', '_'), Width = 200, Margin = new Thickness(0, 0, 8, 8), Padding = new Thickness(10, 8), CornerRadius = new CornerRadius(12), Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Hand),
                 Background = s.Sensor == TwinSensor ? Brush.Parse("#404040") : Brush.Parse("#2E2E2E"), BorderBrush = Brush.Parse(col), BorderThickness = new Thickness(s.Sensor == TwinSensor ? 2 : 1),
                 Child = new StackPanel { Spacing = 2, Children = {
-                    new TextBlock { Name = $"twin-{s.Asset}-{s.Sensor}".Replace(' ', '_'), Text = $"{Dot(s.Level switch { TwinLevel.Alarm => Trendo.Core.Sys.A11y.Level.Problem, TwinLevel.Warnung => Trendo.Core.Sys.A11y.Level.Hinweis, _ => Trendo.Core.Sys.A11y.Level.Gut })} {s.Sensor}: {s.Level}", Foreground = Brush.Parse(col), FontSize = 12, FontWeight = FontWeight.SemiBold },
+                    new TextBlock { Name = $"twin-{s.Asset}-{s.Sensor}".Replace(' ', '_'), Text = $"{Dot(s.Level switch { TwinLevel.Alarm => Trendo.Core.Sys.A11y.Level.Problem, TwinLevel.Warnung => Trendo.Core.Sys.A11y.Level.Hinweis, _ => Trendo.Core.Sys.A11y.Level.Gut })} {s.Sensor}: {s.Level}", Foreground = SchriftFarbe(col), FontSize = 12, FontWeight = FontWeight.SemiBold },
                     new TextBlock { Text = s.Last is null ? "–" : $"{Fach.F(s.Last.Value, 1)} {s.Unit}", Foreground = Text, FontSize = 24, FontWeight = FontWeight.Bold },
                     new Border { Height = 30, Child = new ShapeView((w, h) => TwinChart.Spark(Twin.Model, an, sn, w, h, col), "#00000000") },
-                    new TextBlock { Text = info + (s.HoursToAlarm is { } hh && hh < 48 ? $"\n⚠ Alarm in etwa {Fach.F(hh, 1)} h" : ""), Foreground = s.HoursToAlarm is { } h2 && h2 < 48 ? Brush.Parse("#FACC15") : Muted, FontSize = 11, TextWrapping = TextWrapping.Wrap } } } };
+                    new TextBlock { Text = info + (s.HoursToAlarm is { } hh && hh < 48 ? $"\n⚠ Alarm in etwa {Fach.F(hh, 1)} h" : ""), Foreground = s.HoursToAlarm is { } h2 && h2 < 48 ? SchriftFarbe("#FACC15") : Muted, FontSize = 11, TextWrapping = TextWrapping.Wrap } } } };
             tile.PointerPressed += (_, _) => TwinSelect(an, sn);
             tiles.Children.Add(tile);
         }

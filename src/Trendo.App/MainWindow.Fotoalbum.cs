@@ -158,7 +158,7 @@ public partial class MainWindow
                 var img = new Image { Stretch = Stretch.UniformToFill, Width = _photoSize, Height = _photoSize * 0.75 };
                 Thumb(img, path, (int)Math.Max(160, _photoSize * 1.4));
                 var cell = new Grid { Children = { new Border { Background = Brush.Parse("#FF2D2D2D") }, new TextBlock { Text = "🖼", FontSize = 22, Foreground = Muted, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }, img } };
-                if (favs.Contains(path)) cell.Children.Add(new TextBlock { Text = "★", FontSize = 16, Foreground = Brush.Parse("#FACC15"), Margin = new Thickness(6, 3), HorizontalAlignment = HorizontalAlignment.Right });
+                if (favs.Contains(path)) cell.Children.Add(new TextBlock { Text = "★", FontSize = 16, Foreground = SchriftFarbe("#FACC15"), Margin = new Thickness(6, 3), HorizontalAlignment = HorizontalAlignment.Right });
                 var badge = new Border { Width = 22, Height = 22, CornerRadius = new CornerRadius(11), Background = Brush.Parse("#D4A84B"), Margin = new Thickness(6), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, IsVisible = sel,
                     Child = new TextBlock { Text = "✓", Foreground = Brush.Parse("#1B1406"), FontWeight = FontWeight.Bold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } };
                 cell.Children.Add(badge);
@@ -267,7 +267,7 @@ public partial class MainWindow
             {
                 var img = new Image { Width = 120, Height = 90, Stretch = Stretch.UniformToFill }; Thumb(img, g[k].Path, 180);
                 row.Children.Add(new StackPanel { Width = 130, Margin = new Thickness(0, 0, 8, 0), Children = { new Border { CornerRadius = new CornerRadius(6), ClipToBounds = true, BorderBrush = Brush.Parse(k == 0 ? "#2FBF71" : "#F0644B"), BorderThickness = new Thickness(2), Child = img },
-                    new TextBlock { Text = (k == 0 ? "bleibt · " : "Kopie · ") + Path.GetFileName(Path.GetDirectoryName(g[k].Path)), Foreground = k == 0 ? Brush.Parse("#2FBF71") : Muted, FontSize = 11, TextTrimming = TextTrimming.CharacterEllipsis } } });
+                    new TextBlock { Text = (k == 0 ? "bleibt · " : "Kopie · ") + Path.GetFileName(Path.GetDirectoryName(g[k].Path)), Foreground = k == 0 ? SchriftFarbe("#2FBF71") : Muted, FontSize = 11, TextTrimming = TextTrimming.CharacterEllipsis } } });
             }
             sp.Children.Add(Card(new StackPanel { Spacing = 6, Children = { new TextBlock { Text = $"{Path.GetFileName(g[0].Path)} · {g.Count}× · {DiskMapView.Size(g[0].Bytes)}", Foreground = Text, FontWeight = FontWeight.SemiBold }, row } }));
             if (++gi >= 50) break;

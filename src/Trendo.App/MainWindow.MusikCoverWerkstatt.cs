@@ -190,7 +190,7 @@ public partial class MainWindow
             if (primary) { b.Background = Accent; b.Foreground = OnAccent; }
             b.Click += async (_, _) => await a(); return b;
         }
-        TextBlock Step(string t) => new() { Text = t, Foreground = Brush.Parse("#F5B83D"), FontSize = 12.5, FontWeight = FontWeight.SemiBold };
+        TextBlock Step(string t) => new() { Text = t, Foreground = SchriftFarbe("#F5B83D"), FontSize = 12.5, FontWeight = FontWeight.SemiBold };
 
         // 1 Lied suchen
         var q = new TextBox { Name = "cw-query", Text = _cwQuery, Watermark = "Künstler – Titel", MinWidth = 220 };
@@ -208,7 +208,7 @@ public partial class MainWindow
         }
         if (_cwHit is { } hit)
         {
-            if (MsCoverTaken.Count > 0) sp.Children.Add(new TextBlock { Name = "cw-taken", Text = "✓ Übernommen: " + string.Join(", ", MsCoverTaken), Foreground = Brush.Parse("#4ADE80"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap });
+            if (MsCoverTaken.Count > 0) sp.Children.Add(new TextBlock { Name = "cw-taken", Text = "✓ Übernommen: " + string.Join(", ", MsCoverTaken), Foreground = SchriftFarbe("#4ADE80"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap });
             var link = new Button { Name = "cw-page", Content = "Infos bei MusicBrainz ansehen", FontSize = 11.5, Padding = new Thickness(8, 2) };
             link.Click += (_, _) => Launch(hit.Page);
             sp.Children.Add(link);

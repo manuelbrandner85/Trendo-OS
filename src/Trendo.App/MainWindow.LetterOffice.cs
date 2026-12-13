@@ -37,8 +37,8 @@ public partial class MainWindow
         sp.Children.Add(new TextBlock { Name = "letter-kind-name", Text = k is null ? "Noch keine bestimmte Briefart erkannt – Betreff und Text schreiben." : $"Erkannt: {k.Label}", Foreground = k is null ? Muted : GoldText(), FontSize = 12.5, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
         if (k is not null) sp.Children.Add(P(k.Hint, null, 11));
         var missing = LetterOffice.Missing(d, k);
-        foreach (var m in missing) sp.Children.Add(P("⚠ Fehlt: " + m, Brush.Parse("#F5A524"), 11.5));
-        if (missing.Count == 0) sp.Children.Add(P("✓ Pflichtangaben nach DIN 5008 vollständig.", Brush.Parse("#2FBF71"), 11.5));
+        foreach (var m in missing) sp.Children.Add(P("⚠ Fehlt: " + m, SchriftFarbe("#F5A524"), 11.5));
+        if (missing.Count == 0) sp.Children.Add(P("✓ Pflichtangaben nach DIN 5008 vollständig.", SchriftFarbe("#2FBF71"), 11.5));
         var row = new WrapPanel();
         if (k is { Attachments.Length: > 0 } && string.IsNullOrWhiteSpace(d.Attachments))
             row.Children.Add(Act("letter-kind-attach", "Anlagen eintragen", () => { d.Attachments = string.Join("\n", k.Attachments); _letterMsg = "Anlagen eingetragen – bitte prüfen."; Show(V); }));
@@ -118,7 +118,7 @@ public partial class MainWindow
         {
             var cid = a.CaseId;
             var b = new Button { Name = $"case-agenda-{i}", HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, Background = Brushes.Transparent, Padding = new Thickness(6, 2),
-                Content = new TextBlock { Text = $"{(a.Overdue ? "⚠ überfällig · " : "")}{a.Date:ddd dd.MM.} · {a.Kind} · {a.CaseTitle}: {a.Text}", Foreground = a.Overdue ? Brush.Parse("#F87171") : Text, FontSize = 12, TextWrapping = TextWrapping.Wrap } };
+                Content = new TextBlock { Text = $"{(a.Overdue ? "⚠ überfällig · " : "")}{a.Date:ddd dd.MM.} · {a.Kind} · {a.CaseTitle}: {a.Text}", Foreground = a.Overdue ? SchriftFarbe("#F87171") : Text, FontSize = 12, TextWrapping = TextWrapping.Wrap } };
             b.Click += (_, _) => { if (Cases.List(Principal.LocalOwner).FirstOrDefault(x => x.Id == cid) is { } cc) { OpenCase(cc); Show("akte"); } };
             sp.Children.Add(b);
         }

@@ -54,7 +54,7 @@ public partial class MainWindow
     /// <summary>Befund M3: ehrlich sagen, dass das Heimnetz ohne Verschlüsselung läuft.</summary>
     Control PhoneHomeNote() => new TextBlock
     {
-        Name = "phone-home-note", TextWrapping = TextWrapping.Wrap, FontSize = 12.5, Foreground = Brush.Parse("#F5C451"),
+        Name = "phone-home-note", TextWrapping = TextWrapping.Wrap, FontSize = 12.5, Foreground = SchriftFarbe("#F5C451"),
         Text = "Zuhause läuft die Verbindung unverschlüsselt durchs WLAN – nur im eigenen, passwortgeschützten WLAN nutzen. Unterwegs (Tailscale) ist sie verschlüsselt.",
     };
 
@@ -128,10 +128,10 @@ public partial class MainWindow
         else
         {
             var n = PhoneRun.Entries.Count;
-            sp.Children.Add(P($"● Aufzeichnung läuft seit {PhoneRun.Started.ToLocalTime():HH:mm:ss} · {n} Schritt(e)", Brush.Parse("#F5C451"), 12.5));
+            sp.Children.Add(P($"● Aufzeichnung läuft seit {PhoneRun.Started.ToLocalTime():HH:mm:ss} · {n} Schritt(e)", SchriftFarbe("#F5C451"), 12.5));
             sp.Children.Add(P("Der Reihe nach: koppeln · Datei vom Handy schicken · „Datei senden …“ und am Handy laden · Handy entfernen · am Handy „Aktualisieren“.", Muted, 12));
             foreach (var c in PhoneRunLog.Evaluate(PhoneRun.Entries))
-                sp.Children.Add(new TextBlock { Text = (c.Ok ? "✓ " : "○ ") + c.Name, Foreground = c.Ok ? Brush.Parse("#4ADE80") : Muted, FontSize = 12.5 });
+                sp.Children.Add(new TextBlock { Text = (c.Ok ? "✓ " : "○ ") + c.Name, Foreground = c.Ok ? SchriftFarbe("#4ADE80") : Muted, FontSize = 12.5 });
             var stop = new Button { Name = "phone-run-stop", Content = "Aufzeichnung beenden und speichern", Padding = new Thickness(10, 4) };
             stop.Click += (_, _) => PhoneRunStop();
             sp.Children.Add(new WrapPanel { Children = { Sp(stop) } });
@@ -156,7 +156,7 @@ public partial class MainWindow
                 true => "✓ Kabel-Weg möglich: Das Android-Werkzeug (adb) ist auf diesem PC. Handy per USB anschließen, am Handy „USB-Debugging“ erlauben, dann unten unter „Profi“ „Handy suchen“.",
                 false => "Kabel-Weg nicht verfügbar: Das Android-Werkzeug (adb) fehlt auf diesem PC. Dateien gehen trotzdem – über das WLAN mit „Datei senden …“ und der Handy-Seite.",
             };
-            tb.Foreground = _adbFound == true ? Brush.Parse("#4ADE80") : Muted;
+            tb.Foreground = _adbFound == true ? SchriftFarbe("#4ADE80") : Muted;
         }
         Fill();
         if (_adbFound is null && !_adbProbing)

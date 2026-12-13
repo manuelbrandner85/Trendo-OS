@@ -41,7 +41,7 @@ public partial class MainWindow
         if (BusinessMarket.Prices(comps, i.Price) is { } pp)
         {
             csec.Children.Add(new TextBlock { Name = "mk-price-pos", Text = $"Preise: {pp.Min:0.##} – {pp.Max:0.##} € (Mitte {pp.Median:0.##} €). {pp.Where}", Foreground = Text, TextWrapping = TextWrapping.Wrap });
-            if (pp.CommonWeaknesses.Count > 0) csec.Children.Add(P("Lücke im Markt – mehrere Mitbewerber schwach bei: " + string.Join(", ", pp.CommonWeaknesses.Select(w => w.Word)), Brush.Parse("#22C55E"), 11));
+            if (pp.CommonWeaknesses.Count > 0) csec.Children.Add(P("Lücke im Markt – mehrere Mitbewerber schwach bei: " + string.Join(", ", pp.CommonWeaknesses.Select(w => w.Word)), SchriftFarbe("#22C55E"), 11));
         }
         // BUS-008
         var orig = BusinessMarket.Originality(i, comps);

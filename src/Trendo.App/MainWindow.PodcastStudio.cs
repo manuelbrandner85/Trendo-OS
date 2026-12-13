@@ -419,7 +419,7 @@ public partial class MainWindow
 
         // Aufnahme-Leiste
         var rec = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
-        rec.Children.Add(_podcRecLabel = new TextBlock { Name = "podc-rec-time", Text = PodcRecording ? "● " + PodcastEdit.Clock(DateTime.Now - _podcRecStart) : "Bereit", Foreground = PodcRecording ? Brush.Parse("#F87171") : Muted, FontSize = 18, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center });
+        rec.Children.Add(_podcRecLabel = new TextBlock { Name = "podc-rec-time", Text = PodcRecording ? "● " + PodcastEdit.Clock(DateTime.Now - _podcRecStart) : "Bereit", Foreground = PodcRecording ? SchriftFarbe("#F87171") : Muted, FontSize = 18, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center });
         rec.Children.Add(P(PodcRecording ? "Aufnahme läuft – „■ Stopp“ oder R beendet sie." : tracks.Count == 0 ? "Noch keine Aufnahme. „● Aufnehmen“ (R) oder eine Datei hineinziehen." : $"{tracks.Count} Spur(en) · Länge {AudioEdit.Time(total)}" + (PodcSel.B > PodcSel.A ? $" · markiert {AudioEdit.Time(PodcSel.A)}–{AudioEdit.Time(PodcSel.B)} (Entf löscht)" : $" · Marke {AudioEdit.Time(PodcSel.A)}"), Muted, 12));
         rec.Children[^1].VerticalAlignment = VerticalAlignment.Center;
         var info = new StackPanel { Spacing = 8, Children = { rec } };
@@ -439,7 +439,7 @@ public partial class MainWindow
                 new TextBlock { Text = (t.Muted ? "stumm · " : "") + (t.GainDb != 0 ? $"{t.GainDb:+0;-0} dB · " : "") + Path.GetFileName(t.File), Foreground = Muted, FontSize = 10.5, TextTrimming = TextTrimming.CharacterEllipsis } } };
             ToolTip.SetTip(head, t.File);
             info.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Children = { head, Pos(new Border { CornerRadius = new CornerRadius(6), ClipToBounds = true, Child = wave }, 1) } });
-            if (!readable) info.Children.Add(P("Diese Spur kann Trendo nicht selbst lesen – schneiden geht nach dem Umwandeln in WAV (FFmpeg).", Brush.Parse("#F5A524"), 11));
+            if (!readable) info.Children.Add(P("Diese Spur kann Trendo nicht selbst lesen – schneiden geht nach dem Umwandeln in WAV (FFmpeg).", SchriftFarbe("#F5A524"), 11));
         }
         var music = new List<string>();
         if (d.Text("intro").Length > 0) music.Add("Intro: " + Path.GetFileName(d.Text("intro")));
@@ -466,7 +466,7 @@ public partial class MainWindow
             var (ch, problems) = PodcastKit.ParseChapters(text);
             foreach (var c in ch)
                 notes.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("70,*"), Children = { new TextBlock { Text = c.Start.TotalHours >= 1 ? c.Start.ToString(@"h\:mm\:ss") : c.Start.ToString(@"mm\:ss"), Foreground = Accent, FontFamily = new FontFamily("Consolas, monospace"), FontSize = 13 }, Pos(new TextBlock { Text = c.Title, Foreground = Text, FontSize = 13 }, 1) } });
-            foreach (var p in problems) notes.Children.Add(P("⚠ " + p, Brush.Parse("#F5A524"), 12));
+            foreach (var p in problems) notes.Children.Add(P("⚠ " + p, SchriftFarbe("#F5A524"), 12));
         }
         var box = KrBox(d, "chapters", "podc-chapters", "00:00 Begrüßung", true, Render);
         box.FontFamily = new FontFamily("Consolas, Courier New, monospace"); box.MinHeight = 160;

@@ -132,7 +132,7 @@ public partial class MainWindow
                 var info = new StackPanel { Spacing = 2, Children = {
                     new TextBlock { Text = a.Title, Foreground = Text, FontSize = 13.5, FontWeight = FontWeight.SemiBold },
                     new TextBlock { Name = "check-finding-" + a.Id, Text = a.Finding, Foreground = Text, FontSize = 12, TextWrapping = TextWrapping.Wrap },
-                    new TextBlock { Name = "check-next-" + a.Id, Text = "Nächster Schritt: " + a.Next, Foreground = a.Light == Checkup.Light.Gruen ? Muted : Brush.Parse(LightColor(a.Light)), FontSize = 12, TextWrapping = TextWrapping.Wrap } } };
+                    new TextBlock { Name = "check-next-" + a.Id, Text = "Nächster Schritt: " + a.Next, Foreground = a.Light == Checkup.Light.Gruen ? Muted : SchriftFarbe(LightColor(a.Light)), FontSize = 12, TextWrapping = TextWrapping.Wrap } } };
                 var dot = new Avalonia.Controls.Shapes.Ellipse { Name = "check-light-" + a.Id, Width = 12, Height = 12, Fill = Brush.Parse(LightColor(a.Light)), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top, Margin = new Avalonia.Thickness(0, 4, 0, 0) };
                 ToolTip.SetTip(dot, "Ampel: " + LightWord(a.Light));
                 Control go = a.Page is { } page && a.Light != Checkup.Light.Gruen ? Act("check-go-" + a.Id, "Hingehen", () => Show(page)) : new Panel();
@@ -189,7 +189,7 @@ public partial class MainWindow
         // T-0763: geprüft statt nur behauptet – in der installierten Version über die Paketlisten (*.deps.json) im Programmordner
         var deps = Quality.DepsFiles(InstallDir); var hits = deps == 0 ? [] : Quality.TelemetryHitsInstalled(InstallDir);
         sp.Children.Add(Card(Section("Keine Telemetrie", "Trendo schickt keine Nutzungsdaten. Netzwerk nur, wenn du etwas lädst oder einen Online-Dienst nutzt.",
-            new TextBlock { Name = "telemetry-result", TextWrapping = TextWrapping.Wrap, FontSize = 12, Foreground = hits.Count > 0 ? Brush.Parse("#F87171") : Text,
+            new TextBlock { Name = "telemetry-result", TextWrapping = TextWrapping.Wrap, FontSize = 12, Foreground = hits.Count > 0 ? SchriftFarbe("#F87171") : Text,
                 Text = deps == 0 ? "Im Programmordner liegt keine Paketliste – hier lässt sich das nicht nachprüfen."
                     : hits.Count == 0 ? $"✓ Geprüft: keine Analyse- oder Telemetrie-Bibliothek in {deps} Paketliste(n) und den Programmbibliotheken gefunden."
                     : "✕ Gefunden: " + string.Join(", ", hits) })));

@@ -35,7 +35,7 @@ public partial class MainWindow
             BizContacts.Add(new(cn.Text!, cf.Text ?? "", cm.Text ?? "", BusinessOps.Stages[Math.Max(0, stage.SelectedIndex)], next, ParseD(cv.Text))); Say($"Kontakt „{cn.Text}“ gespeichert.", "biz-betrieb");
         }, true) } } } };
         var due = BusinessOps.Due(contacts, today);
-        csec.Children.Add(new TextBlock { Name = "op-due", Text = due.Count == 0 ? "Heute steht nichts an." : $"Heute melden: {string.Join(", ", due.Select(x => x.Name))}", Foreground = due.Count > 0 ? Brush.Parse("#FACC15") : Muted, TextWrapping = TextWrapping.Wrap });
+        csec.Children.Add(new TextBlock { Name = "op-due", Text = due.Count == 0 ? "Heute steht nichts an." : $"Heute melden: {string.Join(", ", due.Select(x => x.Name))}", Foreground = due.Count > 0 ? SchriftFarbe("#FACC15") : Muted, TextWrapping = TextWrapping.Wrap });
         foreach (var s in BusinessOps.Stages) csec.Children.Add(P($"{s}: {string.Join(", ", contacts.Where(x => x.Stage == s).Select(x => x.Name))}", null, 11));
         csec.Children.Add(P($"Erwarteter Wert offener Angebote: {BusinessOps.PipelineValue(contacts):N0} €", Text, 11));
         sp.Children.Add(Card(csec));
@@ -72,7 +72,7 @@ public partial class MainWindow
         var wsec = new StackPanel { Spacing = 4, Children = { H("Ware und Lieferanten", 14), new WrapPanel { Children = { pn, ps, pc, pp, pst, pl, pd, Act("op-p-add", "Hinzufügen", () =>
         { if (string.IsNullOrWhiteSpace(pn.Text)) { Say("Bitte zuerst den Produktnamen eintragen.", "biz-betrieb"); return; } BizProducts.Add(new(pn.Text!, ps.Text ?? "", ParseD(pc.Text), ParseD(pp.Text), (int)ParseD(pst.Text), (int)ParseD(pl.Text), ParseD(pd.Text))); Say($"Produkt „{pn.Text}“ hinzugefügt.", "biz-betrieb"); }) } } } };
         var k = 0;
-        foreach (var p in prods) wsec.Children.Add(new TextBlock { Name = $"op-p-row-{k++}", Text = $"{(BusinessOps.NeedsOrder(p) ? "⚠ nachbestellen: " + BusinessOps.OrderQty(p) + " Stück · " : "✓ ")}{p.Name} ({p.Supplier}) · Bestand {p.Stock} · Marge {BusinessOps.UnitMargin(p):P0}", Foreground = BusinessOps.NeedsOrder(p) ? Brush.Parse("#FACC15") : Text, FontSize = 11.5 });
+        foreach (var p in prods) wsec.Children.Add(new TextBlock { Name = $"op-p-row-{k++}", Text = $"{(BusinessOps.NeedsOrder(p) ? "⚠ nachbestellen: " + BusinessOps.OrderQty(p) + " Stück · " : "✓ ")}{p.Name} ({p.Supplier}) · Bestand {p.Stock} · Marge {BusinessOps.UnitMargin(p):P0}", Foreground = BusinessOps.NeedsOrder(p) ? SchriftFarbe("#FACC15") : Text, FontSize = 11.5 });
         sp.Children.Add(Card(wsec));
 
         // BUS-023 Anfragen

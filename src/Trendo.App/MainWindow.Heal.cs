@@ -99,11 +99,11 @@ public partial class MainWindow
         sp.Children.Add(new TextBlock { Name = "heal-summary", Foreground = Text, FontSize = 14, Text = res.Count == 0 ? "Noch nicht geprüft." :
             res.All(r => r.State == HealState.Ok) ? "✓ Alles in Ordnung." : $"{res.Count(r => r.State == HealState.Repaired)} repariert · {res.Count(r => r.State == HealState.NeedsYou)} brauchen dich" });
         if (last is { } l) sp.Children.Add(P($"Zuletzt geprüft: {l.At:dd.MM.yyyy HH:mm}", null, 11));
-        if (_healMsg.Length > 0) sp.Children.Add(new TextBlock { Name = "heal-msg", Text = _healMsg, Foreground = _healMsg.StartsWith('✓') ? Brush.Parse("#4ADE80") : Brush.Parse("#FACC15"), TextWrapping = TextWrapping.Wrap, FontSize = 12.5 });
+        if (_healMsg.Length > 0) sp.Children.Add(new TextBlock { Name = "heal-msg", Text = _healMsg, Foreground = _healMsg.StartsWith('✓') ? SchriftFarbe("#4ADE80") : SchriftFarbe("#FACC15"), TextWrapping = TextWrapping.Wrap, FontSize = 12.5 });
         foreach (var r in res)
             sp.Children.Add(WCard(new StackPanel { Children = {
-                new TextBlock { Text = r.Title, Foreground = Brush.Parse(r.State switch { HealState.Ok => "#4ADE80", HealState.Repaired => "#D4A84B", HealState.NeedsYou => "#FACC15", _ => "#ECEDEF" }), FontSize = 13 },
-                P(r.Detail, r.State == HealState.NeedsYou ? Brush.Parse("#FACC15") : null, 11) } }));
+                new TextBlock { Text = r.Title, Foreground = SchriftFarbe(r.State switch { HealState.Ok => "#4ADE80", HealState.Repaired => "#D4A84B", HealState.NeedsYou => "#FACC15", _ => "#ECEDEF" }), FontSize = 13 },
+                P(r.Detail, r.State == HealState.NeedsYou ? SchriftFarbe("#FACC15") : null, 11) } }));
         var go = new Button { Name = "heal-run", Content = "Jetzt prüfen und reparieren", Background = Accent };
         go.Click += async (_, _) => { go.IsEnabled = false; var root = _core.DataRoot; LastHeal = await Task.Run(() => new SelfHealer(root, _core.Audit).Run(true, DateTime.Now)); Show("heilung"); };
         sp.Children.Add(go);
@@ -126,10 +126,10 @@ public partial class MainWindow
         if (_healInstall is { } r)
         {
             var color = r.Ok ? "#4ADE80" : !r.Installed ? "#93A4C3" : "#FACC15";
-            body.Children.Add(new TextBlock { Name = "heal-install-result", Text = (r.Ok ? "✓ " : "") + r.Note, Foreground = Brush.Parse(color), FontSize = 12, TextWrapping = TextWrapping.Wrap });
-            if (r.Links.Count > 0) body.Children.Add(new TextBlock { Name = "heal-install-links", Foreground = Brush.Parse("#FACC15"), FontSize = 12, TextWrapping = TextWrapping.Wrap, // T-0763 Fix F4
+            body.Children.Add(new TextBlock { Name = "heal-install-result", Text = (r.Ok ? "✓ " : "") + r.Note, Foreground = SchriftFarbe(color), FontSize = 12, TextWrapping = TextWrapping.Wrap });
+            if (r.Links.Count > 0) body.Children.Add(new TextBlock { Name = "heal-install-links", Foreground = SchriftFarbe("#FACC15"), FontSize = 12, TextWrapping = TextWrapping.Wrap, // T-0763 Fix F4
                 Text = $"Hinweis: {r.Links.Count} Verknüpfung(en) (Junction/Link) im Programmordner: {string.Join(", ", r.Links.Take(8))}{(r.Links.Count > 8 ? " …" : "")}. Darüber ersetzt Trendo nichts. Hast du sie nicht selbst angelegt, führe das Setup erneut aus." });
-            if (r.Extra.Count > 0) body.Children.Add(new TextBlock { Name = "heal-install-extra", Foreground = Brush.Parse("#FACC15"), FontSize = 12, TextWrapping = TextWrapping.Wrap,
+            if (r.Extra.Count > 0) body.Children.Add(new TextBlock { Name = "heal-install-extra", Foreground = SchriftFarbe("#FACC15"), FontSize = 12, TextWrapping = TextWrapping.Wrap,
                 Text = $"Hinweis: {r.Extra.Count} Datei(en) im Programmordner sind nicht aus dem Paket: {string.Join(", ", r.Extra.Take(8))}{(r.Extra.Count > 8 ? " …" : "")}. Hast du sie nicht selbst abgelegt, führe das Setup erneut aus." });
             if (!r.Installed) body.Children.Add(P("Nur für Entwickler: Ohne Installation gibt es kein Paket zum Vergleichen.", Muted, 11));
             else if (r.Package is null) body.Children.Add(new TextBlock { Name = "heal-install-next", Text = "Nächster Schritt: Trendo-Setup erneut ausführen – es legt alle Programmdateien und das Paket neu an. Deine Daten bleiben erhalten.", Foreground = Text, FontSize = 12, TextWrapping = TextWrapping.Wrap });
@@ -157,7 +157,7 @@ public partial class MainWindow
         if (_healProgs is { } list)
         {
             var open = list.Where(x => x.R.State is ToolState.Missing or ToolState.Broken).ToList();
-            body.Children.Add(new TextBlock { Name = "heal-programs-result", FontSize = 12, TextWrapping = TextWrapping.Wrap, Foreground = open.Count == 0 ? Brush.Parse("#4ADE80") : Brush.Parse("#FACC15"),
+            body.Children.Add(new TextBlock { Name = "heal-programs-result", FontSize = 12, TextWrapping = TextWrapping.Wrap, Foreground = open.Count == 0 ? SchriftFarbe("#4ADE80") : SchriftFarbe("#FACC15"),
                 Text = list.Count == 0 ? "✓ Deine Auswahl braucht keine Zusatzprogramme." : open.Count == 0 ? $"✓ Alle {list.Count} Zusatzprogramme bereit." : $"{open.Count} von {list.Count} fehlen oder starten nicht." });
             foreach (var (c, ch) in open)
             {

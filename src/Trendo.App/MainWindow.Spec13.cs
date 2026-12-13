@@ -236,7 +236,7 @@ public partial class MainWindow
                 Act2("mk-pack-off", "Entfernen", () => { MapPackPath = ""; Tiles.Pack = null; _mapNetMsg = "Kartenpaket entfernt."; Show(MK); }) } });
             if (Tiles.Pack is { } tp) sp.Children.Add(new TextBlock { Name = "mk-pack-info", Text = $"{tp.Count} Kacheln, Zoom {tp.MinZoom}–{tp.MaxZoom} · {Path.GetFileName(tp.Source.TrimEnd('/', '\\'))}", Foreground = Brush.Parse("#E8C873"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap });
             if (VectorMapPane() is { } vp) sp.Children.Add(vp); // Alle Studios, Runde 1: Vektorkarte (MapLibre)
-            if (_mapNetMsg.Length > 0 && sel is null) sp.Children.Add(new TextBlock { Name = "mk-net-msg", Text = _mapNetMsg, FontSize = 12, TextWrapping = TextWrapping.Wrap, Foreground = Brush.Parse(_mapNetMsg.StartsWith('⚠') ? "#F87171" : "#E8C873") });
+            if (_mapNetMsg.Length > 0 && sel is null) sp.Children.Add(new TextBlock { Name = "mk-net-msg", Text = _mapNetMsg, FontSize = 12, TextWrapping = TextWrapping.Wrap, Foreground = SchriftFarbe(_mapNetMsg.StartsWith('⚠') ? "#F87171" : "#E8C873") });
         }
         return sp;
     }
@@ -301,7 +301,7 @@ public partial class MainWindow
                 new TextBlock { Text = $"Dafür werden die Koordinaten dieser {(tr.Planned ? "Route" : "Spur")} an {host} gesendet. Ohne deine Zustimmung passiert nichts.", Foreground = Text, FontSize = 12, TextWrapping = TextWrapping.Wrap },
                 new WrapPanel { Children = { B("mk-consent-yes", "Ja, senden", () => { _mapAsk = null; _ = ask == "hoehen" ? MapFetchElevation(sel) : MapFetchRoute(sel); }), B("mk-consent-no", "Nein", () => { _mapAsk = null; _mapNetMsg = "Nichts gesendet."; Show(MK); }) } } } } });
         }
-        if (_mapNetMsg.Length > 0) sp.Children.Add(new TextBlock { Name = "mk-net-msg", Text = _mapNetMsg, FontSize = 12, TextWrapping = TextWrapping.Wrap, Foreground = Brush.Parse(_mapNetMsg.StartsWith('⚠') ? "#F87171" : "#E8C873") });
+        if (_mapNetMsg.Length > 0) sp.Children.Add(new TextBlock { Name = "mk-net-msg", Text = _mapNetMsg, FontSize = 12, TextWrapping = TextWrapping.Wrap, Foreground = SchriftFarbe(_mapNetMsg.StartsWith('⚠') ? "#F87171" : "#E8C873") });
     }
 
     /// <summary>Höhen für die Spur/Route holen (nach Zustimmung) und als ein Bearbeitungsschritt übernehmen.</summary>

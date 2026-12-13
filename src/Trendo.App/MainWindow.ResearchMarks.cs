@@ -36,7 +36,7 @@ public partial class MainWindow
             if (i < text.Length && heading[i] == heading[from] && prefix[i] == prefix[from] && ReferenceEquals(owner[i], owner[from])) continue;
             var run = new Avalonia.Controls.Documents.Run(text[from..i]);
             if (prefix[from]) { run.FontSize = 0.1; run.Foreground = Brushes.Transparent; }
-            else if (heading[from]) { run.FontSize = 18; run.FontWeight = FontWeight.Bold; run.Foreground = Brush.Parse("#F6D98C"); }
+            else if (heading[from]) { run.FontSize = 18; run.FontWeight = FontWeight.Bold; run.Foreground = SchriftFarbe("#F6D98C"); }
             if (owner[from] is { } m2 && !prefix[from]) { run.Background = Brush.Parse(MarkColor(m2.Color, 0x66)); run.Foreground = Brushes.White; }
             inl.Add(run); from = i;
         }

@@ -47,7 +47,7 @@ public partial class MainWindow
                 var card = new StackPanel { Spacing = 3, Children = {
                     new TextBlock { Text = c.Label, Foreground = chosen ? OnGold : Text, FontSize = 12.5, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap },
                     new TextBlock { Text = c.Subject.Length > 0 ? c.Subject : "Ohne Vorlage – du schreibst alles selbst.", Foreground = chosen ? OnGoldMuted : Muted, FontSize = 10.5, TextWrapping = TextWrapping.Wrap, MaxHeight = 30 } } };
-                if (c.Legal) card.Children.Add(new TextBlock { Text = "Fristen selbst prüfen", Foreground = chosen ? OnGold : Brush.Parse("#FACC15"), FontSize = 10 });
+                if (c.Legal) card.Children.Add(new TextBlock { Text = "Fristen selbst prüfen", Foreground = chosen ? OnGold : SchriftFarbe("#FACC15"), FontSize = 10 });
                 var b = new Button { Name = "letter-gallery-" + c.Id, Width = 172, MinHeight = 74, Margin = new Thickness(0, 0, 6, 6), Padding = new Thickness(10, 8), CornerRadius = new CornerRadius(10),
                     HorizontalContentAlignment = HorizontalAlignment.Left, VerticalContentAlignment = VerticalAlignment.Top, Background = c.Id == d.Category ? Accent : TileBg, BorderBrush = Edge, BorderThickness = new Thickness(1), Content = card };
                 b.Click += (_, _) =>
@@ -210,7 +210,7 @@ public partial class MainWindow
             new TextBlock { Text = "Unterschrift", Foreground = Text, FontSize = 13, FontWeight = FontWeight.SemiBold },
             P("Mit Maus, Stift oder Finger unterschreiben – sie kommt unter den Gruß. Das ist keine qualifizierte elektronische Signatur.", null, 11),
             padBox, new WrapPanel { Children = { sig, set, off } } } };
-        if (Trendo.Core.Buero.Dokumentdatei.VorhandenesBild(d.SignatureFile) is { } da) sp.Children.Add(P("✓ Im Brief: " + System.IO.Path.GetFileName(da), Brush.Parse("#4ADE80"), 11));
+        if (Trendo.Core.Buero.Dokumentdatei.VorhandenesBild(d.SignatureFile) is { } da) sp.Children.Add(P("✓ Im Brief: " + System.IO.Path.GetFileName(da), SchriftFarbe("#4ADE80"), 11));
         if (LetterBildHinweis("letter-signature-hinweis", "Die Unterschrift", d.SignatureFile) is { } hinweis) sp.Children.Add(hinweis);
         return new Border { Background = TileBg, BorderBrush = Edge, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(10, 8), Margin = new Thickness(0, 6, 0, 0), Child = sp };
     }
@@ -227,7 +227,7 @@ public partial class MainWindow
     Control? LetterBildHinweis(string name, string was, string pfad)
     {
         if (pfad.Length == 0 || Trendo.Core.Buero.Dokumentdatei.BildGrund(pfad) is not { } g) return null;
-        var t = P($"{was} „{System.IO.Path.GetFileName(pfad)}“ fehlt im Brief. {g}", Brush.Parse("#FBBF24"), 12); t.Name = name; return t;
+        var t = P($"{was} „{System.IO.Path.GetFileName(pfad)}“ fehlt im Brief. {g}", SchriftFarbe("#FBBF24"), 12); t.Name = name; return t;
     }
 
     /// <summary>Zeichenfeld für die Unterschrift (Briefe und PDF): Maus, Stift oder Finger. „Übernehmen“ speichert ein PNG im Datenordner,
@@ -305,8 +305,8 @@ public partial class MainWindow
             var found = sp.CheckText(d.Subject).Select(m => (Field: subject, m)).Concat(sp.CheckText(d.Body).Select(m => (Field: body, m))).ToList();
             var bad = found.Select(f => f.m.Word).ToHashSet(StringComparer.Ordinal);
             var changed = !bad.SetEquals(_letterSpellBad); _letterSpellBad = bad;
-            if (found.Count == 0) bar.Children.Add(new TextBlock { Name = "letter-spell-ok", Text = "✓ Rechtschreibung: keine unbekannten Wörter", Foreground = Brush.Parse("#4ADE80"), FontSize = 11.5 });
-            else bar.Children.Add(new TextBlock { Text = $"Rechtschreibung – {found.Count} unbekannt:", Foreground = Brush.Parse("#F87171"), FontSize = 11.5, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 4) });
+            if (found.Count == 0) bar.Children.Add(new TextBlock { Name = "letter-spell-ok", Text = "✓ Rechtschreibung: keine unbekannten Wörter", Foreground = SchriftFarbe("#4ADE80"), FontSize = 11.5 });
+            else bar.Children.Add(new TextBlock { Text = $"Rechtschreibung – {found.Count} unbekannt:", Foreground = SchriftFarbe("#F87171"), FontSize = 11.5, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 4) });
             var i = 0;
             foreach (var (field, m) in found.DistinctBy(f => f.m.Word).Take(8))
             {

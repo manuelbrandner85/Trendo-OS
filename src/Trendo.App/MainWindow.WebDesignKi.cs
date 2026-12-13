@@ -443,7 +443,7 @@ public partial class MainWindow
         sp.Children.Add(new TextBlock { Text = "Seite mit KI bauen und ändern", FontSize = 15, FontWeight = FontWeight.SemiBold, Foreground = Text });
         sp.Children.Add(new TextBlock { Name = "web-ki-who", FontSize = 12, Foreground = claudeReady ? ClaudeAccent : Muted, TextWrapping = TextWrapping.Wrap,
             Text = claudeReady ? "Claude über dein Abo. Ohne Claude arbeitet eine KI auf diesem PC." : "KI auf diesem PC. Mit Claude (Seite „KI“) arbeitet hier dein Abo." });
-        if (_wdVariant is { } activeVariant) sp.Children.Add(new WrapPanel { Children = { P("Du bearbeitest eine Variante, die Seite bleibt unverändert.", Brush.Parse("#F5A524"), 12.5), new Border { Width = 8 }, Act("web-var-back", "Zurück zur Seite", () => WebDesignVariantOpen(null)) } });
+        if (_wdVariant is { } activeVariant) sp.Children.Add(new WrapPanel { Children = { P("Du bearbeitest eine Variante, die Seite bleibt unverändert.", SchriftFarbe("#F5A524"), 12.5), new Border { Width = 8 }, Act("web-var-back", "Zurück zur Seite", () => WebDesignVariantOpen(null)) } });
         var wish = new TextBox { Name = "web-ki-wish", Text = _wdAiText, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 56, FontSize = 14, PlaceholderText = "Beschreibe die Seite oder die Änderung, zum Beispiel: Eine ruhige Seite für eine Bäckerei mit Öffnungszeiten" };
         wish.TextChanged += (_, _) => _wdAiText = wish.Text ?? "";
         var image = new TextBox { Name = "web-ki-image", Text = _wdAiImage, PlaceholderText = "Optional: eigenes Bild als Vorlage (Pfad zu PNG, JPG oder WebP)", MinWidth = 360 };
@@ -500,7 +500,7 @@ public partial class MainWindow
             var box = new StackPanel { Name = "web-ki-check-result", Spacing = 3 };
             var errors = loop.Findings.Where(f => f.Level == "Fehler").ToList();
             var what = _wdAudit is { Images.Count: 0 } ? "Prüfung nur der Editor-Daten, nicht vollständig" : "Prüfung auf dem Export";
-            box.Children.Add(P(loop.Clean ? $"{what}: keine Fehler{(loop.Repairs > 0 ? $" nach {loop.Repairs} Nachbesserung(en)" : "")}." : $"{what}: {errors.Count} Fehler offen{(loop.LimitReached ? $", Obergrenze von {WebDesignCheck.MaxRepairs} Nachbesserungen erreicht" : "")}.", loop.Clean ? Text : Brush.Parse("#F5A524"), 12.5));
+            box.Children.Add(P(loop.Clean ? $"{what}: keine Fehler{(loop.Repairs > 0 ? $" nach {loop.Repairs} Nachbesserung(en)" : "")}." : $"{what}: {errors.Count} Fehler offen{(loop.LimitReached ? $", Obergrenze von {WebDesignCheck.MaxRepairs} Nachbesserungen erreicht" : "")}.", loop.Clean ? Text : SchriftFarbe("#F5A524"), 12.5));
             foreach (var f in errors.Take(10)) box.Children.Add(P("✗ " + f.Area + ": " + f.Text, Muted, 12));
             foreach (var f in loop.Findings.Where(f => f.Level == "Hinweis").Take(6)) box.Children.Add(P("• " + f.Area + ": " + f.Text, Muted, 12));
             if (_wdAudit is { Note.Length: > 0 } a) box.Children.Add(P(a.Note, Muted, 12));

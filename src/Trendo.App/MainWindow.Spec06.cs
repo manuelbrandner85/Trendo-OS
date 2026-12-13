@@ -88,7 +88,7 @@ public partial class MainWindow
         if (back is not null)
         {
             face.Children.Add(new Border { Height = 1, Background = Edge, Margin = new Thickness(0, 4) });
-            face.Children.Add(new TextBlock { Name = "learn-back", Text = back, Foreground = Brush.Parse("#7FD3FF"), FontSize = 24, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center });
+            face.Children.Add(new TextBlock { Name = "learn-back", Text = back, Foreground = SchriftFarbe("#7FD3FF"), FontSize = 24, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center });
         }
         return new Border { Name = "learn-card", [WorkSurface.KindProperty] = "Lernkarte", MinHeight = 260, CornerRadius = new CornerRadius(18), Padding = new Thickness(28), BoxShadow = CardShadow,
             Background = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative), GradientStops = { new GradientStop(Color.Parse("#FF3F3F3F"), 0), new GradientStop(Color.Parse("#FF2D2D2D"), 1) } },
@@ -99,7 +99,7 @@ public partial class MainWindow
     {
         var (total, due, _, _) = Learn.Progress(LearnDeck);
         var sp = new StackPanel { Spacing = 14 };
-        if (_learnMsg.Length > 0) sp.Children.Add(new TextBlock { Name = "learn-msg", Text = _learnMsg, Foreground = Brush.Parse("#4ADE80"), FontSize = 12.5 });
+        if (_learnMsg.Length > 0) sp.Children.Add(new TextBlock { Name = "learn-msg", Text = _learnMsg, Foreground = SchriftFarbe("#4ADE80"), FontSize = 12.5 });
         var card = Learn.SessionQueue(LearnDeck).FirstOrDefault();
         if (card is null)
         {
@@ -155,7 +155,7 @@ public partial class MainWindow
         }
         else
         {
-            sp.Children.Add(new TextBlock { Name = "learn-typed-result", Text = _typedResult, FontSize = 16, HorizontalAlignment = HorizontalAlignment.Center, Foreground = Brush.Parse(_typedResult.StartsWith('✓') ? "#4ADE80" : "#F87171") });
+            sp.Children.Add(new TextBlock { Name = "learn-typed-result", Text = _typedResult, FontSize = 16, HorizontalAlignment = HorizontalAlignment.Center, Foreground = SchriftFarbe(_typedResult.StartsWith('✓') ? "#4ADE80" : "#F87171") });
             var next = new Button { Name = "learn-next", Content = "Weiter", Background = Accent, Foreground = OnAccent, Padding = new Thickness(22, 8), HorizontalAlignment = HorizontalAlignment.Center };
             next.Click += (_, _) => { _typedResult = ""; _typedCard = null; Show("lernen"); }; sp.Children.Add(next);
         }
@@ -172,7 +172,7 @@ public partial class MainWindow
     Control LearnQuiz()
     {
         var sp = new StackPanel { Spacing = 14 };
-        if (_learnMsg.Length > 0) sp.Children.Add(new TextBlock { Name = "learn-msg", Text = _learnMsg, FontSize = 14, HorizontalAlignment = HorizontalAlignment.Center, Foreground = Brush.Parse(_learnMsg.StartsWith('✓') ? "#4ADE80" : "#F87171") });
+        if (_learnMsg.Length > 0) sp.Children.Add(new TextBlock { Name = "learn-msg", Text = _learnMsg, FontSize = 14, HorizontalAlignment = HorizontalAlignment.Center, Foreground = SchriftFarbe(_learnMsg.StartsWith('✓') ? "#4ADE80" : "#F87171") });
         try { _quiz ??= Learn.Quiz(LearnDeck); }
         catch (InvalidOperationException ex) { sp.Children.Add(CardFace(LearnDeck ?? "Alle Stapel", "Quiz nicht möglich", ex.Message)); return sp; }
         var q = _quiz.Value;
@@ -199,7 +199,7 @@ public partial class MainWindow
         var add = new Button { Name = "learn-add", Content = "＋ Karte", Background = Accent, Foreground = OnAccent, Padding = new Thickness(12, 5) }; add.Click += (_, _) => AddCard();
         sp.Children.Add(LinkUndoRow(ll));
         sp.Children.Add(new WrapPanel { Children = { deck, new Border { Width = 6 }, front, new Border { Width = 6 }, back, new Border { Width = 6 }, add } });
-        if (_learnMsg.Length > 0) sp.Children.Add(new TextBlock { Name = "learn-msg", Text = _learnMsg, Foreground = Brush.Parse(_learnMsg.StartsWith('⚠') ? "#F87171" : "#4ADE80"), FontSize = 12 });
+        if (_learnMsg.Length > 0) sp.Children.Add(new TextBlock { Name = "learn-msg", Text = _learnMsg, Foreground = SchriftFarbe(_learnMsg.StartsWith('⚠') ? "#F87171" : "#4ADE80"), FontSize = 12 });
         Button? undo = null;
         if (_learnDeleted.Count > 0) // T-0726: Löschen lässt sich rückgängig machen (auch Strg+Z auf der Seite)
         {
@@ -294,7 +294,7 @@ public partial class MainWindow
         sp.Children.Add(H(LearnDeck ?? "Alle Stapel", 13));
         Fact("Karten", total.ToString()); Fact("Heute fällig", due.ToString()); Fact("Sitzen sicher (≥ 21 Tage)", learned.ToString()); Fact("Machen Mühe", hard.ToString());
         Fact("Lernserie", $"{streak} Tag{(streak == 1 ? "" : "e")}{(today ? " ✓ heute" : "")}");
-        if (Learn.Reminder() is { } rem) sp.Children.Add(new TextBlock { Name = "learn-reminder", Text = rem, Foreground = Brush.Parse("#FACC15"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap });
+        if (Learn.Reminder() is { } rem) sp.Children.Add(new TextBlock { Name = "learn-reminder", Text = rem, Foreground = SchriftFarbe("#FACC15"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap });
         // 7-Tage-Vorschau
         var fc = Learn.Forecast();
         sp.Children.Add(H("Nächste 7 Tage", 12));
@@ -342,7 +342,7 @@ public partial class MainWindow
         var sp = new StackPanel { Spacing = 12 };
         // Tagesplan
         var (rev, neu, done, goal, min) = Learn.Today(LearnDeck);
-        var bar = new ProgressBar { Name = "learn-today-bar", Minimum = 0, Maximum = Math.Max(1, goal), Value = done, Height = 10, Foreground = Brush.Parse(done >= goal && goal > 0 ? "#4ADE80" : "#2F86F6") };
+        var bar = new ProgressBar { Name = "learn-today-bar", Minimum = 0, Maximum = Math.Max(1, goal), Value = done, Height = 10, Foreground = SchriftFarbe(done >= goal && goal > 0 ? "#4ADE80" : "#2F86F6") };
         var todayText = rev + neu == 0 ? (done > 0 ? $"✓ Tagesziel geschafft – {done} Karten gelernt." : "Heute steht nichts an.") : $"Heute: {rev} Wiederholung{(rev == 1 ? "" : "en")} und {neu} neue Karte{(neu == 1 ? "" : "n")} – etwa {min} min.";
         var go = Act("learn-plan-go", "Jetzt lernen", () => { LearnMode = "lernen"; _reveal = false; Show("lernen"); }, true); go.IsEnabled = rev + neu > 0;
         sp.Children.Add(new Border { Name = "learn-today", Background = Brush.Parse("#1AC9A227"), CornerRadius = new CornerRadius(12), Padding = new Thickness(14, 10), Child = new StackPanel { Spacing = 6, Children = {

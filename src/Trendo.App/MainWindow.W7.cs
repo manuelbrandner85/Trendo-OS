@@ -140,12 +140,12 @@ public partial class MainWindow
         var i = 0;
         foreach (var c in TripleMode.Capabilities(mode, Has))
             sp.Children.Add(Row2(new TextBlock { Name = $"mode-cap-{i++}", Text = $"{(c.State switch { CapState.Ok => "✓", CapState.Fehlt => "○", _ => "✕" })} {c.Feature}", Foreground = Text },
-                new TextBlock { Text = ModeDetail(c), Foreground = c.State == CapState.Blockiert ? Brush.Parse("#F87171") : Muted, FontSize = 11, VerticalAlignment = VerticalAlignment.Center }));
+                new TextBlock { Text = ModeDetail(c), Foreground = c.State == CapState.Blockiert ? SchriftFarbe("#F87171") : Muted, FontSize = 11, VerticalAlignment = VerticalAlignment.Center }));
         // Seit 0.9.71 schreibt Trendo das eigene Trendo-OS-Abbild selbst (geprüft, mit Rücklesen) – keine fremden Werkzeuge mehr nötig
         var plan = new StackPanel { Spacing = 6, Children = {
             new TextBlock { Text = "Trendo OS auf USB-Stick oder externe SSD", Foreground = Text, FontSize = 14, FontWeight = FontWeight.SemiBold },
             P($"Eigenes System zum Mitnehmen: Trendo lädt das geprüfte Abbild aus dem neuesten Release, schreibt es auf das gewählte Laufwerk (mind. {MinStickGb:0} GB) und liest alles zur Kontrolle zurück. Windows und Trendo auf diesem PC bleiben unverändert.", null, 12),
-            new TextBlock { Name = "mode-stick-note", Text = "Nicht Teil der Desktop Edition: Das Stick-System ist eine Vorschau ohne Unterstützung. Der Start von einem geschriebenen Stick ist auf echter Hardware noch nicht nachgewiesen.", Foreground = Brush.Parse("#FACC15"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap },
+            new TextBlock { Name = "mode-stick-note", Text = "Nicht Teil der Desktop Edition: Das Stick-System ist eine Vorschau ohne Unterstützung. Der Start von einem geschriebenen Stick ist auf echter Hardware noch nicht nachgewiesen.", Foreground = SchriftFarbe("#FACC15"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap },
             Act("mode-write-stick", "Stick oder SSD schreiben (Vorschau) …", () => { EnterSetupFullscreen(); SetupUse("stick"); }) } }; // T-0763 Fix M4: Vorschau, keine goldene Hauptaktion
         sp.Children.Add(WCard(plan));
         return SysPage("Betriebsmodus", sp);

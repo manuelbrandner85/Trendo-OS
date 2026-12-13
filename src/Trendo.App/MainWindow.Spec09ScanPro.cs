@@ -120,7 +120,7 @@ public partial class MainWindow
         sp.Children.Add(new WrapPanel { Children = { Act("scan-rank", "Gute Fotos auswählen", ScanRankPhotos), new Border { Width = 4 }, Act("scan-use-good", "Nur gute verwenden", ScanUseGoodPhotos, _scanRank is { } rr && rr.Any(r => !r.Keep)) } });
         if (_scanRank is { } rank)
             foreach (var (f, keep, why) in rank.Where(r => !r.Keep).Take(20))
-                sp.Children.Add(P($"✗ {Path.GetFileName(f)}: {why}", Brush.Parse("#F97316"), 11));
+                sp.Children.Add(P($"✗ {Path.GetFileName(f)}: {why}", SchriftFarbe("#F97316"), 11));
         return sp;
     }
 
@@ -135,8 +135,8 @@ public partial class MainWindow
         ScanCoverageResult = r;
         var advice = new StackPanel { Spacing = 3, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
         advice.Children.Add(P($"{r.Cameras} Kameras · Abdeckung {r.Percent} %", Text, 12.5));
-        if (r.Gaps.Count == 0) advice.Children.Add(P("✓ Rundum und in allen Höhen fotografiert.", Brush.Parse("#2FBF71"), 11.5));
-        foreach (var g in r.Gaps) advice.Children.Add(P("• " + g, Brush.Parse("#F5A524"), 11.5));
+        if (r.Gaps.Count == 0) advice.Children.Add(P("✓ Rundum und in allen Höhen fotografiert.", SchriftFarbe("#2FBF71"), 11.5));
+        foreach (var g in r.Gaps) advice.Children.Add(P("• " + g, SchriftFarbe("#F5A524"), 11.5));
         advice.Children.Add(P("Außen flach, Mitte schräg, innen von oben · 0° = erstes Foto, im Uhrzeigersinn · rot fehlt, gelb 1 Foto, grün 2+", Muted, 10.5));
         return new Border { Name = "scan-coverage", CornerRadius = new CornerRadius(10), Padding = new Thickness(10), Background = Brush.Parse("#1A1F2A"), BorderBrush = EdgeLit, BorderThickness = new Thickness(1),
             Child = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,10,*"), Children = { new ScanCoverageView { Name = "scan-coverage-disc", Result = r, Width = 150, Height = 150 }, Pos(advice, 2) } } };
@@ -153,7 +153,7 @@ public partial class MainWindow
             var have = Math.Clamp(done, 0, n); done -= n;
             var ok = have >= n;
             sp.Children.Add(new DockPanel { Children = {
-                new TextBlock { Text = ok ? "✓" : $"{have}/{n}", Width = 38, Foreground = ok ? Brush.Parse("#2FBF71") : Muted, FontSize = 11.5 },
+                new TextBlock { Text = ok ? "✓" : $"{have}/{n}", Width = 38, Foreground = ok ? SchriftFarbe("#2FBF71") : Muted, FontSize = 11.5 },
                 new TextBlock { Text = step, Foreground = Text, FontSize = 11.5, TextWrapping = TextWrapping.Wrap } } });
         }
         sp.Children.Add(new ProgressBar { Name = "scan-assistant-progress", Minimum = 0, Maximum = ScanCoverage.PlanTotal, Value = Math.Min(photos, ScanCoverage.PlanTotal), Height = 6, Margin = new Thickness(0, 4, 0, 0) });

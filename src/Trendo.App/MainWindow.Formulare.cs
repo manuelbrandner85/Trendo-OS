@@ -389,14 +389,14 @@ public partial class MainWindow
         var sug = new Button { Name = "fo-suggest-now", Content = "Meine Angaben einsetzen", Padding = new Thickness(10, 4), IsEnabled = fields.Count > 0 }; sug.Classes.Add("accent");
         sug.Click += (_, _) => ProgramRun(FoKey, () => FoSuggest(d));
         list.Children.Add(sug);
-        if (missing.Count > 0) list.Children.Add(new TextBlock { Name = "fo-missing", Text = $"Noch leer (Pflicht): {string.Join(", ", missing)}", Foreground = Brush.Parse("#FDBA74"), FontSize = 12, TextWrapping = TextWrapping.Wrap });
-        else if (fields.Any(f => f.Required)) list.Children.Add(new TextBlock { Name = "fo-missing", Text = "✓ Alle Pflichtfelder ausgefüllt", Foreground = Brush.Parse("#4ADE80"), FontSize = 12 });
+        if (missing.Count > 0) list.Children.Add(new TextBlock { Name = "fo-missing", Text = $"Noch leer (Pflicht): {string.Join(", ", missing)}", Foreground = SchriftFarbe("#FDBA74"), FontSize = 12, TextWrapping = TextWrapping.Wrap });
+        else if (fields.Any(f => f.Required)) list.Children.Add(new TextBlock { Name = "fo-missing", Text = "✓ Alle Pflichtfelder ausgefüllt", Foreground = SchriftFarbe("#4ADE80"), FontSize = 12 });
         if (fields.Count == 0) list.Children.Add(P("Keine Formularfelder. Links „Text setzen“, „Datum“, „Häkchen“ oder „Unterschrift“ wählen und auf die Stelle klicken.", Muted, 12));
         for (var i = 0; i < fields.Count; i++)
         {
             var f = fields[i];
             list.Children.Add(new StackPanel { Spacing = 2, Children = {
-                new TextBlock { Text = (f.Label.Length > 0 ? f.Label : f.Name) + (f.Required ? " *" : "") + (f.Page != page ? $"  (S. {f.Page + 1})" : ""), Foreground = missing.Contains(f.Name) ? Brush.Parse("#FDBA74") : Text, FontSize = 12 },
+                new TextBlock { Text = (f.Label.Length > 0 ? f.Label : f.Name) + (f.Required ? " *" : "") + (f.Page != page ? $"  (S. {f.Page + 1})" : ""), Foreground = missing.Contains(f.Name) ? SchriftFarbe("#FDBA74") : Text, FontSize = 12 },
                 FoInput(d, f, $"fo-field-{i}", values, profile) } });
         }
         var ovs = FoOverlays(d);

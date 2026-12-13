@@ -76,7 +76,7 @@ public partial class MainWindow
                 new StackPanel { Children = { new TextBlock { Text = r.Title, Foreground = Text, FontWeight = FontWeight.SemiBold, FontSize = 12.5 }, new TextBlock { Text = $"{r.Note} · {r.Source}", Foreground = Muted, FontSize = 11.5, TextWrapping = TextWrapping.Wrap } } } } });
         }
         if (refs.Count == 0 && d.Text("referencesChecked").Length > 0) sp.Children.Add(new TextBlock { Name = "game-refs-none", Text = GameReferences.None, Foreground = Muted, FontSize = 12 });
-        if (_refNote.Length > 0) sp.Children.Add(P(_refNote, _refNote.StartsWith('⚠') ? Brush.Parse("#F5A524") : Muted, 11.5));
+        if (_refNote.Length > 0) sp.Children.Add(P(_refNote, _refNote.StartsWith('⚠') ? SchriftFarbe("#F5A524") : Muted, 11.5));
         return new Border { Padding = new Thickness(12, 10), CornerRadius = new CornerRadius(12), Background = Brush.Parse(C("#14FFFFFF", "#08000000")), BorderBrush = Edge, BorderThickness = new Thickness(1), Child = sp };
     }
 
@@ -129,7 +129,7 @@ public partial class MainWindow
             {
                 GameEngineSetup.Checked => ("✓", "#2FBF71"), GameEngineSetup.Done => ("●", "#2FBF71"), GameEngineSetup.Failed => ("✗", "#E5484D"), _ => ("○", "#F5A524"),
             };
-            sp.Children.Add(new TextBlock { Name = "game-engine-step-" + st.Id, Text = $"{mark} {st.Label}: {st.State} – {st.Evidence}", Foreground = Brush.Parse(color), FontSize = 12, TextWrapping = TextWrapping.Wrap });
+            sp.Children.Add(new TextBlock { Name = "game-engine-step-" + st.Id, Text = $"{mark} {st.Label}: {st.State} – {st.Evidence}", Foreground = SchriftFarbe(color), FontSize = 12, TextWrapping = TextWrapping.Wrap });
         }
         if (s.Next is { } next)
         {
@@ -138,7 +138,7 @@ public partial class MainWindow
             var b = Act("game-engine-next-go", label, () => GameEngineNext(d, s), true); b.IsEnabled = !(s.Action == "check" && (s.Engine == "unreal" ? UnrealBusy : _engineBusy));
             sp.Children.Add(b);
         }
-        else sp.Children.Add(new TextBlock { Name = "game-engine-next", Text = "Alles geprüft.", Foreground = Brush.Parse("#2FBF71"), FontSize = 12 });
+        else sp.Children.Add(new TextBlock { Name = "game-engine-next", Text = "Alles geprüft.", Foreground = SchriftFarbe("#2FBF71"), FontSize = 12 });
         return sp;
     }
 
@@ -281,7 +281,7 @@ public partial class MainWindow
             row.Children.Add(acts);
             sp.Children.Add(row);
         }
-        if (_svcMsg.Length > 0) sp.Children.Add(new TextBlock { Name = "game-svc-msg", Text = _svcMsg, Foreground = _svcMsg.StartsWith('⚠') ? Brush.Parse("#F5A524") : Muted, FontSize = 12, TextWrapping = TextWrapping.Wrap });
+        if (_svcMsg.Length > 0) sp.Children.Add(new TextBlock { Name = "game-svc-msg", Text = _svcMsg, Foreground = _svcMsg.StartsWith('⚠') ? SchriftFarbe("#F5A524") : Muted, FontSize = 12, TextWrapping = TextWrapping.Wrap });
         return new Border { Padding = new Thickness(12, 10), CornerRadius = new CornerRadius(12), Background = Brush.Parse(C("#14FFFFFF", "#08000000")), BorderBrush = Edge, BorderThickness = new Thickness(1), Child = sp };
     }
 }

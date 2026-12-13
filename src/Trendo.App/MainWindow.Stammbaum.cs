@@ -714,7 +714,7 @@ public partial class MainWindow
         {
             var pid = x.Person;
             var b = new Button { Name = "fam-issue-" + i++, Padding = new Thickness(6, 2), Background = Brushes.Transparent, BorderThickness = new Thickness(0), HorizontalContentAlignment = HorizontalAlignment.Left,
-                Content = new TextBlock { Text = (x.Error ? "⛔ " : "ⓘ ") + x.Text, Foreground = x.Error ? Brush.Parse("#F87171") : Muted, FontSize = 12, TextWrapping = TextWrapping.Wrap } };
+                Content = new TextBlock { Text = (x.Error ? "⛔ " : "ⓘ ") + x.Text, Foreground = x.Error ? SchriftFarbe("#F87171") : Muted, FontSize = 12, TextWrapping = TextWrapping.Wrap } };
             b.Click += (_, _) => { if (pid is not null) { _famSel[d.Id] = pid; Show(FamKey); } };
             sp.Children.Add(b);
         }

@@ -109,8 +109,8 @@ public partial class MainWindow
         if (Devices.Count == 0 && _devMsg.Length == 0) { go.Padding = new Thickness(18, 10); sp.Children.Add(EmptyState("dev-empty", "🖨", "Welche Geräte hängen an deinem PC?", "Drucker, Kameras, USB-Sticks, Mikrofone, Bluetooth-Geräte und Bildschirme – Trendo zeigt sie dir mit Zustand und hilft, wenn etwas fehlt. Es wird nichts verändert.", go)); }
         else sp.Children.Add(go);
         sp.Children.Add(new TextBlock { Name = "dev-msg", Text = _devMsg, Foreground = Text, TextWrapping = TextWrapping.Wrap });
-        if (_devAdded.Count > 0 && _devAdded.Count < Devices.Count) sp.Children.Add(P("Neu seit dem letzten Mal: " + string.Join(", ", _devAdded.Select(d => d.Name)), Brush.Parse("#4ADE80")));
-        if (_devRemoved.Count > 0) sp.Children.Add(P("Nicht mehr da: " + string.Join(", ", _devRemoved.Select(d => d.Name)), Brush.Parse("#FACC15")));
+        if (_devAdded.Count > 0 && _devAdded.Count < Devices.Count) sp.Children.Add(P("Neu seit dem letzten Mal: " + string.Join(", ", _devAdded.Select(d => d.Name)), SchriftFarbe("#4ADE80")));
+        if (_devRemoved.Count > 0) sp.Children.Add(P("Nicht mehr da: " + string.Join(", ", _devRemoved.Select(d => d.Name)), SchriftFarbe("#FACC15")));
         sp.Children.Add(DevicesPciCard()); // Alle Studios, Runde 9: Geräte ohne Namen benennen
         var probs = Devices.Where(d => d.Problem).ToList();
         if (probs.Count > 0)
@@ -119,7 +119,7 @@ public partial class MainWindow
             foreach (var (d, i) in probs.Select((d, i) => (d, i)))
                 sp.Children.Add(WCard(new StackPanel { Children = { new TextBlock { Text = "⚠ " + d.Name, Foreground = Text },
                     new TextBlock { Name = "dev-hint-" + i, Text = $"Zustand: {d.Status}. Nächster Schritt: " + (d.Hint.Length > 0 ? d.Hint : "Gerät neu einstecken oder den PC neu starten. Hilft das nicht, den Treiber beim Hersteller laden."),
-                        Foreground = Brush.Parse("#FACC15"), FontSize = 11, TextWrapping = TextWrapping.Wrap } } }));
+                        Foreground = SchriftFarbe("#FACC15"), FontSize = 11, TextWrapping = TextWrapping.Wrap } } }));
         }
         foreach (var g in Devices.GroupBy(d => d.Category))
         {
@@ -127,7 +127,7 @@ public partial class MainWindow
             var box = new StackPanel { Name = "dev-group-" + g.Key, Spacing = 2 };
             foreach (var d in g)
             {
-                var line = P($"{(d.Problem ? "⚠" : "✓")} {d.Name}{(d.Detail.Length > 0 ? " · " + d.Detail : "")}", d.Problem ? Brush.Parse("#FACC15") : Text, 12);
+                var line = P($"{(d.Problem ? "⚠" : "✓")} {d.Name}{(d.Detail.Length > 0 ? " · " + d.Detail : "")}", d.Problem ? SchriftFarbe("#FACC15") : Text, 12);
                 if (d.EjectRoot is not { } root) { box.Children.Add(line); continue; }
                 var ej = new Button { Name = "dev-eject-" + root[..1], Content = "Auswerfen", IsEnabled = !_devEjecting, Padding = new Thickness(10, 3) };
                 ToolTip.SetTip(ej, "Sicher auswerfen – danach kannst du den Stick abziehen, ohne dass Daten verloren gehen.");

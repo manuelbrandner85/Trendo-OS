@@ -19,7 +19,7 @@ public partial class MainWindow
     private Border Kpi(string name, string title, string value, string sub, string c1, string c2)
     {
         var warn = KpiWarn(c1);
-        var v = new TextBlock { Name = name, Text = value, Foreground = warn ? Brush.Parse("#F0644B") : Accent, FontSize = 24, FontWeight = FontWeight.Bold };
+        var v = new TextBlock { Name = name, Text = value, Foreground = warn ? SchriftFarbe("#F0644B") : Accent, FontSize = 24, FontWeight = FontWeight.Bold };
         return new Border
         {
             Name = name + "-kachel", Classes = { "kennzahl" },

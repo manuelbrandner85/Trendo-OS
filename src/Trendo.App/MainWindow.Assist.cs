@@ -364,9 +364,9 @@ public partial class MainWindow
                 line = new StackPanel { Spacing = 2, Children = { line, new Expander { Name = $"assist-step-{i}-full", Header = "Ganz anzeigen", FontSize = 11.5,
                     Content = new ScrollViewer { MaxHeight = 220, Content = new SelectableTextBlock { Text = F(s.Text), Foreground = Text, FontSize = 12, TextWrapping = TextWrapping.Wrap } } } } };
             sp.Children.Add(new StackPanel { Name = $"assist-step-{i}", Orientation = Orientation.Horizontal, Spacing = 8, Children = {
-                new TextBlock { Text = icon, Foreground = Brush.Parse(col), FontSize = 14, Width = 16 }, line } });
+                new TextBlock { Text = icon, Foreground = SchriftFarbe(col), FontSize = 14, Width = 16 }, line } });
         }
-        if (r.Plan.Unclear.Count > 0) sp.Children.Add(P(F("Nicht verstanden und ausgelassen: " + string.Join(" · ", r.Plan.Unclear.Select(u => $"„{u}“"))), Brush.Parse("#FACC15"), 11.5));
+        if (r.Plan.Unclear.Count > 0) sp.Children.Add(P(F("Nicht verstanden und ausgelassen: " + string.Join(" · ", r.Plan.Unclear.Select(u => $"„{u}“"))), SchriftFarbe("#FACC15"), 11.5));
         if (r.Log.Count > 0) sp.Children.Add(new TextBlock { Name = "assist-log", Text = F(string.Join("\n", r.Log.TakeLast(3))), Foreground = Muted, FontSize = 11.5, TextWrapping = TextWrapping.Wrap });
 
         // Rückfragen als Knöpfe
@@ -413,7 +413,7 @@ public partial class MainWindow
         }
         if (r.Phase == "fertig") B(Act("assist-undo", "Rückgängig", () => { if (r.Target.Undo()) { r.Message = "Zurückgenommen."; r.Phase = "verworfen"; var p = CurrentView; Show(p); } else { r.Message = "Nichts zum Zurücknehmen."; AssistRender(r, host); } }));
         if (bar.Children.Count > 0) sp.Children.Add(bar);
-        if (r.Message.Length > 0) sp.Children.Add(new TextBlock { Name = "assist-msg", Text = F(r.Message), Foreground = r.Phase == "fehler" ? Brush.Parse("#F87171") : Text, FontSize = 12.5, TextWrapping = TextWrapping.Wrap });
+        if (r.Message.Length > 0) sp.Children.Add(new TextBlock { Name = "assist-msg", Text = F(r.Message), Foreground = r.Phase == "fehler" ? SchriftFarbe("#F87171") : Text, FontSize = 12.5, TextWrapping = TextWrapping.Wrap });
 
         // T-0317: Prüfung nach Skill – Checkliste der passenden Fachregeln vor dem Übernehmen
         if (r.Phase is "vorschau" or "fertig" && SkillChecklist(r.Target.Key) is { Count: > 0 } checks)

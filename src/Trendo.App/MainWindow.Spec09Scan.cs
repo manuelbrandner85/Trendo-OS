@@ -63,10 +63,10 @@ public partial class MainWindow
         var photos = new StackPanel { Name = "scan-photos", Spacing = 6, Children = { H("1 · Fotos", 14), folder, Act("scan-load", "Einlesen und prüfen", () => ScanLoad(folder.Text ?? ""), _scanReport is null), P("oder ein Video, in dem du um den Gegenstand herumgehst:", Muted, 11), video } };
         if (_scanReport is { } rep)
         {
-            photos.Children.Add(new TextBlock { Name = "scan-count", Text = $"{rep.Count} Fotos · {rep.Bytes / 1048576.0:0.#} MB" + (rep.Largest is { } lg ? $" · bis {lg.W} × {lg.H} Pixel" : ""), Foreground = rep.Ready ? Brush.Parse("#22B35E") : Brush.Parse("#F97316"), FontWeight = FontWeight.SemiBold });
+            photos.Children.Add(new TextBlock { Name = "scan-count", Text = $"{rep.Count} Fotos · {rep.Bytes / 1048576.0:0.#} MB" + (rep.Largest is { } lg ? $" · bis {lg.W} × {lg.H} Pixel" : ""), Foreground = rep.Ready ? SchriftFarbe("#22B35E") : SchriftFarbe("#F97316"), FontWeight = FontWeight.SemiBold });
             var wi = 0;
-            foreach (var w in rep.Warnings) photos.Children.Add(new TextBlock { Name = $"scan-warn-{wi++}", Text = "⚠ " + w, Foreground = Brush.Parse("#F5A524"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap });
-            if (rep.Count > 0 && rep.Warnings.Count == 0) photos.Children.Add(P("✓ Gute Serie – los geht's mit „Modell rechnen“.", Brush.Parse("#22B35E"), 11.5));
+            foreach (var w in rep.Warnings) photos.Children.Add(new TextBlock { Name = $"scan-warn-{wi++}", Text = "⚠ " + w, Foreground = SchriftFarbe("#F5A524"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap });
+            if (rep.Count > 0 && rep.Warnings.Count == 0) photos.Children.Add(P("✓ Gute Serie – los geht's mit „Modell rechnen“.", SchriftFarbe("#22B35E"), 11.5));
             var thumbs = new WrapPanel { Name = "scan-thumbs" }; var ti = 0;
             foreach (var f in rep.Files.Take(24))
             {
@@ -88,7 +88,7 @@ public partial class MainWindow
         for (var i = 0; i < _scanSteps.Count; i++)
         {
             var (mark, col) = i < _scanStepIdx || (i == _scanStepIdx && _scanModel is not null && !_scanBusy) ? ("✓", "#22B35E") : i == _scanStepIdx ? (_scanFailed ? ("✕", "#F87171") : ("◐", "#E0A82E")) : ("○", "#8A8F98");
-            steps.Children.Add(new TextBlock { Name = $"scan-step-{i}", Text = $"{mark}  {_scanSteps[i]}", Foreground = Brush.Parse(col), FontSize = 12, FontWeight = i == _scanStepIdx ? FontWeight.SemiBold : FontWeight.Normal });
+            steps.Children.Add(new TextBlock { Name = $"scan-step-{i}", Text = $"{mark}  {_scanSteps[i]}", Foreground = SchriftFarbe(col), FontSize = 12, FontWeight = i == _scanStepIdx ? FontWeight.SemiBold : FontWeight.Normal });
         }
         var done = _scanSteps.Count == 0 ? 0 : _scanModel is not null && !_scanBusy && !_scanFailed ? _scanSteps.Count : Math.Max(0, _scanStepIdx);
         var calc = new StackPanel { Name = "scan-calc", Spacing = 6, Children = {

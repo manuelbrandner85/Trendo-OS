@@ -50,7 +50,7 @@ public partial class MainWindow
         if (BackupSelected is not { } zip || !File.Exists(zip)) { sp.Children.Add(P("Einen Punkt auf der Zeitleiste anklicken, um hineinzusehen.", Muted, 12)); return sp; }
         IReadOnlyList<Backup.Diff> diff;
         try { diff = Backups.CompareWithNow(zip); }
-        catch (Exception ex) when (ex is IOException or InvalidDataException) { sp.Children.Add(P("Sicherung nicht lesbar: " + Trendo.Core.FriendlyError.Say(ex), Brush.Parse("#F87171"), 12)); return sp; }
+        catch (Exception ex) when (ex is IOException or InvalidDataException) { sp.Children.Add(P("Sicherung nicht lesbar: " + Trendo.Core.FriendlyError.Say(ex), SchriftFarbe("#F87171"), 12)); return sp; }
         int Cnt(Backup.Change c) => diff.Count(d => d.Kind == c);
         sp.Children.Add(new TextBlock { Name = "backup-summary", Text = $"Sicherung vom {File.GetLastWriteTime(zip):dd.MM.yyyy HH:mm}: {diff.Count(d => d.Kind != Backup.Change.Neu)} Dateien · seither {Cnt(Backup.Change.Geaendert)} geändert, {Cnt(Backup.Change.Geloescht)} gelöscht, {Cnt(Backup.Change.Neu)} neu", Foreground = Text, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
         var chips = new WrapPanel();
@@ -67,7 +67,7 @@ public partial class MainWindow
             var (tag, col) = d.Kind switch { Backup.Change.Geaendert => ("geändert", "#F59E0B"), Backup.Change.Geloescht => ("gelöscht", "#F87171"), Backup.Change.Neu => ("neu", "#60A5FA"), _ => ("gleich", "#64748B") };
             var b = new Button { Name = $"backup-file-{i}", HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch, Padding = new Thickness(8, 3), Background = path == BackupFile ? Brush.Parse("#33C9A227") : Brushes.Transparent,
                 Content = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), Children = { new TextBlock { Text = path, Foreground = Text, FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis },
-                    Pos(new TextBlock { Text = DiskMapView.Size(d.Bytes), Foreground = Muted, FontSize = 11, Margin = new Thickness(8, 0) }, 1), Pos(new TextBlock { Text = tag, Foreground = Brush.Parse(col), FontSize = 11, FontWeight = FontWeight.SemiBold }, 2) } } };
+                    Pos(new TextBlock { Text = DiskMapView.Size(d.Bytes), Foreground = Muted, FontSize = 11, Margin = new Thickness(8, 0) }, 1), Pos(new TextBlock { Text = tag, Foreground = SchriftFarbe(col), FontSize = 11, FontWeight = FontWeight.SemiBold }, 2) } } };
             b.Click += (_, _) => { BackupFile = path; _backupOneAsk = false; Show("sicherung"); };
             list.Children.Add(b);
         }

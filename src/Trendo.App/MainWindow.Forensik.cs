@@ -70,7 +70,7 @@ public partial class MainWindow
             del.Click += (_, _) => { Lab.Delete(c.Id); _forMsg = "Fall gelöscht."; Show("forensik"); };
             sp.Children.Add(WCard(new StackPanel { Spacing = 3, Children = {
                 new TextBlock { Text = $"{c.Title} · {c.Items.Count} Datei(en)", Foreground = Text, FontWeight = FontWeight.SemiBold },
-                P(st == CaseState.LaeuftBaldAb ? $"⚠ Löscht sich bald: {c.Expires:dd.MM. HH:mm} Uhr. Bericht jetzt sichern, falls nötig." : $"Löscht sich am {c.Expires:dd.MM. HH:mm} Uhr.", st == CaseState.LaeuftBaldAb ? Brush.Parse("#FACC15") : null, 11),
+                P(st == CaseState.LaeuftBaldAb ? $"⚠ Löscht sich bald: {c.Expires:dd.MM. HH:mm} Uhr. Bericht jetzt sichern, falls nötig." : $"Löscht sich am {c.Expires:dd.MM. HH:mm} Uhr.", st == CaseState.LaeuftBaldAb ? SchriftFarbe("#FACC15") : null, 11),
                 new WrapPanel { Children = { MSp(add), MSp(addB), MSp(ver), MSp(del) } } } }));
         }
         return SysPage("Sicherheits-Werkzeuge", sp);

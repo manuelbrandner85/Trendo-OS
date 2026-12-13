@@ -172,7 +172,7 @@ public partial class MainWindow
             {
                 co.Children.Clear(); var d = Writing.Diff(Writing.TextOf(Clean(ca), Tool("pdftotext")), Writing.TextOf(Clean(cb), Tool("pdftotext")));
                 co.Children.Add(P($"{d.Count(x => x.Op == '+')} Zeilen neu, {d.Count(x => x.Op == '−')} entfernt.", Text));
-                foreach (var (op, line) in d.Where(x => x.Op != ' ').Take(80)) co.Children.Add(P($"{op} {line}", op == '+' ? Brush.Parse("#22C55E") : Brush.Parse("#EF4444"), 11.5));
+                foreach (var (op, line) in d.Where(x => x.Op != ' ').Take(80)) co.Children.Add(P($"{op} {line}", op == '+' ? SchriftFarbe("#22C55E") : SchriftFarbe("#EF4444"), 11.5));
             }))), co)));
 
         var sd = Field("sig-doc", "Word-Dokument (DOCX)", 300); var si = Field("sig-img", "Bild der Unterschrift (PNG)", 260);

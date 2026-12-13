@@ -498,7 +498,7 @@ public sealed partial class MainWindow
             var r = rows[i]; grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
             var color = r.State switch { "Bereit" => "#4ADE80", "Aus" => "#93A4C3", "Hinweis" => "#FACC15", _ => "#F87171" };
             Control fix = r.Fix is { } c ? MakeFix(c) : new TextBlock();
-            var cells = new Control[] { P(r.Name, Text, 12), new TextBlock { Text = $"{Dot(r.State switch { "Bereit" or "Aus" => Trendo.Core.Sys.A11y.Level.Gut, "Hinweis" => Trendo.Core.Sys.A11y.Level.Hinweis, _ => Trendo.Core.Sys.A11y.Level.Problem })} {r.State}  {r.Detail}", Foreground = Brush.Parse(color), FontSize = 11, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center }, fix };
+            var cells = new Control[] { P(r.Name, Text, 12), new TextBlock { Text = $"{Dot(r.State switch { "Bereit" or "Aus" => Trendo.Core.Sys.A11y.Level.Gut, "Hinweis" => Trendo.Core.Sys.A11y.Level.Hinweis, _ => Trendo.Core.Sys.A11y.Level.Problem })} {r.State}  {r.Detail}", Foreground = SchriftFarbe(color), FontSize = 11, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center }, fix };
             for (var k = 0; k < 3; k++) { Grid.SetRow(cells[k], i); Grid.SetColumn(cells[k], k); cells[k].Margin = new Thickness(0, 2); cells[k].VerticalAlignment = VerticalAlignment.Center; grid.Children.Add(cells[k]); }
         }
         var sum = rows.Count(r => r.State == "Bereit");
@@ -516,7 +516,7 @@ public sealed partial class MainWindow
             top.Children.Add(setup);
         }
         var panel = new StackPanel { Spacing = 8, Children = { top, SimpleFold("syscheck-details", $"Einzelheiten ({sum} von {rows.Count} Punkten bereit)", grid) } };
-        if (_repairMsg.Length > 0) panel.Children.Insert(0, new TextBlock { Name = "repair-msg", Text = _repairMsg, Foreground = _repairMsg.Contains('✓') ? Brush.Parse("#4ADE80") : Brush.Parse("#FACC15"), TextWrapping = TextWrapping.Wrap });
+        if (_repairMsg.Length > 0) panel.Children.Insert(0, new TextBlock { Name = "repair-msg", Text = _repairMsg, Foreground = _repairMsg.Contains('✓') ? SchriftFarbe("#4ADE80") : SchriftFarbe("#FACC15"), TextWrapping = TextWrapping.Wrap });
         return panel;
         Control MakeFix(Component c)
         {
@@ -563,7 +563,7 @@ public sealed partial class MainWindow
     /// Kurz gehalten, damit Zeitleiste und Dateiliste sichtbar bleiben; der ganze Text mit Empfehlung steht unten (<see cref="BackupUnencryptedDetails"/>). Nur Text, Trendo ändert nichts am System.</summary>
     Control BackupUnencryptedNotice()
     {
-        var head = new TextBlock { Name = "backup-unencrypted-head", Text = "Achtung: nicht verschlüsselt – jeder mit Zugriff auf den Ordner kann die Sicherungen lesen. Besser auf ein verschlüsseltes Laufwerk legen (z. B. BitLocker).", Foreground = Brush.Parse("#FACC15"), FontWeight = FontWeight.SemiBold, FontSize = 12.5, TextWrapping = TextWrapping.Wrap };
+        var head = new TextBlock { Name = "backup-unencrypted-head", Text = "Achtung: nicht verschlüsselt – jeder mit Zugriff auf den Ordner kann die Sicherungen lesen. Besser auf ein verschlüsseltes Laufwerk legen (z. B. BitLocker).", Foreground = SchriftFarbe("#FACC15"), FontWeight = FontWeight.SemiBold, FontSize = 12.5, TextWrapping = TextWrapping.Wrap };
         var folder = new TextBlock { Name = "backup-folder", Text = $"Automatisch alle {_settings.BackupEveryHours} Stunden, die letzten 10 bleiben · Ordner: {Backups.Folder}", Foreground = Muted, FontSize = 12, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
         var open = new Button { Name = "backup-open-folder", Content = "Ordner öffnen", FontSize = 11, Padding = new Thickness(8, 1) };
         open.Click += (_, _) => BackupOpenFolder();
@@ -586,7 +586,7 @@ public sealed partial class MainWindow
         var now = new Button { Name = "btn-backup-now", Content = "Jetzt sichern", Background = Accent };
         now.Click += (_, _) => { try { _backupMsg = Backups.CreateChecked(DateTime.Now).Say(); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { _backupMsg = "Sichern hat nicht geklappt: " + Trendo.Core.FriendlyError.Say(ex); } Show("sicherung"); };
         sp.Children.Add(now);
-        if (_backupMsg.Length > 0) { var bm = P(_backupMsg, Brush.Parse(_backupMsg.StartsWith("Unvollständig") || _backupMsg.Contains("nicht geklappt") || _backupMsg.Contains("beschädigt") ? "#FACC15" : "#4ADE80")); bm.Name = "backup-msg"; sp.Children.Add(bm); }
+        if (_backupMsg.Length > 0) { var bm = P(_backupMsg, SchriftFarbe(_backupMsg.StartsWith("Unvollständig") || _backupMsg.Contains("nicht geklappt") || _backupMsg.Contains("beschädigt") ? "#FACC15" : "#4ADE80")); bm.Name = "backup-msg"; sp.Children.Add(bm); }
         var all = Backups.List();
         if (all.Count > 0)
         {
@@ -603,7 +603,7 @@ public sealed partial class MainWindow
             // T-0681: unvollständige und beschädigte Sicherungen stehen als solche in der Liste
             var note = Backups.Describe(file); var broken = !Backup.Readable(file);
             var state = broken ? " · beschädigt – nicht verwendbar" : note is { Complete: false } ? $" · unvollständig: {note.NotSavedCount} Datei(en) nicht gesichert" : "";
-            var line = P($"{f.LastWriteTime:dd.MM.yyyy HH:mm} · {f.Length / 1024} KB{state}", state.Length > 0 ? Brush.Parse("#FACC15") : Text); line.Name = $"backup-row-{idx}";
+            var line = P($"{f.LastWriteTime:dd.MM.yyyy HH:mm} · {f.Length / 1024} KB{state}", state.Length > 0 ? SchriftFarbe("#FACC15") : Text); line.Name = $"backup-row-{idx}";
             if (note is { Complete: false }) ToolTip.SetTip(line, "Nicht gesichert: " + string.Join(", ", note.NotSaved.Take(20)));
             var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Children = { line } };
             if (_backupConfirm == file)
@@ -625,7 +625,7 @@ public sealed partial class MainWindow
                     what = $"Ersetzt {plan.Replaced} Dateien, ergänzt {plan.Added}" + (plan.Examples.Count > 0 ? $" (z. B. {string.Join(", ", plan.Examples.Take(3))})" : "") + ". Der aktuelle Stand wird vorher gesichert. Sicher?";
                 }
                 catch (Exception ex) when (ex is IOException or InvalidDataException) { what = "Sicherung nicht lesbar: " + Trendo.Core.FriendlyError.Say(ex); }
-                var info = P(what, Brush.Parse("#FACC15"), 11); info.Name = $"backup-restore-plan-{idx}";
+                var info = P(what, SchriftFarbe("#FACC15"), 11); info.Name = $"backup-restore-plan-{idx}";
                 PlatteZiel(yes, $"die Sicherung vom {f.LastWriteTime:dd.MM.yyyy HH:mm} („{f.Name}“): {what.Replace(" Sicher?", "", StringComparison.Ordinal)}"); // T-0815: welche Sicherung, was ersetzt wird
                 row.Children.Add(info); row.Children.Add(yes); row.Children.Add(no);
             }

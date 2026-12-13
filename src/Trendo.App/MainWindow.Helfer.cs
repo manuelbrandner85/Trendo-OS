@@ -393,7 +393,7 @@ public partial class MainWindow
             }
             gv.InvalidateVisual();
         }
-        try { Draw(); } catch (Exception ex) when (ex is FormatException or ArgumentException or DivideByZeroException) { legend.Children.Add(P(ex.Message, Brush.Parse("#F97316"))); }
+        try { Draw(); } catch (Exception ex) when (ex is FormatException or ArgumentException or DivideByZeroException) { legend.Children.Add(P(ex.Message, SchriftFarbe("#F97316"))); }
         var draw = Act("rc-graph-draw", "Zeichnen", () => Try(V, Draw), true);
         fx.KeyDown += (_, e) => { if (e.Key == Key.Enter) Try(V, Draw); };
         return Card(new StackPanel { Spacing = 8, Children = {
@@ -651,7 +651,7 @@ public partial class MainWindow
                     var at = rest.IndexOf("[[" + l + "]]", StringComparison.Ordinal); if (at < 0) continue;
                     if (at > 0) wp.Children.Add(new TextBlock { Text = rest[..at], Foreground = Text, FontSize = 13.5, VerticalAlignment = VerticalAlignment.Center });
                     var target = all.FirstOrDefault(x => string.Equals(x.Page, Notebook.SafeName(l), StringComparison.OrdinalIgnoreCase)); var name = l;
-                    var b = new Button { Name = $"nb-goto-{i}-{k++}", Content = (target.Page is null ? "＋ " : "↗ ") + l, FontSize = 13, Padding = new Thickness(6, 1), Foreground = Brush.Parse("#7FD3FF"), Background = Brushes.Transparent };
+                    var b = new Button { Name = $"nb-goto-{i}-{k++}", Content = (target.Page is null ? "＋ " : "↗ ") + l, FontSize = 13, Padding = new Thickness(6, 1), Foreground = SchriftFarbe("#7FD3FF"), Background = Brushes.Transparent };
                     ToolTip.SetTip(b, target.Page is null ? "Diese Seite gibt es noch nicht – Klick legt sie in diesem Abschnitt an" : $"Öffnen ({target.Section})");
                     b.Click += (_, _) =>
                     {

@@ -86,7 +86,7 @@ public partial class MainWindow
         foreach (var d in Directory.GetDirectories(GameFolder).OrderByDescending(Directory.GetLastWriteTime).Take(15))
         {
             var dir = d; var html = Path.Combine(dir, "index.html"); var up = Directory.GetFiles(dir, "*.uproject").FirstOrDefault();
-            lib.Children.Add(Card(new StackPanel { Spacing = 4, Children = { P(Path.GetFileName(dir) + (up is not null ? " · Unreal" : " · Browser"), dir == _gameEdit ? Brush.Parse("#F5B83D") : Text), new WrapPanel { Children = {
+            lib.Children.Add(Card(new StackPanel { Spacing = 4, Children = { P(Path.GetFileName(dir) + (up is not null ? " · Unreal" : " · Browser"), dir == _gameEdit ? SchriftFarbe("#F5B83D") : Text), new WrapPanel { Children = {
                 Act($"game-play-{i}", up is not null ? "Öffnen" : "Spielen", () => Launch(up ?? html)), Act($"game-folder-{i}", "Ordner", () => Launch(dir)),
                 up is null && File.Exists(Path.Combine(dir, "config.js")) ? Act($"game-edit-{i}", "Bearbeiten", () => { _gameEdit = dir; _gamePreview = null; Show("spiele"); }) : new Panel(), up is not null ? OpenInButton("unreal", () => up, "spiele", $"-{i}") : new Panel() } } } }));
             i++;

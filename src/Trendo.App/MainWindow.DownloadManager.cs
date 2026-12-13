@@ -140,8 +140,8 @@ public partial class MainWindow
         {
             var id = j.Id; var k = i++;
             var bar = new ProgressBar { Name = $"dlm-bar-{k}", Minimum = 0, Maximum = 100, Value = j.Fraction * 100, Height = 6, IsIndeterminate = j.Status == S.Lädt && j.Total <= 0,
-                Foreground = Brush.Parse(j.Status switch { S.Fertig => "#4ADE80", S.Fehler => "#F87171", S.Angehalten => "#FACC15", _ => "#E8C26A" }) };
-            var info = new TextBlock { Name = $"dlm-info-{k}", Text = DownloadInfo(j), Foreground = j.Status == S.Fehler ? Brush.Parse("#F87171") : Muted, FontSize = 11, TextWrapping = TextWrapping.Wrap };
+                Foreground = SchriftFarbe(j.Status switch { S.Fertig => "#4ADE80", S.Fehler => "#F87171", S.Angehalten => "#FACC15", _ => "#E8C26A" }) };
+            var info = new TextBlock { Name = $"dlm-info-{k}", Text = DownloadInfo(j), Foreground = j.Status == S.Fehler ? SchriftFarbe("#F87171") : Muted, FontSize = 11, TextWrapping = TextWrapping.Wrap };
             _dlViews[id] = (bar, info);
             var btn = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Right };
             void B(string n, string t, Action a, bool primary = false) { var b = Act($"dlm-{n}-{k}", t, a, primary); b.FontSize = 11; b.Margin = new Thickness(0, 0, 4, 0); btn.Children.Add(b); }
@@ -160,7 +160,7 @@ public partial class MainWindow
             sp.Children.Add(Card(new StackPanel { Name = $"dlm-job-{k}", Spacing = 4, Children = {
                 Row(new StackPanel { Children = { new TextBlock { Text = j.Name, Foreground = Text, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis }, P(new Uri(j.Url).Host, Muted, 10.5) } }, btn),
                 bar, info, DownloadHashView(j, $"dlm-sha-{k}"),
-                risky ? P("⚠ Programmdatei – nur öffnen, wenn du der Quelle vertraust.", Brush.Parse("#FACC15"), 10.5) : new Panel() } }));
+                risky ? P("⚠ Programmdatei – nur öffnen, wenn du der Quelle vertraust.", SchriftFarbe("#FACC15"), 10.5) : new Panel() } }));
         }
         return sp;
     }
@@ -174,7 +174,7 @@ public partial class MainWindow
         {
             var ok = j.HashResult?.EndsWith("stimmt") == true;
             sp.Children.Add(new SelectableTextBlock { Name = name + "-vergleich", Text = ok ? $"✓ Stimmt mit deiner Angabe überein ({j.HashResult![..j.HashResult.IndexOf(' ')]})." : $"✗ Stimmt NICHT mit deiner Angabe überein – Datei nicht öffnen.\nAngegeben: {exp}",
-                Foreground = Brush.Parse(ok ? "#4ADE80" : "#F87171"), FontSize = 11, TextWrapping = TextWrapping.Wrap });
+                Foreground = SchriftFarbe(ok ? "#4ADE80" : "#F87171"), FontSize = 11, TextWrapping = TextWrapping.Wrap });
         }
         else sp.Children.Add(P("Vergleiche diese Prüfsumme mit der Angabe auf der Herstellerseite – oder gib sie beim nächsten Mal oben mit ein.", Muted, 10.5));
         return sp;
@@ -197,7 +197,7 @@ public partial class MainWindow
                 Row(new StackPanel { Children = { new TextBlock { Text = (h.Ok ? "✓ " : "✗ ") + h.Name, Foreground = Text, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis },
                     P($"{h.At:dd.MM.yyyy HH:mm} · {Host()} · {ResourceMonitor.Size(h.Bytes)}{(exists ? "" : " · Datei nicht mehr im Ordner")}", Muted, 10.5) } }, btn),
                 h.Sha256 is { } s ? new SelectableTextBlock { Text = "SHA-256: " + s, FontFamily = Mono, FontSize = 10.5, Foreground = Muted, TextWrapping = TextWrapping.Wrap } : new Panel(),
-                h.Ok ? new Panel() : P(h.Message, Brush.Parse("#F87171"), 10.5) } }));
+                h.Ok ? new Panel() : P(h.Message, SchriftFarbe("#F87171"), 10.5) } }));
         }
         return sp;
     }

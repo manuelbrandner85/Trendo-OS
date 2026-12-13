@@ -198,9 +198,9 @@ public partial class MainWindow
         // T-0819: nur die Schichtansicht neu zeichnen – die Seite (und die 3D-Ansicht) bleibt stehen
         slider.PropertyChanged += (_, e) => { if (e.Property == Slider.ValueProperty && (int)slider.Value != _prLayer) { _prLayer = (int)slider.Value; DrawLayer(m, r, plate, PrintSettings, PrintEstimate ?? est); } };
         var warn = new StackPanel { Name = "print-warnings", Spacing = 2 };
-        if (!r.Fits) warn.Children.Add(P($"⚠ Passt nicht auf die Platte ({plate.W:0} × {plate.D:0} × {plate.H:0} mm) – verkleinern oder anders aufstellen.", Brush.Parse("#F87171"), 12));
-        if (r.OverhangCm2 > 0.5) warn.Children.Add(P($"⚠ {r.OverhangCm2:0.#} cm² hängen steiler als 45° über – Stützen einschalten (ca. {est.SupportGrams:0.#} g) oder „Automatisch aufstellen“.", Brush.Parse("#F5A524"), 12));
-        if (warn.Children.Count == 0) warn.Children.Add(P("✓ Passt auf die Platte, kein nennenswerter Überhang.", Brush.Parse("#2FBF71"), 12));
+        if (!r.Fits) warn.Children.Add(P($"⚠ Passt nicht auf die Platte ({plate.W:0} × {plate.D:0} × {plate.H:0} mm) – verkleinern oder anders aufstellen.", SchriftFarbe("#F87171"), 12));
+        if (r.OverhangCm2 > 0.5) warn.Children.Add(P($"⚠ {r.OverhangCm2:0.#} cm² hängen steiler als 45° über – Stützen einschalten (ca. {est.SupportGrams:0.#} g) oder „Automatisch aufstellen“.", SchriftFarbe("#F5A524"), 12));
+        if (warn.Children.Count == 0) warn.Children.Add(P("✓ Passt auf die Platte, kein nennenswerter Überhang.", SchriftFarbe("#2FBF71"), 12));
         Button B(string name, string label, Action a, bool primary = false) { var b = new Button { Name = name, Content = label, Margin = new Thickness(0, 0, 6, 0) }; if (primary) { b.Background = Accent; b.Foreground = OnAccent; } b.Click += (_, _) => a(); return b; }
         var facts = P($"{r.SizeX:0.#} × {r.SizeY:0.#} × {r.SizeZ:0.#} mm · {est.Layers} Schichten à {st.Layer:0.00} mm · {r.VolumeCm3:0.#} cm³ · ca. {est.Grams:0.#} g {st.Mat.Name} ({est.FilamentM:0.#} m) · ca. {est.Euro:0.00} € · ca. {(int)est.Time.TotalHours} h {est.Time.Minutes:00} min"
             + (est.SupportGrams > 0.5 ? $" · davon Stützen ca. {est.SupportGrams:0.#} g" : "") + $" · Düse {st.Mat.Nozzle} °C, Bett {st.Mat.Bed} °C (Schätzung – genau rechnet Bambu Studio beim Vorbereiten)", Text, 12.5);

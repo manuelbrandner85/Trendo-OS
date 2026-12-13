@@ -114,8 +114,8 @@ public partial class MainWindow
             measures.Children.Add(new TextBlock { Name = "garment-measure-part", Text = $"{p.Name}{(edited.Contains(p.Name) ? " (bearbeitet)" : "")}: Fläche {p.Area:0} cm² · Umfang {GarmentEdit.Cm(p.Edges.Sum(e => e.Length))} cm · {n.Count} Punkte", Foreground = Text, FontSize = 12, FontWeight = FontWeight.SemiBold });
             measures.Children.Add(new TextBlock { Name = "garment-measure-edges", Text = string.Join(" · ", p.Edges.Select(e => $"{GarmentEdit.EdgeLabel(e.Name)} {GarmentEdit.Cm(e.Length)} cm")), Foreground = Text, FontSize = 11.5, TextWrapping = TextWrapping.Wrap });
             // Gegenprüfung T-0745: Selbstüberschneidung und zu enge Stellen (Zugabe reicht an die Naht) klar melden
-            if (GarmentEdit.SelfIntersects(p)) measures.Children.Add(new TextBlock { Name = "garment-measure-cross", Text = "Achtung: Der Umriss überschneidet sich. Fläche, Nahtzugabe und Zuschnitt stimmen so nicht – Punkt zurückziehen oder Strg+Z.", Foreground = Brush.Parse("#FACC15"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap });
-            else if (GarmentEdit.Problems(p) is { Count: > 0 } probs) measures.Children.Add(new TextBlock { Name = "garment-measure-gap", Text = "Achtung: " + string.Join(" ", probs), Foreground = Brush.Parse("#FACC15"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap });
+            if (GarmentEdit.SelfIntersects(p)) measures.Children.Add(new TextBlock { Name = "garment-measure-cross", Text = "Achtung: Der Umriss überschneidet sich. Fläche, Nahtzugabe und Zuschnitt stimmen so nicht – Punkt zurückziehen oder Strg+Z.", Foreground = SchriftFarbe("#FACC15"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap });
+            else if (GarmentEdit.Problems(p) is { Count: > 0 } probs) measures.Children.Add(new TextBlock { Name = "garment-measure-gap", Text = "Achtung: " + string.Join(" ", probs), Foreground = SchriftFarbe("#FACC15"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap });
             if (!advanced) return;
             // Profi: Nahtlängen gegeneinander prüfen (wie „Nähte abgehen“ in Schnitt-Programmen)
             var seams = GarmentEdit.SeamLengths(g).Where(s => s.Seam.PartA == p.Name || s.Seam.PartB == p.Name).ToList();
@@ -194,7 +194,7 @@ public partial class MainWindow
         sp.Children.Add(H("Schnitt und Stoff", 14)); sp.Children.Add(kinds);
         sp.Children.Add(new WrapPanel { Children = { MSp(combo), new TextBlock { Name = "garment-fabric-facts", Text = $"{fabric.Note} · {fabric.Gsm:0} g/m² · Bahn {fabric.WidthCm:0} cm · Dehnung {fabric.StretchPct:0} % · {fabric.PricePerM:0} €/m", Foreground = Muted, FontSize = 11.5, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap, MaxWidth = 520 } } });
         sp.Children.Add(GarmentLook(d));
-        if (g is null) { sp.Children.Add(P(GarmentMessage, Brush.Parse("#FACC15"), 12)); return WCard(sp); }
+        if (g is null) { sp.Children.Add(P(GarmentMessage, SchriftFarbe("#FACC15"), 12)); return WCard(sp); }
 
         sp.Children.Add(H("Schnittteile", 13));
         sp.Children.Add(P("Durchgezogen: Schnittkante · gestrichelt: Nahtlinie · Pfeil: Fadenlauf. Teil anklicken, Punkte ziehen (Umschalt rastet auf 5 mm), Doppelklick auf eine Kante setzt einen Punkt, Rechtsklick zeigt alle Befehle.", Muted, 11));
@@ -207,7 +207,7 @@ public partial class MainWindow
             sp.Children.Add(new TextBlock { Name = "garment-nest-facts", Text = $"{meters:0.00} m Stoff · Ausnutzung {nest.Efficiency * 100:0} % · Stoffkosten {meters * fabric.PricePerM:0.00} €", Foreground = Text, FontSize = 12.5 });
             sp.Children.Add(GarmentNestCanvas(g, nest, fabric.WidthCm));
         }
-        catch (Exception e) when (e is ArgumentException or InvalidOperationException) { sp.Children.Add(P("Zuschnitt nicht möglich: " + Trendo.Core.FriendlyError.Say(e), Brush.Parse("#FACC15"), 12)); }
+        catch (Exception e) when (e is ArgumentException or InvalidOperationException) { sp.Children.Add(P("Zuschnitt nicht möglich: " + Trendo.Core.FriendlyError.Say(e), SchriftFarbe("#FACC15"), 12)); }
 
         sp.Children.Add(H("3D-Anprobe", 13));
         var run = Act("garment-tryon", _garmentBusy ? "Rechnet …" : "In 3D anprobieren", () => _ = GarmentTryOn(d), true); run.IsEnabled = !_garmentBusy;

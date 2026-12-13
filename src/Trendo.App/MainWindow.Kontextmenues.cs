@@ -578,7 +578,7 @@ public partial class MainWindow
         }
         else CodeTreeAskMore(h, sp); // T-0809: Namenskollision beim Ablegen, Rückgängig ohne Papierkorb
         sp.Children.Add(CodeTreeDropHint(h)); // T-0809: Hinweis beim Ziehen (verbotenes Ziel)
-        if (s.Msg.Length > 0) sp.Children.Insert(s.Ask is "endgueltig" or "konflikt" or "undo-endgueltig" ? 0 : sp.Children.Count, new TextBlock { Name = p + "-tree-msg", Text = s.Msg, Foreground = s.Bad ? Brush.Parse("#FCA5A5") : Brush.Parse("#F5B83D"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap });
+        if (s.Msg.Length > 0) sp.Children.Insert(s.Ask is "endgueltig" or "konflikt" or "undo-endgueltig" ? 0 : sp.Children.Count, new TextBlock { Name = p + "-tree-msg", Text = s.Msg, Foreground = s.Bad ? SchriftFarbe("#FCA5A5") : SchriftFarbe("#F5B83D"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap });
         return sp;
     }
 }

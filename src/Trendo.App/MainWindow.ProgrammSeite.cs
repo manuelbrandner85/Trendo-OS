@@ -124,7 +124,7 @@ public partial class MainWindow
             Add(Act("prog-detail-remove-no", "Abbrechen", () => { _progRemoveAsk = false; Say("Nichts entfernt.", V); }));
         }
         else Add(Act("prog-detail-remove", "Entfernen …", () => { _progRemoveAsk = true; Show(V); }));
-        if (!CanManageSoftware) Add(P(Rbac.NurErwachseneSoftware, Brush.Parse("#FACC15"), 11.5));
+        if (!CanManageSoftware) Add(P(Rbac.NurErwachseneSoftware, SchriftFarbe("#FACC15"), 11.5));
         sp.Children.Add(Card(new StackPanel { Spacing = 8, Children = { back, info, actions,
             P(updateHint, null, 11),
             _progRemoveAsk ? P($"„{e.Name}“ wirklich entfernen? Der Ordner wird in die Sicherung verschoben (nichts wird gelöscht). Läuft das Programm noch, bitte zuerst schließen.", Text, 12) : P("Entfernen betrifft nur Trendos eigenen Ordner – Windows-Einstellungen braucht es dafür nicht.", null, 11) } }));
