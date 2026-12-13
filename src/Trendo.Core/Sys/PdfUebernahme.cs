@@ -101,8 +101,8 @@ sealed partial class PdfUebernahme(PdfDocument ziel)
                     if (e.ContainsKey("/Dest")) { if (Ziel(e["/Dest"]) is { } z) links.Add(new(k, z.Seite, z.Angaben)); e.Remove("/Dest"); }
                     if (Wert(e["/A"]) is PdfDictionary act && act.Elements.GetName("/S") == "/GoTo") { if (Ziel(act.Elements["/D"]) is { } z) links.Add(new(k, z.Seite, z.Angaben)); e.Remove("/A"); }
                     e.Remove("/P"); if (e.GetName("/Subtype") != "/Widget") continue;
-                    if (Pfad(a, an.Elements[k]) is { } pfad) felder.Add(new(k, ReferenceEquals(pfad[0], a), pfad));
-                    FeldLoesen(a);
+                    if (Pfad(a, an.Elements[k]) is { } pfad) { felder.Add(new(k, ReferenceEquals(pfad[0], a), pfad, Kette(a).Find(x => x.Elements.ContainsKey("/V")), a)); FeldLoesen(a); }
+                    else e.Remove("/Parent"); // gehört zu keinem Formular: nichts erben
                 }
             if (Wert(seite.Elements["/Resources"]) is PdfDictionary res && Namen(Inhalt(seite), res) is { } namen) seite.Elements["/Resources"] = Nur(res, namen);
             foreach (var key in new[] { "/Resources", "/Contents", "/Annots" }) Loesen(seite.Elements[key], i, eigene);
@@ -129,8 +129,12 @@ sealed partial class PdfUebernahme(PdfDocument ziel)
         {
             if (Geerbt(w, "/FT") is PdfName { Value: "/Sig" }) // eine Unterschrift gilt nur für die unveränderte Datei; das Bild davon bleibt
             { foreach (var k in new[] { "/V", "/Lock", "/SV", "/Parent" }) w.Elements.Remove(k); w.Elements["/FT"] = new PdfName("/Sig"); return; }
+            var wert = w.Elements.ContainsKey("/V"); // Auswahl-Nummer und Formatierung gehören zum Wert und gelten nur mit ihm zusammen
             var o = w; for (var t = 0; t < 64 && Wert(o.Elements["/Parent"]) is PdfDictionary p; t++, o = p)
-                foreach (var k in new[] { "/FT", "/Ff", "/V", "/DV", "/DA", "/Q", "/MaxLen", "/Opt", "/TU" }) if (!w.Elements.ContainsKey(k) && p.Elements[k] is { } v) w.Elements[k] = v;
+            {
+                if (!wert && p.Elements.ContainsKey("/V")) { wert = true; foreach (var k in new[] { "/RV", "/I" }) if (!w.Elements.ContainsKey(k) && p.Elements[k] is { } v) w.Elements[k] = v; }
+                foreach (var k in new[] { "/FT", "/Ff", "/V", "/DV", "/DA", "/Q", "/MaxLen", "/Opt" }) if (!w.Elements.ContainsKey(k) && p.Elements[k] is { } v) w.Elements[k] = v;
+            }
             w.Elements.Remove("/Parent");
         }
 
@@ -263,17 +267,20 @@ sealed partial class PdfUebernahme(PdfDocument ziel)
     }
 }
 
+/// <summary>Zeichenketten, die nur zu entfernten oder geschwärzten Seiten gehören – nach Ort getrennt, denn derselbe Text darf an anderer Stelle stehen.</summary>
+public sealed record PdfWorte(IReadOnlySet<string> Felder, IReadOnlySet<string> Titel, IReadOnlySet<string> Anlagen);
+
 public static partial class PdfTools
 {
     /// <summary>Zusammengestellte PDF schreiben und das Ergebnis selbst prüfen, bevor es unter seinem Namen erscheint: so viele Seitenobjekte wie sichtbare Seiten,
     /// keine Anmerkung oder Feld ohne Seite, keine ältere Fassung, kein Datenstrom aus <paramref name="verboten"/>, geschwärzte Seiten (<paramref name="nurBild"/>)
     /// bestehen nur aus einem Bild. Schlägt eine Prüfung fehl, entsteht keine Datei.</summary>
-    public static void SchreibenGeprueft(PdfDocument ziel, string output, IReadOnlyCollection<int> nurBild, IReadOnlySet<string>? verboten = null)
+    public static void SchreibenGeprueft(PdfDocument ziel, string output, IReadOnlyCollection<int> nurBild, IReadOnlySet<string>? verboten = null, PdfWorte? worte = null)
     {
         var seiten = ziel.PageCount;
         using var z = AtomicFile.Zwischen(output);
         Save(ziel, z.Path);
-        if (Reste(z.Path, seiten, nurBild, verboten) is { } was)
+        if (Reste(z.Path, seiten, nurBild, verboten, worte) is { } was)
             throw new PdfNichtLesbarException($"„{Path.GetFileName(output)}“ wurde nicht gespeichert: Die Selbstprüfung hat im Ergebnis noch Reste gefunden ({was}). Es gibt keine Datei, das Original ist unverändert.");
         SafeFile.Move(z.Path, output);
     }
@@ -282,11 +289,11 @@ public static partial class PdfTools
     static void Abschluss(PdfUebernahme um, PdfDocument ziel, string output, List<string>? verlust, IReadOnlyCollection<int>? nurBild = null, HashSet<string>? verboten = null)
     {
         um.Abschliessen(); if (verlust is not null) foreach (var v in um.Verlust) if (!verlust.Contains(v)) verlust.Add(v);
-        verboten?.ExceptWith(um.Schriften); SchreibenGeprueft(ziel, output, nurBild ?? [], verboten);
+        verboten?.ExceptWith(um.Schriften); SchreibenGeprueft(ziel, output, nurBild ?? [], verboten, um.Entfallen());
     }
 
     /// <summary>Was in der Datei noch steht, obwohl es nicht dürfte; null = sauber.</summary>
-    static string? Reste(string datei, int seiten, IReadOnlyCollection<int> nurBild, IReadOnlySet<string>? verboten)
+    static string? Reste(string datei, int seiten, IReadOnlyCollection<int> nurBild, IReadOnlySet<string>? verboten, PdfWorte? worte)
     {
         using var d = OpenImport(datei);
         if (d.PageCount != seiten) return "falsche Seitenzahl";
@@ -306,6 +313,12 @@ public static partial class PdfTools
             if (verboten is { Count: > 0 } && PdfUebernahme.Abdruecke(o).Any(verboten.Contains)) return "Inhalt einer entfernten Stelle";
         }
         if (n != ids.Count) return "unsichtbare Seiten";
+        if (worte is not null)
+        {
+            foreach (var o in alle.OfType<PdfDictionary>()) if ((o.Elements.ContainsKey("/T") || o.Elements.ContainsKey("/FT") || o.Elements.GetName("/Subtype") == "/Widget") && PdfUebernahme.Feldworte(o).Any(worte.Felder.Contains)) return "Angaben eines entfernten Formularfelds";
+            if (PdfUebernahme.TitelVon(d).Any(x => worte.Titel.Contains(x.Titel))) return "Titel eines entfernten Lesezeichens";
+            if (PdfUebernahme.AnlagenVon(d).Any(x => worte.Anlagen.Contains(x.Name))) return "eine entfernte Anlage";
+        }
         foreach (var i in nurBild)
         {
             var p = d.Pages[i]; var res = PdfUebernahme.Wert(p.Elements["/Resources"]) as PdfDictionary;

@@ -37,7 +37,7 @@ public class T0829e2VerlustTests : IDisposable
     public void Anlagen_Lesezeichen()
     {
         var a = Verwoben(F("a.pdf")); var b = PdfBestand.Lesen(a); Assert.Empty(b.Verlust(new(true))); Assert.Equal(["1 angehängte Datei", "Lesezeichen auf fehlende Seiten"], b.Verlust(new(true, Alle: false, Folge: false)));
-        Assert.Equal(["1 angehängte Datei", "Lesezeichen auf geschwärzte Seiten"], b.Verlust(new(true, Schwaerzen: true)));
+        Assert.Equal(["1 angehängte Datei", "Formularfelder auf geschwärzten Seiten (liegt ein Balken auf einem Feld, entfällt dasselbe Feld auch auf anderen Seiten)", "Lesezeichen auf geschwärzte Seiten"], b.Verlust(new(true, Schwaerzen: true)));
         var l = new List<string>(); PdfTools.Split(a, F("t"), verlust: l); Assert.Equal(b.Verlust(new(true, Alle: false, Folge: false)), l);
         var s = F("schlicht.pdf"); PdfTools.NewBlank(s); l.Clear(); PdfTools.Merge([s, s], F("m.pdf"), verlust: l); Assert.Empty(l); Assert.Equal(new PdfBestand(), PdfBestand.Lesen(s));
     }

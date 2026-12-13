@@ -130,7 +130,7 @@ public class T0829e2PdfTests : IDisposable
     public void Lesezeichen_Baum()
     {
         var a = Baum(); PdfTools.Merge([Zweite("X"), a], F("z.pdf")); Assert.Equal("Übersicht→2-(Kapitel→3 Netz→0) Schluss→3", Zeichen(F("z.pdf"))); Assert.Contains("https://example.org/", Alles(F("z.pdf")));
-        PdfTools.SelectPages(a, "2", F("s.pdf")); Assert.Equal("Kapitel→1 Netz→0 Schluss→1", Zeichen(F("s.pdf")));
+        PdfTools.SelectPages(a, "2", F("s.pdf")); Assert.Equal("Kapitel→1 Schluss→1", Zeichen(F("s.pdf")));
         PdfTools.SelectPages(a, "1", F("t.pdf")); Assert.Equal("Übersicht→1-(Netz→0)", Zeichen(F("t.pdf")));
     }
 
