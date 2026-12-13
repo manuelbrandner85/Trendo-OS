@@ -164,7 +164,7 @@ public partial class MainWindow
 
     public CiteKit.Source RefAddSource(ProgramDocument d, string kind)
     {
-        if (!CiteKit.Kinds.Any(k => k.Id == kind)) throw new ArgumentException("Art: Buch, Artikel oder Webseite.");
+        if (!CiteKit.Kinds.Any(k => k.Id == kind)) throw new ArgumentException("Art: Buch, Artikel, Webseite oder Buchbeitrag.");
         var s = new CiteKit.Source { Id = ReferatKit.NewId("q"), Kind = kind, Accessed = kind == "webseite" ? DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : "" };
         RefSaveSources(d, RefSources(d).Append(s), "Neue Quelle");
         _refSrcSel = s.Id; _refStep[d.Id] = 3;
@@ -178,7 +178,7 @@ public partial class MainWindow
     {
         var list = RefSources(d); var i = list.FindIndex(s => s.Id == id);
         if (i < 0) throw new InvalidOperationException("Diese Quelle gibt es nicht mehr.");
-        var o = ReferatKit.SourceJson(list[i]); if (!o.ContainsKey(key)) throw new ArgumentException("Unbekanntes Feld.");
+        var o = ReferatKit.SourceJson(list[i]); if (key != "editors" && !o.ContainsKey(key)) throw new ArgumentException("Unbekanntes Feld.");
         var v = KreativSafe.Cut((value ?? "").Trim(), 2000);
         if (key == "accessed" && v.Length > 0 && CiteKit.Date(v) is { } dt) v = dt.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         if (Js(o[key]) == v) return;
@@ -578,9 +578,9 @@ public partial class MainWindow
 
     static readonly (string Key, string Label, string[] Kinds)[] RefSourceFields =
     [
-        ("authors", "Autorin / Autor (Nachname, Vorname; …)", ["buch", "artikel", "webseite"]), ("title", "Titel", ["buch", "artikel", "webseite"]), ("year", "Jahr", ["buch", "artikel", "webseite"]),
-        ("publisher", "Verlag", ["buch"]), ("place", "Ort", ["buch"]), ("edition", "Auflage", ["buch"]), ("journal", "Zeitschrift bzw. Name der Webseite", ["artikel", "webseite"]),
-        ("volume", "Jahrgang (Band)", ["artikel"]), ("issue", "Heft", ["artikel"]), ("pages", "Seiten", ["artikel"]), ("url", "Adresse (URL)", ["webseite", "artikel"]), ("doi", "DOI", ["artikel", "buch"]), ("accessed", "Abgerufen am", ["webseite"]),
+        ("authors", "Autorin / Autor (Nachname, Vorname; …)", ["buch", "artikel", "webseite", "beitrag"]), ("title", "Titel", ["buch", "artikel", "webseite", "beitrag"]), ("year", "Jahr", ["buch", "artikel", "webseite", "beitrag"]),
+        ("publisher", "Verlag", ["buch", "beitrag"]), ("place", "Ort", ["buch", "beitrag"]), ("edition", "Auflage", ["buch", "beitrag"]), ("editors", "Herausgeber (Nachname, Vorname; …)", ["buch", "beitrag"]), ("journal", "Titel des Sammelbands", ["beitrag"]), ("journal", "Zeitschrift bzw. Name der Webseite", ["artikel", "webseite"]),
+        ("volume", "Jahrgang (Band)", ["artikel"]), ("issue", "Heft", ["artikel"]), ("pages", "Seiten", ["artikel", "beitrag"]), ("url", "Adresse (URL)", ["webseite", "artikel"]), ("doi", "DOI", ["artikel", "buch", "beitrag"]), ("accessed", "Abgerufen am", ["webseite"]),
     ];
 
     Control RefStepSources(ProgramDocument d)

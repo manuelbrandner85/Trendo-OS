@@ -398,7 +398,7 @@ public partial class MainWindow
         _eingabeFrage[key] = ("fenster", satz, () => EingabeOhne(Close), feld); Show(key); EingabeZurueck(feld, true);
         return true;
     }
-    protected override void OnClosing(WindowClosingEventArgs e) { if (!e.Cancel && EingabeVorSchliessen(e.CloseReason, e.IsProgrammatic)) { e.Cancel = true; return; } base.OnClosing(e); }
+    protected override void OnClosing(WindowClosingEventArgs e) { if (!e.Cancel && SchliessenHaelt(e.CloseReason, e.IsProgrammatic)) { e.Cancel = true; return; } base.OnClosing(e); }
 
     /// <summary>Geändert, ohne die Seite neu zu zeichnen: Speicherstand anzeigen und bald von selbst speichern.</summary>
     void ProgramGeaendert(string key, ProgramDocument d)

@@ -182,6 +182,7 @@ public static partial class AssistChain
         var parts = PathParts(path);
         if (parts.Length == 0) throw new ArgumentException("Die KI hat keine Stelle im Dokument genannt.");
         if (ConsentPath().IsMatch(path!)) throw new ArgumentException("Einwilligungen und Freigaben trägt nur der Nutzer selbst ein.");
+        if (JsonDoppelt.Finden(value) is { } doppelt) throw new ArgumentException(JsonDoppelt.Meldung(doppelt)); // T-0829f4
         if (value is not null && value.ToJsonString().Length > MaxValue) throw new ArgumentException("Der neue Inhalt ist zu groß für eine Stelle im Dokument.");
         var parent = DocPath.Get(document, string.Join('/', parts[..^1]));
         // neue Felder nur mit einfachen Namen (kein „tasks[0]“ als Feldname)

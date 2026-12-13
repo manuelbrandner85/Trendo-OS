@@ -316,6 +316,7 @@ public static class GameDocument
     public static void Apply(JsonObject d, Section s, string suggestion)
     {
         if (s.Editable) { SetText(d, s.Id, suggestion); return; }
+        if (JsonDoppelt.Finden(suggestion) is { } doppelt) throw new InvalidDataException(JsonDoppelt.Meldung(doppelt)); // T-0829f4
         var list = JsonNode.Parse(suggestion) as JsonArray ?? throw new InvalidDataException("Der Vorschlag ist keine Liste.");
         if (s.Kind == SectionKind.Milestones)
         {

@@ -100,7 +100,7 @@ public sealed class CiteSourceAdapter : IStudioActionAdapter
     {
         var f = new List<ValidationFinding>();
         if (FieldKit.Has(parameters, "stil") && !CiteKit.Styles.Any(s => s.Id == Style(parameters))) f.Add(new("stil", "Stil: APA, Harvard oder DIN.", true));
-        if (FieldKit.Has(parameters, "art") && !CiteKit.Kinds.Any(k => k.Id == FieldKit.Text(parameters, "art").ToLowerInvariant())) f.Add(new("art", "Art: Buch, Artikel oder Webseite.", true));
+        if (FieldKit.Has(parameters, "art") && !CiteKit.Kinds.Any(k => k.Id == FieldKit.Text(parameters, "art").ToLowerInvariant())) f.Add(new("art", "Art: Buch, Buchbeitrag, Artikel oder Webseite.", true));
         return f;
     }
     static string Style(IReadOnlyDictionary<string, string> p)

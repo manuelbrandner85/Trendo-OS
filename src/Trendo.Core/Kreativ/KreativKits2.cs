@@ -470,7 +470,7 @@ public static partial class ImageAiKit
     public static string? Blocked(string prompt)
     {
         if (string.IsNullOrWhiteSpace(prompt)) return "Beschreibe, was auf dem Bild sein soll.";
-        if (prompt.Length > 1500) return "Die Beschreibung ist zu lang (höchstens 1500 Zeichen).";
+        if (TooLong(prompt, "Die Beschreibung") is { } lang) return lang;
         return BlockRx().IsMatch(prompt) ? "Solche Bilder malt Trendo nicht." : null;
     }
 
@@ -545,7 +545,8 @@ public static partial class ImageAiKit
     }
 
     /// <param name="License">T-0790: Lizenz des tatsächlich genutzten Modells (z. B. „Apache-2.0“ bei FLUX.2 klein).</param>
-    public sealed record Provenance(string Generator, string Model, string Prompt, string Style, string Negative, int Seed, int Width, int Height, DateTime CreatedUtc, string Sha256, bool AiGenerated = true, string? License = null);
+    /// <param name="BasedOn">T-0829f: Dateiname des Bildes, an dem weitergearbeitet wurde.</param>
+    public sealed record Provenance(string Generator, string Model, string Prompt, string Style, string Negative, int Seed, int Width, int Height, DateTime CreatedUtc, string Sha256, bool AiGenerated = true, string? License = null, string? BasedOn = null);
 
     /// <summary>Herkunftsnachweis neben dem Bild (Datei.png.json): KI-erzeugt, Modell, Beschreibung, Startwert, Prüfsumme.</summary>
     public static string WriteProvenance(string png, Provenance p)

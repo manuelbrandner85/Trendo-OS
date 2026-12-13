@@ -115,6 +115,7 @@ public sealed class ProgramDocument
         JsonNode? n;
         try { n = JsonNode.Parse(json); } catch (JsonException ex) { throw new InvalidDataException("Die Projektdaten sind kein gültiges JSON: " + ex.Message); }
         if (n is not JsonObject o) throw new InvalidDataException("Die Projektdaten müssen ein JSON-Objekt { … } sein.");
+        if (JsonDoppelt.Finden(json) is { } doppelt) throw new InvalidDataException(JsonDoppelt.Meldung(doppelt)); // T-0829f4
         Edit("Projektdaten bearbeitet", d => { d.Clear(); foreach (var (k, v) in o.ToList()) { o.Remove(k); d[k] = v; } });
     }
 
@@ -352,7 +353,7 @@ public sealed class ProgramDocument
         try
         {
             using (var reader = new StreamReader(new MemoryStream(bytes), System.Text.Encoding.UTF8, detectEncodingFromByteOrderMarks: true)) text = reader.ReadToEnd();
-            root = JsonNode.Parse(text) as JsonObject ?? throw new InvalidDataException();
+            root = JsonDoppelt.Lesen(text) as JsonObject ?? throw new InvalidDataException(); // T-0829f4: bei doppeltem Schlüssel gilt der letzte Wert, das nächste Speichern räumt auf
             if (root["format"] is not JsonValue fv || !fv.TryGetValue<string>(out var format) || format != "tdoc") throw Fail(LoadProblem.Foreign, "Diese Datei ist keine Projektdatei.");
             version = root["version"] is JsonValue vv && vv.TryGetValue<int>(out var n) ? n : 1; // ältere Dateien ohne Angabe gelten als Fassung 1
             studio = (string?)root["studio"] ?? ""; title = (string?)root["title"] ?? System.IO.Path.GetFileNameWithoutExtension(path);

@@ -253,6 +253,7 @@ public sealed partial class MainWindow : Window
 
     public void Show(string key)
     {
+        if (!PhoneTakes(key) && EingabeHaeltWechsel(key)) return; // T-0829f3: Text, der nicht passt, ginge sonst verloren
         var sw = System.Diagnostics.Stopwatch.StartNew();
         if (PhoneTakes(key)) { PresentPhone(key); return; } // vom Handy ausgelöst: auf der Handy-Fläche öffnen, nicht am PC
         if (ZeigenSpaeter(key)) return; // T-0830

@@ -312,7 +312,8 @@ public partial class MainWindow
     }
 
     public void FocusWindow(string id) { if (Windows.Get(id) is null || Windows.Active?.Id == id) return; Windows.Activate(id); AfterWindowChange(); }
-    public void CloseWindow(string id)
+    public void CloseWindow(string id) { if (!FensterHaelt(id)) FensterZu(id); } // T-0829f3
+    void FensterZu(string id)
     {
         if (EingabeHaeltFenster(id)) return; // T-0830: Text aus dem offenen Feld geht nicht verloren
         Windows.Close(id); ClaudeDockWindowClosed(id);
