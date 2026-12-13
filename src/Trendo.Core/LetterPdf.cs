@@ -12,7 +12,10 @@ public static class LetterPdf
     static readonly XColor Grey = XColor.FromArgb(0x5C, 0x6B, 0x7A);
 
     /// <summary>Schreibt den Brief als PDF; gibt die Seitenzahl zurück.</summary>
-    public static int Write(LetterDraft d, string path) => Zeichnen(d, path, null);
+    public static int Write(LetterDraft d, string path) => Grund(d) is { } g ? throw new InvalidOperationException(g) : Zeichnen(d, path, null);
+
+    /// <summary>T-0830: Warum es von diesem Brief kein PDF geben kann – oder null. Arabisch und Hebräisch stünden verkehrt herum; die Word-Datei geht trotzdem.</summary>
+    public static string? Grund(LetterDraft d) => Sys.Schriftsatz.VonRechts([d.SenderName, d.SenderStreet, d.SenderCity, d.SenderContact, d.Recipient, d.Place, d.Reference, d.YourMessage, d.OurReference, d.Subject, d.Salutation, d.Body, d.Closing, d.Attachments]) ? Sys.Schriftsatz.VonRechtsText : null;
 
     /// <summary>T-0829a: dieselben Seiten wie im PDF als Satz (Texte, Flächen und Linien in mm, mit Feldnamen) – für die Arbeitsfläche von „Bewerbung“. Es entsteht keine Datei; Foto und Unterschriftsbild fehlen im Satz.</summary>
     public static Buero.Satz Setzen(LetterDraft d) { var s = new Buero.Satz(); Zeichnen(d, null, s); return s; }

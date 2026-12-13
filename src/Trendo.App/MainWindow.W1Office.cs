@@ -300,7 +300,8 @@ public partial class MainWindow
             _letterSaved = true; _letterStepSync?.Invoke(); LetterSavedNow(); // T-0708: gespeichert – Notsicherung weg
             _core.Audit.Append(Principal.LocalOwner.Name, "letter.save", $"{Path.GetFileName(docx)} v{v}");
             msg.Text = _letterMsg = $"{verb}: {Path.GetFileName(docx)}{(v > 1 ? $" (Version {v})" : "")}";
-            if (asPdf)
+            if (asPdf && LetterPdf.Grund(d) is { } grund) { _letterPdf = null; msg.Text = _letterMsg = $"Als Word-Datei gespeichert: {Path.GetFileName(docx)}. Ein PDF gibt es von diesem Brief nicht: {grund}"; } // T-0830: auch kein älteres PDF mitschicken
+            else if (asPdf)
             {
                 // Wunsch 03.11.2026: „Als PDF“ ohne LibreOffice – Trendo setzt das PDF selbst (gleiche Lage wie die Vorschau)
                 var pdfFile = Path.ChangeExtension(docx, ".pdf");

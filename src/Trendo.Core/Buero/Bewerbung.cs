@@ -235,7 +235,7 @@ public static partial class CvCheck
     /// <summary>T-0829a2: Zeichen ohne Schrift sind im PDF leere Kästchen – das muss vor dem Export auffallen.</summary>
     internal static void Zeichen(List<CvFinding> f, IReadOnlyCollection<string> texte, string schrift, string feld)
     {
-        if (Sys.Schriftsatz.VonRechts(texte)) f.Add(new(true, feld, "Arabische, hebräische und andere Schrift, die von rechts nach links läuft, kann Trendo noch nicht drucken – im PDF stünden die Zeichen in falscher Reihenfolge. Bitte in lateinischer Schrift schreiben.") { Luecke = true });
+        if (Sys.Schriftsatz.VonRechts(texte)) f.Add(new(true, feld, Sys.Schriftsatz.VonRechtsText) { Luecke = true });
         if (Sys.Schriftsatz.Fehlend(texte, schrift) is { Count: > 0 } l) f.Add(new(true, feld, $"Für {(l.Count == 1 ? "dieses Zeichen" : "diese Zeichen")} gibt es auf diesem Gerät keine druckbare Schrift: {string.Join(" ", l.Take(8))} – im PDF {(l.Count == 1 ? "stünde" : "stünden")} dort leere Kästchen. Bitte ersetzen.") { Luecke = true });
     }
 

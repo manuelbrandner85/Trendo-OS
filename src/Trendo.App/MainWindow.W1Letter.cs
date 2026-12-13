@@ -286,6 +286,7 @@ public partial class MainWindow
         async Task Export(string fmt)
         {
             if (issues.Any(i => i.Blocking)) throw new InvalidOperationException("Erst die Pflichtpunkte erledigen – so geht der Brief nicht raus.");
+            if (fmt == "pdf" && LetterPdf.Grund(d) is { } grund) throw new InvalidOperationException(grund); // T-0830: vor dem Schreiben
             var dir = Cases.Dir(c.Id); var stem = Letters.FileStem(d); var v = 1; while (File.Exists(Path.Combine(dir, $"{stem}-v{v}.docx"))) v++;
             var docx = Path.Combine(dir, $"{stem}-v{v}.docx"); Letters.WriteDocx(d, docx); _finalFile = docx;
             var msg = $"Word-Datei: {Path.GetFileName(docx)} (SHA-256 {LetterKit.Sha(docx)[..16]}…)";
