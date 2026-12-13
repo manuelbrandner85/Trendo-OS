@@ -793,7 +793,17 @@ public partial class MainWindow
                 DockPanel.SetDock(top, Avalonia.Controls.Dock.Top); DockPanel.SetDock(parts.Status, Avalonia.Controls.Dock.Bottom);
                 root = new DockPanel { Name = "prog-root", LastChildFill = true, Children = { top, parts.Status, parts.Grid } };
                 // T-0825k: Im kleinen Fenster rollt eine hohe Knopfleiste, sonst läge die Arbeitsfläche unter dem Fensterrand (Pixel-Spiele: 39 px hoch)
-                if (bandRolle is not null) root.SizeChanged += (_, e) => bandRolle.MaxHeight = Math.Max(96, Math.Min(spec.BandAnteil * e.NewSize.Height, e.NewSize.Height - (spec.ScrollWorkspace ? 400 : 260) - cards.Sum(c => c.Bounds.Height)));
+                // T-0829e5: Braucht die Kopfzeile im engen Fenster zwei oder drei Zeilen, geht das von der Knopfleiste ab – sonst schob sich die Arbeitsfläche über deren unterste Knöpfe
+                if (bandRolle is not null)
+                {
+                    void Hoehe()
+                    {
+                        var h = root.Bounds.Height; if (h <= 0) return; var rest = h - (spec.ScrollWorkspace ? 400 : 260) - cards.Sum(c => c.Bounds.Height);
+                        if (head.Bounds.Height > 45) rest = Math.Min(rest, h - (spec.ScrollWorkspace ? 360 : 220) - head.Bounds.Height - parts.Status.Bounds.Height - 8 - top.Margin.Bottom - top.Spacing * (cards.Count + 1) - cards.Sum(c => c.Bounds.Height));
+                        bandRolle.MaxHeight = Math.Max(96, Math.Min(spec.BandAnteil * h, rest));
+                    }
+                    root.SizeChanged += (_, _) => Hoehe(); head.SizeChanged += (_, e) => { if (e.HeightChanged) Hoehe(); };
+                }
             }
             else
             {
