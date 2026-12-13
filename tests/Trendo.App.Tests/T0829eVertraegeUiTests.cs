@@ -151,8 +151,8 @@ public class T0829eVertraege_Ui
             foreach (var (feld, falsch, gut) in new[] { ("con-f-beginn", "31.02.2026", "28.02.2026"), ("con-f-laufzeit", "zwei", "24"), ("con-f-frist", "99999", "2"), ("con-f-verl", "-1", "1"), ("con-f-kosten", "viel", "12.50"), ("con-lead", "400", "7") })
             {
                 var vor = MainWindow.ConOf(d).ToJson().ToJsonString(); Tippe(w, feld, falsch); Taste(w, PhysicalKey.Tab);
-                Assert.True(w.Find<TextBlock>("con-fehler").IsVisible, feld); Assert.Contains("Bitte", Txt(w, "con-fehler")); Assert.Equal(vor, MainWindow.ConOf(d).ToJson().ToJsonString());
-                Tippe(w, feld, gut); Taste(w, PhysicalKey.Tab); Assert.False(w.Find<TextBlock>("con-fehler").IsVisible, feld);
+                Assert.Contains("Bitte", w.ProgramError(MainWindow.ConKey)?.Sentence); Assert.Equal(falsch, w.Find<TextBox>(feld).Text); Assert.Equal(vor, MainWindow.ConOf(d).ToJson().ToJsonString());
+                Tippe(w, feld, gut); Taste(w, PhysicalKey.Tab); Assert.Null(w.ProgramError(MainWindow.ConKey));
             }
             var v = Sel(d); Assert.Equal(("2026-02-28", 24, 2, 1, 12.50m), (v.Beginn, v.LaufzeitMonate, v.FristWert, v.VerlaengerungMonate, v.Kosten)); Assert.Equal(7, MainWindow.ConOf(d).VorlaufTage);
         }

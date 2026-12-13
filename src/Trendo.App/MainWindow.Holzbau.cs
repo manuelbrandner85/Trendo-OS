@@ -332,7 +332,8 @@ public partial class MainWindow
         return grid;
     }
 
-    Control HbF(string name, string label, string wert, Action<string> commit, double breite = 90) => GeldBeschriftet(label, GeldFeld(HolzKey, name, wert, label, commit, breite));
+    // T-0830d: Zu Maß und Material eines Teils legt das Programm die passende Platte im Lager an. Vom Stand vor der Eingabe aus, sonst bliebe nach dem Autosichern auch eine Platte für die halbe Zahl liegen.
+    Control HbF(string name, string label, string wert, Action<string> commit, double breite = 90) => GeldBeschriftet(label, GeldFeld(HolzKey, name, wert, label, v => { OffeneEingaben.VonVorn(); commit(v); }, breite));
 
     static Control HbWahl(string name, string label, IReadOnlyList<string> namen, int aktiv, Action<int> setzen, double breite = 130, string? platzhalter = null)
     {

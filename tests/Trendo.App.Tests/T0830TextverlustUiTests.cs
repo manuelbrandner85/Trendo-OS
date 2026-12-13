@@ -84,9 +84,6 @@ public class T0830Textverlust_Ui(ITestOutputHelper log)
         Assert.True(geprueft > 5, $"nur {geprueft} Felder geprüft"); Assert.True(verloren.Count == 0, $"{verloren.Count} von {geprueft}:\n" + string.Join("\n", verloren));
     }
 
-    /// <summary>Bekannt offen: „Verträge“ verwirft Ungültiges in Zahlenfeldern noch still. Das Programm wird gerade in T-0829e2 umgebaut; danach hier streichen. Quiz und Kurse sind seit T-0830b umgestellt.</summary>
-    static readonly string[] NochStill = ["vertraege-programm"];
-
     [AvaloniaTheory(DisplayName = "T-0830 (4) Alle Programme der Hülle: Text in einem Zahlenfeld springt nicht still zurück – Strg+S meldet ihn, speichert nicht, lässt ihn stehen und setzt den Cursor in dieses Feld")]
     [InlineData(0)] [InlineData(1)] [InlineData(2)] [InlineData(3)] [InlineData(4)] [InlineData(5)] [InlineData(6)] [InlineData(7)]
     public void Ungueltig(int teil)
@@ -94,7 +91,7 @@ public class T0830Textverlust_Ui(ITestOutputHelper log)
         var (w, _, root) = Ui.Open(); w.Width = 1600; w.Height = 1200; w.ProgramSetLevel(UserLevel.Profi); w.AutoSaveDocs = false; var still = new List<string>(); var geprueft = 0;
         try
         {
-            foreach (var (key, spec) in MainWindow.Programs.OrderBy(p => p.Key, StringComparer.Ordinal).Where((_, i) => i % Teile == teil).Where(p => !NochStill.Contains(p.Key)).ToList())
+            foreach (var (key, spec) in MainWindow.Programs.OrderBy(p => p.Key, StringComparer.Ordinal).Where((_, i) => i % Teile == teil).ToList())
             {
                 var vorlage = (spec.Templates.FirstOrDefault(t => t.Id == "beispiel") ?? spec.Templates.FirstOrDefault(t => t.Id != "leer") ?? spec.Templates.FirstOrDefault())?.Id; if (vorlage is null) continue;
                 var ordner = Path.Combine(root, "t0830u", key); Directory.CreateDirectory(ordner); var nr = 0;

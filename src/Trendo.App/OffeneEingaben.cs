@@ -72,17 +72,50 @@ public static class OffeneEingaben
     static int _kurz;
     static bool Gleich(object? a, object? b) => ReferenceEquals(a, b) || a is long x && b is long y && x == y;
 
+    /// <summary>T-0830d: Was ein Feld mit gemeinsamem Anschluss zuletzt übernommen hat.</summary>
+    internal sealed class FeldStand
+    {
+        /// <summary>Übernommener Text, und der Text vor dieser Eingabe.</summary>
+        public string Gilt = "", Anfang = "";
+        /// <summary>Geleert und bisher nur zwischengesichert: beim Verlassen noch einmal übernehmen, erst dann darf ein Eintrag wegfallen (T-0830c).</summary>
+        public bool Leer;
+        /// <summary>Das Feld gibt es nicht mehr und auch kein neues dafür: jetzt endgültig übernehmen.</summary>
+        public Action? Zuletzt;
+        public Control? Neu;
+    }
+    internal static readonly ConditionalWeakTable<Control, FeldStand> Staende = [];
+    internal static bool IstKurz => _kurz > 0;
+    /// <summary>Hat die Person in diesem Feld etwas geändert, seit sie hineingeklickt hat?</summary>
+    internal static bool Begonnen(TextBox t) => Getippt(t) || Sitzungen.TryGetValue(t, out _);
+    /// <summary>Die Person hat das Feld verlassen oder mit Enter bestätigt: Dahinter geht eine spätere Ablehnung nicht mehr zurück.</summary>
+    internal static void Bestaetigt(Control feld) { if (Sitzungen.TryGetValue(feld, out var x)) x.Vor = x.Nach; if (Staende.TryGetValue(feld, out var s)) s.Anfang = s.Gilt; }
+
+    static (Control Feld, Sitzung S, MainWindow? Fenster)? _gerade;
+    /// <summary>Was diese Eingabe unterwegs schon gesichert hat, wieder aus dem Dokument nehmen.</summary>
+    static void Zuruecknehmen(Control feld, Sitzung x, MainWindow? fenster)
+    {
+        if (Gleich(x.Vor, x.Nach) || !Gleich(x.S.Oben(), x.Nach)) return;
+        x.S.Zusammen(x.Vor); if (!Gleich(x.S.Oben(), x.Vor)) x.S.Zurueck();
+        x.Vor = x.Nach = x.S.Oben(); if (Staende.TryGetValue(feld, out var s)) (s.Gilt, s.Leer) = (s.Anfang, false);
+        fenster?.EingabeZurueckgenommen();
+    }
+    /// <summary>Für Befehle, die mehr ändern als das getippte Feld (ein größeres Beet rückt in den Garten hinein): vom Stand vor der Eingabe aus rechnen, nicht vom zwischengesicherten.</summary>
+    internal static void VonVorn() { if (_gerade is { } g) Zuruecknehmen(g.Feld, g.S, g.Fenster); }
+
     /// <summary>Alles, was <paramref name="tun"/> für dieses Feld ins Dokument schreibt, gehört zu derselben Eingabe wie das, was seit dem Hineinklicken schon gesichert wurde.</summary>
     internal static void Schreiben(Control feld, Action tun, MainWindow? fenster = null)
     {
+        fenster ??= TopLevel.GetTopLevel(feld) as MainWindow;
         if (!Sitzungen.TryGetValue(feld, out var x))
         {
-            if ((fenster ?? TopLevel.GetTopLevel(feld) as MainWindow)?.EingabeSchritte() is not { } s) { tun(); return; }
+            if (fenster?.EingabeSchritte() is not { } s) { tun(); return; }
             Sitzungen.Add(feld, x = new() { S = s }); x.Vor = x.Nach = s.Oben(); // schon vorher anlegen: Zeichnet „tun“ die Seite neu, geht dieselbe Sitzung auf das neue Feld über
         }
         var vor = x.S.Oben(); if (!Gleich(x.Nach, vor)) x.Vor = x.Nach = vor; // dazwischen kam etwas anderes: neuer Schritt
+        var davor = _gerade; _gerade = (feld, x, fenster);
         try { tun(); }
-        finally { if (!Gleich(x.S.Oben(), vor)) { x.S.Zusammen(x.Vor); x.Nach = x.S.Oben(); } }
+        catch (Exception e) when (AlsMeldung(e)) { Zuruecknehmen(feld, x, fenster); throw; } // T-0830d: „7“ war schon gesichert, „75“ passt nicht: Im Dokument gilt wieder der Wert von vorher
+        finally { _gerade = davor; if (!Gleich(x.S.Oben(), vor)) { x.S.Zusammen(x.Vor); x.Nach = x.S.Oben(); } }
     }
 
     /// <summary>Escape in einem Feld, das die Eingabe verwirft: auch zurücknehmen, was das Autosichern davon schon übernommen hat. Vor dem Schließen des Feldes aufrufen.
@@ -103,6 +136,8 @@ public static class OffeneEingaben
     {
         if (alt == neu) return;
         if (Sitzungen.TryGetValue(alt, out var x)) Sitzungen.AddOrUpdate(neu, x); if (Urspruenge.TryGetValue(alt, out var u)) Urspruenge.AddOrUpdate(neu, u);
+        if (!Staende.TryGetValue(alt, out var a) || a.Neu == neu || !Staende.TryGetValue(neu, out var b)) return;
+        a.Neu = neu; b.Anfang = a.Anfang; if (alt is TextBox { Text: var t } && (t ?? "") == a.Gilt && ((neu as TextBox)?.Text ?? "") == a.Gilt) (b.Gilt, b.Leer) = (a.Gilt, a.Leer); // „3,“ ist übernommen, auch wenn das Dokument dafür „3“ zeigt
     }
 
     // Viele Felder übernehmen selbst, wenn der Cursor sie verlässt oder mit der Eingabetaste: davor und danach nachsehen
@@ -310,7 +345,7 @@ public partial class MainWindow
             if (!_mittenImWort && !InSicherung(FocusManager?.GetFocusedElement())) GetipptesUebernehmen(true); // T-0830: auch Felder, die erst beim Verlassen übernehmen
         }
         finally { OffeneEingaben.Zwischen = false; }
-        if (zeigen && fehler is null && !_mittenImWort && !OffeneEingaben.CursorDarin(this)) EingabeZeigen();
+        if (zeigen && (fehler is null || _zurueckgenommen) && !_mittenImWort && !OffeneEingaben.CursorDarin(this)) EingabeZeigen();
     }
 
     /// <summary>T-0830c: Programme, die jede übernommene Angabe sofort in ihre Datei schreiben (Anlagen-Monitor, Baukasten), legen halb Getipptes von selbst in die Notsicherung. In die Datei kommt es erst mit Enter oder beim Verlassen.</summary>
@@ -320,22 +355,32 @@ public partial class MainWindow
     void EingabeZeigen()
     {
         if (_befehl > 0 || _eingabeNeu is not { } key) return;
-        _eingabeNeu = null; _progErr.Remove(key); if (key != CurrentView) return;
-        var m = EingabeMerken(FocusManager?.GetFocusedElement() as Control); Show(key); EingabeZurueck(m, false);
+        _eingabeNeu = null; _zurueckgenommen = false; _progErr.Remove(key); if (key != CurrentView) return;
+        // T-0830d: Wer gerade tippt, merkt davon nichts: sein Text („“, „3,“) bleibt stehen, auch wenn das Dokument dafür „0“ oder „3“ zeigt
+        var m = EingabeMerken(FocusManager?.GetFocusedElement() as Control); var tippt = m is not null && OffeneEingaben.Begonnen(m.Feld);
+        _traegt = tippt ? m!.Feld : null; try { Show(key); } finally { _traegt = null; }
+        EingabeZurueck(m, tippt);
+        if (tippt && OffeneEingaben.Staende.TryGetValue(m!.Feld, out var s)) _ui.Post(() => { if (s.Neu is null && !m.Feld.IsAttachedToVisualTree()) s.Zuletzt?.Invoke(); }, Avalonia.Threading.DispatcherPriority.Background); // das Feld gibt es auf der neuen Seite nicht mehr
     }
+    TextBox? _traegt; bool _zurueckgenommen;
+    internal bool Traegt(TextBox t) => _traegt == t;
+    /// <summary>Eine abgelehnte Eingabe ist wieder aus dem Dokument genommen: Die Fläche zeigt noch den Zwischenstand.</summary>
+    internal void EingabeZurueckgenommen() { if (!Programs.ContainsKey(CurrentView)) return; _zurueckgenommen = true; _eingabeNeu ??= CurrentView; }
 
     /// <summary>Der Cursor verlässt ein Feld: übernehmen. Neu gezeichnet wird erst nach dem Klick, der ihn weggeholt hat – sonst ginge der ins Leere. Passt der Text nicht: Meldung, und der Text bleibt zum Verbessern stehen.</summary>
     void EingabeVerlassen(TextBox feld, Action uebernehmen)
     {
         var key = CurrentView; Exception? fehler = null; _eingabeLauf++;
         try { OffeneEingaben.Schreiben(feld, uebernehmen, this); } catch (Exception e) when (OffeneEingaben.AlsMeldung(e)) { fehler = e; } finally { _eingabeLauf--; }
-        if (fehler is not null) _eingabeFrisch = feld;
+        var zurueck = fehler is not null && _zurueckgenommen; _zurueckgenommen = false; if (zurueck && _eingabeLauf == 0) _eingabeNeu = null; // gezeichnet wird gleich zusammen mit der Meldung
+        if (fehler is not null) _eingabeFrisch = feld; else OffeneEingaben.Bestaetigt(feld);
         if (_eingabeLauf > 0 || _befehl > 0) return; // der laufende Befehl meldet und zeichnet selbst
+        if (fehler is null && _eingabeNeu is null && _gemeldet is { } g && g.Key == key && g.Feld.Name == feld.Name && _progErr.ContainsKey(key)) { _gemeldet = null; _eingabeNeu = key; } // T-0830d: verbessert, auch auf den alten Wert zurück: die Meldung dazu verschwindet
         if (fehler is null) { if (_eingabeNeu is not null) NachKlick(EingabeZeigen); return; }
         if (!Programs.ContainsKey(key)) { Toast(Trendo.Core.FriendlyError.From(fehler).Sentence); return; } // T-0830: Seiten außerhalb der Hülle haben keine Meldungszeile; der Text bleibt im Feld
         NachKlick(() =>
         {
-            if (!feld.IsAttachedToVisualTree() || CurrentView != key || _progErr.TryGetValue(key, out var da) && da.Error.Sentence == Trendo.Core.FriendlyError.From(fehler).Sentence) return; // schon gemeldet
+            if (!feld.IsAttachedToVisualTree() || CurrentView != key || !zurueck && _progErr.TryGetValue(key, out var da) && da.Error.Sentence == Trendo.Core.FriendlyError.From(fehler).Sentence) return; // schon gemeldet
             var m = EingabeMerken(FocusManager?.GetFocusedElement() as Control); _gemeldet = EingabeMerken(feld); _eingabeFrisch = null; ProgramRun(key, () => ExceptionDispatchInfo.Throw(fehler)); EingabeZurueck(m, false); // wer woanders weiterschreibt, behält dort den Cursor
         });
     }

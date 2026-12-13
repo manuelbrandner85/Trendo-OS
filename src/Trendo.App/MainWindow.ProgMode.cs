@@ -56,12 +56,14 @@ public partial class MainWindow
         ],
         Workspace = ModeWorkspace,
         Properties = ModeProperties,
-        Status = d => { var (m, rows) = ModeFabric(d); return $"{ModeVariants(d).Count} Varianten · Stoff {m:0.##} m bei {d.Number("fabricWidth", 140):0} cm Breite · Preis {ModePrice(d).Gross:0.00} € brutto"; },
+        Status = d => { var m = 0.0; string? eng = null; try { m = ModeFabric(d).Meters; } catch (ArgumentException e) { eng = e.Message; } return $"{ModeVarianten(d).Count} Varianten · {(eng is null ? $"Stoff {m:0.##} m" : "Stoffbedarf offen")} bei {d.Number("fabricWidth", 140):0} cm Breite · Preis {ModePrice(d).Gross:0.00} € brutto"; },
         Help = "Links die Figur mit deinen Maßen, in der Mitte Größen, Varianten und Zuschnitt. Rechts trägst du Werte ein – jede Änderung lässt sich mit Strg+Z zurücknehmen.",
     }, "kleidung", "produkt", "schnitt", "datenblatt", "varianten", "nähen", "mode", "größe", "schuhgröße", "stoff", "sku", "variante", "kalkulation", "preis", "ean", "etikett");
 
     static List<string> Strings(ProgramDocument d, string key) => d.List(key).Select(x => x.AsText() ?? "").Where(x => x.Length > 0).ToList();
     static IReadOnlyList<ProductVariant> ModeVariants(ProgramDocument d) => Fashion.Variants(d.Text("sku"), Strings(d, "sizes"), Strings(d, "colors"), d.Text("material"));
+    /// <summary>Zum Anzeigen: ohne Größe oder Farbe gibt es noch keine Varianten (beim Export meldet sich das).</summary>
+    static IReadOnlyList<ProductVariant> ModeVarianten(ProgramDocument d) => Strings(d, "sizes").Any(x => x.Trim() != "") && Strings(d, "colors").Any(x => x.Trim() != "") ? ModeVariants(d) : [];
     static PriceCalc ModePrice(ProgramDocument d) => Fashion.Price(d.Number("matCost"), d.Number("labour"), d.Number("overhead"), d.Number("profit"));
     static List<(string Name, double W, double H, int Q)> ModePieces(ProgramDocument d) =>
         d.List("pieces").OfType<JsonObject>().Select(p => ((string?)p["name"] ?? "Teil", ProgramDocument.ToNumber(p["w"]), ProgramDocument.ToNumber(p["h"]), (int)ProgramDocument.ToNumber(p["qty"], 1))).ToList();
@@ -102,13 +104,13 @@ public partial class MainWindow
         }
         var variants = new WrapPanel { Name = "mode-variants" };
         string Swatch(string c) => c.ToLowerInvariant() switch { "schwarz" => "#1F1F1F", "weiß" or "weiss" => "#F5F5F5", "navy" => "#1E2F5C", "grau" => "#8A8F98", "bordeaux" => "#6E1A2D", "natur" => "#E8DCC4", "grün" => "#3C7D4A", "rot" => "#C0392B", "blau" => "#2F6BF6", _ => "#B0B6C0" };
-        foreach (var v in ModeVariants(d).Take(24))
+        foreach (var v in ModeVarianten(d).Take(24))
             variants.Children.Add(new Border { Margin = new Thickness(0, 0, 6, 6), Padding = new Thickness(8, 4), CornerRadius = new CornerRadius(8), Background = TileBg, BorderBrush = EdgeLit, BorderThickness = new Thickness(1),
                 Child = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { new Ellipse { Width = 12, Height = 12, Fill = Brush.Parse(Swatch(v.Color)), Stroke = Edge }, new TextBlock { Text = $"{v.Size} · {v.Color}", Foreground = Text, FontSize = 12 } } } });
 
         // Schnittlagebild (Masterprompt 131): Teile ziehen, drehen, automatisch legen
         var width = d.Number("fabricWidth", 140);
-        var layout = ModeMarker(d, width);
+        var layout = ProgramTeil(() => ModeMarker(d, width));
         var price = ModePrice(d);
         var card = new Border { CornerRadius = new CornerRadius(14), Padding = new Thickness(14), Background = Brushes.White, MaxWidth = 380, HorizontalAlignment = HorizontalAlignment.Left, BoxShadow = BoxShadows.Parse("0 6 18 -6 #55000000"),
             Child = new StackPanel { Spacing = 3, Children = {
@@ -120,7 +122,7 @@ public partial class MainWindow
         // die Programm-Hülle scrollt die Arbeitsfläche schon (ScrollWorkspace) – kein zweiter Scrollbereich darin (Prüfung „Einfachheit“, 04.11.2026)
         return new Grid { Name = "mode-scroll", ColumnDefinitions = new ColumnDefinitions("240,16,*"), Margin = new Thickness(4, 4, 10, 4), Children = {
             figure,
-            Pos(new StackPanel { Spacing = 12, Children = { GarmentPanel(d), card, H("Größentabelle", 13), table, H($"Varianten ({ModeVariants(d).Count})", 13), variants, layout } }, 2) } };
+            Pos(new StackPanel { Spacing = 12, Children = { GarmentPanel(d), card, H("Größentabelle", 13), table, H($"Varianten ({ModeVarianten(d).Count})", 13), variants, layout } }, 2) } };
     }
 
     private Control ModeProperties(ProgramDocument d)

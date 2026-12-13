@@ -742,6 +742,14 @@ public partial class MainWindow
         Show(key); EingabeZurueck(schlecht ?? offen, true);
     }
 
+    /// <summary>T-0830d (W1): Ein Zwischenwert beim Tippen („7“ auf dem Weg zu „75“) ergibt manchmal nichts Zeichenbares. Dann steht an dieser Stelle der Grund; der Rest der Seite mit dem Feld bleibt, und der Cursor auch.</summary>
+    static Control ProgramTeil(Func<Control> bauen)
+    {
+        try { return bauen(); }
+        catch (Exception e) when (OffeneEingaben.AlsMeldung(e)) { return new TextBlock { Name = "prog-teil-hinweis", Text = FriendlyError.From(e).Sentence, Foreground = TextWarn, FontSize = 13, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4), VerticalAlignment = VerticalAlignment.Top }; }
+    }
+    static string ProgramStatus(ProgramSpec spec, ProgramDocument d) { try { return spec.Status?.Invoke(d) ?? ""; } catch (Exception e) when (OffeneEingaben.AlsMeldung(e)) { return FriendlyError.From(e).Sentence; } }
+
     /// <summary>T-0820k (K6): Export im Hintergrund – Fehler erscheinen wie bei <see cref="ProgramRun"/> als Satz mit „Was tun?“.</summary>
     async Task ExportInBackground(string key, ProgramSpec spec, ProgramDocument d, ProgramExport x)
     {
@@ -1601,7 +1609,7 @@ public partial class MainWindow
         }
 
         // Arbeitsfläche und Eigenschaften
-        var work = new Border { Name = "prog-workspace", ClipToBounds = true, CornerRadius = new CornerRadius(14), Background = PaneBg, BorderBrush = PaneEdge, BorderThickness = new Thickness(1), BoxShadow = CardShadow, Padding = new Thickness(spec.FillHeight ? 8 : 12), MinHeight = spec.FillHeight ? 220 : 420, Child = spec.FillHeight && spec.ScrollWorkspace ? new HoehenRoller { Name = "prog-workspace-scroll", Content = spec.Workspace(d), HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled } : spec.Workspace(d) };
+        var work = new Border { Name = "prog-workspace", ClipToBounds = true, CornerRadius = new CornerRadius(14), Background = PaneBg, BorderBrush = PaneEdge, BorderThickness = new Thickness(1), BoxShadow = CardShadow, Padding = new Thickness(spec.FillHeight ? 8 : 12), MinHeight = spec.FillHeight ? 220 : 420, Child = spec.FillHeight && spec.ScrollWorkspace ? new HoehenRoller { Name = "prog-workspace-scroll", Content = ProgramTeil(() => spec.Workspace(d)), HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled } : ProgramTeil(() => spec.Workspace(d)) };
         // V-02 (T-0686): leeres Dokument – großer Knopf für den ersten Schritt mitten auf der Arbeitsfläche
         if (spec.FirstStep is { } step && !d.ReadOnly && step.Empty(d)) { var body = work.Child!; work.Child = null; var karte = ProgramFirstStepCard(spec, d, step); work.Child = spec.FirstStepStreifen ? ErsterSchrittStreifen((Border)karte, body) : new Panel { Children = { body, karte } }; }
         // Paket F (A1 Profi-Bauplan): Werkzeuge links · große Mitte · Eigenschaften rechts · Bereich unten – jeder Rand einklappbar
@@ -1611,7 +1619,7 @@ public partial class MainWindow
         if (spec.Bottom is { } bottom && showBottom)
         {
             var bp = new Border { Name = "prog-bottom", Height = bottom.Height, CornerRadius = new CornerRadius(14), Background = PaneBg, BorderBrush = PaneEdge, BorderThickness = new Thickness(1), BoxShadow = CardShadow, Padding = new Thickness(10, 6),
-                Child = new DockPanel { Children = { Dk(new TextBlock { Text = bottom.Title, Foreground = Muted, FontSize = 12, FontWeight = FontWeight.SemiBold, Margin = new Thickness(2, 0, 0, 4) }, Avalonia.Controls.Dock.Top), bottom.Build(d) } } };
+                Child = new DockPanel { Children = { Dk(new TextBlock { Text = bottom.Title, Foreground = Muted, FontSize = 12, FontWeight = FontWeight.SemiBold, Margin = new Thickness(2, 0, 0, 4) }, Avalonia.Controls.Dock.Top), ProgramTeil(() => bottom.Build(d)) } } };
             var g2 = new Grid { RowDefinitions = new RowDefinitions("*,10,Auto"), Children = { work } }; Grid.SetRow(bp, 2); g2.Children.Add(bp); center = g2;
         }
         var wordy = IsSimple; // V-04: Werkzeuge mit Symbol und Wort
@@ -1657,7 +1665,7 @@ public partial class MainWindow
         grid.Children.Add(Pos(center, col));
         if (spec.Properties is { } props && showProps)
             grid.Children.Add(Pos(new Border { Name = "prog-properties", CornerRadius = new CornerRadius(14), Background = PaneBg, BorderBrush = PaneEdge, BorderThickness = new Thickness(1), BoxShadow = CardShadow, Padding = new Thickness(12),
-                Child = spec.FillHeight ? new ScrollViewer { Content = new StackPanel { Spacing = 6, Margin = new Thickness(0, 0, 8, 0), Children = { (DawLook ? new TextBlock { Text = PlainWords.For(ProgramLevel, "INSPEKTOR"), Foreground = Muted, FontSize = 10.5, FontWeight = FontWeight.Bold } : H("Eigenschaften", 13)), props(d) } } } : new StackPanel { Spacing = 6, Children = { (DawLook ? new TextBlock { Text = PlainWords.For(ProgramLevel, "INSPEKTOR"), Foreground = Muted, FontSize = 10.5, FontWeight = FontWeight.Bold } : H("Eigenschaften", 13)), props(d) } } }, dawOrder ? 0 : col + 2));
+                Child = spec.FillHeight ? new ScrollViewer { Content = new StackPanel { Spacing = 6, Margin = new Thickness(0, 0, 8, 0), Children = { (DawLook ? new TextBlock { Text = PlainWords.For(ProgramLevel, "INSPEKTOR"), Foreground = Muted, FontSize = 10.5, FontWeight = FontWeight.Bold } : H("Eigenschaften", 13)), ProgramTeil(() => props(d)) } } } : new StackPanel { Spacing = 6, Children = { (DawLook ? new TextBlock { Text = PlainWords.For(ProgramLevel, "INSPEKTOR"), Foreground = Muted, FontSize = 10.5, FontWeight = FontWeight.Bold } : H("Eigenschaften", 13)), ProgramTeil(() => props(d)) } } }, dawOrder ? 0 : col + 2));
 
         // Ränder ein- und ausklappen (gemerkt je Programm)
         var toggles = new StackPanel { Name = "prog-panel-toggles", Orientation = Orientation.Horizontal, Spacing = 4, Margin = new Thickness(10, 0, 0, 0) };
@@ -1677,7 +1685,7 @@ public partial class MainWindow
         var status = new Border { Name = "prog-status", CornerRadius = new CornerRadius(10), Background = DawLook ? DawLcd : Brush.Parse(C("#331A1A1A", "#14000000")), BorderBrush = DawLook ? DawEdge : null, BorderThickness = new Thickness(DawLook ? 1 : 0), Padding = new Thickness(12, 5),
             Child = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), Children = {
                 // T-0686 (Befund S-11): Nebensachen in normaler, ruhiger Schrift – nicht mehr blau in Schreibmaschinenschrift
-                new TextBlock { Name = "prog-status-text", Text = spec.Status?.Invoke(d) ?? "", Foreground = Muted, FontSize = 12, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis },
+                new TextBlock { Name = "prog-status-text", Text = ProgramStatus(spec, d), Foreground = Muted, FontSize = 12, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis },
                 // V-08 (T-0686): der Speicherstand steht nur noch in der Kopfzeile – hier nur, unter welchem Namen die Datei liegt (Hinweis: voller Pfad)
                 Pos(new TextBlock { Name = "prog-saved", Text = d.Path is null ? "" : Path.GetFileName(d.Path), [ToolTip.TipProperty] = d.Path, Foreground = Muted, FontSize = 12, VerticalAlignment = VerticalAlignment.Center }, 1),
                 Pos(toggles, 2) } } };
