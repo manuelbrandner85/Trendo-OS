@@ -23,8 +23,6 @@ public class T0828aErkenner_Ui
     /// Die PDF-Werkstatt gehört nur mit ihrer Startseite (ohne Datei) dazu; mit Dateien zeigt sie die Seitenübersicht (Gruppe A).</summary>
     public static readonly HashSet<string> Ausnahmen = new(StringComparer.OrdinalIgnoreCase)
     {
-        "bewerbung-programm",           // Ausbau V2/V3 geplant
-        "karten-programm",              // Ausbau V2/V3 geplant
         "vertraege-programm",           // Ausbau V2/V3 geplant
         "mathe-helfer-programm",        // Ausbau V2/V3 geplant
         "nachhilfe-programm",           // Ausbau V2/V3 geplant

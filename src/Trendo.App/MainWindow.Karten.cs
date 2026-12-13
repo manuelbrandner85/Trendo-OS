@@ -2,18 +2,20 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json.Nodes;
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Trendo.Core;
 using Trendo.Core.Buero;
+using Trendo.Core.Kreativ;
 using Trendo.Core.Programs;
 using Path = System.IO.Path;
 
 namespace Trendo.App;
 
-/// <summary>STUDIO-CARDS-01 Karten &amp; Einladungen (T-0671): Seiten der Karte wie in einem Karten-Editor gestalten, Gästeliste mit Zu- und Absagen,
+/// <summary>STUDIO-CARDS-01 Karten &amp; Einladungen (T-0671): Programm, Befehle, Inspektor und Gästeliste; die freie Arbeitsfläche steht in MainWindow.KartenFlaeche.cs (T-0829a). Gästeliste mit Zu- und Absagen,
 /// Serienkarten mit Namen, Druck-PDF mit Beschnitt, Schnitt- und Falzmarken.</summary>
 public partial class MainWindow
 {
@@ -23,7 +25,7 @@ public partial class MainWindow
         var k = CardOf(d); change(k); var j = k.ToJson();
         d.Edit(label, x => x["karte"] = j);
     }
-    static JsonObject CardDoc(Karte k) => new() { ["karte"] = k.ToJson(), ["page"] = "vorne", ["sel"] = 0 };
+    static JsonObject CardDoc(Karte k) => new() { ["karte"] = k.ToJson(), ["page"] = "vorne", ["sel"] = -1 };
 
     public static string CardPage(ProgramDocument d)
     {
@@ -36,7 +38,7 @@ public partial class MainWindow
     {
         Sentence = "Klappkarten und Postkarten für jeden Anlass gestalten – mit Gästeliste, Zu- und Absagen, Serienkarten mit Namen und Druck-PDF mit Beschnitt.",
         Folder = "Karten",
-        ScrollWorkspace = true,
+        FillHeight = true,
         GroupLevels = new() { ["Karte"] = 0, ["Gäste"] = 0, ["Druck"] = 0 },
         Templates =
         [
@@ -48,7 +50,7 @@ public partial class MainWindow
         [
             ("Karte", [
                 new ProgramCmd("cards-add-text", "＋ Text", d => CardAddText(d), Primary: true, Tip: "Neuer Text auf der gewählten Seite."),
-                new ProgramCmd("cards-image", "Bild …", d => _ = CardPickImage(d), Tip: "Eigenes oder freies Foto auf die gewählte Seite."),
+                new ProgramCmd("cards-image", "Bild …", d => _ = CardPickImage(d), Tip: "Foto als Hintergrund der gewählten Seite. Freie Bilder: links unter „Bilder“."),
                 new ProgramCmd("cards-check", "Prüfen", d => CardCheckNow(d), Tip: "Schrift lesbar? Text am Rand? Bild scharf genug? Angaben vollständig?"),
             ]),
             ("Gäste", [
@@ -63,12 +65,14 @@ public partial class MainWindow
         [
             new("pdf", "Druck-PDF mit Beschnitt", ".pdf", (d, f) => { KartenPdf.Write(CardOf(d), f); return f; }),
             new("serie", "Serienkarten mit Namen (PDF)", ".pdf", (d, f) => { KartenPdf.WriteSerie(CardOf(d), f); return f; }),
+            new("umschlaege", "Umschläge mit Anschrift (PDF)", ".pdf", (d, f) => { KartenPdf.WriteUmschlaege(CardOf(d), f); return f; }),
             new("csv", "Gästeliste (CSV)", ".csv", (d, f) => { File.WriteAllText(f, Gaeste.Csv(CardOf(d).Gaeste), new UTF8Encoding(true)); return f; }),
         ],
         SimpleExports = 2,
         // T-0702 (V-02): Texte und Farben stehen in den Eigenschaften, die „Einfach“ einklappt – der erste Schritt holt sie (nur solange die Vorlage unverändert ist)
-        FirstStep = new("Text anpassen", "Schreib deinen eigenen Text auf die Karte – Schrift, Farbe und Gästeliste kommen danach.", _ => ProgramShowProperties(CardKey),
+        FirstStep = new("Text anpassen", "Schreib deinen eigenen Text auf die Karte – Schrift, Farbe und Gästeliste kommen danach.", d => { ProgramShowProperties(CardKey); CardShowPage(d); if (KartenKit.SeiteDoc(CardOf(d), CardPage(d)).Shapes.FirstOrDefault(s => s.Kind == "text") is { } t) CardSelect(d, t.Id); },
             d => SimpleCollapsed(CardKey) && !d.CanUndo),
+        FirstStepStreifen = true,
         Workspace = CardWorkspace,
         Properties = CardProperties,
         Status = d =>
@@ -76,18 +80,17 @@ public partial class MainWindow
             var k = CardOf(d); var f = KartenKit.Format(k.Format); var st = Gaeste.Zaehlen(k.Gaeste);
             return $"{f.Name} ({f.W:0} × {f.H:0} mm) · {KartenKit.Seiten(k).Count} Seiten · {st.Eingeladen} Gäste, {st.Zusagen} Zusagen ({st.PersonenZugesagt} Personen), {st.Absagen} Absagen, {st.Offen} offen";
         },
-        Help = "Oben die Seite wählen, auf einen Text klicken und rechts Schrift, Größe, Farbe und Höhe ändern. {Name}, {Datum}, {Ort} und {AntwortBis} werden beim Drucken eingesetzt. "
-             + "Unten die Gästeliste: eine Person je Zeile, z. B. „Familie Muster, 4“ – Antworten per Auswahl. „Druck-PDF“ legt die Bögen mit 3 mm Beschnitt und Marken an, „Serienkarten“ eine Karte je Gast. Trendo druckt und versendet nichts selbst.",
+        Help = "Oben die Seite wählen. Elemente auf der Karte anklicken, ziehen, an den Griffen skalieren und drehen; rosa Linien zeigen, woran sie einrasten (Alt schaltet das kurz aus). Doppelklick auf einen Text schreibt direkt auf der Karte, rechts stehen Schrift, Farbe und Lage. Links kommen Vorlagen, Texte, Bilder, Formen und die Ebenen dazu. Umschalt-Klick oder ein Rahmen wählt mehrere. {Name}, {Datum}, {Ort} und {AntwortBis} werden beim Drucken eingesetzt. "
+             + "Oben „Gästeliste“: eine Person je Zeile, z. B. „Familie Muster, 4“ – Antworten per Auswahl. „Druck-PDF“ legt die Bögen mit 3 mm Beschnitt und Marken an, „Serienkarten“ eine Karte je Gast. Trendo druckt und versendet nichts selbst.",
     }, "karte", "karten", "einladung", "einladungskarte", "glückwunschkarte", "geburtstagskarte", "hochzeitskarte", "weihnachtskarte", "dankeskarte", "rsvp", "gästeliste", "zusage", "postkarte", "klappkarte");
 
     // ---------- Befehle ----------
 
     public void CardAddText(ProgramDocument d)
     {
-        var page = CardPage(d); var n = 0;
-        CardChange(d, "Text", k => { var s = k.Seite(page); s.Texte.Add(new KartenText { Text = "Neuer Text", Y = 0.5, Groesse = 14, Farbe = KartenKit.Kontrast("#1F2937", s.Hintergrund.Length > 0 ? s.Hintergrund : k.Hintergrund) >= 3 ? "#1F2937" : "#FFFFFF" }); n = s.Texte.Count - 1; });
-        d.Data["sel"] = n;
-        _progMsg[CardKey] = "Neuer Text – rechts schreiben und gestalten.";
+        CardAddElement(d, "Text", (v, k, page) => [CardTextShape(v, k, page, "Neuer Text", 14, false)]);
+        ProgramShowProperties(CardKey);
+        _progMsg[CardKey] = "Neuer Text – auf der Karte doppelklicken oder rechts schreiben.";
     }
 
     public List<CvFinding> CardCheckNow(ProgramDocument d)
@@ -123,7 +126,7 @@ public partial class MainWindow
         var got = Gaeste.FromCsv(File.ReadAllText(file));
         if (got.Count == 0) throw new InvalidDataException("In der Datei stehen keine Gäste (Spalte „Name“).");
         var added = 0;
-        CardChange(d, "Gästeliste geladen", k => { foreach (var g in got.Where(g => !k.Gaeste.Any(x => x.Name.Equals(g.Name, StringComparison.OrdinalIgnoreCase)))) { k.Gaeste.Add(g); added++; } });
+        CardChange(d, "Gästeliste geladen", k => { foreach (var g in got.Where(g => !k.Gaeste.Any(x => x.Name.Equals(g.Name, StringComparison.OrdinalIgnoreCase)))) { k.Gaeste.Add(g); added++; } }); d.Data["ansicht"] = "gaeste";
         _progMsg[CardKey] = $"{added} Gäste übernommen" + (got.Count > added ? $", {got.Count - added} standen schon auf der Liste." : ".");
         return added;
     }
@@ -132,7 +135,7 @@ public partial class MainWindow
     {
         var got = Gaeste.ParseLines(text);
         if (got.Count == 0) throw new ArgumentException("Schreib eine Person je Zeile, z. B. „Familie Muster, 4“.");
-        CardChange(d, "Gäste", k => k.Gaeste.AddRange(got));
+        CardChange(d, "Gäste", k => k.Gaeste.AddRange(got)); d.Data["ansicht"] = "gaeste";
         _progMsg[CardKey] = got.Count == 1 ? $"„{got[0].Name}“ eingetragen ({got[0].Personen} Personen)." : $"{got.Count} Gäste eingetragen.";
     }
 
@@ -150,178 +153,187 @@ public partial class MainWindow
         return f;
     }
 
-    // ---------- Oberfläche ----------
+    // ---------- Gästeliste und Umschläge ----------
 
-    static Bitmap? CardBitmap(string file)
+    Control CardGuests(ProgramDocument d, Karte k)
     {
-        if (file.Length == 0 || !File.Exists(file)) return null;
-        try { return new Bitmap(file); } catch (Exception e) when (e is IOException or ArgumentException or InvalidOperationException or NotSupportedException) { return null; }
-    }
-
-    /// <summary>Eine Kartenseite maßstäblich (Pixel je mm), Texte mit eingesetzten Platzhaltern; klickbare Texte wählen sich aus.</summary>
-    Control CardPageView(ProgramDocument d, Karte k, string page, double scale, bool interactive, string name)
-    {
-        var f = KartenKit.Format(k.Format); var s = k.Seite(page);
-        var w = f.W * scale; var h = f.H * scale;
-        var canvas = new Canvas { Width = w, Height = h, ClipToBounds = true, Background = Brush.Parse(KartenKit.IsHex(s.Hintergrund) ? s.Hintergrund : KartenKit.IsHex(k.Hintergrund) ? k.Hintergrund : "#FFFFFF") };
-        if (CardBitmap(s.Bild) is { } bmp)
-        {
-            var img = new Image { Source = bmp, Stretch = s.BildModus == "mitte" ? Stretch.Uniform : Stretch.UniformToFill };
-            var (iw, ih, ix, iy) = s.BildModus switch { "oben" => (w, h * 0.55, 0.0, 0.0), "mitte" => (w * 0.7, h * 0.5, w * 0.15, h * 0.15), _ => (w, h, 0.0, 0.0) };
-            img.Width = iw; img.Height = ih; Canvas.SetLeft(img, ix); Canvas.SetTop(img, iy);
-            canvas.Children.Add(new Border { Width = iw, Height = ih, ClipToBounds = true, Child = img }.Also(b => { Canvas.SetLeft(b, ix); Canvas.SetTop(b, iy); }));
-        }
-        var sel = CardSel(d); var current = CardPage(d) == page;
-        for (var i = 0; i < s.Texte.Count; i++)
-        {
-            var t = s.Texte[i]; var ii = i;
-            var tb = new TextBlock
-            {
-                Text = KartenKit.Fill(t.Text, k, null), FontFamily = new FontFamily(t.Schrift), FontSize = Math.Max(1, t.Groesse * 0.3528 * scale), Foreground = Brush.Parse(KartenKit.IsHex(t.Farbe) ? t.Farbe : "#1F2937"),
-                FontWeight = t.Fett ? FontWeight.Bold : FontWeight.Normal, FontStyle = t.Kursiv ? FontStyle.Italic : FontStyle.Normal, TextWrapping = TextWrapping.Wrap,
-                TextAlignment = t.Ausrichtung switch { "links" => TextAlignment.Left, "rechts" => TextAlignment.Right, _ => TextAlignment.Center }, Width = w - 16 * scale,
-            };
-            Control c = tb;
-            if (interactive)
-            {
-                var border = new Border { Name = $"{name}-text-{i}", Child = tb, BorderThickness = new Thickness(1), BorderBrush = current && sel == i ? Brush.Parse("#C9A227") : Brushes.Transparent, Background = Brushes.Transparent, Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Hand) };
-                border.PointerPressed += (_, _) => { d.Data["page"] = page; d.Data["sel"] = ii; Show(CardKey); };
-                c = border;
-            }
-            Canvas.SetLeft(c, 8 * scale); Canvas.SetTop(c, Math.Clamp(t.Y, 0, 1) * h);
-            canvas.Children.Add(c);
-        }
-        return new Border { Name = name, Child = canvas, BoxShadow = BoxShadows.Parse("0 6 18 0 #66000000"), HorizontalAlignment = HorizontalAlignment.Center };
-    }
-
-    Control CardWorkspace(ProgramDocument d)
-    {
-        var k = CardOf(d); var page = CardPage(d); var f = KartenKit.Format(k.Format);
-        var sp = new StackPanel { Spacing = 12, Margin = new Thickness(4, 0, 10, 4) };
-
-        // Seiten als kleine Vorschau zum Anklicken
-        var strip = new WrapPanel { Name = "cards-pages" };
-        foreach (var (id, nm) in KartenKit.Seiten(k))
-        {
-            var pid = id;
-            var b = new Button { Name = "cards-page-" + id, Padding = new Thickness(6), Margin = new Thickness(0, 0, 8, 0), Background = id == page ? Brush.Parse("#33C9A227") : Brushes.Transparent,
-                Content = new StackPanel { Spacing = 4, Children = { CardPageView(d, k, id, 72 / f.H, false, "cards-thumb-" + id), new TextBlock { Text = nm, Foreground = id == page ? Accent : Muted, FontSize = 11, HorizontalAlignment = HorizontalAlignment.Center } } } };
-            b.Click += (_, _) => { d.Data["page"] = pid; d.Data["sel"] = 0; Show(CardKey); };
-            strip.Children.Add(b);
-        }
-        sp.Children.Add(strip);
-
-        // große Seite
-        var scale = Math.Min(560 / f.W, 520 / f.H);
-        sp.Children.Add(new StackPanel { Spacing = 6, Children = { CardPageView(d, k, page, scale, true, "cards-canvas"),
-            new TextBlock { Text = $"{KartenKit.Seiten(k).First(s => s.Id == page).Name} · {f.Name} · {f.W:0} × {f.H:0} mm" + (f.Klapp ? $" · Druckbogen {f.FlatW:0} × {f.H:0} mm" : ""), Foreground = Muted, FontSize = 11, HorizontalAlignment = HorizontalAlignment.Center } } });
-
-        // Gästeliste
         var st = Gaeste.Zaehlen(k.Gaeste);
-        var g = new StackPanel { Name = "cards-guests", Spacing = 5 };
+        var g = new StackPanel { Name = "cards-guests", Spacing = 6, Margin = new Thickness(4, 4, 14, 8) };
         g.Children.Add(H($"Gästeliste ({st.Eingeladen})", 14));
         var chips = new WrapPanel { Name = "cards-rsvp" };
-        chips.Children.Add(BueroChip($"Zusagen: {st.Zusagen} ({st.PersonenZugesagt} Personen)", Brush.Parse("#1F4D35")));
-        chips.Children.Add(BueroChip($"Vielleicht: {st.Vielleicht}", Brush.Parse("#4D3A1F")));
-        chips.Children.Add(BueroChip($"Absagen: {st.Absagen}", Brush.Parse("#4D1F1F")));
-        chips.Children.Add(BueroChip($"Offen: {st.Offen}", Brush.Parse("#2A3A55")));
-        chips.Children.Add(BueroChip($"Höchstens {st.PersonenMoeglich} Personen", Brush.Parse("#2A3A55")));
+        Border Chip(string t, string dunkel, string hell) => BueroChip(t, Brush.Parse(C(dunkel, hell)));
+        chips.Children.Add(Chip($"Zusagen: {st.Zusagen} ({st.PersonenZugesagt} Personen)", "#1F4D35", "#D5F0E0"));
+        chips.Children.Add(Chip($"Vielleicht: {st.Vielleicht}", "#4D3A1F", "#F6E7C8"));
+        chips.Children.Add(Chip($"Absagen: {st.Absagen}", "#4D1F1F", "#F7D9D9"));
+        chips.Children.Add(Chip($"Offen: {st.Offen}", "#33363D", "#E3E5EA"));
+        chips.Children.Add(Chip($"Höchstens {st.PersonenMoeglich} Personen", "#33363D", "#E3E5EA"));
         g.Children.Add(chips);
         var quick = new TextBox { Name = "cards-guest-quick", PlaceholderText = "z. B. „Familie Muster, 4“ oder „Erika Muster, erika@example.org“ – eine je Zeile", AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 40, FontSize = 12.5 };
-        var add = new Button { Name = "cards-guest-add", Content = "Eintragen", Padding = new Thickness(10, 4), VerticalAlignment = VerticalAlignment.Top };
+        AutomationProperties.SetName(quick, "Neue Gäste, eine Person je Zeile");
+        var add = new Button { Name = "cards-guest-add", Content = "Eintragen", Padding = new Thickness(14, 6), VerticalAlignment = VerticalAlignment.Top };
         add.Click += (_, _) => ProgramRun(CardKey, () => CardAddGuests(d, quick.Text ?? ""));
         g.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("*,8,Auto"), Children = { quick, Pos(add, 2) } });
+        const string Cols = "3*,8,64,8,130,8,2*,8,2*,8,3*,8,34";
         if (k.Gaeste.Count > 0)
-            g.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("*,8,70,8,130,8,*,8,*,8,Auto"), Children = { P("Name", Muted, 11), Pos(P("Personen", Muted, 11), 2), Pos(P("Antwort", Muted, 11), 4), Pos(P("Gruppe / Tisch", Muted, 11), 6), Pos(P("Essen / Notiz", Muted, 11), 8) } });
+            g.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions(Cols), Children = { P("Name", Muted, 11), Pos(P("Personen", Muted, 11), 2), Pos(P("Antwort", Muted, 11), 4), Pos(P("Gruppe / Tisch", Muted, 11), 6), Pos(P("Essen / Notiz", Muted, 11), 8), Pos(P("Anschrift (für Umschläge)", Muted, 11), 10) } });
         var i = 0;
         foreach (var gast in k.Gaeste)
         {
             var id = gast.Id; var n = i++;
-            TextBox F(string key, string label, string value, Action<Gast, string> set, double w = double.NaN) => BueroBox($"cards-g-{n}-{key}", value, label, v => CardChange(d, label, x => { if (x.Gaeste.FirstOrDefault(y => y.Id == id) is { } y) set(y, v); }), false, w);
-            g.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("*,8,70,8,130,8,*,8,*,8,Auto"), Children = {
+            TextBox F(string key, string label, string value, Action<Gast, string> set)
+            {
+                var b = BueroBox($"cards-g-{n}-{key}", value, label, v => CardChange(d, label, x => { if (x.Gaeste.FirstOrDefault(y => y.Id == id) is { } y) set(y, v); }));
+                AutomationProperties.SetName(b, $"{label} – {gast.Name}"); return b;
+            }
+            g.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions(Cols), Children = {
                 F("name", "Name", gast.Name, (y, v) => y.Name = v),
                 Pos(F("n", "Personen", gast.Personen.ToString(CultureInfo.InvariantCulture), (y, v) => y.Personen = int.TryParse(v, out var p) && p is >= 1 and <= 50 ? p : y.Personen), 2),
-                Pos(BueroCombo(CardKey, $"cards-g-{n}-status", Gaeste.Status, gast.Status, v => CardChange(d, "Antwort", x => { if (x.Gaeste.FirstOrDefault(y => y.Id == id) is { } y) y.Status = v; }), 120), 4),
+                Pos(BueroCombo(CardKey, $"cards-g-{n}-status", Gaeste.Status, gast.Status, v => CardChange(d, "Antwort", x => { if (x.Gaeste.FirstOrDefault(y => y.Id == id) is { } y) y.Status = v; }), 120).Also(c => AutomationProperties.SetName(c, $"Antwort – {gast.Name}")), 4),
                 Pos(F("gruppe", "Gruppe", gast.Gruppe, (y, v) => y.Gruppe = v), 6), Pos(F("essen", "z. B. vegetarisch", gast.Essen, (y, v) => y.Essen = v), 8),
-                Pos(KrBtn($"cards-g-{n}-del", "✕", () => CardChange(d, "Gast entfernt", x => x.Gaeste.RemoveAll(y => y.Id == id)), key: CardKey), 10) } });
+                Pos(F("anschrift", "z. B. Musterweg 1, 12345 Musterstadt", gast.Anschrift.Replace("\n", ", "), (y, v) => y.Anschrift = string.Join("\n", v.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))), 10),
+                Pos(KrBtn($"cards-g-{n}-del", "✕", () => CardChange(d, "Gast entfernt", x => x.Gaeste.RemoveAll(y => y.Id == id)), key: CardKey).Also(b => { b.Padding = new Thickness(6); AutomationProperties.SetName(b, gast.Name + " entfernen"); }), 12) } });
         }
-        sp.Children.Add(KrCard(g, "cards-guests-card"));
-        // T-0705: Foto auf die Arbeitsfläche ziehen = Bild der gewählten Seite; CSV = Gästeliste einlesen
-        BueroFileDrop(sp, CardKey, BueroExt(".jpg", ".jpeg", ".png", ".csv", ".txt"), "ein Foto (JPG, PNG) oder eine Gästeliste (CSV)", (dd, files) =>
-        {
-            foreach (var file in files)
-                if (Path.GetExtension(file).ToLowerInvariant() is ".csv" or ".txt") CardImportCsv(dd, file); else CardSetImage(dd, file);
-        });
-        return sp;
+        // Umschläge (KA-12)
+        var abs = BueroBox("cards-absender", k.Absender, "Absender, eine Angabe je Zeile", v => CardChange(d, "Absender", x => x.Absender = v), true, 280); AutomationProperties.SetName(abs, "Absender auf dem Umschlag");
+        g.Children.Add(H("Umschläge", 14).Also(h => h.Margin = new Thickness(0, 12, 0, 0)));
+        g.Children.Add(new WrapPanel { Children = {
+            BueroLabeled("Format", BueroCombo(CardKey, "cards-umschlag", KartenKit.Umschlaege.Select(x => (x.Id, x.Name)), KartenKit.Umschlag(k).Id, v => CardChange(d, "Umschlag", x => x.Umschlag = v), 210)).Also(x => x.Margin = new Thickness(0, 0, 12, 6)),
+            BueroLabeled("Absender", abs).Also(x => x.Margin = new Thickness(0, 0, 12, 6)),
+            KrBtn("cards-envelopes", "Umschläge als PDF", () => CardEnvelopes(d), key: CardKey).Also(b => { b.VerticalAlignment = VerticalAlignment.Top; b.Margin = new Thickness(0, 17, 0, 6); }) } });
+        g.Background ??= Brushes.Transparent; BueroFileDrop(g, CardKey, BueroExt(".csv", ".txt"), "eine Gästeliste (CSV)", CardDropFiles);
+        return g;
     }
+
+    public string CardEnvelopes(ProgramDocument d)
+    {
+        var k = CardOf(d); var dir = WorkFolder("Karten"); var stem = DevStudio.SafeName("Umschläge " + d.Title);
+        var f = Path.Combine(dir, stem + ".pdf"); for (var n = 2; File.Exists(f); n++) f = Path.Combine(dir, $"{stem} ({n}).pdf");
+        var pages = KartenPdf.WriteUmschlaege(k, f); var ohne = k.Gaeste.Count(g => g.Name.Trim().Length > 0 && g.Status != "abgesagt" && g.Anschrift.Trim().Length == 0);
+        _progMsg[CardKey] = $"{pages} Umschläge {KartenKit.Umschlag(k).Name} fertig" + (ohne > 0 ? $" – bei {ohne} fehlt die Anschrift" : "") + $": {f}";
+        NotifyFileResult(_progMsg[CardKey]);
+        return f;
+    }
+
+    // ---------- rechts: Inspektor ----------
 
     static readonly string[] CardSwatches = ["#FFFFFF", "#FFF4E0", "#FBF8F3", "#F0FDF4", "#EFF6FF", "#FDF2F8", "#1E293B", "#7F1D1D", "#14532D", "#1F2937"];
 
+    /// <summary>Eigenschaften der Auswahl: Text, Form, Bild oder mehrere zugleich; Lage in Millimetern.</summary>
+    Control CardInspector(ProgramDocument d)
+    {
+        var k = CardOf(d); var v = KartenKit.SeiteDoc(k, CardPage(d)); var sel = v.Shapes.Where(s => VecState(d).Selected.Contains(s.Id)).ToList();
+        var sp = new StackPanel { Name = "cards-inspector", Spacing = 6 };
+        if (sel.Count == 0) { sp.Children.Add(P("Element auf der Karte anklicken, um es hier zu gestalten. Links kommen Text, Bilder und Formen dazu.", Muted, 12)); return sp; }
+        // die Auswahl beim Aufbau festhalten: ein Feld übernimmt sein Getipptes auch dann noch richtig, wenn schon das nächste Element gewählt ist
+        var ids = sel.Select(x => x.Id).ToHashSet();
+        void Set(string label, Action<VShape> a) => CardSelChange(d, ids, label, a);
+        var s = sel[0]; var ed = VecEditors.GetValueOrDefault(CardKey);
+        Control Named(Control c, string name) { AutomationProperties.SetName(c, name); return c; }
+        Control Zahl(string name, string label, double value, string unit, double min, double max, Action<double> set, string fmt = "0.#") => BueroLabeled(label + (unit.Length > 0 ? " (" + unit + ")" : ""), Named(
+            BueroBox(name, value.ToString(fmt, De), label, t => { if (double.TryParse(t.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var z) && z >= min && z <= max) set(z); }, false, 62).Also(b => b.HorizontalAlignment = HorizontalAlignment.Left), label));
+        Control Farbe(string name, string label, string value, bool none, Action<string> set) => ed is null ? new Panel()
+            : ed.ColorPicker(name, label, value, none, c => ProgramRun(CardKey, () => { if (c.Length > 0 && !KartenKit.IsHex(c)) throw new ArgumentException("Farbe bitte als #RRGGBB angeben."); set(c.ToUpperInvariant()); }));
+        Button Um(string name, string label, bool on, string tip, Action a, string? icon = null)
+        {
+            var b = KrBtn(name, label, a, key: CardKey); if (icon is not null) b.Content = new PathIcon { Data = Geometry.Parse(icon), Width = 14, Height = 14, Foreground = Text };
+            b.Width = 34; b.Height = 30; b.Padding = new Thickness(0); b.HorizontalContentAlignment = HorizontalAlignment.Center; b.VerticalContentAlignment = VerticalAlignment.Center;
+            b.Margin = new Thickness(0, 0, 4, 4); b.Background = on ? Brush.Parse("#33C9A227") : Brushes.Transparent; b.BorderBrush = on ? Accent : PaneEdge; b.BorderThickness = new Thickness(1); b.Foreground = Text;
+            ToolTip.SetTip(b, tip); AutomationProperties.SetName(b, tip + (on ? " (an)" : "")); return b;
+        }
+        sp.Children.Add(H(sel.Count > 1 ? $"{sel.Count} Elemente gewählt" : s.Kind switch { "text" => "Text", "image" => "Bild", _ => CardName(s) }, 13));
+
+        if (sel.All(x => x.Kind == "text"))
+        {
+            if (sel.Count == 1)
+                sp.Children.Add(Named(BueroBox("cards-t-text", s.Text, "Text – {Name}, {Datum}, {Ort}, {AntwortBis} werden eingesetzt", t => Set("Text", x => x.Text = t), true), "Text"));
+            sp.Children.Add(new WrapPanel { Children = {
+                Named(BueroCombo(CardKey, "cards-t-font", KartenKit.Schriften.Select(x => (x, x)), s.Font, f => Set("Schrift", x => x.Font = f), 150), "Schrift").Also(c => c.Margin = new Thickness(0, 0, 6, 4)),
+                Named(BueroBox("cards-t-size", (s.FontSize / KartenKit.PtE).ToString("0.#", De), "Größe in pt", t => { if (double.TryParse(t.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var z) && z is >= 4 and <= 120) Set("Schriftgröße", x => x.FontSize = z * KartenKit.PtE); }, false, 56), "Schriftgröße in Punkt") } });
+            sp.Children.Add(new WrapPanel { Children = {
+                Um("cards-t-bold", "F", s.Bold, "Fett", () => Set("Fett", x => x.Bold = !s.Bold)).Also(b => b.FontWeight = FontWeight.Bold),
+                Um("cards-t-italic", "K", s.Italic, "Kursiv", () => Set("Kursiv", x => x.Italic = !s.Italic)).Also(b => b.FontStyle = FontStyle.Italic),
+                Um("cards-t-align-links", "", s.Anchor == "start", "Linksbündig", () => Set("Ausrichtung", x => x.Anchor = "start"), "M3,4H21V6H3ZM3,9H14V11H3ZM3,14H21V16H3ZM3,19H14V21H3Z"),
+                Um("cards-t-align-mitte", "", s.Anchor == "middle", "Zentriert", () => Set("Ausrichtung", x => x.Anchor = "middle"), "M3,4H21V6H3ZM6,9H18V11H6ZM3,14H21V16H3ZM6,19H18V21H6Z"),
+                Um("cards-t-align-rechts", "", s.Anchor == "end", "Rechtsbündig", () => Set("Ausrichtung", x => x.Anchor = "end"), "M3,4H21V6H3ZM10,9H21V11H10ZM3,14H21V16H3ZM10,19H21V21H10Z") } });
+            sp.Children.Add(new WrapPanel { Children = { Farbe("cards-t-color", "Schriftfarbe", s.Fill, false, c => Set("Schriftfarbe", x => x.Fill = c)).Also(c => { c.Margin = new Thickness(0, 0, 10, 0); c.VerticalAlignment = VerticalAlignment.Bottom; }),
+                Zahl("cards-t-line", "Zeilenabstand", VectorKit.LineOf(s), "", 0.8, 3, z => Set("Zeilenabstand", x => x.LineH = z), "0.##") } });
+        }
+        else if (sel.All(x => x.Kind is not ("text" or "image")))
+        {
+            var w = new WrapPanel();
+            void Add(Control c) { c.Margin = new Thickness(0, 0, 6, 4); w.Children.Add(c); }
+            if (s.Kind != "line") Add(Farbe("cards-s-fill", "Füllung", s.Fill, true, c => Set("Füllung", x => { if (x.Kind != "line") x.Fill = c; })));
+            Add(Farbe("cards-s-stroke", "Linie", s.Stroke, s.Kind != "line", c => Set("Linienfarbe", x => { x.Stroke = c; if (c.Length > 0 && x.StrokeW <= 0) x.StrokeW = 5; })));
+            sp.Children.Add(w);
+            sp.Children.Add(Zahl("cards-s-strokew", "Linienstärke", s.StrokeW / 10, "mm", 0, 20, z => Set("Linienstärke", x => x.StrokeW = z * 10), "0.##"));
+        }
+        // Lage und Größe
+        if (sel.Count == 1)
+        {
+            void Lage(Action<VShape> a) => Set("Lage", a);
+            var g = new WrapPanel { Name = "cards-pos" };
+            void Add(Control c) { c.Margin = new Thickness(0, 0, 8, 4); g.Children.Add(c); }
+            Add(Zahl("cards-x", "Links", s.X / 10, "mm", -500, 500, z => Lage(x => x.X = z * 10)));
+            Add(Zahl("cards-t-y", "Oben", s.Y / 10, "mm", -500, 500, z => Lage(x => x.Y = z * 10)));
+            Add(Zahl("cards-w", "Breite", s.W / 10, "mm", 1, 600, z => Lage(x => { if (x.Kind == "text") x.W = z * 10; else VectorKit.Resize(x, x.X, x.Y, z * 10, x.Kind == "image" ? x.H * z * 10 / Math.Max(1, x.W) : x.H); })));
+            if (s.Kind is not ("text" or "line")) Add(Zahl("cards-h", "Höhe", s.H / 10, "mm", 1, 600, z => Lage(x => VectorKit.Resize(x, x.X, x.Y, x.Kind == "image" ? x.W * z * 10 / Math.Max(1, x.H) : x.W, z * 10))));
+            Add(Zahl("cards-rot", "Drehung", s.Rot, "°", -360, 360, z => Lage(x => x.Rot = z)));
+            Add(Zahl("cards-opacity", "Deckkraft", s.Opacity * 100, "%", 5, 100, z => Set("Deckkraft", x => x.Opacity = z / 100), "0"));
+            sp.Children.Add(g);
+        }
+        sp.Children.Add(new WrapPanel { Children = {
+            KrBtn("cards-dup", "Duplizieren", () => ed?.Act("duplicate"), key: CardKey).Also(b => b.Margin = new Thickness(0, 0, 6, 4)),
+            KrBtn("cards-t-del", "Löschen", () => ed?.Act("delete"), key: CardKey) } });
+        return sp;
+    }
+
     Control CardProperties(ProgramDocument d)
     {
-        var k = CardOf(d); var page = CardPage(d); var s = k.Seite(page); var sel = CardSel(d);
+        var k = CardOf(d); var page = CardPage(d); var s = k.Seite(page);
         var sp = new StackPanel { Name = "cards-props", Spacing = 6 };
-
-        // Text
-        sp.Children.Add(H("Text", 13));
-        if (sel >= 0 && sel < s.Texte.Count)
+        _cardInspector = null;
+        if (CardView(d) == "karte")
         {
-            var t = s.Texte[sel];
-            void Set(string label, Action<KartenText> a) => CardChange(d, label, x => { var tt = x.Seite(page).Texte; if (sel < tt.Count) a(tt[sel]); });
-            sp.Children.Add(BueroBox("cards-t-text", t.Text, "Text – {Name}, {Datum}, {Ort}, {AntwortBis} werden eingesetzt", v => { Set("Text", x => x.Text = v); }, true));
-            sp.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = {
-                BueroCombo(CardKey, "cards-t-font", KartenKit.Schriften.Select(x => (x, x)), t.Schrift, v => Set("Schrift", x => x.Schrift = v), 150),
-                BueroBox("cards-t-size", t.Groesse.ToString("0.#", CultureInfo.InvariantCulture), "Größe in pt", v => { if (double.TryParse(v.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var z) && z is >= 4 and <= 120) Set("Schriftgröße", x => x.Groesse = z); }, false, 56) } });
-            sp.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = {
-                BueroBox("cards-t-color", t.Farbe, "Farbe als #RRGGBB", v => { if (KartenKit.IsHex(v)) Set("Schriftfarbe", x => x.Farbe = v.Trim().ToUpperInvariant()); }, false, 90),
-                BueroCombo(CardKey, "cards-t-align", [("mitte", "Mitte"), ("links", "Links"), ("rechts", "Rechts")], t.Ausrichtung, v => Set("Ausrichtung", x => x.Ausrichtung = v), 90) } });
-            var bold = new CheckBox { Name = "cards-t-bold", Content = "Fett", IsChecked = t.Fett, Foreground = Text, FontSize = 12 };
-            bold.IsCheckedChanged += (_, _) => { if ((bold.IsChecked == true) != t.Fett) ProgramRun(CardKey, () => Set("Fett", x => x.Fett = bold.IsChecked == true)); };
-            var ital = new CheckBox { Name = "cards-t-italic", Content = "Kursiv", IsChecked = t.Kursiv, Foreground = Text, FontSize = 12 };
-            ital.IsCheckedChanged += (_, _) => { if ((ital.IsChecked == true) != t.Kursiv) ProgramRun(CardKey, () => Set("Kursiv", x => x.Kursiv = ital.IsChecked == true)); };
-            sp.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Children = { bold, ital } });
-            var y = new Slider { Name = "cards-t-y", Minimum = 0, Maximum = 0.95, Value = t.Y, Width = 200 };
-            y.PropertyChanged += (_, e) => { if (e.Property == Slider.ValueProperty && Math.Abs(y.Value - t.Y) > 0.005) { var v = Math.Round(y.Value, 3); ProgramRun(CardKey, () => Set("Höhe", x => x.Y = v)); } };
-            sp.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { new TextBlock { Text = "Höhe", Foreground = Muted, FontSize = 12, VerticalAlignment = VerticalAlignment.Center }, y } });
-            sp.Children.Add(KrBtn("cards-t-del", "Text löschen", () => { CardChange(d, "Text gelöscht", x => { var tt = x.Seite(page).Texte; if (sel < tt.Count) tt.RemoveAt(sel); }); d.Data["sel"] = 0; }, key: CardKey));
-        }
-        else sp.Children.Add(P("Auf dieser Seite ist kein Text gewählt. Oben „＋ Text“ oder auf einen Text klicken.", Muted, 11));
+            _cardInspector = new Border { Child = CardInspector(d), Padding = new Thickness(0, 0, 0, 8), BorderBrush = PaneEdge, BorderThickness = new Thickness(0, 0, 0, 1) };
+            sp.Children.Add(_cardInspector);
 
-        // Seite
-        sp.Children.Add(H("Seite: " + KartenKit.Seiten(k).First(x => x.Id == page).Name, 13));
-        sp.Children.Add(BueroLabeled("Hintergrund dieser Seite (leer = wie die Karte)", BueroBox("cards-page-bg", s.Hintergrund, "#RRGGBB", v => { if (v.Trim().Length == 0 || KartenKit.IsHex(v)) CardChange(d, "Seitenfarbe", x => x.Seite(page).Hintergrund = v.Trim().ToUpperInvariant()); })));
-        sp.Children.Add(new WrapPanel { Children = {
-            KrBtn("cards-img-add", s.Bild.Length > 0 ? "Bild ersetzen …" : "Bild einfügen …", () => _ = CardPickImage(d), key: CardKey).Also(b => b.Margin = new Thickness(0, 0, 6, 6)),
-            s.Bild.Length > 0 ? KrBtn("cards-img-del", "Bild entfernen", () => CardChange(d, "Bild entfernt", x => x.Seite(page).Bild = ""), key: CardKey) : new Border() } });
-        if (s.Bild.Length > 0) sp.Children.Add(BueroCombo(CardKey, "cards-img-mode", [("fuellen", "Ganze Seite (bis in den Beschnitt)"), ("oben", "Obere Hälfte"), ("mitte", "Eingepasst in der Mitte")], s.BildModus, v => CardChange(d, "Bildlage", x => x.Seite(page).BildModus = v), 220));
+            // Seite
+            sp.Children.Add(H("Seite: " + KartenKit.Seiten(k).First(x => x.Id == page).Name, 13));
+            sp.Children.Add(BueroLabeled("Hintergrund dieser Seite (leer = wie die Karte)", BueroBox("cards-page-bg", s.Hintergrund, "#RRGGBB", v => { if (v.Trim().Length == 0 || KartenKit.IsHex(v)) { CardChange(d, "Seitenfarbe", x => x.Seite(page).Hintergrund = v.Trim().ToUpperInvariant()); UiThread.Post(() => { if (ProgramActive(CardKey) == d && CurrentView == CardKey) Show(CardKey); }); } })));
+            sp.Children.Add(new WrapPanel { Children = {
+                KrBtn("cards-img-add", s.Bild.Length > 0 ? "Hintergrundbild ersetzen …" : "Hintergrundbild …", () => _ = CardPickImage(d), key: CardKey).Also(b => b.Margin = new Thickness(0, 0, 6, 6)),
+                s.Bild.Length > 0 ? KrBtn("cards-img-del", "Bild entfernen", () => CardChange(d, "Bild entfernt", x => x.Seite(page).Bild = ""), key: CardKey) : new Border() } });
+            if (s.Bild.Length > 0) sp.Children.Add(BueroCombo(CardKey, "cards-img-mode", [("fuellen", "Ganze Seite (bis in den Beschnitt)"), ("oben", "Obere Hälfte"), ("mitte", "Eingepasst in der Mitte")], s.BildModus, v => CardChange(d, "Bildlage", x => x.Seite(page).BildModus = v), 220));
+        }
 
         // Karte
         sp.Children.Add(H("Karte", 13));
-        sp.Children.Add(BueroCombo(CardKey, "cards-format", KartenKit.Formate.Select(x => (x.Id, $"{x.Name} – {x.Hint}")), k.Format, v => { CardChange(d, "Format", x => x.Format = v); d.Data["page"] = "vorne"; d.Data["sel"] = 0; }, 220));
+        sp.Children.Add(BueroCombo(CardKey, "cards-format", KartenKit.Formate.Select(x => (x.Id, $"{x.Name} – {x.Hint}")), k.Format, v => { CardChange(d, "Format", x => KartenKit.FormatWechseln(x, v)); d.Data["page"] = "vorne"; CardSelect(d); }, 220));
         var sw = new WrapPanel();
         for (var i = 0; i < CardSwatches.Length; i++)
         {
             var c = CardSwatches[i];
-            var b = new Button { Name = "cards-bg-" + i, Width = 24, Height = 24, Margin = new Thickness(0, 0, 4, 4), Background = Brush.Parse(c), BorderBrush = k.Hintergrund.Equals(c, StringComparison.OrdinalIgnoreCase) ? Accent : Brush.Parse("#55FFFFFF"), BorderThickness = new Thickness(2) };
-            ToolTip.SetTip(b, "Grundfarbe " + c);
+            var b = new Button { Name = "cards-bg-" + i, Width = 24, Height = 24, Margin = new Thickness(0, 0, 4, 4), Background = Brush.Parse(c), BorderBrush = k.Hintergrund.Equals(c, StringComparison.OrdinalIgnoreCase) ? Accent : Brush.Parse("#88888888"), BorderThickness = new Thickness(2) };
+            ToolTip.SetTip(b, "Grundfarbe " + c); AutomationProperties.SetName(b, "Grundfarbe " + c);
             b.Click += (_, _) => ProgramRun(CardKey, () => CardChange(d, "Grundfarbe", x => x.Hintergrund = c));
             sw.Children.Add(b);
         }
         sp.Children.Add(new TextBlock { Text = "Grundfarbe", Foreground = Muted, FontSize = 11 }); sp.Children.Add(sw);
-        sp.Children.Add(BueroLabeled("Datum der Feier ({Datum})", BueroBox("cards-datum", k.Datum, "z. B. Samstag, 12.06.2027, 14 Uhr", v => CardChange(d, "Datum", x => x.Datum = v))));
-        sp.Children.Add(BueroLabeled("Ort ({Ort})", BueroBox("cards-ort", k.Ort, "z. B. Gemeindesaal Musterstadt", v => CardChange(d, "Ort", x => x.Ort = v))));
-        sp.Children.Add(BueroLabeled("Antwort bis ({AntwortBis})", BueroBox("cards-antwort", k.AntwortBis, "z. B. 01.05.2027", v => CardChange(d, "Antwort bis", x => x.AntwortBis = v))));
+        void Angabe(string label, Action<Karte> set) { CardChange(d, label, set); CardLive(d); }
+        sp.Children.Add(BueroLabeled("Datum der Feier ({Datum})", BueroBox("cards-datum", k.Datum, "z. B. Samstag, 12.06.2027, 14 Uhr", v => Angabe("Datum", x => x.Datum = v))));
+        sp.Children.Add(BueroLabeled("Ort ({Ort})", BueroBox("cards-ort", k.Ort, "z. B. Gemeindesaal Musterstadt", v => Angabe("Ort", x => x.Ort = v))));
+        sp.Children.Add(BueroLabeled("Antwort bis ({AntwortBis})", BueroBox("cards-antwort", k.AntwortBis, "z. B. 01.05.2027", v => Angabe("Antwort bis", x => x.AntwortBis = v))));
 
         // Druck
         sp.Children.Add(H("Druck", 13));
         sp.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = {
             new TextBlock { Text = "Beschnitt (mm)", Foreground = Muted, FontSize = 12, VerticalAlignment = VerticalAlignment.Center },
-            BueroBox("cards-bleed", k.Beschnitt.ToString("0.#", CultureInfo.InvariantCulture), "üblich 3 mm", v => { if (double.TryParse(v.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var z) && z is >= 0 and <= 10) CardChange(d, "Beschnitt", x => x.Beschnitt = z); }, false, 56) } });
+            BueroBox("cards-bleed", k.Beschnitt.ToString("0.#", CultureInfo.InvariantCulture), "üblich 3 mm", v => { if (double.TryParse(v.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var z) && z is >= 0 and <= 10) Angabe("Beschnitt", x => x.Beschnitt = z); }, false, 56) } });
         var marks = new CheckBox { Name = "cards-marks", Content = "Schnitt- und Falzmarken", IsChecked = k.Marken, Foreground = Text, FontSize = 12 };
         marks.IsCheckedChanged += (_, _) => { if ((marks.IsChecked == true) != k.Marken) ProgramRun(CardKey, () => CardChange(d, "Marken", x => x.Marken = marks.IsChecked == true)); };
         sp.Children.Add(marks);
         sp.Children.Add(H("Prüfung", 13));
-        sp.Children.Add(BueroFindings("cards-findings", KartenKit.Pruefen(k), "Bereit zum Drucken."));
+        sp.Children.Add(_cardFindings = new Border { Child = BueroFindings("cards-findings", KartenKit.Pruefen(k), "Bereit zum Drucken.") });
         return sp;
     }
 }

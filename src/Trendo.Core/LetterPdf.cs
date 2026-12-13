@@ -12,8 +12,14 @@ public static class LetterPdf
     static readonly XColor Grey = XColor.FromArgb(0x5C, 0x6B, 0x7A);
 
     /// <summary>Schreibt den Brief als PDF; gibt die Seitenzahl zurück.</summary>
-    public static int Write(LetterDraft d, string path)
+    public static int Write(LetterDraft d, string path) => Zeichnen(d, path, null);
+
+    /// <summary>T-0829a: dieselben Seiten wie im PDF als Satz (Texte, Flächen und Linien in mm, mit Feldnamen) – für die Arbeitsfläche von „Bewerbung“. Es entsteht keine Datei; Foto und Unterschriftsbild fehlen im Satz.</summary>
+    public static Buero.Satz Setzen(LetterDraft d) { var s = new Buero.Satz(); Zeichnen(d, null, s); return s; }
+
+    static int Zeichnen(LetterDraft d, string? path, Buero.Satz? satz)
     {
+        var feld = "";
         Sys.PdfTools.EnsureFonts();
         LetterDesigns.Normalize(d);
         var formA = d.Form == "A"; var shift = formA ? -18.0 : 0;
@@ -52,7 +58,8 @@ public static class LetterPdf
         {
             var p = doc.AddPage(); p.Width = XUnit.FromMillimeter(210); p.Height = XUnit.FromMillimeter(297);
             var g = XGraphics.FromPdfPage(p); pages.Add((p, g));
-            if (d.PrintMarks) foreach (var (_, y, len) in Letters.Marks(formA)) g.DrawLine(new XPen(XColors.Gray, 0.3 * Mm), 3 * Mm, y * Mm, (3 + len) * Mm, y * Mm);
+            satz?.Seiten.Add(new Buero.SatzSeite());
+            if (d.PrintMarks) foreach (var (_, y, len) in Letters.Marks(formA)) { g.DrawLine(new XPen(XColors.Gray, 0.3 * Mm), 3 * Mm, y * Mm, (3 + len) * Mm, y * Mm); satz?.Seiten[^1].Teile.Add(new("linie", 3, y, len, 0) { Farbe = "#808080", Dicke = 0.3 }); }
             if (d.Designed && d.Header == "rahmen") g.DrawRectangle(new XPen(accent, 0.5 * Mm), 8 * Mm, 8 * Mm, 194 * Mm, 281 * Mm);
             if (d.Designed && d.Header == "fussband")
             {
@@ -61,27 +68,33 @@ public static class LetterPdf
             }
             return g;
         }
-        void Text(XGraphics g, string t, XFont f, XColor c, double x, double y, double w, XStringFormat? fmt = null) =>
+        void Text(XGraphics g, string t, XFont f, XColor c, double x, double y, double w, XStringFormat? fmt = null)
+        {
             g.DrawString(t, f, new XSolidBrush(c), new XRect(x * Mm, y * Mm, w * Mm, 20 * Mm), fmt ?? XStringFormats.TopLeft);
+            if (satz is null) return;
+            var tw = measure.MeasureString(t, f).Width / Mm; var tx = fmt?.Alignment switch { XStringAlignment.Far => x + w - tw, XStringAlignment.Center => x + (w - tw) / 2, _ => x };
+            satz.Seiten[pages.FindIndex(p => p.G == g)].Teile.Add(new("text", tx, y, tw, f.Size * 0.3528 * 1.2)
+            { Text = t, Pt = f.Size, Fett = f.Bold, Schrift = f.FontFamily.Name, Farbe = $"#{c.R:X2}{c.G:X2}{c.B:X2}", Deckung = c.A, Basis = y + Buero.SatzPdf.Anstieg(f), Rand = x + w, Feld = feld });
+        }
         void Lines(XGraphics g, IEnumerable<string> lines, XFont f, XColor c, double x, double y, double w, double step, XStringFormat? fmt = null)
-        { foreach (var l in lines) { Text(g, l, f, c, x, y, w, fmt); y += step; } }
+        { var art = feld; var n = 0; foreach (var l in lines) { if (art is "absender" or "empfaenger") feld = art + "." + n++; Text(g, l, f, c, x, y, w, fmt); y += step; } feld = ""; }
 
         var g1 = NewPage();
         // Kopf: Absender (klassisch) oder Design-Kopf
         if (d.Designed) DesignHead(g1);
-        else Lines(g1, new[] { d.SenderName, d.SenderStreet, d.SenderCity, d.SenderContact }.Where(s => !string.IsNullOrWhiteSpace(s)), F(9), Grey, 105, formA ? 8 : 15, 85, 9 * 0.3528 * 1.2, XStringFormats.TopRight);
+        else { feld = "absender"; Lines(g1, new[] { d.SenderName, d.SenderStreet, d.SenderCity, d.SenderContact }.Where(s => !string.IsNullOrWhiteSpace(s)), F(9), Grey, 105, formA ? 8 : 15, 85, 9 * 0.3528 * 1.2, XStringFormats.TopRight); }
         // Rücksendeangabe, Anschrift, Informationsblock
         var back = string.Join(" · ", new[] { d.SenderName, d.SenderStreet, d.SenderCity }.Where(s => !string.IsNullOrWhiteSpace(s)));
         while (back.Length > 4 && measure.MeasureString(back, F(7)).Width > 80 * Mm) back = back[..^2].TrimEnd() + "…";
         Text(g1, back, F(7), Grey, 25, 58 + shift, 80);
-        Lines(g1, d.Recipient.Replace("\r", "").Split('\n'), F(11), XColors.Black, 25, 62.7 + shift, 80, lineH);
+        feld = "empfaenger"; Lines(g1, d.Recipient.Replace("\r", "").Split('\n'), F(11), XColors.Black, 25, 62.7 + shift, 80, lineH);
         Lines(g1, Letters.InfoBlock(d), F(9), XColors.Black, 125, 50 + shift, 75, 9 * 0.3528 * 1.2);
         // Betreff, Anrede
         var y = 98.5 + shift;
         var subj = Wrap(d.Subject, F(11, true), 165);
-        Lines(g1, subj, F(11, true), d.Designed ? accent : XColors.Black, 25, y, 165, lineH); y += Math.Max(1, subj.Count) * lineH + 8.5;
+        feld = "betreff"; Lines(g1, subj, F(11, true), d.Designed ? accent : XColors.Black, 25, y, 165, lineH); y += Math.Max(1, subj.Count) * lineH + 8.5;
         var sal = Wrap(d.Salutation, F(11), 165);
-        Lines(g1, sal, F(11), XColors.Black, 25, y, 165, lineH); y += Math.Max(1, sal.Count) * lineH + 4.2;
+        feld = "anrede"; Lines(g1, sal, F(11), XColors.Black, 25, y, 165, lineH); y += Math.Max(1, sal.Count) * lineH + 4.2;
         // Text mit Seitenumbruch (unten frei; Fußband braucht mehr Platz)
         var bottom = d.Designed && d.Header == "fussband" ? 270.0 : 277; const double FollowTop = 27;
         double sigH = 0; byte[]? sig = null;
@@ -90,7 +103,7 @@ public static class LetterPdf
         var endH = 4.2 + lineH + (sigH > 0 ? sigH + 1 : 12) + lineH + (att.Count > 0 ? 6 + (1 + att.Count) * lineH : 0);
         var g = g1;
         void Next() { g = NewPage(); y = FollowTop; }
-        foreach (var l in Wrap(d.Body, F(11), 165)) { if (y + lineH > bottom) Next(); Text(g, l, F(11), XColors.Black, 25, y, 170); y += lineH; }
+        foreach (var l in Wrap(d.Body, F(11), 165)) { if (y + lineH > bottom) Next(); feld = "text"; Text(g, l, F(11), XColors.Black, 25, y, 170); feld = ""; y += lineH; }
         if (y + endH > bottom) Next();
         y += 4.2; Text(g, d.Closing, F(11), XColors.Black, 25, y, 165); y += lineH;
         if (sig is not null)
@@ -115,6 +128,7 @@ public static class LetterPdf
                 Text(pg, (d.SenderName.Trim().Length > 0 ? d.SenderName.Trim() + " · " : "") + d.Subject, F(8), Grey, 25, 15, 160);
             }
         foreach (var (_, pg) in pages) pg.Dispose();
+        if (path is null) return pages.Count;
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
         using var tmpPdfRest = AtomicFile.Zwischen(path); var tmpPdf = tmpPdfRest.Path; doc.Save(tmpPdf); SafeFile.Move(tmpPdf, path);
         return pages.Count;
