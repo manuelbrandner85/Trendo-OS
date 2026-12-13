@@ -39,7 +39,7 @@ public static partial class Nachhilfe
         new("m-rechteck", "mathe", 4, 6, "Umfang und Fläche vom Rechteck", "Umfang: einmal außen herum, also alle vier Seiten zusammen. Fläche: Länge mal Breite.",
             r =>
             {
-                int a = r.Next(3, 16), b = r.Next(2, 12);
+                int a = r.Next(3, 16), b = r.Next(2, 12); if (b > a) (a, b) = (b, a); // „lang“ ist immer die längere Seite
                 return r.Next(2) == 0 ? NumE("cm", $"Ein Rechteck ist {a} cm lang und {b} cm breit. Wie groß ist der Umfang (in cm)?", 2 * (a + b), $"2 · {a} + 2 · {b} = {2 * a} + {2 * b} = {2 * (a + b)} cm.", "Geh in Gedanken einmal außen herum.", "Jede Seite kommt zweimal vor.")
                                       : NumE("cm²", $"Ein Rechteck ist {a} cm lang und {b} cm breit. Wie groß ist die Fläche (in cm²)?", a * b, $"Länge mal Breite: {a} · {b} = {a * b} cm².", "Wie viele Kästchen von 1 cm mal 1 cm passen hinein?", $"In eine Reihe passen {a} Kästchen. Wie viele Reihen gibt es?");
             }),
@@ -53,7 +53,7 @@ public static partial class Nachhilfe
             r =>
             {
                 int n = r.Next(2, 7), k = r.Next(2, 4), m = n * k; int a = r.Next(1, n), b = r.Next(1, m); int z = a * k + b, g = Ggt(z, m);
-                return new Item($"Rechne und kürze: {a}/{n} + {b}/{m} = ?", [$"{z / g}/{m / g}"], $"{a}/{n} = {a * k}/{m}. Dann {a * k}/{m} + {b}/{m} = {z}/{m}" + (g > 1 ? $", gekürzt {z / g}/{m / g}." : "."), [$"Bring zuerst beide Brüche auf den Nenner {m}.", $"{a}/{n} ist dasselbe wie {a * k}/{m}. Zähl jetzt die Zähler zusammen."], "bruch");
+                return new Item($"Rechne und kürze: {a}/{n} + {b}/{m} = ?", [$"{z / g}/{m / g}"], $"{a}/{n} = {a * k}/{m}. Dann {a * k}/{m} + {b}/{m} = {z}/{m}" + (g > 1 ? $", gekürzt {BruchText(z / g, m / g)}." : z > m ? $", als gemischte Zahl {z / m} {z % m}/{m}." : "."), [$"Bring zuerst beide Brüche auf den Nenner {m}.", $"{a}/{n} ist dasselbe wie {a * k}/{m}. Zähl jetzt die Zähler zusammen."], "bruch");
             }),
         new("m-negativ", "mathe", 6, 7, "Mit negativen Zahlen rechnen", "Stell dir einen Aufzug oder ein Thermometer vor: plus geht nach oben, minus nach unten, die Null liegt in der Mitte.",
             r => { int a = r.Next(-12, 9), b = r.Next(3, 15); var plus = r.Next(2) == 0; var e = plus ? a + b : a - b; return Num($"Rechne: {Minus(a)} {(plus ? "+" : "−")} {b} = ?", e, $"Von {Minus(a)} aus {b} Schritte nach {(plus ? "oben" : "unten")}: {Minus(e)}.", "Zeichne eine Zahlengerade mit der Null in der Mitte.", $"Starte bei {Minus(a)} und geh {b} Schritte nach {(plus ? "rechts" : "links")}."); }),
@@ -212,16 +212,16 @@ public static partial class Nachhilfe
         new("s-koerper", "sachkunde", 3, 5, "Unser Körper", "Jedes Organ hat eine Aufgabe: Das Herz pumpt Blut, die Lunge holt Luft, der Magen verdaut.", Items:
         [
             Wort("Welches Organ pumpt das Blut durch den Körper?", "Herz|das Herz", "Das Herz ist ein Muskel und pumpt das Blut.", "Du spürst es in der Brust klopfen.", "Es beginnt mit „H“."),
-            Wort("Mit welchem Organ atmest du?", "Lunge|die Lunge|mit der Lunge|Lungen", "Die Lunge nimmt Sauerstoff aus der Luft auf.", "Es liegt in der Brust und füllt sich mit Luft.", "Es beginnt mit „L“."),
-            Wort("Mit welchem Organ denkst du?", "Gehirn|das Gehirn|mit dem Gehirn|Hirn", "Das Gehirn liegt geschützt im Schädel.", "Es liegt im Kopf.", "Der Schädel schützt es."),
+            Wort("Mit welchem Organ atmest du?", "Lunge|die Lunge|Lungen|die Lungen", "Die Lunge nimmt Sauerstoff aus der Luft auf.", "Es liegt in der Brust und füllt sich mit Luft.", "Es beginnt mit „L“."),
+            Wort("Mit welchem Organ denkst du?", "Gehirn|das Gehirn|Hirn|das Hirn", "Das Gehirn liegt geschützt im Schädel.", "Es liegt im Kopf.", "Der Schädel schützt es."),
             Wort("Wie viele Sinne zählt man üblicherweise beim Menschen?", "5|fünf", "Sehen, hören, riechen, schmecken, tasten.", "Denk an Augen, Ohren, Nase …", "So viele wie Finger an einer Hand."),
         ]),
         new("g-himmelsrichtung", "erdkunde", 3, 5, "Himmelsrichtungen", "Bei uns geht die Sonne im Osten auf, steht mittags im Süden und geht im Westen unter. Auf Karten ist Norden meist oben.", Items:
         [
-            Wort("In welcher Himmelsrichtung geht die Sonne auf?", "Osten|im Osten|Ost", "Die Sonne geht im Osten auf.", "Es ist die Seite, von der morgens das Licht kommt.", "Es beginnt mit „O“."),
-            Wort("Welche Himmelsrichtung ist auf den meisten Karten oben?", "Norden|Nord", "Oben ist Norden.", "Die Kompassnadel zeigt dorthin.", "Es beginnt mit „N“."),
-            Wort("Welche Himmelsrichtung liegt gegenüber von Westen?", "Osten|Ost", "Gegenüber von Westen liegt Osten.", "Stell dir einen Kompass vor.", "Dort geht die Sonne auf."),
-            Wort("In welcher Himmelsrichtung steht bei uns mittags die Sonne?", "Süden|im Süden|Süd", "Mittags steht die Sonne bei uns im Süden.", "Fenster auf dieser Seite bekommen die meiste Sonne.", "Es liegt gegenüber von Norden."),
+            Wort("In welcher Himmelsrichtung geht die Sonne auf?", "Osten|der Osten|Ost", "Die Sonne geht im Osten auf.", "Es ist die Seite, von der morgens das Licht kommt.", "Es beginnt mit „O“."),
+            Wort("Welche Himmelsrichtung ist auf den meisten Karten oben?", "Norden|der Norden|Nord", "Oben ist Norden.", "Die Kompassnadel zeigt dorthin.", "Es beginnt mit „N“."),
+            Wort("Welche Himmelsrichtung liegt gegenüber von Westen?", "Osten|der Osten|Ost", "Gegenüber von Westen liegt Osten.", "Stell dir einen Kompass vor.", "Dort geht die Sonne auf."),
+            Wort("In welcher Himmelsrichtung steht bei uns mittags die Sonne?", "Süden|der Süden|Süd", "Mittags steht die Sonne bei uns im Süden.", "Fenster auf dieser Seite bekommen die meiste Sonne.", "Es liegt gegenüber von Norden."),
         ]),
         new("g-hauptstaedte", "erdkunde", 4, 8, "Hauptstädte in Europa", "Jedes Land hat eine Hauptstadt. Dort sitzt meist die Regierung.", Items:
         [
@@ -265,12 +265,12 @@ public static partial class Nachhilfe
             }),
         new("c-symbole", "chemie", 7, 10, "Elemente und ihre Zeichen", "Jedes Element hat ein Zeichen aus einem oder zwei Buchstaben. Viele kommen aus dem Lateinischen oder Griechischen.", Items:
         [
-            Wort("Welches Element hat das Zeichen O?", "Sauerstoff", "O kommt von Oxygenium: Sauerstoff.", "Du brauchst es zum Atmen.", "Es endet auf „-stoff“."),
-            Wort("Welches Element hat das Zeichen H?", "Wasserstoff", "H kommt von Hydrogenium: Wasserstoff.", "Es ist das leichteste Element.", "Es beginnt mit „W“."),
-            Wort("Welches Element hat das Zeichen Fe?", "Eisen", "Fe kommt von Ferrum: Eisen.", "Es rostet.", "Ein Magnet zieht es an."),
-            Wort("Welches Element hat das Zeichen Au?", "Gold", "Au kommt von Aurum: Gold.", "Es ist ein Edelmetall.", "Es glänzt gelb."),
-            Wort("Welches Element hat das Zeichen C?", "Kohlenstoff", "C kommt von Carboneum: Kohlenstoff.", "Diamant besteht daraus.", "Es endet auf „-stoff“."),
-            Wort("Welches Element hat das Zeichen Na?", "Natrium", "Na steht für Natrium.", "Es steckt im Kochsalz.", "Das Zeichen sind die ersten beiden Buchstaben."),
+            Wort("Welches Element hat das Zeichen O?", "Sauerstoff|der Sauerstoff", "O kommt von Oxygenium: Sauerstoff.", "Du brauchst es zum Atmen.", "Es endet auf „-stoff“."),
+            Wort("Welches Element hat das Zeichen H?", "Wasserstoff|der Wasserstoff", "H kommt von Hydrogenium: Wasserstoff.", "Es ist das leichteste Element.", "Es beginnt mit „W“."),
+            Wort("Welches Element hat das Zeichen Fe?", "Eisen|das Eisen", "Fe kommt von Ferrum: Eisen.", "Es rostet.", "Ein Magnet zieht es an."),
+            Wort("Welches Element hat das Zeichen Au?", "Gold|das Gold", "Au kommt von Aurum: Gold.", "Es ist ein Edelmetall.", "Es glänzt gelb."),
+            Wort("Welches Element hat das Zeichen C?", "Kohlenstoff|der Kohlenstoff", "C kommt von Carboneum: Kohlenstoff.", "Diamant besteht daraus.", "Es endet auf „-stoff“."),
+            Wort("Welches Element hat das Zeichen Na?", "Natrium|das Natrium", "Na steht für Natrium.", "Es steckt im Kochsalz.", "Das Zeichen sind die ersten beiden Buchstaben."),
         ]),
     ];
 }

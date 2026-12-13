@@ -9,6 +9,20 @@ namespace Trendo.Core.Lernen;
 /// Neue Felder im Dokument: „nochmal“ (Aufgaben zum Wiederholen) und „einstufung“ (laufender Test). Ältere Dokumente haben sie nicht und laufen unverändert weiter.</summary>
 public static partial class Nachhilfe
 {
+    /// <summary>T-0829d2: Sind die gespeicherten Daten so aufgebaut, wie die Nachhilfe sie braucht? Sonst eine Meldung, welcher Teil beschädigt ist (alte Dokumente ohne neuere Felder sind in Ordnung).</summary>
+    public static void DatenPruefen(JsonObject d)
+    {
+        static void Muss(bool ok, string teil) { if (!ok) throw new Business.BizDatenException($"Die Daten der Nachhilfe sind beschädigt ({teil})."); }
+        static bool Liste(JsonNode? n, bool objekte = false) => n is null || n is JsonArray a && (!objekte || a.All(x => x is JsonObject));
+        static bool Tag(JsonNode? n) => n.AsText() is not { Length: > 0 } t || DateTime.TryParseExact(t, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out _);
+        static bool Aufgabe(JsonNode? n) => n is null || n is JsonObject o && Liste(o["antworten"]) && Liste(o["hinweise"]) && Liste(o["eingaben"]);
+        Muss(Aufgabe(d["uebung"]), "die offene Aufgabe");
+        Muss(Liste(d["eigene"], true) && (d["eigene"] as JsonArray ?? []).All(Aufgabe), "eigene Übungen"); Muss(Liste(d["nochmal"], true) && (d["nochmal"] as JsonArray ?? []).All(Aufgabe), "Aufgaben zum Wiederholen");
+        Muss(Liste(d["verlauf"], true), "der Verlauf");
+        Muss(d["themen"] is null or JsonObject && (d["themen"] as JsonObject ?? []).All(t => t.Value is JsonObject s && Liste(s["runden"], true) && s["runde"] is null or JsonObject && Tag(s["faellig"]) && Tag(s["zuletzt"])), "der Lernstand");
+        Muss(d["einstufung"] is null || d["einstufung"] is JsonObject e && Liste(e["aufgaben"], true) && (e["aufgaben"] as JsonArray ?? []).All(Aufgabe) && Liste(e["ergebnis"]), "die Einstufung");
+    }
+
     /// <summary>Alle Antworten, die bei einer Auswahl-Aufgabe zur Wahl stehen (aus der Klammer am Ende der Frage oder aus den Aufgaben des Themas); leer = frei eintippen.</summary>
     public static IReadOnlyList<string> Auswahl(JsonObject? uebung)
     {
@@ -176,7 +190,7 @@ public static partial class Nachhilfe
         if (offen.Count > 0)
         {
             P("Hier hilft noch Übung", Office.ParaStyle.Heading1);
-            foreach (var o in offen) P($"{ThemaById(o["thema"].AsText())!.Titel}: {o["frage"].AsText()} Lösung: {(o["antworten"] as JsonArray)?.FirstOrDefault().AsText()}");
+            foreach (var o in offen) P($"{ThemaById(o["thema"].AsText())!.Titel}: {o["frage"].AsText()} Lösung: {Musterloesung((o["antworten"] as JsonArray)?.FirstOrDefault().AsText() ?? "", o["art"].AsText(), o["einheit"].AsText())}");
         }
         P("So liest man den Bericht", Office.ParaStyle.Heading1);
         P($"Eine Runde hat {RundeLaenge} Aufgaben. Der Stand eines Themas steigt, wenn in einer Runde fast alles auf Anhieb klappt; „gemeistert“ verlangt das an zwei verschiedenen Tagen. Der Bericht ist keine Note.");

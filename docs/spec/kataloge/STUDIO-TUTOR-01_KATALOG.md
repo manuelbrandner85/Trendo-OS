@@ -6,7 +6,7 @@ Funktionen nach dem Vorbild Khan Academy mit Khanmigo (nur Arbeitsweise, Clean-R
 | Nr | Funktion | Vorbild | Stand | Prüfung | Test |
 |---|---|---|---|---|---|
 | NH-01 | Lernpfad je Fach und Klasse | Khan Academy Kurse | umgesetzt | Mathe 6 hat Brüche, Deutsch 3 hat Wortarten, nichts Fremdes | T0782_Nachhilfe |
-| NH-02 | Antwort prüfen (Komma, Bruch, Rest, Groß/klein) | Khan Academy Übungen | umgesetzt | ungekürzter Bruch zählt nicht | T0782_Nachhilfe |
+| NH-02 | Antwort prüfen (Komma, Bruch, Rest, Groß/klein) | Khan Academy Übungen | umgesetzt | ungekürzter Bruch zählt nicht; ganze und gemischte Zahlen, übliche Einheiten und natürliche Formen („im Februar“) gelten, falsche Einheiten nicht | T0782_Nachhilfe, T0829d2Tests |
 | NH-03 | Hinweise; Lösungsweg erst nach eigenem Versuch | Khanmigo | umgesetzt | falsch → Hinweis → Lösungsweg erst nach Versuch | T0782_Nachhilfe, T0782Lernen_Ui |
 | NH-04 | Beherrschungsstufen je Thema | Khan Academy Mastery | umgesetzt | steigt an zwei Tagen, fällt wieder | T0782_Nachhilfe |
 | NH-05 | Wiederholung nach FSRS, „Heute wiederholen“ | – | umgesetzt | Runde von 5 Übungen setzt einen Termin | T0782_Nachhilfe |

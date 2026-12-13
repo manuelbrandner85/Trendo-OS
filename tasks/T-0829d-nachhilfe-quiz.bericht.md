@@ -2,6 +2,8 @@
 
 Stand: Ausgangspunkt `main` (Version 0.9.145), Zweig `claude/T-0829d-nachhilfe-quiz`, eingemischt ist `claude/T-0829a2-fix` (1116a7c8) mit dem zentralen Weg für offene Eingaben. „Kurse“ liegt in derselben Datei wie „Quiz“ und ist unverändert.
 
+Nachtrag: Die Befunde der Abnahme sind auf `claude/T-0829d2-fix` behoben, siehe `tasks/T-0829d2-fix.bericht.md`. Dieser Bericht beschreibt den Stand davor.
+
 ## Was neu ist
 
 ### Nachhilfe (`MainWindow.NachhilfeFlaeche.cs`)

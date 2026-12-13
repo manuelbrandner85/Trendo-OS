@@ -238,7 +238,7 @@ public static partial class Nachhilfe
             var tag = (heute ?? DateTime.Today).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
             d.Edit("Lösungsweg gezeigt", x => { var ue = (JsonObject)x["uebung"]!; ue["loesungGezeigt"] = true; Werten(x, ue["thema"].AsText()!, ue["frage"].AsText()!, "", false, tag, falsch: true); NochmalMerken(x, ue, false); });
         }
-        return $"Lösung: {item.Antworten[0]}{(item.Einheit is { } e ? " " + e : "")}\n{item.Erklaerung}";
+        return $"Lösung: {Musterloesung(item)}\n{item.Erklaerung}";
     }
 
     /// <summary>Ergebnis einer Übung in Verlauf und Thema eintragen; nach <see cref="RundeLaenge"/> Übungen wird die Runde gewertet (FSRS, Beherrschung).</summary>
@@ -467,7 +467,7 @@ public static partial class Nachhilfe
         doc.Blocks.Add(new Office.Para("Aufgaben", Office.ParaStyle.Heading1));
         for (var i = 0; i < items.Count; i++) { doc.Blocks.Add(new Office.Para($"{i + 1}. {items[i].Frage}")); doc.Blocks.Add(new Office.Para("Antwort: ______________________________")); }
         doc.Blocks.Add(new Office.Para("Lösungen", Office.ParaStyle.Heading1));
-        for (var i = 0; i < items.Count; i++) doc.Blocks.Add(new Office.Para($"{i + 1}. {items[i].Antworten[0]} – {items[i].Erklaerung}"));
+        for (var i = 0; i < items.Count; i++) doc.Blocks.Add(new Office.Para($"{i + 1}. {Musterloesung(items[i])} – {items[i].Erklaerung}"));
         return doc;
     }
 }

@@ -323,7 +323,7 @@ public partial class MainWindow
             var tiles = new UniformGrid { Columns = f.Typ == "reihenfolge" ? 1 : 2 };
             for (var k = 0; k < Math.Min(f.Antworten.Count, f.Typ == "reihenfolge" ? 3 : 4); k++)
             {
-                var txt = new TextBlock { Text = f.Antworten[k].Text, FontSize = 8.5, Foreground = Brushes.White, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
+                var txt = new TextBlock { Text = QuizKit.AntwortName(f, k), FontSize = 8.5, Foreground = Brushes.White, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
                 if (on) mini.Antworten[k] = txt;
                 tiles.Children.Add(new Border { Margin = new Thickness(1), Height = 14, Padding = new Thickness(3, 0), CornerRadius = new CornerRadius(3), Background = Brush.Parse(QuizFormen.Zu(k).Farbe),
                     Child = new DockPanel { Children = { QuizForm(k, 7).Also(x => x.Margin = new Thickness(0, 0, 3, 0)), txt } } });

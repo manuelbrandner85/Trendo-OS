@@ -17,7 +17,12 @@ public static partial class Nachhilfe
     }
 
     [GeneratedRegex(@"^[\p{L}]\s*=\s*")] private static partial Regex Assignment();
-    [GeneratedRegex(@"^(.*?\d)\s*([\p{L}²³]+)$")] private static partial Regex WithUnit();
+    [GeneratedRegex(@"^(.*?\d)\s*(%|°|€|[\p{L}][\p{L} /]*(?:\^?[23]|[²³])?)$")] private static partial Regex WithUnit();
+    [GeneratedRegex(@"^(€|EUR|Euro)\s*(-?\d.*)$", RegexOptions.IgnoreCase)] private static partial Regex WaehrungVorn();
+    [GeneratedRegex(@"\(in ([^\s,()]+)")] private static partial Regex EinheitInFrage();
+    [GeneratedRegex(@"\b[Ww]ie viele?\s+((?:\p{Ll}+e[nr]?\s+)?\p{Lu}[\p{L}\-]+)")] private static partial Regex WieViele();
+    [GeneratedRegex(@"^(?:es|das|dies|sie|er)\s+(?:ist|sind|heißt|heisst|heißen|heissen)\s+(?=\S)", RegexOptions.IgnoreCase)] private static partial Regex Einleitung();
+    [GeneratedRegex(@"^(-?)\s*(\d+)(?:\s+und\s+|\s+)(\d+)\s*/\s*(\d+)$")] private static partial Regex Gemischt();
     [GeneratedRegex(@"\d\s*[eE]\s*[+-]?\d")] private static partial Regex Exponent();
     [GeneratedRegex(@"^(-?\d+)\s*/\s*(-?\d+)$")] private static partial Regex FractionLoose();
     [GeneratedRegex(@"^(-?\d+)\s*(?:,\s*)?(?:r|rest)\s*(\d+)$")] private static partial Regex RestForm();
@@ -45,6 +50,74 @@ public static partial class Nachhilfe
         return true;
     }
 
+    /// <summary>T-0829d2: Bruch so, wie man ihn schreibt – „7/6“, ganze Zahl „1“ (auch „1,0“) oder gemischte Zahl „1 1/6“ bzw. „1 und 1/6“.
+    /// <paramref name="offen"/>: der Bruchteil der gemischten Zahl ist noch mindestens ein Ganzes („1 7/6“).</summary>
+    static bool BruchLesen(string s, out long z, out long n, out bool offen)
+    {
+        offen = false; s = Zeichen(s).Trim();
+        if (Bruch(s, out z, out n)) return true;
+        if (Gemischt().Match(s) is { Success: true } m)
+        {
+            if (!long.TryParse(m.Groups[2].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var g) || !long.TryParse(m.Groups[3].Value, NumberStyles.None, CultureInfo.InvariantCulture, out z) || !long.TryParse(m.Groups[4].Value, NumberStyles.None, CultureInfo.InvariantCulture, out n)) return false;
+            offen = n != 0 && z >= n; z = checked(g * n + z); if (m.Groups[1].Value == "-") z = -z;
+            return true;
+        }
+        if (!ZahlLesen(s, out var v) || v != decimal.Truncate(v) || Math.Abs(v) > 1_000_000_000) return false;
+        z = (long)v; n = 1; return true;
+    }
+
+    static long Teiler(long a, long b) { a = Math.Abs(a); b = Math.Abs(b); while (b != 0) (a, b) = (b, a % b); return Math.Max(1, a); }
+
+    /// <summary>Bruch zum Vorlesen und Anschauen: „1“ statt „1/1“, unechte Brüche zusätzlich als gemischte Zahl.</summary>
+    static string BruchText(long z, long n) => n == 1 ? $"{z}" : Math.Abs(z) > n && z % n != 0 ? $"{z}/{n} (oder {z / n} {Math.Abs(z % n)}/{n})" : $"{z}/{n}";
+
+    /// <summary>T-0829d2: Musterlösung so, wie man sie aufschreiben würde (mit Einheit).</summary>
+    public static string Musterloesung(Item i) => Musterloesung(i.Antworten.Count > 0 ? i.Antworten[0] : "", i.Art, i.Einheit);
+    public static string Musterloesung(string antwort, string? art, string? einheit = null) =>
+        (art == "bruch" && Bruch(antwort, out var z, out var n) && n > 0 ? BruchText(z, n) : antwort) + (einheit is { Length: > 0 } ? " " + einheit : "");
+
+    static readonly Dictionary<string, string> Einheiten = new Func<Dictionary<string, string>>(() =>
+    {
+        var d = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var zeile in new[] { "mm millimeter millimetern", "cm zentimeter zentimetern centimeter", "dm dezimeter", "m meter metern", "km kilometer kilometern",
+            "mm2 qmm quadratmillimeter", "cm2 qcm quadratzentimeter quadratzentimetern cmhoch2 zentimeterhoch2", "dm2 qdm quadratdezimeter", "m2 qm quadratmeter quadratmetern mhoch2 meterhoch2", "km2 qkm quadratkilometer quadratkilometern kmhoch2",
+            "cm3 ccm kubikzentimeter cmhoch3", "dm3 kubikdezimeter", "m3 cbm kubikmeter mhoch3", "l liter litern", "ml milliliter", "g gramm", "kg kilogramm kilo", "t tonne tonnen",
+            "grad °", "euro € eur euros", "cent ct cents", "prozent %", "volt v", "ampere a", "ohm ω", "watt w", "km/h kmh kmproh kmprostunde stundenkilometer kilometerprostunde kilometer/stunde", "m/s meterprosekunde", "g/cm3 g/ccm gprocm3 grammprokubikzentimeter",
+            "s sek sekunde sekunden", "min minute minuten", "h std stunde stunden" })
+        { var w = zeile.Split(' '); foreach (var x in w) d[x] = w[0]; }
+        return d;
+    })();
+    /// <summary>Einheit vereinheitlichen: „cm^2“, „qcm“, „cm²“ und „Quadratzentimeter“ sind dasselbe; Unbekanntes bleibt, wie es ist.</summary>
+    static string EinheitForm(string s)
+    {
+        s = Regex.Replace(s.ToLowerInvariant(), @"[\s.]", "").Replace("^", "").Replace("²", "2").Replace("³", "3").Replace("º", "°");
+        return Einheiten.GetValueOrDefault(s, s);
+    }
+
+    /// <summary>„Wie viele Monate …?“: das gefragte Wort darf hinter der Zahl stehen („12 Monate“, auch „16 Länder“ bei Bundesländern). Alles andere bleibt stehen und ist damit falsch.</summary>
+    static string OhneGezaehltes(string frage, string e)
+    {
+        if (WieViele().Match(frage) is not { Success: true } m) return e;
+        var ganz = Fold(m.Groups[1].Value); var wort = ganz.Split(' ')[^1]; var teile = e.TrimEnd('.', '!').Split(' ', 2, StringSplitOptions.RemoveEmptyEntries); if (teile.Length < 2) return e;
+        var rest = Fold(Spaces().Replace(teile[1].Trim(), " "));
+        return rest == ganz || rest == wort || rest.Length >= 4 && wort.EndsWith(rest, StringComparison.Ordinal) ? teile[0] : e;
+    }
+
+    static readonly string[] Richtungen = ["Norden", "Osten", "Süden", "Westen"];
+    /// <summary>Weitere Formen der erlaubten Antworten. Grundlage ist immer der Artikel, der in der Liste steht („der Februar“ → „im Februar“); ein falscher Artikel bleibt falsch.</summary>
+    static IEnumerable<string> Formen(Item i)
+    {
+        if (i.Art == "wahl" || Regex.IsMatch(i.Frage, "Mehrzahl|Plural|Englisch")) yield break;
+        var wo = Regex.IsMatch(i.Frage, @"\b(?:Monat|Jahreszeit|Himmelsrichtung|[Ww]o|[Ww]ann)\b"); var womit = Regex.IsMatch(i.Frage, @"^(?:Mit w|Womit)");
+        foreach (var a in i.Antworten)
+        {
+            var w = a.Split(' ', 2); if (w.Length < 2 || w[1].Contains(' ')) continue;
+            var weiblich = w[0] == "die"; if (!weiblich && w[0] is not ("der" or "das")) continue;
+            if (wo) { yield return (weiblich ? "in der " : "im ") + w[1]; if (Richtungen.Contains(w[1])) { yield return "nach " + w[1]; yield return "Richtung " + w[1]; } }
+            if (womit) yield return (weiblich ? "mit der " : "mit dem ") + w[1];
+        }
+    }
+
     static bool Rest(string s, out long q, out long r)
     {
         q = r = 0; s = Zeichen(s).Trim().ToLowerInvariant();
@@ -57,7 +130,7 @@ public static partial class Nachhilfe
     public static string NormSoll(string a)
     {
         a = Zeichen(a).Trim();
-        if (Bruch(a, out var z, out var n) && n != 0) return $"{z}/{n}";
+        if ((Bruch(a, out var z, out var n) || Gemischt().IsMatch(a) && a.Length < 30 && BruchLesen(a, out z, out n, out _)) && n != 0) return $"{z}/{n}";
         if (ZahlLesen(a, out var v)) return v.ToString(CultureInfo.InvariantCulture);
         if (Rest(a, out var q, out var r) && RestForm().IsMatch(a.ToLowerInvariant())) return r == 0 ? $"{q}" : $"{q} R {r}";
         return a;
@@ -79,13 +152,17 @@ public static partial class Nachhilfe
             {
                 case "zahl":
                 {
-                    var e = Assignment().Replace(roh, "").Trim().TrimEnd('.');
+                    var e = Assignment().Replace(Einleitung().Replace(roh, ""), "").Trim().TrimEnd('.');
                     if (Exponent().IsMatch(e)) return new(false, "Bitte schreib die Zahl ohne e-Schreibweise, z. B. 21.", false);
+                    // T-0829d2: „€ 30“, „93°“, „66 cm^2“, „22 Zentimeter“, „dreißig Euro“; Physikaufgaben nennen ihre Einheit in der Frage („in km/h“)
+                    if (!e.Any(char.IsDigit) && e.Any(char.IsLetter) && !WithUnit().IsMatch(e)) { var zw = Zahlwort(Flach(e)); if (WithUnit().IsMatch(zw)) e = zw; }
+                    if (WaehrungVorn().Match(e) is { Success: true } wv) e = wv.Groups[2].Value + " " + wv.Groups[1].Value;
+                    e = OhneGezaehltes(i.Frage, e);
                     if (WithUnit().Match(e) is { Success: true } mu)
                     {
-                        var unit = mu.Groups[2].Value;
-                        if (i.Einheit is { } soll && string.Equals(unit, soll, StringComparison.OrdinalIgnoreCase)) e = mu.Groups[1].Value;
-                        else if (i.Einheit is { } s2) return new(false, $"Die Einheit passt nicht – gefragt ist {s2}.", false);
+                        var unit = mu.Groups[2].Value; var gefragt = i.Einheit ?? (EinheitInFrage().Match(i.Frage) is { Success: true } ef ? ef.Groups[1].Value : null);
+                        if (gefragt is not null && EinheitForm(unit) == EinheitForm(gefragt)) e = mu.Groups[1].Value;
+                        else if (gefragt is not null) return new(false, $"Die Einheit passt nicht – gefragt ist {gefragt}.", false);
                         else return new(false, "Hier ist nur eine Zahl gefragt, ohne Einheit.", false);
                     }
                     if (Thousands().IsMatch(e)) return new(false, "„1.234“ ist nicht eindeutig – schreib Kommazahlen mit Komma (z. B. 2,5) und große Zahlen ohne Punkt.", false);
@@ -95,12 +172,15 @@ public static partial class Nachhilfe
                 }
                 case "bruch":
                 {
-                    if (!Bruch(roh, out var z, out var n))
+                    if (!BruchLesen(roh.TrimEnd('.'), out var z, out var n, out var offen))
                         return ZahlLesen(roh, out _) ? new(false, "Gefragt ist ein Bruch wie 3/4 – keine Kommazahl.", false) : new(false, "Schreib den Bruch als Zähler/Nenner, z. B. 3/4.", false);
                     if (n == 0) return new(false, "Durch null kann man nicht teilen – der Nenner darf nicht 0 sein.", false);
-                    if (!Bruch(i.Antworten[0], out var sz, out var sn) || sn == 0) return new(false, "Diese Übung hat keine gültige Lösung.", false);
-                    if (z == sz && n == sn) return new(true, "Richtig!");
-                    if ((decimal)z * sn == (decimal)sz * n) return new(false, "Der Wert stimmt, aber du kannst noch weiter kürzen.");
+                    var soll = i.Antworten.Select(a => (Ok: BruchLesen(a, out var az, out var an, out _) && an != 0, Z: az, N: an)).Where(x => x.Ok).ToList();
+                    if (soll.Count == 0) return new(false, "Diese Übung hat keine gültige Lösung.", false);
+                    soll = [.. soll.Where((x, nr) => nr == 0 || (decimal)x.Z * soll[0].N != (decimal)soll[0].Z * x.N)]; // die erste Antwort ist die gekürzte; „6/9“ neben „2/3“ zählt nicht als richtig
+                    if (!offen && soll.Any(x => x.Z == z && x.N == n)) return new(true, "Richtig!");
+                    if (soll.FirstOrDefault(x => (decimal)z * x.N == (decimal)x.Z * n) is { Ok: true } gleich)
+                        return new(false, offen ? "Der Wert stimmt, aber im Bruch steckt noch ein Ganzes." : Teiler(gleich.Z, gleich.N) == 1 ? "Der Wert stimmt, aber du kannst noch weiter kürzen." : "Der Wert stimmt, aber gefragt ist hier ein anderer Nenner.");
                     return new(false, "Noch nicht richtig.");
                 }
                 case "rest":
@@ -110,14 +190,20 @@ public static partial class Nachhilfe
                 }
                 default:
                 {
-                    var e = Norm(roh);
-                    var hit = i.Antworten.FirstOrDefault(a => Norm(a) == e || Norm(a) == UmlautEingabe(e));
+                    // T-0829d2: erst genau so, dann ohne das gezählte Wort („12 Monate“), dann ohne „Es ist …“ und mit passender Beugung („im Februar“)
+                    string? hit = null; var erlaubt = i.Antworten.Concat(Formen(i)).ToList();
+                    foreach (var versuch in i.Art == "wahl" ? [roh] : new[] { roh, OhneGezaehltes(i.Frage, roh), Einleitung().Replace(roh, ""), OhneGezaehltes(i.Frage, Einleitung().Replace(roh, "")) })
+                    {
+                        var e = Norm(versuch); hit = erlaubt.FirstOrDefault(a => Norm(a) == e || Norm(a) == UmlautEingabe(e));
+                        if (hit is not null) { roh = versuch; break; }
+                    }
                     if (hit is null) return new(false, "Noch nicht richtig.");
+                    if (hit.Any(char.IsLetter) && Zahlwort(Flach(hit)) is var zahl && ZahlLesen(zahl, out _) || i.Frage.StartsWith("___", StringComparison.Ordinal) && roh.Length > 1 && roh[1..].TrimEnd('.', '!') == hit[1..] && char.ToLowerInvariant(roh[0]) == char.ToLowerInvariant(hit[0])) return new(true, "Richtig!"); // Zahlwort oder Satzanfang: groß ist hier in Ordnung
                     // T-0829d: „groß oder klein?“ – stehen beide Schreibweisen zur Wahl, entscheidet genau die Schreibweise
                     if (i.Art == "wahl" && KlammerAmEnde().Match(i.Frage) is { Success: true } kl && kl.Groups[1].Value.Split([", ", " oder "], StringSplitOptions.TrimEntries).Count(w => Norm(w) == Norm(hit)) > 1 && !i.Antworten.Contains(roh.TrimEnd('.', '!'), StringComparer.Ordinal))
                         return new(false, "Noch nicht richtig – hier kommt es auf den ersten Buchstaben an.");
                     // N5: Großschreibung – richtig, aber mit Hinweis, wenn die Musterantwort anders geschrieben ist (z. B. Nomen groß)
-                    var exact = i.Antworten.Any(a => string.Equals(Spaces().Replace(a.Trim(), " "), Spaces().Replace(roh.Trim().Trim('.', '!'), " "), StringComparison.Ordinal)
+                    var exact = erlaubt.Any(a => string.Equals(Spaces().Replace(a.Trim(), " "), Spaces().Replace(roh.Trim().Trim('.', '!'), " "), StringComparison.Ordinal)
                                                      || string.Equals(Spaces().Replace(a.Trim(), " "), UmlautEingabe(Spaces().Replace(roh.Trim().Trim('.', '!'), " ")), StringComparison.Ordinal));
                     return exact || !hit.Any(char.IsUpper) && !roh.Any(char.IsUpper) ? new(true, "Richtig!") : new(true, $"Richtig! Achte aber auf die Groß- und Kleinschreibung: „{hit}“.");
                 }
@@ -248,6 +334,8 @@ public static partial class Nachhilfe
                 // genau der Bruch oder wertgleich (6/8, 0,75) – außer er steht schon in der Aufgabe
                 foreach (Match m in Regex.Matches(mitZahlen, @"-?\d+\s*/\s*-?\d+"))
                     if (!ausFrage.Contains(m.Value.Replace(" ", "")) && Bruch(m.Value, out var tz, out var tn) && tn != 0 && (decimal)tz * n == (decimal)z * tn) return true;
+                // T-0829d2: ganzes Ergebnis – „ergibt 1“, „= 1“, „ein Ganzes“ (einzelne Ziffern in Brüchen oder Rechnungen verraten nichts)
+                if (n == 1 && (Regex.IsMatch(mitZahlen, $@"(?:=|\b(?:ist|sind|ergibt|macht|lautet|genau|gleich))\s*{z}(?!\s*[/*+\-]|\d|\.\d)") || z == 1 && flach.Contains("ganzes", StringComparison.Ordinal))) return true;
                 foreach (Match m in Regex.Matches(mitZahlen, @"(?<![\d/])-?\d+\.\d+(?![\d/])"))
                     if (!ausFrage.Contains(m.Value) && decimal.TryParse(m.Value, NumberStyles.Number, CultureInfo.InvariantCulture, out var dv) && Math.Abs(dv - (decimal)z / n) < 0.0001m) return true;
                 continue;

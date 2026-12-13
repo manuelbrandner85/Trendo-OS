@@ -22,6 +22,9 @@ public partial class MainWindow
     DispatcherTimer? _qlTakt;
     bool _qlHaken;
     ProgressBar? _qlBalken;
+    /// <summary>T-0829d2: Netzwerkadressen für die Auswahl; Tests setzen eigene.</summary>
+    internal Func<IReadOnlyList<(string Name, IPAddress Ip)>>? QuizLiveNetze { get; set; }
+    IReadOnlyList<(string Name, IPAddress Ip)> QuizNetze() => QuizLiveNetze?.Invoke() ?? (_opt.Isolated ? [("Test", IPAddress.Loopback)] : ShareServer.LanAddresses());
     /// <summary>Laufendes gemeinsames Spiel (Tests und Anzeige).</summary>
     public QuizLiveServer? QuizLiveJetzt => _qlServer;
 
@@ -31,15 +34,18 @@ public partial class MainWindow
         Quiz q;
         try { q = QuizReady(d); if (_qlServer is not null) throw new InvalidOperationException("Es läuft schon ein gemeinsames Spiel. Beende es zuerst."); }
         catch (InvalidOperationException e) { ProgramRun(QuizKey, () => throw e); return; }
-        var netze = _opt.Isolated ? [("Test", IPAddress.Loopback)] : ShareServer.LanAddresses();
+        var netze = QuizNetze();
         if (netze.Count == 0) { ProgramRun(QuizKey, () => throw new InvalidOperationException("Dieser PC ist mit keinem Heimnetz verbunden. Verbinde ihn mit dem WLAN oder einem Netzwerkkabel.")); return; }
-        var ip = netze[0].Item2;
+        var ip = netze[0].Ip;
         var id = await FreigabeAsync(new Wirkung("quiz.live", d.Title, "Quiz im Heimnetz öffnen?",
-            $"Geräte im selben WLAN können über http://{ip} mitspielen, solange das Spiel läuft. Sie brauchen den Code und sehen nur die Fragen. Nichts geht ins Internet.\n\nFragt Windows nach, wähle „Private Netzwerke“.", "Spiel öffnen"));
+            $"Geräte im selben WLAN können über http://{ip} mitspielen, solange das Spiel läuft. Sie brauchen den Code und sehen nur die Fragen. Nichts geht ins Internet.{(netze.Count > 1 ? " Dieser PC hat mehrere Netzwerkadressen – nach dem Öffnen kannst du eine andere wählen." : "")}\n\nFragt Windows nach, wähle „Private Netzwerke“.", "Spiel öffnen"));
         if (id is null) { _progMsg[QuizKey] = CanApprove ? "Nicht geöffnet. Das Quiz kannst du auch allein spielen." : NurErwachsene; Show(QuizKey); return; }
         ProgramRun(QuizKey, () =>
         {
-            QuizStopPlay(d);
+            // T-0829d2: Während der Rückfrage kann schon ein Spiel gestartet, das Dokument geschlossen oder das Quiz geändert worden sein
+            if (_qlServer is not null) throw new InvalidOperationException("Es läuft schon ein gemeinsames Spiel. Beende es zuerst.");
+            if (ProgramDocs(QuizKey).All(x => x.Id != d.Id)) throw new InvalidOperationException("Das Quiz ist nicht mehr offen – es wurde kein Spiel gestartet.");
+            q = QuizReady(d); QuizStopPlay(d);
             _qlServer = _core.Approvals.Execute(id, "quiz.live", d.Title, () => new QuizLiveServer(new QuizLive(q), ip)); _qlDoc = d.Id; _qlStand = "";
             if (!_qlHaken) { _qlHaken = true; Closed += (_, _) => QuizLiveZu(); }
             _qlTakt ??= new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) };
@@ -61,6 +67,15 @@ public partial class MainWindow
         Show(QuizKey);
     }
     static string QuizLiveBild(QuizLive l) => $"{l.Stand}|{l.Position}|{l.AnzahlSpieler}|{l.AnzahlAntworten}";
+
+    /// <summary>T-0829d2: andere Netzwerkadresse für dasselbe Spiel – nur, solange noch niemand da ist (beigetretene Geräte verlören sonst die Verbindung).</summary>
+    public void QuizLiveAdresse(IPAddress ip)
+    {
+        if (_qlServer is not { } alt || alt.Adresse.Equals(ip)) return;
+        if (alt.Spiel.Stand != QuizLive.Phase.Warten || alt.Spiel.AnzahlSpieler > 0) throw new InvalidOperationException("Die Adresse lässt sich nur ändern, solange noch niemand dabei ist.");
+        QuizLiveServer neu; try { neu = new QuizLiveServer(alt.Spiel, ip); } catch (System.Net.Sockets.SocketException) { throw new InvalidOperationException("Diese Adresse lässt sich gerade nicht öffnen. Die bisherige gilt weiter."); }
+        alt.Dispose(); _qlServer = neu;
+    }
 
     void QuizLiveZu() { _qlTakt?.Stop(); _qlServer?.Dispose(); _qlServer = null; _qlDoc = ""; _qlBalken = null; }
 
@@ -88,6 +103,13 @@ public partial class MainWindow
                     new Border { Background = Brushes.White, Padding = new Thickness(8), CornerRadius = new CornerRadius(8), Child = new Viewbox { Width = 170, Height = 170, Child = QrView(srv.Url) } }.Also(b => AutomationProperties.SetName(b, "QR-Code mit der Adresse")),
                     new StackPanel { VerticalAlignment = VerticalAlignment.Center, Spacing = 4, Children = { T("Code", 14, Muted), T(l.Code[..3] + " " + l.Code[3..], 46, QzGold, true, "quiz-live-code") } } } });
                 var namen = l.Namen;
+                if (namen.Count == 0 && QuizNetze() is { Count: > 1 } netze)
+                {
+                    var wahl = new ComboBox { Name = "quiz-live-netz", MinWidth = 300, HorizontalAlignment = HorizontalAlignment.Center, ItemsSource = netze.Select(x => $"{x.Ip}  ({x.Name})").ToList(), SelectedIndex = netze.ToList().FindIndex(x => x.Ip.Equals(srv.Adresse)) };
+                    AutomationProperties.SetName(wahl, "Netzwerkadresse wählen"); ToolTip.SetTip(wahl, "Wähle die Adresse aus dem WLAN oder Kabelnetz, in dem auch die anderen Geräte sind.");
+                    wahl.SelectionChanged += (_, _) => { if (wahl.SelectedIndex >= 0 && wahl.SelectedIndex < netze.Count) ProgramRun(QuizKey, () => QuizLiveAdresse(netze[wahl.SelectedIndex].Ip)); };
+                    sp.Children.Add(T("Klappt es mit dieser Adresse nicht? Nimm eine andere:", 13, Muted)); sp.Children.Add(wahl);
+                }
                 sp.Children.Add(T(namen.Count == 0 ? "Noch niemand da." : namen.Count == 1 ? "1 Person ist dabei" : $"{namen.Count} Personen sind dabei", 14, Muted, name: "quiz-live-anzahl"));
                 var w = new WrapPanel { Name = "quiz-live-namen", HorizontalAlignment = HorizontalAlignment.Center };
                 foreach (var n in namen) w.Children.Add(new Border { Margin = new Thickness(4), Padding = new Thickness(12, 6), CornerRadius = new CornerRadius(8), BorderBrush = QzLinie, BorderThickness = new Thickness(1), Child = new TextBlock { Text = n, FontSize = 15, Foreground = Text } });
@@ -109,7 +131,7 @@ public partial class MainWindow
                         var a = f.Antworten[folge[k]]; var richtig = auf && a.Richtig;
                         var zeile = new DockPanel { Children = { QuizForm(k, 24).Also(x => x.Margin = new Thickness(2, 0, 12, 0)) } };
                         if (auf) { var z = new TextBlock { Name = $"quiz-live-zahl-{k}", Text = (richtig ? "✓  " : "") + zahl[k], FontSize = 20, FontWeight = FontWeight.Bold, Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center }; DockPanel.SetDock(z, Avalonia.Controls.Dock.Right); zeile.Children.Add(z); }
-                        var inhalt = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { new TextBlock { Text = a.Text, FontSize = 18, Foreground = Brushes.White, TextWrapping = TextWrapping.Wrap } } };
+                        var inhalt = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { new TextBlock { Text = QuizKit.AntwortName(f, folge[k], folge), FontSize = 18, Foreground = Brushes.White, TextWrapping = TextWrapping.Wrap } } };
                         if (QuizBildAnsicht(l.Quiz, a.Bild, 500) is { } ab) inhalt.Children.Insert(0, new Image { Source = ab, Height = 90 });
                         zeile.Children.Add(inhalt);
                         grid.Children.Add(new Border { Margin = new Thickness(5), Padding = new Thickness(12, 12), MinHeight = 64, CornerRadius = new CornerRadius(8), Background = Brush.Parse(QuizFormen.Zu(k).Farbe), BorderBrush = richtig ? Text : Brushes.Transparent, BorderThickness = new Thickness(3), Opacity = !auf || richtig || f.Typ == "umfrage" ? 1 : 0.55, Child = zeile });
@@ -118,7 +140,7 @@ public partial class MainWindow
                 }
                 if (auf)
                 {
-                    if (f.Typ is "luecke" or "zuordnen" or "reihenfolge" or "schieber") sp.Children.Add(T("Richtig ist: " + QuizKit.Loesung(f), 17, QzGut, name: "quiz-live-loesung"));
+                    if (f.Typ is "luecke" or "zuordnen" or "reihenfolge" or "schieber") sp.Children.Add(T("Richtig ist: " + QuizKit.Loesung(f, QuizFolge(l.Quiz, f, l.Seed)), 17, QzGut, name: "quiz-live-loesung"));
                     if (f.Erklaerung.Trim().Length > 0) sp.Children.Add(T(f.Erklaerung, 14, Muted));
                     sp.Children.Add(QuizLiveListe(l, 5));
                     unten.Children.Add(B("quiz-live-weiter", l.Position + 1 < l.Reihenfolge.Count ? "Nächste Frage" : "Endstand zeigen", l.Weiter, true));

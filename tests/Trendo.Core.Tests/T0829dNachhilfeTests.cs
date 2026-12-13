@@ -59,7 +59,7 @@ public class T0829d_Nachhilfe
             for (var i = 0; i < 400; i++)
             {
                 var x = t.Generator!(rng); var soll = Nachrechnen(t.Id, x.Frage); var ist = x.Antworten[0].Replace('−', '-').Replace(',', '.');
-                if (soll.Contains('/')) Assert.True(Nachhilfe.Vergleiche(x, soll).Richtig && Kuerzen(int.Parse(ist.Split('/')[0]), int.Parse((ist + "/1").Split('/')[1])) is var (z, n) && $"{z}/{n}" == soll, $"{x.Frage} → {ist}, soll {soll}");
+                if (soll.Contains('/')) { var getippt = soll.EndsWith("/1") ? soll[..^2] : soll; Assert.True(Nachhilfe.Vergleiche(x, getippt).Richtig && Nachhilfe.Musterloesung(x).Split(' ')[0] == getippt, $"{x.Frage} → {Nachhilfe.Musterloesung(x)}, getippt {getippt}"); } // T-0829d2: so, wie man es schreibt („1“, nicht „1/1“)
                 else Assert.True(Math.Abs(double.Parse(ist, CultureInfo.InvariantCulture) - double.Parse(soll, CultureInfo.InvariantCulture)) < 1e-6, $"{x.Frage} → {ist}, soll {soll}");
                 Assert.True(Nachhilfe.Vergleiche(x, x.Antworten[0]).Richtig, x.Frage);
                 Assert.False(Nachhilfe.Vergleiche(x, "99999").Richtig);

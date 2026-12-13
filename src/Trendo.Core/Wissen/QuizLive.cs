@@ -84,7 +84,7 @@ public sealed partial class QuizLive
 
     // ---------- Mitspielende ----------
 
-    [GeneratedRegex(@"[\p{C}<>]")] private static partial Regex Unerlaubt();
+    [GeneratedRegex(@"[\p{Cc}\p{Cf}\p{Co}\p{Cn}<>]")] private static partial Regex Unerlaubt();
 
     /// <summary>Beitreten mit Code und Namen; liefert den geheimen Schlüssel des Geräts. <paramref name="geraet"/> (Adresse) dient nur dazu, das Durchprobieren von Codes zu bremsen.</summary>
     public string Beitreten(string code, string name, string geraet = "")
@@ -93,15 +93,42 @@ public sealed partial class QuizLive
         {
             var now = _jetzt(); var v = _versuche.GetValueOrDefault(geraet, (0, now)); if ((now - v.Item2).TotalMinutes >= 1) v = (0, now);
             if (v.Item1 >= 10) throw new InvalidOperationException("Zu viele falsche Codes. Warte bitte eine Minute.");
-            if (!CryptographicOperations.FixedTimeEquals(System.Text.Encoding.ASCII.GetBytes((code ?? "").Trim().PadRight(6)[..6]), System.Text.Encoding.ASCII.GetBytes(Code))) { _versuche[geraet] = (v.Item1 + 1, v.Item2); throw new InvalidOperationException("Dieser Code stimmt nicht."); }
+            if (!CryptographicOperations.FixedTimeEquals(System.Text.Encoding.ASCII.GetBytes(CodeForm(code)), System.Text.Encoding.ASCII.GetBytes(Code))) { _versuche[geraet] = (v.Item1 + 1, v.Item2); throw new InvalidOperationException("Dieser Code stimmt nicht."); }
             if (Stand == Phase.Ende) throw new InvalidOperationException("Dieses Spiel ist schon vorbei.");
-            var n = Regex.Replace(Unerlaubt().Replace(name ?? "", ""), @"\s+", " ").Trim(); if (n.Length > MaxName) n = n[..MaxName].Trim();
+            var n = Regex.Replace(Unerlaubt().Replace(name ?? "", ""), @"\s+", " ").Trim(); if (n.Length > MaxName) n = n[..(char.IsHighSurrogate(n[MaxName - 1]) ? MaxName - 1 : MaxName)].Trim();
             if (n.Length == 0) throw new InvalidOperationException("Gib bitte einen Namen ein.");
             if (_spieler.Any(s => string.Equals(s.Name, n, StringComparison.CurrentCultureIgnoreCase))) throw new InvalidOperationException("Diesen Namen gibt es schon – nimm bitte einen anderen.");
             if (_spieler.Count >= MaxSpieler) throw new InvalidOperationException($"Das Spiel ist voll (höchstens {MaxSpieler}).");
             var p = new Spieler(n, Convert.ToHexString(RandomNumberGenerator.GetBytes(16))); _spieler.Add(p); return p.Schluessel;
         }
     }
+    /// <summary>T-0829d2: „123 456“ und „123-456“ sind derselbe Code; zu kurze oder zu lange Eingaben passen nie.</summary>
+    static string CodeForm(string? code) { var c = Regex.Replace(code ?? "", @"[\s\-]", ""); return c.Length == 6 && c.All(char.IsAsciiDigit) ? c : "------"; }
+
+    /// <summary>T-0829d2: Text aus einer Anfrage; unlesbare Zeichen (halbe Emoji) ergeben null statt einer Systemmeldung.</summary>
+    public static string? Textwert(JsonNode? n)
+    {
+        if (n?.GetValueKind() != JsonValueKind.String) return null;
+        try { var s = n.GetValue<string>(); return s.EnumerateRunes().Any(r => r == System.Text.Rune.ReplacementChar) ? null : s; } catch (Exception e) when (e is InvalidOperationException or FormatException or JsonException) { return null; }
+    }
+
+    readonly Dictionary<string, (string Typ, byte[] Daten)> _bilder = [];
+    /// <summary>T-0829d2: ein Bild der gerade gezeigten Frage für ein mitspielendes Gerät – <paramref name="nr"/> 0 = Bild zur Frage, sonst Platz der Antwort in der Anzeige.
+    /// Andere Fragen gibt es nicht, auch nicht vorab; die Nummer ist nur der Anzeigeplatz und verrät nichts über die Lösung.</summary>
+    public (string Typ, byte[] Daten) Bild(string schluessel, int pos, int nr)
+    {
+        lock (_lock)
+        {
+            _ = Wer(schluessel); var f = Aktuell; var folge = HatBildAntworten(f) ? AntwortFolge : [];
+            if (Stand is not (Phase.Frage or Phase.Aufloesung) || pos != Position || nr < 0 || nr > folge.Count) throw new KeyNotFoundException("Dieses Bild gibt es gerade nicht.");
+            var id = nr == 0 ? f.Bild : f.Antworten[folge[nr - 1]].Bild;
+            if (Quiz.BildDaten(id) is not { } daten) throw new KeyNotFoundException("Dieses Bild gibt es gerade nicht.");
+            if (!_bilder.TryGetValue(id!, out var b)) { try { b = (daten[5..daten.IndexOf(';')], QuizBild.Bytes(daten)); } catch (InvalidDataException) { throw new KeyNotFoundException("Dieses Bild ist beschädigt."); } _bilder[id!] = b; }
+            return b;
+        }
+    }
+    static bool HatBildAntworten(QuizFrage f) => QuizKit.HatAntwortwahl(f.Typ) || f.Typ == "reihenfolge";
+
     Spieler Wer(string schluessel) => _spieler.FirstOrDefault(s => s.Schluessel == schluessel) ?? throw new KeyNotFoundException("Dieses Gerät ist nicht im Spiel.");
 
     /// <summary>Antwort eines Geräts; Auswahl, Reihenfolge und Zuordnung kommen als Plätze der Anzeige. Nur eine Antwort je Frage, nur solange sie offen ist.</summary>
@@ -114,10 +141,10 @@ public sealed partial class QuizLive
             if (Quiz.ZeitFuer(Aktuell) is var t and > 0 && sek > t) throw new InvalidOperationException("Die Zeit ist um.");
             if (s.Eingabe is not null) throw new InvalidOperationException("Du hast schon geantwortet.");
             var f = Aktuell; var folge = AntwortFolge;
-            List<int> Plaetze(string key) => [.. (a[key] as JsonArray ?? []).Take(20).Select(x => Ganz(x) is { } i && i >= 0 && i < folge.Count ? folge[(int)i] : -1)];
+            List<int> Plaetze(string key) => [.. (a[key] as JsonArray ?? []).Take(QuizKit.MaxAntworten).Select(x => Ganz(x) is { } i && i >= 0 && i < folge.Count ? folge[(int)i] : -1)];
             QuizEingabe e = f.Typ switch
             {
-                "luecke" => new(Luecken: [.. (a["luecken"] as JsonArray ?? []).Take(40).Select(x => x?.GetValueKind() == JsonValueKind.String ? Kurz(x.GetValue<string>()) : "")]),
+                "luecke" => new(Luecken: [.. (a["luecken"] as JsonArray ?? []).Take(40).Select(x => Kurz(Textwert(x) ?? ""))]),
                 "zuordnen" => new(Zuordnung: Plaetze("paare")),
                 "reihenfolge" => new(Reihe: Plaetze("folge")),
                 "schieber" => new(Zahl: a["zahl"]?.GetValueKind() == JsonValueKind.Number ? Programs.ProgramDocument.ToNumber(a["zahl"]) : null),
@@ -145,7 +172,7 @@ public sealed partial class QuizLive
             if (Stand == Phase.Aufloesung)
             {
                 o["umfrage"] = f.Typ == "umfrage"; o["anteil"] = Math.Round(s.LetzterAnteil, 3); o["plus"] = s.LetztePunkte;
-                if (f.Typ != "umfrage") { o["loesung"] = QuizKit.Loesung(f); o["erklaerung"] = f.Erklaerung; }
+                if (f.Typ != "umfrage") { o["loesung"] = QuizKit.Loesung(f, HatBildAntworten(f) ? AntwortFolge : null); o["erklaerung"] = f.Erklaerung; }
             }
             if (Stand is Phase.Aufloesung or Phase.Ende) { o["platz"] = 1 + _spieler.Count(x => x.Punkte > s.Punkte); if (Stand == Phase.Ende) o["liste"] = new JsonArray([.. Bestenliste().Take(10).Select(b => (JsonNode)new JsonObject { ["platz"] = b.Platz, ["name"] = b.Name, ["punkte"] = b.Punkte })]); }
             return o;
@@ -154,12 +181,12 @@ public sealed partial class QuizLive
 
     JsonObject FrageJson(QuizFrage f)
     {
-        var o = new JsonObject { ["typ"] = f.Typ, ["punkte"] = QuizKit.PunkteVon(f), ["bild"] = Quiz.BildDaten(f.Bild), ["bildText"] = f.BildText }; var folge = AntwortFolge;
+        var o = new JsonObject { ["typ"] = f.Typ, ["punkte"] = QuizKit.PunkteVon(f), ["bild"] = Quiz.BildDaten(f.Bild) is not null, ["bildText"] = f.BildText }; var folge = AntwortFolge;
         if (f.Typ == "luecke") o["teile"] = new JsonArray([.. QuizKit.LueckenText(f.Text, "\u0001").Split('\u0001').Select(t => (JsonNode)t)]);
         else o["text"] = f.Text;
         if (f.Typ == "zuordnen") { o["links"] = new JsonArray([.. f.Paare.Select(p => (JsonNode)p.Links)]); o["rechts"] = new JsonArray([.. folge.Select(i => (JsonNode)f.Paare[i].Rechts)]); }
         else if (f.Typ == "schieber" && f.Schieber is { } sr) o["schieber"] = new JsonObject { ["von"] = sr.Von, ["bis"] = sr.Bis, ["schritt"] = sr.Schritt, ["einheit"] = sr.Einheit };
-        else if (f.Typ != "luecke") o["antworten"] = new JsonArray([.. folge.Select(i => (JsonNode)new JsonObject { ["text"] = f.Antworten[i].Text, ["bild"] = Quiz.BildDaten(f.Antworten[i].Bild) })]);
+        else if (f.Typ != "luecke") o["antworten"] = new JsonArray([.. folge.Select(i => (JsonNode)new JsonObject { ["text"] = QuizKit.AntwortName(f, i, folge), ["bild"] = Quiz.BildDaten(f.Antworten[i].Bild) is not null })]);
         return o;
     }
 
@@ -173,10 +200,12 @@ public sealed partial class QuizLive
     const string SeiteJs = """
 
 (function(){
-var root=document.getElementById('lv'),key=null,last='',busy=false;try{key=sessionStorage.getItem('lv');}catch(e){}
+var root=document.getElementById('lv'),key=null,last='',busy=false,bilder={},bilderPos=-1;try{key=sessionStorage.getItem('lv');}catch(e){}
 function send(p,o,cb){fetch(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}).then(function(r){return r.json().then(function(j){cb(r.status,j);});}).catch(function(){cb(0,{fehler:'Keine Verbindung zum Spiel.'});});}
+function bild(pos,nr,el){if(bilderPos!==pos){for(var k in bilder)if(bilder[k].url)URL.revokeObjectURL(bilder[k].url);bilder={};bilderPos=pos;}var b=bilder[nr];if(!b){b=bilder[nr]={els:[]};laden(pos,nr,b,0);}if(b.url)el.src=b.url;else b.els.push(el);}
+function laden(pos,nr,b,mal){fetch('bild',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({schluessel:key,frage:pos,nr:nr})}).then(function(r){if(!r.ok)throw 0;return r.blob();}).then(function(x){b.url=URL.createObjectURL(x);b.els.forEach(function(e){e.src=b.url;});b.els=[];}).catch(function(){if(mal<2&&bilderPos===pos)setTimeout(function(){laden(pos,nr,b,mal+1);},700);});}
 function card(){root.innerHTML='';var c=tqEl('div','tq-card');root.appendChild(c);return c;}
-function join(msg){last='';var c=card();c.appendChild(tqEl('h1',null,'Mitspielen'));var l1=tqEl('label',null,'Code'),a=tqEl('input','lv-feld'),l2=tqEl('label',null,'Dein Name'),b=tqEl('input','lv-feld'),g=tqEl('button','tq-main','Beitreten'),m=tqEl('p','tq-muted',msg||'');a.type=b.type='text';a.id='lv-code';b.id='lv-name';a.inputMode='numeric';a.maxLength=6;b.maxLength=20;l1.htmlFor=a.id;l2.htmlFor=b.id;g.id='lv-join';
+function join(msg){last='';var c=card();c.appendChild(tqEl('h1',null,'Mitspielen'));var l1=tqEl('label',null,'Code'),a=tqEl('input','lv-feld'),l2=tqEl('label',null,'Dein Name'),b=tqEl('input','lv-feld'),g=tqEl('button','tq-main','Beitreten'),m=tqEl('p','tq-muted',msg||'');a.type=b.type='text';a.id='lv-code';b.id='lv-name';a.inputMode='numeric';a.maxLength=12;b.maxLength=20;l1.htmlFor=a.id;l2.htmlFor=b.id;g.id='lv-join';
  g.onclick=function(){send('beitreten',{code:a.value,name:b.value},function(s,j){if(s===200){key=j.schluessel;try{sessionStorage.setItem('lv',key);}catch(e){}poll();}else m.textContent=j.fehler||'Das hat nicht geklappt.';});};[l1,a,l2,b,g,m].forEach(function(x){c.appendChild(x);});a.focus();}
 function answer(pos,o){if(busy)return;busy=true;o.schluessel=key;o.frage=pos;send('antwort',o,function(s,j){busy=false;last='';if(s!==200&&j.fehler)root.firstChild.appendChild(tqEl('p','tq-muted',j.fehler));poll(true);});}
 function show(z){
@@ -186,13 +215,13 @@ function show(z){
  if(z.stand==='aufloesung'){c.appendChild(tqEl('h1',null,z.umfrage?'Danke für deine Antwort':!z.geantwortet?'Diesmal keine Antwort':z.anteil>=1?'Richtig!':z.anteil>0?'Teilweise richtig':'Leider falsch'));if(z.plus)c.appendChild(tqEl('p',null,'+'+tqPunkte(z.plus)));if(z.loesung)c.appendChild(tqEl('p',null,'Lösung: '+z.loesung));if(z.erklaerung)c.appendChild(tqEl('p','tq-muted',z.erklaerung));c.appendChild(tqEl('p','tq-muted','Du bist auf Platz '+z.platz+'.'));return;}
  if(z.geantwortet){c.appendChild(tqEl('h1',null,'Antwort ist da'));c.appendChild(tqEl('p',null,'Schau nach vorn – gleich kommt die Auflösung.'));return;}
  var f=z.frage,p=z.pos;c.appendChild(tqEl('div','tq-muted','Frage '+(p+1)+' von '+z.gesamt));if(z.rest!=null){var rr=tqEl('div','tq-muted','Noch '+Math.ceil(z.rest)+' s');rr.id='lv-rest';c.appendChild(rr);}
- if(f.text)c.appendChild(tqEl('h2',null,f.text));var d=tqImg({bilder:{x:f.bild}},'x');if(d){var im=tqEl('img','tq-bild');im.src=d;im.alt=f.bildText||'Bild zur Frage';c.appendChild(im);}
+ if(f.text)c.appendChild(tqEl('h2',null,f.text));if(f.bild){var im=tqEl('img','tq-bild');bild(p,0,im);im.alt=f.bildText||'Bild zur Frage';c.appendChild(im);}
  var go=tqEl('button','tq-main','Antwort senden');go.id='lv-send';
- if(f.antworten&&f.typ!=='reihenfolge'){var sel=[],multi=f.typ==='mehrfach',box=tqEl('div','tq-opts');f.antworten.forEach(function(a,i){var b=tqEl('button','tq-opt');b.style.background=tqFormen[i%tqFormen.length][0];b.appendChild(tqForm(i));var ap=tqImg({bilder:{x:a.bild}},'x');if(ap){var ai=tqEl('img');ai.src=ap;ai.alt='';b.appendChild(ai);}b.appendChild(tqEl('span',null,a.text));b.dataset.i=i;b.onclick=function(){if(!multi){answer(p,{wahl:[i]});return;}var k=sel.indexOf(i);if(k>=0)sel.splice(k,1);else sel.push(i);b.classList.toggle('on');b.setAttribute('aria-pressed',b.classList.contains('on'));};box.appendChild(b);});c.appendChild(box);if(multi){go.onclick=function(){answer(p,{wahl:sel});};c.appendChild(go);}return;}
+ if(f.antworten&&f.typ!=='reihenfolge'){var sel=[],multi=f.typ==='mehrfach',box=tqEl('div','tq-opts');f.antworten.forEach(function(a,i){var b=tqEl('button','tq-opt');b.style.background=tqFormen[i%tqFormen.length][0];b.appendChild(tqForm(i));if(a.bild){var ai=tqEl('img');bild(p,i+1,ai);ai.alt='';b.appendChild(ai);}b.appendChild(tqEl('span',null,a.text));b.dataset.i=i;b.onclick=function(){if(!multi){answer(p,{wahl:[i]});return;}var k=sel.indexOf(i);if(k>=0)sel.splice(k,1);else sel.push(i);b.classList.toggle('on');b.setAttribute('aria-pressed',b.classList.contains('on'));};box.appendChild(b);});c.appendChild(box);if(multi){go.onclick=function(){answer(p,{wahl:sel});};c.appendChild(go);}return;}
  if(f.typ==='luecke'){var q=tqEl('p'),gi=[];q.style.fontSize='20px';f.teile.forEach(function(s,i){q.appendChild(document.createTextNode(s));if(i<f.teile.length-1){var x=tqEl('input','tq-gap');x.type='text';x.setAttribute('aria-label','Lücke '+(i+1));gi.push(x);q.appendChild(x);}});c.appendChild(q);go.onclick=function(){answer(p,{luecken:gi.map(function(x){return x.value;})});};}
  else if(f.typ==='zuordnen'){var ss=[];f.links.forEach(function(l){var r=tqEl('div','tq-pair'),s=tqEl('select');r.appendChild(tqEl('span',null,l));s.setAttribute('aria-label',l);s.appendChild(tqEl('option',null,'– wählen –'));f.rechts.forEach(function(x){s.appendChild(tqEl('option',null,x));});ss.push(s);r.appendChild(s);c.appendChild(r);});go.onclick=function(){answer(p,{paare:ss.map(function(s){return s.selectedIndex-1;})});};}
  else if(f.typ==='schieber'){var v=tqEl('div','tq-big'),ra=tqEl('input'),s=f.schieber;ra.type='range';ra.min=s.von;ra.max=s.bis;ra.step=s.schritt;ra.value=s.von+Math.floor((s.bis-s.von)/2/s.schritt)*s.schritt;ra.setAttribute('aria-label',f.text);var u=function(){v.textContent=tqNum(parseFloat(ra.value),s.einheit);};ra.oninput=u;u();c.appendChild(v);c.appendChild(ra);c.appendChild(tqEl('div','tq-muted','von '+tqNum(s.von,s.einheit)+' bis '+tqNum(s.bis,s.einheit)));go.onclick=function(){answer(p,{zahl:parseFloat(ra.value)});};}
- else if(f.typ==='reihenfolge'){var o=tqRange(f.antworten.length),ol=tqEl('div');var dr=function(){ol.innerHTML='';o.forEach(function(x,i){var r=tqEl('div','tq-order');r.appendChild(tqEl('strong',null,(i+1)+'.'));r.appendChild(tqEl('span',null,f.antworten[x].text));[[-1,'↑','nach oben'],[1,'↓','nach unten']].forEach(function(m){var b=tqEl('button',null,m[1]);b.setAttribute('aria-label',f.antworten[x].text+' '+m[2]);b.disabled=i+m[0]<0||i+m[0]>=o.length;b.onclick=function(){var y=o[i];o[i]=o[i+m[0]];o[i+m[0]]=y;dr();};r.appendChild(b);});ol.appendChild(r);});};dr();c.appendChild(ol);go.onclick=function(){answer(p,{folge:o});};}
+ else if(f.typ==='reihenfolge'){var o=tqRange(f.antworten.length),ol=tqEl('div');var dr=function(){ol.innerHTML='';o.forEach(function(x,i){var r=tqEl('div','tq-order');r.appendChild(tqEl('strong',null,(i+1)+'.'));if(f.antworten[x].bild){var oi=tqEl('img');bild(p,x+1,oi);oi.alt='';r.appendChild(oi);}r.appendChild(tqEl('span',null,f.antworten[x].text));[[-1,'↑','nach oben'],[1,'↓','nach unten']].forEach(function(m){var b=tqEl('button',null,m[1]);b.setAttribute('aria-label',f.antworten[x].text+' '+m[2]);b.disabled=i+m[0]<0||i+m[0]>=o.length;b.onclick=function(){var y=o[i];o[i]=o[i+m[0]];o[i+m[0]]=y;dr();};r.appendChild(b);});ol.appendChild(r);});};dr();c.appendChild(ol);go.onclick=function(){answer(p,{folge:o});};}
  c.appendChild(go);}
 function poll(once){if(!key)return;send('zustand',{schluessel:key},function(s,j){if(s===200)show(j);else if(s===404){key=null;try{sessionStorage.removeItem('lv');}catch(e){}join('Bitte neu beitreten.');return;}else if(s===0&&last!=='weg'){last='weg';card().appendChild(tqEl('p',null,'Das Spiel ist beendet oder nicht erreichbar.'));}if(!once)setTimeout(poll,1000);});}
 if(key)poll();else join();

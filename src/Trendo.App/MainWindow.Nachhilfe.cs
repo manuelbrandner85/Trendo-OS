@@ -29,6 +29,7 @@ public partial class MainWindow
     {
         Sentence = "Üben nach Lernpfad je Fach und Klasse – mit Hinweisen statt fertiger Lösung, Fortschritt je Thema und Wiederholung zur rechten Zeit. Die KI läuft nur auf diesem PC.",
         Folder = "Nachhilfe",
+        DataCheck = d => Nachhilfe.DatenPruefen(d.Data), // T-0829d2: beschädigte Daten melden statt mit halbem Lernstand öffnen
         FillHeight = true, // T-0829d: Lernpfad, Aufgabe und Einstellungen rollen je für sich
         GroupLevels = new() { ["Üben"] = 0, ["Lernpfad"] = 0, ["Einstellen"] = 1 },
         Templates =
@@ -178,7 +179,7 @@ public partial class MainWindow
         var box = new LearnBox(_core.DataRoot); var deck = $"{Nachhilfe.Faecher.First(f => f.Id == t.Fach).Name}: {t.Titel}";
         var have = box.Store.Cards.Where(c => c.Deck == deck).Select(c => c.Front).ToHashSet();
         var n = 0;
-        foreach (var (_, item, _) in own.Where(o => !have.Contains(o.Item.Frage))) { box.Add(deck, item.Frage, item.Antworten[0] + (item.Erklaerung.Length > 0 ? " – " + item.Erklaerung : "")); n++; }
+        foreach (var (_, item, _) in own.Where(o => !have.Contains(o.Item.Frage))) { box.Add(deck, item.Frage, Nachhilfe.Musterloesung(item) + (item.Erklaerung.Length > 0 ? " – " + item.Erklaerung : "")); n++; }
         _core.Audit.Append(CurrentPrincipal.Name, "nachhilfe.karteikarten", $"{t.Id} {n}");
         _progMsg[TutorKey] = n == 0 ? "Alle Übungen stehen schon als Karten im Stapel „" + deck + "“." : $"{n} Karte(n) im Stapel „{deck}“ – unter „Lernen mit Karteikarten“.";
     }

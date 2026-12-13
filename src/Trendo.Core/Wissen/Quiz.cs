@@ -84,7 +84,20 @@ public sealed class Quiz
     public static Quiz FromJson(JsonNode? n)
     {
         if (n is not JsonObject o) return new();
-        try { return o.Deserialize<Quiz>(O) ?? new(); } catch (JsonException) { return new(); }
+        try { return (o.Deserialize<Quiz>(O) ?? new()).Geglaettet(); } catch (JsonException) { return new(); }
+    }
+    /// <summary>T-0829d2: streng lesen – unlesbare Daten geben eine Meldung statt eines leeren Quiz (sonst überschreibt das nächste Speichern den Inhalt).</summary>
+    public static Quiz Lesen(JsonNode? n) => QuizKit.Streng(n);
+    /// <summary>Leere Einträge („null“) in Listen und Texten auffangen, damit keine Anzeige daran scheitert.</summary>
+    internal Quiz Geglaettet()
+    {
+        Titel ??= ""; Beschreibung ??= ""; Fragen ??= []; Fragen.RemoveAll(f => f is null);
+        foreach (var f in Fragen)
+        {
+            f.Id ??= Guid.NewGuid().ToString("N")[..8]; f.Typ ??= "auswahl"; f.Text ??= ""; f.Erklaerung ??= ""; f.Antworten ??= []; f.Antworten.RemoveAll(a => a is null); f.Paare ??= []; f.Paare.RemoveAll(p => p is null);
+            foreach (var a in f.Antworten) a.Text ??= ""; foreach (var p in f.Paare) { p.Links ??= ""; p.Rechts ??= ""; } if (f.Schieber is { } s) s.Einheit ??= "";
+        }
+        return this;
     }
     public Quiz Copy() => FromJson(ToJson());
     /// <summary>T-0829d: Bilddaten zu einer Kennung, nur wenn sie gültig sind (sonst null).</summary>
@@ -248,11 +261,51 @@ public static partial class QuizKit
             foreach (var b in new[] { f.Bild }.Concat(f.Antworten.Select(a => a.Bild)).Where(b => b is not null)) if (q.BildDaten(b) is null) r.Add(new(true, n, "Ein Bild fehlt oder ist beschädigt – bitte neu einfügen."));
             if (f.Typ is "auswahl" or "mehrfach" or "umfrage" or "reihenfolge" && f.Antworten.Select(a => a.Text.Trim()).Where(t => t.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).Count() < f.Antworten.Count(a => a.Text.Trim().Length > 0))
                 r.Add(new(false, n, "Eine Antwort steht doppelt."));
+            // T-0829d2: vorher sagen, was bei reinen Bildantworten verloren geht
+            if (NurBild(f)) r.Add(new(false, n, "Antworten nur als Bild: Als Text und in der Moodle-Datei (GIFT) stehen sie als „Bild A“, „Bild B“ …, die Bilder selbst fehlen dort. Schreib am besten ein Wort dazu."));
         }
         return r;
     }
 
     /// <summary>T-0829d: Eine Antwort braucht Text oder ein Bild.</summary>
+    /// <summary>T-0829d2: Frage mit mindestens einer Antwort, die nur aus einem Bild besteht.</summary>
+    public static bool NurBild(QuizFrage f) => (HatAntwortwahl(f.Typ) || f.Typ == "reihenfolge") && f.Antworten.Any(a => a.Text.Trim().Length == 0 && a.Bild is not null);
+    /// <summary>T-0829d2: Die Lösung selbst steckt (auch) in einem Bild ohne Text – auf einer reinen Textkarte wäre sie nicht zu erkennen.</summary>
+    public static bool LoesungNurBild(QuizFrage f) => NurBild(f) && f.Typ != "umfrage" && (f.Typ == "reihenfolge" || f.Antworten.Any(a => a.Richtig && a.Text.Trim().Length == 0 && a.Bild is not null));
+    static string Buchstabe(int i) => i < 26 ? ((char)('A' + i)).ToString() : Buchstabe(i / 26 - 1) + (char)('A' + i % 26);
+    /// <summary>T-0829d2: Name einer Antwort. Ein Bild ohne Text heißt „Bild A“, „Bild B“ … nach seinem Platz in der Anzeige (<paramref name="folge"/>; ohne sie nach dem Platz in der Frage) –
+    /// nie nach dem Platz im Editor, denn dort steht die richtige Antwort oft zuerst.</summary>
+    public static string AntwortName(QuizFrage f, int i, IReadOnlyList<int>? folge = null)
+    {
+        if (f.Antworten[i].Text.Trim().Length > 0 || f.Antworten[i].Bild is null) return f.Antworten[i].Text;
+        var platz = i; if (folge is not null) for (var k = 0; k < folge.Count; k++) if (folge[k] == i) platz = k;
+        return "Bild " + Buchstabe(platz);
+    }
+
+    // ---------- Daten prüfen (T-0829d2) ----------
+
+    /// <summary>Felder, die im gespeicherten Quiz oder Kurs leer („null“) sein dürfen.</summary>
+    static readonly HashSet<string> DarfLeer = ["bild", "bildText", "schieber", "bilder", "quiz"];
+    internal static string Wo(string pfad)
+    {
+        var f = Regex.Match(pfad, @"fragen\[(\d+)\]"); var feld = Regex.Matches(pfad, @"[\p{L}]+(?=\W*$|\[\d+\]\W*$)").LastOrDefault()?.Value;
+        return (f.Success ? $"bei Frage {int.Parse(f.Groups[1].Value, CultureInfo.InvariantCulture) + 1}" : "im Dokument") + (feld is { Length: > 0 } && !Regex.IsMatch(pfad, @"fragen\[\d+\]$") ? $" (Eintrag „{feld}“)" : "");
+    }
+    internal static void LeerePruefen(JsonNode? n, string pfad, string was)
+    {
+        if (n is JsonArray a) for (var i = 0; i < a.Count; i++) { if (a[i] is null) throw Kaputt(was, $"{pfad}[{i}]"); LeerePruefen(a[i], $"{pfad}[{i}]", was); }
+        else if (n is JsonObject o) foreach (var (k, v) in o) { if (v is null) { if (!DarfLeer.Contains(k)) throw Kaputt(was, $"{pfad}.{k}"); } else LeerePruefen(v, $"{pfad}.{k}", was); }
+    }
+    internal static Business.BizDatenException Kaputt(string was, string pfad, Exception? e = null) => new($"Die Daten {was} sind {Wo(pfad)} beschädigt.", e);
+    /// <summary>T-0829d2: Lässt sich das gespeicherte Quiz vollständig lesen? Sonst eine Meldung, wo es hakt. Ein fehlendes Quiz ist in Ordnung (neues Dokument).</summary>
+    public static void DatenPruefen(JsonNode? n) => _ = Streng(n);
+    internal static Quiz Streng(JsonNode? n)
+    {
+        if (n is null) return new(); if (n is not JsonObject o) throw Kaputt("des Quiz", "");
+        LeerePruefen(o, "$", "des Quiz");
+        try { return o.Deserialize<Quiz>(Quiz.O)!; } catch (Exception e) when (e is JsonException or InvalidOperationException or FormatException) { throw Kaputt("des Quiz", (e as JsonException)?.Path ?? "", e); }
+    }
+
     static bool Voll(QuizAntwort a) => a.Text.Trim().Length > 0 || a.Bild is not null;
 
     /// <summary>Grenzen, damit auch riesige oder veränderte Dateien bedienbar bleiben.</summary>
@@ -307,7 +360,7 @@ public static partial class QuizKit
             {
                 var z = e.Reihe ?? []; if (f.Antworten.Count == 0 || z.Count != f.Antworten.Count || z.Distinct().Count() != z.Count) return 0;
                 var ok = 0;
-                for (var i = 0; i < z.Count; i++) if (z[i] >= 0 && z[i] < z.Count && string.Equals(f.Antworten[z[i]].Text.Trim(), f.Antworten[i].Text.Trim(), StringComparison.OrdinalIgnoreCase)) ok++;
+                for (var i = 0; i < z.Count; i++) if (z[i] >= 0 && z[i] < z.Count && Gleich(f.Antworten[z[i]], f.Antworten[i])) ok++;
                 return (double)ok / z.Count;
             }
             case "schieber": return f.Schieber is { } sr && e.Zahl is { } zahl && double.IsFinite(zahl) && Math.Abs(zahl - sr.Ziel) <= Math.Max(0, sr.Toleranz) + 1e-9 ? 1 : 0;
@@ -340,13 +393,16 @@ public static partial class QuizKit
         return LearnBox.CheckTyped(expected, typed).Ok;
     }
 
-    /// <summary>Richtige Lösung in einem Satz (Rückmeldung, Auswertung, Lösungsblatt).</summary>
-    public static string Loesung(QuizFrage f) => f.Typ switch
+    /// <summary>T-0829d2: gleicher Text und gleiches Bild – sonst wären Einträge, die nur aus Bildern bestehen, alle gleich.</summary>
+    static bool Gleich(QuizAntwort a, QuizAntwort b) => string.Equals(a.Text.Trim(), b.Text.Trim(), StringComparison.OrdinalIgnoreCase) && a.Bild == b.Bild;
+
+    /// <summary>Richtige Lösung in einem Satz (Rückmeldung, Auswertung, Lösungsblatt). <paramref name="folge"/>: Anzeige-Reihenfolge, nach der Bilder ohne Text benannt sind.</summary>
+    public static string Loesung(QuizFrage f, IReadOnlyList<int>? folge = null) => f.Typ switch
     {
-        "auswahl" or "wahrfalsch" or "mehrfach" => string.Join(", ", f.Antworten.Where(a => a.Richtig).Select(a => a.Text)),
+        "auswahl" or "wahrfalsch" or "mehrfach" => string.Join(", ", Enumerable.Range(0, f.Antworten.Count).Where(i => f.Antworten[i].Richtig).Select(i => AntwortName(f, i, folge))),
         "luecke" => string.Join(", ", Luecken(f.Text).Select(g => g[0])),
         "zuordnen" => string.Join("; ", f.Paare.Select(p => $"{p.Links} → {p.Rechts}")),
-        "reihenfolge" => string.Join(" → ", f.Antworten.Select(a => a.Text)),
+        "reihenfolge" => string.Join(" → ", Enumerable.Range(0, f.Antworten.Count).Select(i => AntwortName(f, i, folge))),
         "schieber" when f.Schieber is { } s => ZahlText(s.Ziel, s.Einheit) + (s.Toleranz > 0 ? $" (± {ZahlText(s.Toleranz)})" : ""),
         _ => "",
     };
@@ -366,9 +422,13 @@ public static partial class QuizKit
     {
         var n = f.Typ == "zuordnen" ? f.Paare.Count : f.Antworten.Count;
         var idx = Enumerable.Range(0, n).ToList();
-        if ((q.AntwortenMischen || f.Typ is "zuordnen" or "reihenfolge") && f.Typ is not ("wahrfalsch" or "umfrage")) { var r = new Random(seed ^ f.Id.GetHashCode(StringComparison.Ordinal)); idx = [.. idx.OrderBy(_ => r.Next())]; }
-        // T-0829d: Eine Reihenfolge darf nie schon gelöst erscheinen
-        if (f.Typ == "reihenfolge" && n > 1 && idx.SequenceEqual(Enumerable.Range(0, n))) idx = [.. idx.Skip(1), idx[0]];
+        if ((q.AntwortenMischen || f.Typ is "zuordnen" or "reihenfolge") && f.Typ is not ("wahrfalsch" or "umfrage")) 
+        {
+            // Eine Reihenfolge darf nie schon gelöst erscheinen: neu ziehen (T-0829d2), nicht verschieben – sonst käme eine bestimmte Reihenfolge doppelt so oft vor
+            var r = new Random(seed ^ f.Id.GetHashCode(StringComparison.Ordinal)); var versuche = 0;
+            do { for (var i = n - 1; i > 0; i--) { var j = r.Next(i + 1); (idx[i], idx[j]) = (idx[j], idx[i]); } }
+            while (f.Typ == "reihenfolge" && n > 1 && idx.Select((v, i) => Gleich(f.Antworten[v], f.Antworten[i])).All(x => x) && ++versuche < 200);
+        }
         return idx;
     }
 }
@@ -507,7 +567,7 @@ public static partial class QuizText
         static string Z(string s) => s.ReplaceLineEndings(" "); // T-0829d: ein Zeilenumbruch im Text wäre im Format eine neue Zeile
         foreach (var g in fragen)
         {
-            var f = new QuizFrage { Typ = g.Typ, Text = Z(g.Text), Punkte = g.Punkte, Erklaerung = Z(g.Erklaerung), Schieber = g.Schieber, Antworten = [.. g.Antworten.Select(a => new QuizAntwort { Text = Z(a.Text), Richtig = a.Richtig })], Paare = [.. g.Paare.Select(p => new QuizPaar { Links = Z(p.Links), Rechts = Z(p.Rechts) })] };
+            var f = new QuizFrage { Typ = g.Typ, Text = Z(g.Text), Punkte = g.Punkte, Erklaerung = Z(g.Erklaerung), Schieber = g.Schieber, Antworten = [.. g.Antworten.Select((a, i) => new QuizAntwort { Text = Z(QuizKit.AntwortName(g, i)), Richtig = a.Richtig })], Paare = [.. g.Paare.Select(p => new QuizPaar { Links = Z(p.Links), Rechts = Z(p.Rechts) })] };
             switch (f.Typ)
             {
                 case "luecke": sb.AppendLine("L: " + f.Text); break;
@@ -547,9 +607,14 @@ public static partial class QuizGift
         sb.AppendLine("$CATEGORY: $course$/top/" + Esc(q.Titel.Replace("/", "-")));
         sb.AppendLine();
         var n = 0;
-        foreach (var f in q.Fragen)
+        foreach (var orig in q.Fragen)
         {
-            n++;
+            n++; var f = orig;
+            if (QuizKit.NurBild(orig)) // T-0829d2: GIFT kennt keine Bilder – die Antwort behält einen Namen, der Hinweis steht davor
+            {
+                if (orig.Typ is "auswahl" or "mehrfach") sb.AppendLine($"// Frage {n}: Antworten aus Bildern heißen hier „Bild A“, „Bild B“ …; die Bilder in Moodle selbst einfügen.");
+                f = new() { Typ = orig.Typ, Text = orig.Text, Punkte = orig.Punkte, Erklaerung = orig.Erklaerung, Antworten = [.. orig.Antworten.Select((a, i) => new QuizAntwort { Text = QuizKit.AntwortName(orig, i), Richtig = a.Richtig })] };
+            }
             var name = $"::Frage {n}::";
             var fb = f.Erklaerung.Trim().Length > 0 ? " ####" + Esc(f.Erklaerung.Trim()) : "";
             switch (f.Typ)
