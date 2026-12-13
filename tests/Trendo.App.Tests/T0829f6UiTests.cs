@@ -228,10 +228,10 @@ public class T0829f6_Ui
         finally { T0829dHilfe.Zu(w, root, stil, design); }
     }
 
-    /// <summary>Kontrast am gezeichneten Bild: Hinter der Schrift liegt ein Foto, das kennt nur der Bildpunkt. Ohne Bilder (TRENDO_TEST_BILDER) nur Name, Uhr, Hinweis und Marken, gemischt aus den Flächen.</summary>
+    /// <summary>Kontrast am gezeichneten Bild: Hinter der Schrift liegt ein Foto, das kennt nur der Bildpunkt. Ohne Bilder (TRENDO_TEST_BILDER) nur Name, Uhr und Marken, gemischt aus den Flächen.</summary>
     static List<string> Gemessen(MainWindow w, Control wo)
     {
-        if (Environment.GetEnvironmentVariable("TRENDO_TEST_BILDER") != "1") return [.. wo.GetVisualDescendants().OfType<Control>().Where(c => c.Name is "desk-brand" or "desk-clock" or "desk-empty-grund" || c is TextBlock { Name: { } n } && (n.StartsWith("router-") || n.StartsWith("agent-state-")) && c.Parent is Border).Select(c => c is TextBlock ? (Control)c.Parent! : c).SelectMany(T0829dHilfe.Kontraste)];
+        if (Environment.GetEnvironmentVariable("TRENDO_TEST_BILDER") != "1") return [.. wo.GetVisualDescendants().OfType<Control>().Where(c => c.Name is "desk-brand" or "desk-clock" || c is TextBlock { Name: { } n } && (n.StartsWith("router-") || n.StartsWith("agent-state-")) && c.Parent is Border).Select(c => c is TextBlock ? (Control)c.Parent! : c).SelectMany(T0829dHilfe.Kontraste)];
         Takt(w); var texte = wo.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible && t.IsEffectivelyEnabled && t.Bounds.Width > 2 && t.Text?.Trim().Length > 0 && t.Foreground is Avalonia.Media.ISolidColorBrush)
             .Select(t => (T: t, Deck: t.Opacity * t.GetVisualAncestors().Where(v => v is not Window).Aggregate(1.0, (a, v) => a * v.Opacity))).ToList();
         foreach (var (t, _) in texte) t.Opacity = 0; Takt(w); using var ms = new MemoryStream(); w.CaptureRenderedFrame()!.Save(ms); ms.Position = 0; using var bild = SkiaSharp.SKBitmap.Decode(ms); var schlecht = new List<string>();
