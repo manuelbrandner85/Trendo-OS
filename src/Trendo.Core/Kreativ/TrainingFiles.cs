@@ -104,10 +104,10 @@ public static class TrainingFiles
         {
             if (f.EndsWith(".csv", StringComparison.OrdinalIgnoreCase))
             {
-                var rows = Trendo.Core.Sys.Csv.Parse(ClassifierBatch.AsText(File.ReadAllBytes(f)).TrimStart('﻿'), MaxRows + 2).Where(r => r.Count > 0).Select(r => r[0].Trim()).ToList();
+                var all = Trendo.Core.Sys.Csv.Parse(ClassifierBatch.AsText(File.ReadAllBytes(f)).TrimStart('﻿'), MaxRows + 2).Where(r => r.Count > 0).ToList(); var own = TextClassifier.OwnCsv(all); var rows = all.Select(r => r[0].Trim()).ToList();
                 if (rows.Count > 1 && rows[0].ToLowerInvariant() is "text" or "satz" or "beispiel") rows.RemoveAt(0);
                 if (rows.Count > MaxRows) load.MoreRows = true;
-                texts.AddRange(rows.Take(MaxRows).Select(KreativSafe.CsvBack));
+                texts.AddRange(rows.Take(MaxRows).Select(t => own ? KreativSafe.CsvBack(t) : t));
             }
             else { var t = ClassifierBatch.ReadText(f); if (whole) texts.Add(t); else texts.AddRange(TrainingClasses.Lines(t, max: MaxRows)); }
             load.Files++;

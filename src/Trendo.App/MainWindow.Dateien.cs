@@ -20,7 +20,7 @@ public partial class MainWindow
     public const string PcPlace = "::pc";
     FileBrowser? _fb;
     public FileBrowser Files => _fb ??= new FileBrowser { Root = _opt.Isolated ? Path.Combine(_core.DataRoot, "dateien-test") : null,
-        WriteGuard = (p, name) => Trendo.Core.Sys.ChildWrite.WriteProblem(CurrentPrincipal, p, _core.Audit, name) }; // T-0764 (11. Prüfrunde): Freigabeliste + keine ausführbaren Endungen (Trendo-Ordner zusätzlich)
+        Moved = ModelsVerschoben, WriteGuard = (p, name) => Trendo.Core.Sys.ChildWrite.WriteProblem(CurrentPrincipal, p, _core.Audit, name) }; // T-0764 (11. Prüfrunde): Freigabeliste + keine ausführbaren Endungen (Trendo-Ordner zusätzlich)
     public string FilesDir { get; private set; } = PcPlace;
     readonly List<string> _fbSel = [];
     string? _fbAnchor;

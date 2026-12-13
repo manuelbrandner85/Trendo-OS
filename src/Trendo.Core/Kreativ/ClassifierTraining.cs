@@ -113,14 +113,14 @@ public static class TrainingClasses
     /// <param name="New">Neue Beispiele. <paramref name="Doubles"/>: weggelassen, weil derselbe Text schon in derselben Kategorie steht. <paramref name="Mixed"/>: übernommen, steht aber auch in einer anderen Kategorie.</param>
     public sealed record Merged(IReadOnlyList<TextClassifier.Example> New, int Doubles, int Mixed);
 
-    /// <summary>T-0829b2: Einlesen ohne Doppelte – verglichen wird mit dem Bestand und innerhalb der neuen Beispiele (<see cref="TextClassifier.Key"/>).</summary>
+    /// <summary>T-0829b2: Einlesen ohne Doppelte – verglichen wird mit dem Bestand und innerhalb der neuen Beispiele. Doppelt ist nur genau derselbe Text (Leerraum am Rand zählt nicht) in derselben Kategorie: „C++ lernen“ und „C# lernen“ bleiben beide.</summary>
     public static Merged Merge(IEnumerable<TextClassifier.Example> have, IEnumerable<TextClassifier.Example> add)
     {
         var seen = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal); var fresh = new List<TextClassifier.Example>(); int twice = 0, mixed = 0;
         foreach (var e in have) At(e).Add(e.Label.Trim());
         foreach (var e in add) { var s = At(e); if (!s.Add(e.Label.Trim())) { twice++; continue; } if (s.Count(l => l.Length > 0) > 1) mixed++; fresh.Add(e); }
         return new(fresh, twice, mixed);
-        HashSet<string> At(TextClassifier.Example e) { var k = TextClassifier.Key(e.Text); return seen.TryGetValue(k, out var s) ? s : seen[k] = new(StringComparer.Ordinal); }
+        HashSet<string> At(TextClassifier.Example e) { var k = e.Text.Trim(); return seen.TryGetValue(k, out var s) ? s : seen[k] = new(StringComparer.Ordinal); }
     }
 
     /// <summary>Nächster freier Name „Kategorie 1“, „Kategorie 2“ …</summary>

@@ -118,9 +118,28 @@ public class T0829b2Tests
     [Fact(DisplayName = "T-0829b2 Einlesen: Doppelte fallen weg und werden gezählt, derselbe Text in anderer Kategorie bleibt und wird gemeldet")]
     public void Einlesen_ohne_doppelte()
     {
-        var m = TrainingClasses.Merge([new("Rechnung zahlen", "R"), new("offen", "")], [new(" rechnung  ZAHLEN! ", "R"), new("Rechnung zahlen", "T"), new("neu", "R"), new("Neu.", "R"), new("offen", "R")]);
+        var m = TrainingClasses.Merge([new("Rechnung zahlen", "R"), new("offen", "")], [new("Rechnung zahlen ", "R"), new("Rechnung zahlen", "T"), new("neu", "R"), new("neu", "R"), new("offen", "R")]);
         Assert.Equal([new Ex("Rechnung zahlen", "T"), new Ex("neu", "R"), new Ex("offen", "R")], m.New); Assert.Equal((2, 1), (m.Doubles, m.Mixed));
         Assert.NotEqual(TextClassifier.Key("!!!"), TextClassifier.Key("???")); Assert.Equal(TextClassifier.Key("Ma\u0308rz"), TextClassifier.Key("märz")); _ = TextClassifier.Key("halb \ud83d");
+    }
+
+    [Fact(DisplayName = "T-0829b2 Einlesen: Texte, die sich nur in Zeichen oder Schreibweise unterscheiden, bleiben alle erhalten; beim Prüfen stehen sie trotzdem auf einer Seite")]
+    public void Einlesen_behaelt_aehnliche()
+    {
+        Ex[] neu = [new("C++ lernen", "K"), new("C# lernen", "K"), new("Preis -5", "K"), new("Preis +5", "K"), new("Ja!", "K"), new("ja", "K")];
+        var m = TrainingClasses.Merge([], neu); Assert.Equal(neu, m.New); Assert.Equal((0, 0), (m.Doubles, m.Mixed));
+        Assert.Equal((6, 0), (TrainingClasses.Merge(neu, neu).Doubles, TrainingClasses.Merge(neu, neu).New.Count)); Assert.Equal(1, TrainingClasses.Merge([], [new("C++ lernen", "A"), new("C++ lernen", "B"), new("C# lernen", "B")]).Mixed);
+        Assert.Equal(TextClassifier.Key("C++ lernen"), TextClassifier.Key("C# lernen"));
+    }
+
+    [Fact(DisplayName = "T-0829b2 Beispiel-CSV aus einem anderen Programm: ein Hochkomma vor „=“ gehört zum Text und bleibt")]
+    public void Fremde_csv_behaelt_hochkomma()
+    {
+        Assert.Equal(["'=1+1", "x"], TextClassifier.FromCsv("'=1+1;A\nx;A\n").Select(e => e.Text));
+        Assert.Equal(["'=1+1", "=2"], TextClassifier.FromCsv("text;kategorie\n'=1+1;A\n=2;A\n").Select(e => e.Text)); // unentschärfte Formel: kein Export von Trendo
+        var d = Directory.CreateTempSubdirectory("trendo-b2-").FullName;
+        try { var f = Path.Combine(d, "f.csv"); File.WriteAllText(f, "'=1+1\nx\n"); Assert.Equal(["'=1+1", "x"], TrainingFiles.ForClass("A", [f]).Examples.Select(e => e.Text)); }
+        finally { Directory.Delete(d, true); }
     }
 
     [Fact(DisplayName = "T-0829b2 Blind: jede Reihenfolge kommt etwa gleich oft vor und hängt nicht von der vorigen Frage ab")]

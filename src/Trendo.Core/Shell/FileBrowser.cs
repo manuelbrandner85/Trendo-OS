@@ -143,7 +143,7 @@ public sealed class FileBrowser
         if (File.Exists(target) || Directory.Exists(target)) throw new InvalidOperationException($"„{newName}“ gibt es in diesem Ordner schon.");
         Guard(target); // 11. Prüfrunde: „a.txt“ → „a.exe“ prüft den neuen Namen
         if (Directory.Exists(path)) Directory.Move(path, target); else File.Move(path, target);
-        return target;
+        Moved?.Invoke(path, target); return target;
     }
 
     /// <summary>Kopieren oder Ausschneiden + Einfügen; bei gleichem Namen „ – Kopie“ wie im Explorer.</summary>
@@ -162,6 +162,7 @@ public sealed class FileBrowser
                 Guard(System.IO.Path.Combine(target, System.IO.Path.GetRelativePath(source, f)));
         if (Directory.Exists(source)) { if (move) Directory.Move(source, target); else CopyDir(source, target); }
         else if (move) File.Move(source, target); else File.Copy(source, target);
+        if (move) Moved?.Invoke(source, target);
         return target;
     }
 
@@ -495,6 +496,9 @@ public sealed class FileBrowser
         for (var n = 2; File.Exists(t) || Directory.Exists(t); n++) t = System.IO.Path.Combine(dir, $"{System.IO.Path.GetFileNameWithoutExtension(name)} {n}{System.IO.Path.GetExtension(name)}");
         return t;
     }
+
+    /// <summary>T-0829b2: Nach jedem Umbenennen oder Verschieben (auch Rückgängig und Wiederholen): alter und neuer Platz.</summary>
+    public Action<string, string>? Moved { get; init; }
 
     internal static void MoveAny(string from, string to) { if (Directory.Exists(from)) Directory.Move(from, to); else File.Move(from, to); }
 

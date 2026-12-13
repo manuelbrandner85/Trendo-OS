@@ -182,7 +182,7 @@ public sealed class FileUndo(FileBrowser fb, Action<string>? windowsRecycle = nu
     {
         switch (k)
         {
-            case Kind.Verschieben or Kind.Umbenennen: FileBrowser.MoveAny(op.To!, op.From); break;
+            case Kind.Verschieben or Kind.Umbenennen: FileBrowser.MoveAny(op.To!, op.From); fb.Moved?.Invoke(op.To!, op.From); break;
             case Kind.Kopieren: fb.Trash(op.To!, windowsRecycle); break; // die Kopie geht in den Papierkorb, nicht endgültig weg
             case Kind.NeuerOrdner: Directory.Delete(op.To!, false); break;  // nur leer (geprüft); recursive=false schützt zusätzlich
             case Kind.Papierkorb: fb.Restore(op.To!, op.From); break;
@@ -193,7 +193,7 @@ public sealed class FileUndo(FileBrowser fb, Action<string>? windowsRecycle = nu
     {
         switch (k)
         {
-            case Kind.Verschieben or Kind.Umbenennen: FileBrowser.MoveAny(op.From, op.To!); break;
+            case Kind.Verschieben or Kind.Umbenennen: FileBrowser.MoveAny(op.From, op.To!); fb.Moved?.Invoke(op.From, op.To!); break;
             case Kind.Kopieren:
                 if (Directory.Exists(op.From)) FileBrowser.CopyDir(op.From, op.To!); else File.Copy(op.From, op.To!, overwrite: false);
                 op.After = Take(op.To!); break;

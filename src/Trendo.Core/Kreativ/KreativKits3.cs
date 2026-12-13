@@ -759,7 +759,7 @@ public sealed partial class TextClassifier
         var empty = examples.Count(e => e.Label.Trim().Length > 0 && Tokenize(e.Text).Count == 0); if (empty > 0) w.Add($"⚠ {empty} Beispiel{(empty == 1 ? "" : "e")} ohne verwertbare Wörter.");
         var same = groups.SelectMany(g => g.Select(e => (Key: Key(e.Text), Label: g.Key))).ToList();
         var mixed = Conflicts(same).Count; if (mixed > 0) w.Add($"⚠ {(mixed == 1 ? "1 Text steht" : mixed + " Texte stehen")} in mehreren Kategorien – das Modell kann {(mixed == 1 ? "ihn" : "sie")} nicht eindeutig lernen. Für die Genauigkeit {(mixed == 1 ? "zählt er" : "zählen sie")} nicht.");
-        var twice = same.Count - same.Distinct().Count(); if (twice > 0) w.Add($"⚠ {twice} doppelte{(twice == 1 ? "s Beispiel" : " Beispiele")} – beim Prüfen {(twice == 1 ? "bleibt es" : "bleiben sie")} auf derselben Seite, damit die Genauigkeit stimmt.");
+        var twice = same.Count - same.Distinct().Count(); if (twice > 0) w.Add($"⚠ {twice} doppelte{(twice == 1 ? "s Beispiel" : " Beispiele")} (Satzzeichen und Großschreibung zählen nicht) – beim Prüfen {(twice == 1 ? "bleibt es" : "bleiben sie")} auf derselben Seite, damit die Genauigkeit stimmt.");
         if (groups.Count >= 2) { var max = groups.Max(g => g.Count()); var min = groups.Min(g => g.Count()); if (min > 0 && max >= 4 * min) w.Add("⚠ Die Kategorien sind sehr ungleich groß – die kleine wird seltener erkannt."); }
         return w;
     }
@@ -768,18 +768,22 @@ public sealed partial class TextClassifier
     public static List<Example> FromCsv(string csv, int max = 50000)
     {
         var rows = Trendo.Core.Sys.Csv.Parse((csv ?? "").TrimStart('\uFEFF'), max + 1);
-        var list = new List<Example>();
+        var list = new List<Example>(); var own = OwnCsv(rows);
         for (var i = 0; i < rows.Count; i++)
         {
             var r = rows[i]; if (r.Count < 2) continue;
             var text = r[0].Trim(); var label = r[1].Trim();
             if (i == 0 && text.ToLowerInvariant() is "text" or "satz" or "beispiel" && label.ToLowerInvariant() is "kategorie" or "label" or "klasse" or "category") continue;
             if (text.Length == 0 && label.Length == 0) continue;
-            list.Add(new(KreativSafe.CsvBack(text), KreativSafe.CsvBack(label))); // T-0829b2: entschärfte Formeln wie beim Export zurück
+            list.Add(own ? new(KreativSafe.CsvBack(text), KreativSafe.CsvBack(label)) : new(text, label)); // T-0829b2: entschärfte Formeln wie beim Export zurück
             if (list.Count >= max) break;
         }
         return list;
     }
+
+    /// <summary>T-0829b2: Sieht die Tabelle aus wie der Beispiel-Export von Trendo (Kopf „text;kategorie“, keine Formel ohne Hochkomma)? Nur dann gehört das Hochkomma vor einer Formel nicht zum Text.</summary>
+    internal static bool OwnCsv(IReadOnlyList<List<string>> rows) =>
+        rows.Count > 0 && rows[0] is ["text", "kategorie"] && rows.All(r => r.All(c => !Trendo.Core.Business.ExportZelle.Gefaehrlich(c)));
 
     static string Pct(double v) => (v * 100).ToString("0.#", De) + " %";
 

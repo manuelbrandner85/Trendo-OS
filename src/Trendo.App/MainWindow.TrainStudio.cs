@@ -185,7 +185,7 @@ public partial class MainWindow
         _t29Closing = d; // das Abbrechen wirkt sofort, noch bevor das Dokument aus der Liste ist
         if (ReferenceEquals(_modelsRunDoc, d) && (_arenaCts ?? _modelsCts) is { } ask)
         {
-            _progMsg[ModelsKey] = _arenaCts is not null ? $"„{d.Title}“ geschlossen – die laufende Frage wurde abgebrochen, es wurde nichts übernommen." : $"„{d.Title}“ geschlossen – die Fragenreihe wurde abgebrochen. Antworten, die schon da waren, sind gespeichert.";
+            _progMsg[ModelsKey] = _arenaCts is not null ? $"„{d.Title}“ geschlossen – die laufende Frage wurde abgebrochen, es wurde nichts übernommen." : $"„{d.Title}“ geschlossen – die Fragenreihe wurde abgebrochen. Antworten, die schon da waren, " + (d.Dirty ? "liegen nur in der Sicherung – Trendo bietet sie dir zum Wiederherstellen an." : "sind gespeichert.");
             ask.Cancel();
         }
         if (ReferenceEquals(_tsDoc, d) && _tsCts is { } train) { _progMsg[TrainKey] = $"„{d.Title}“ geschlossen – das Training wurde abgebrochen, das bisherige Modell bleibt."; train.Cancel(); }

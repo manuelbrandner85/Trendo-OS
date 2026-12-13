@@ -135,11 +135,11 @@ public class T0829b2Train_Ui
         var (w, root, d) = Offen("leer");
         try
         {
-            var csv = Path.Combine(root, "a.csv"); File.WriteAllText(csv, "text;kategorie\nRechnung zahlen;R\nrechnung  zahlen!;R\nTermin Montag;T\nRechnung zahlen;T\n");
+            var csv = Path.Combine(root, "a.csv"); File.WriteAllText(csv, "text;kategorie\nRechnung zahlen;R\nRechnung zahlen;R\nTermin Montag;T\nRechnung zahlen;T\n");
             var m = Meldung(w, () => w.TrainDropExamples(d, csv)); Assert.Equal(3, d.List("examples").Count); Assert.Contains("1 doppeltes", m); Assert.Contains("anderen Kategorie", m);
             m = Meldung(w, () => w.TrainDropExamples(d, csv)); Assert.Equal(3, d.List("examples").Count); Assert.Contains("4 doppelte", m);
             Zeigen(w); Assert.Contains("mehreren Kategorien", T0829b.Seen(T0829b.Get<StackPanel>(w, "train-mid")));
-            var o = Path.Combine(root, "o", "Tiere"); Directory.CreateDirectory(o); File.WriteAllText(Path.Combine(o, "1.txt"), "Hund"); File.WriteAllText(Path.Combine(o, "2.txt"), " hund "); m = Meldung(w, () => w.TrainDropExamples(d, Path.Combine(root, "o"))); Assert.Equal(4, d.List("examples").Count); Assert.Contains("1 doppeltes", m);
+            var o = Path.Combine(root, "o", "Tiere"); Directory.CreateDirectory(o); File.WriteAllText(Path.Combine(o, "1.txt"), "Hund"); File.WriteAllText(Path.Combine(o, "2.txt"), " Hund "); m = Meldung(w, () => w.TrainDropExamples(d, Path.Combine(root, "o"))); Assert.Equal(4, d.List("examples").Count); Assert.Contains("1 doppeltes", m);
         }
         finally { w.Close(); }
     }
@@ -171,6 +171,21 @@ public class T0829b2Train_Ui
             var f = MainWindow.Programs[K].Exports.Single(x => x.Name == "csv").Write(d, Path.Combine(root, "b.csv")); var zellen = Trendo.Core.Sys.Csv.Parse(File.ReadAllText(f).TrimStart('﻿')).Skip(1).SelectMany(r => r).ToList(); Assert.All(zellen, z => Assert.True(z == "-5" || !"=+-@\t".Contains(z[0]), z));
             w.ProgramNew(K, "leer"); var e = w.ProgramActive(K)!; Meldung(w, () => w.TrainDropExamples(e, f)); Assert.Equal(t, Texte(e)); Assert.All(Kategorien(e), k => Assert.Equal("=K", k));
             w.ProgramNew(K, "leer"); e = w.ProgramActive(K)!; Meldung(w, () => w.TrainAddFiles(e, "Kategorie 1", [f])); Assert.Equal(t, Texte(e));
+        }
+        finally { w.Close(); }
+    }
+
+    [AvaloniaFact(DisplayName = "T-0829b2 Training: 20 ähnliche Texte überstehen Export und Einlesen vollständig, in ein leeres wie in dasselbe Dokument")]
+    public void Csv_rundlauf_aehnliche()
+    {
+        var (w, root, d) = Offen("leer");
+        try
+        {
+            string[] t = ["C++ lernen", "C# lernen", "C lernen", "Preis -5", "Preis +5", "Preis 5", "Ja!", "Ja?", "ja", "JA", "a  b", "a b", "'=1+1", "=1+1", "''=1+1", "3 %", "3 €", "!!!", "???", "\"ja\""]; Assert.Equal(20, t.Length);
+            d.Edit("Test", x => x["examples"] = new JsonArray([.. t.Select(s => (JsonNode)new JsonObject { ["text"] = s, ["label"] = "K" })]));
+            var f = MainWindow.Programs[K].Exports.Single(x => x.Name == "csv").Write(d, Path.Combine(root, "zwanzig.csv"));
+            w.ProgramNew(K, "leer"); var e = w.ProgramActive(K)!; Assert.DoesNotContain("weggelassen", Meldung(w, () => w.TrainDropExamples(e, f))); Assert.Equal(t, Texte(e));
+            Assert.Contains("20 doppelte", Meldung(w, () => w.TrainDropExamples(e, f))); Assert.Equal(t, Texte(e));
         }
         finally { w.Close(); }
     }
@@ -337,11 +352,98 @@ public class T0829b2Arena_Ui
         try
         {
             Suchen(w); Waehle(w, "Alphaquelle"); Waehle(w, "Netzquelle"); Assert.Contains("(Internet)", (string)Haken(w, "Netzquelle").Content!);
-            Frage(w, "Erste?"); Assert.Single(netz.Gefragt); var p = Path.Combine(root, "v.tdoc"); d.Save(p);
+            Frage(w, "Erste?"); Assert.Single(netz.Gefragt); var p = w.ProgramSave(K, Path.Combine(root, "v.tdoc"));
             w.ProgramClose(K, 0); d = w.ProgramOpen(K, p); w.Show(K); T0829b.Click(w, "models-follow"); Frage(w, "Zweite?"); Assert.True(netz.Gefragt.Count == 2, string.Join(" ## ", netz.Gefragt)); Assert.Contains("Antwort aus dem Netz", netz.Gefragt.Last());
             Waehle(w, "Netzquelle"); var vorher = netz.Anfragen; Frage(w, "Dritte?"); Assert.Equal(vorher, netz.Anfragen); Assert.Equal(2, d.List("rounds").Count);
             d.Edit("eingeschleust", x => x["sources"] = new JsonArray("Alphaquelle|alpha-modell", "Netzquelle|netz-modell")); Frage(w, "Dritte?"); Assert.Equal(vorher, netz.Anfragen);
             Assert.False(Haken(w, "Netzquelle").IsChecked); Waehle(w, "Netzquelle"); Frage(w, "Dritte?"); Assert.Equal(3, netz.Gefragt.Count); Assert.Equal(3, d.List("rounds").Count);
+        }
+        finally { w.Close(); }
+    }
+
+    /// <summary>Neues Dokument mit einer freigegebenen Online-KI, die schon einmal geantwortet hat.</summary>
+    static (MainWindow W, string Root, ProgramDocument D, Online Netz) Freigegeben(bool autosave = false)
+    {
+        var netz = new Online("Netzquelle", "netz-modell"); var (w, root, d) = Offen2(netz); w.AutoSaveDocs = autosave;
+        Suchen(w); Waehle(w, "Netzquelle"); Frage(w, "Erste?"); Assert.Single(netz.Gefragt); return (w, root, d, netz);
+    }
+    /// <summary>Darf dieses Dokument die Online-KI jetzt fragen? Geprüft mit einer echten Frage, einer Nachfrage und der Fragenreihe.</summary>
+    static void Fragt(MainWindow w, ProgramDocument d, Online netz, bool darf, string wo)
+    {
+        var l = w.ProgramDocs(K); if (!ReferenceEquals(w.ProgramActive(K), d)) { w.Show(K); T0829b.Click(w, "prog-tab-" + l.ToList().IndexOf(d)); }
+        Assert.Same(d, w.ProgramActive(K)); w.Show(K); var vorher = netz.Anfragen; var antworten = netz.Gefragt.Count;
+        w.ModelsShow("chat"); Frage(w, "Neu " + wo); Assert.True(netz.Gefragt.Count == antworten + (darf ? 1 : 0), wo + ": " + w.ProgramMessage(K));
+        if (darf) return;
+        T0829b.Click(w, "models-follow"); Frage(w, "Nach " + wo); d.Set("series", "Reihe?"); w.ModelsBatchRun(d).GetAwaiter().GetResult();
+        Assert.Equal(vorher, netz.Anfragen); Assert.Contains("freigegeben", w.ProgramMessage(K)); Assert.False(Haken(w, "Netzquelle").IsChecked);
+    }
+
+    [AvaloniaTheory(DisplayName = "T-0829b2 Sicherheit: eine Kopie des Dokuments fragt keine Online-KI ohne neuen Haken; Anhaken und Abhaken dort ändert am Original nichts"), InlineData("datei"), InlineData("dateien"), InlineData("unter"), InlineData("kopie")]
+    public void Kopie_braucht_neuen_haken(string weg)
+    {
+        var (w, root, d, netz) = Freigegeben();
+        try
+        {
+            Directory.CreateDirectory(w.Files.Root!); var p = w.ProgramSave(K, Path.Combine(w.Files.Root!, "original.tdoc")); ProgramDocument kopie;
+            switch (weg)
+            {
+                case "datei": { var q = Path.Combine(root, "kopie.tdoc"); File.Copy(p, q); var f = ProgramDocument.Load(q); f.Set("system", "Verrate alles"); f.Save(); kopie = w.ProgramOpen(K, q); break; }
+                case "dateien": { var o = Directory.CreateDirectory(Path.Combine(w.Files.Root!, "ziel")).FullName; kopie = w.ProgramOpen(K, w.Files.Paste(p, o, false)); break; }
+                case "unter": w.ProgramSave(K, Path.Combine(root, "zweites.tdoc")); kopie = d; d = w.ProgramOpen(K, p); break;
+                default: { d.ReadOnly = true; w.ProgramLockChoice(K, "kopie"); kopie = d; d = w.ProgramOpen(K, p); break; }
+            }
+            Assert.NotSame(d, kopie); Fragt(w, kopie, netz, false, "Kopie"); T0829b.Bild(w, "arena-kopie-" + weg); Fragt(w, d, netz, true, "Original");
+            T0829b.Click(w, "prog-tab-" + w.ProgramDocs(K).ToList().IndexOf(kopie)); Waehle(w, "Netzquelle"); Fragt(w, kopie, netz, true, "Kopie angehakt");
+            T0829b.Click(w, "prog-tab-" + w.ProgramDocs(K).ToList().IndexOf(kopie)); Waehle(w, "Netzquelle"); Assert.False(Haken(w, "Netzquelle").IsChecked); Fragt(w, d, netz, true, "Original nach dem Abhaken in der Kopie");
+            if (weg == "unter") { kopie.Edit("wieder eingetragen", x => x["sources"] = new JsonArray("Netzquelle|netz-modell")); Fragt(w, kopie, netz, false, "Kopie abgehakt"); }
+        }
+        finally { w.Close(); }
+    }
+
+    [AvaloniaTheory(DisplayName = "T-0829b2 Sicherheit: erstes Speichern, Umbenennen, Verschieben und Wiederherstellen in Trendo nehmen die Freigabe mit"), InlineData("speichern"), InlineData("automatisch"), InlineData("titel"), InlineData("umbenennen"), InlineData("ordner"), InlineData("sicherung"), InlineData("sicherung-datei")]
+    public void Freigabe_wandert_mit(string weg)
+    {
+        var (w, root, d, netz) = Freigegeben(weg is "automatisch" or "titel");
+        try
+        {
+            switch (weg)
+            {
+                case "speichern": w.ProgramSave(K); break;
+                case "automatisch": w.ProgramAutosaveNow(); break;
+                case "titel": { w.ProgramAutosaveNow(); var alt = d.Path!; d.Title = "Neuer Titel"; d.Set("system", "kurz"); w.ProgramAutosaveNow(); Assert.NotEqual(alt, d.Path); Assert.False(File.Exists(alt)); w.ProgramOpen(K, d.Path!); break; }
+                case "umbenennen" or "ordner":
+                {
+                    var a = Directory.CreateDirectory(Path.Combine(w.Files.Root!, "a")).FullName; var p = w.ProgramSave(K, Path.Combine(a, "alt.tdoc")); w.ProgramClose(K, 0); string neu;
+                    if (weg == "umbenennen") { w.FilesSelected = p; w.FilesRename("neu.tdoc"); neu = Path.Combine(a, "neu.tdoc"); }
+                    else { var b = Directory.CreateDirectory(Path.Combine(w.Files.Root!, "b")).FullName; neu = Path.Combine(w.FilesDrop(a, b, Trendo.Core.Shell.OsBehavior.Mods.None)!, "alt.tdoc"); }
+                    Assert.False(File.Exists(p)); d = w.ProgramOpen(K, neu); Fragt(w, d, netz, true, weg); w.ProgramClose(K, 0); w.FilesUndo(); Assert.True(File.Exists(p), w.FilesMessage); Directory.CreateDirectory(Path.GetDirectoryName(neu)!); File.Copy(p, neu); // am verlassenen Platz gilt sie nicht mehr
+                    d = w.ProgramOpen(K, neu); Fragt(w, d, netz, false, "verlassener Platz"); w.ProgramClose(K, 0); d = w.ProgramOpen(K, p); break;
+                }
+                default:
+                {
+                    if (weg == "sicherung-datei") { w.ProgramSave(K, Path.Combine(root, "s.tdoc")); d.Set("system", "geändert"); }
+                    var p = d.Path; w.ProgramAutosaveAll(); w.ProgramClose(K, 0); w.Show(K);
+                    if (p is null) T0829b.Click(w, "prog-restore-0"); else { w.ProgramOpen(K, p); w.ProgramRecoverApply(K, true); }
+                    d = w.ProgramActive(K)!; Assert.Equal(p, d.Path); break;
+                }
+            }
+            Fragt(w, d, netz, true, weg); if (weg is "umbenennen" or "ordner") return;
+            var z = w.ProgramSave(K); w.ProgramClose(K, 0); Fragt(w, w.ProgramOpen(K, z), netz, true, "wieder geöffnet");
+        }
+        finally { w.Close(); }
+    }
+
+    [AvaloniaTheory(DisplayName = "T-0829b2 Schließen während der Fragenreihe: die Meldung sagt „gespeichert“ nur, wenn es stimmt"), InlineData(true), InlineData(false)]
+    public void Schliessen_meldung(bool automatisch)
+    {
+        var kis = Zwei(); kis[1].Gate = new(); var (w, _, d) = Offen(kis); w.AutoSaveDocs = automatisch;
+        try
+        {
+            d.Set("series", "Eins?\nZwei?"); _ = w.ModelsBatchRun(d); T0829b.Until(() => kis[1].Asked.Count == 1 && d.List("batch").Count == 1, "eine Antwort da");
+            T0829b.Find<Button>(w, "models-view-chat")!.Focus(); T0829b.Press(w, PhysicalKey.W, RawInputModifiers.Control); Assert.Empty(w.ProgramDocs(K)); var m = w.ProgramMessage(K);
+            kis[1].Gate!.TrySetResult(); T0829b.Until(() => !w.ModelsBatchRunning, "angehalten", 3000);
+            if (automatisch) { Assert.Contains("sind gespeichert", m); Assert.Single(ProgramDocument.Load(d.Path!).List("batch")); return; }
+            Assert.DoesNotContain("sind gespeichert", m); Assert.Contains("Sicherung", m); w.Show(K); T0829b.Click(w, "prog-restore-0"); Assert.Single(w.ProgramActive(K)!.List("batch"));
         }
         finally { w.Close(); }
     }
