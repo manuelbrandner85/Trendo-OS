@@ -316,8 +316,11 @@ public partial class MainWindow
     {
         if (Windows.Active is not { } a || a.Id != id) { EingabenVorWechsel(); return false; }
         var key = CurrentView; var (feld, fehler) = EingabenVorWechsel(false); _eingabeNeu = null;
-        if (fehler is null || !Programs.ContainsKey(key) || _eingabeFrage.TryGetValue(key, out var f) && f.Was == "programmfenster" && AntwortGilt()) { _eingabeFrage.Remove(key); return false; } // T-0829f6: der zweite Klick eines Doppelklicks ist keine Antwort
-        _eingabeFrage[key] = ("programmfenster", Trendo.Core.FriendlyError.From(fehler).Sentence, () => EingabeOhne(() => CloseWindow(id)), feld); FrageGestellt(); Show(key); EingabeZurueck(feld, true);
+        if (!Programs.ContainsKey(key)) return false;
+        if (_eingabeFrage.TryGetValue(key, out var f) && f.Was == "programmfenster") { if (!AntwortGilt()) { if (_klickAbgelehnt) EingabeZurueck(_klickFeld, true); return true; } _eingabeFrage.Remove(key); return false; } // T-0829f6: der zweite Klick eines Doppelklicks ist keine Antwort
+        var satz = fehler is not null ? Trendo.Core.FriendlyError.From(fehler).Sentence : _klickAbgelehnt ? _progErr.GetValueOrDefault(key).Error?.Sentence : null; feld ??= _klickFeld; // T-0830d: Schon das Drücken auf „Schließen“ nahm den Cursor aus dem Feld, und dabei wurde der Text abgelehnt
+        if (satz is null) { _eingabeFrage.Remove(key); return false; }
+        _eingabeFrage[key] = ("programmfenster", satz, () => EingabeOhne(() => CloseWindow(id)), feld); FrageGestellt(); Show(key); EingabeZurueck(feld, true);
         return true;
     }
 
@@ -467,7 +470,7 @@ public partial class MainWindow
     }
 
     // Der erste Klick nach dem Schreiben: Das Drücken der Maus schließt das Feld. Würde dabei der gedrückte Knopf neu gebaut, ginge der Klick ins Leere – deshalb erst nach dem Loslassen neu bauen.
-    bool _zeigerUnten; Action? _nachKlick;
+    bool _zeigerUnten, _klickAbgelehnt; EingabeStand? _klickFeld; Action? _nachKlick;
     void InitEingaben()
     {
         InitAntworten();
@@ -488,7 +491,7 @@ public partial class MainWindow
         }, RoutingStrategies.Tunnel, true);
         AddHandler(LostFocusEvent, (_, _) => { if (_eingabeNeu is not null && _eingabeLauf == 0 && _befehl == 0 && _zeigt == 0) NachKlick(EingabeZeigen); }, RoutingStrategies.Bubble, true);
         AddHandler(TextInputEvent, (_, _) => _letzteTaste = Environment.TickCount64, RoutingStrategies.Tunnel, true);
-        AddHandler(PointerPressedEvent, (_, _) => _zeigerUnten = true, RoutingStrategies.Tunnel, true);
+        AddHandler(PointerPressedEvent, (_, _) => { _zeigerUnten = true; _klickAbgelehnt = false; _klickFeld = FocusManager?.GetFocusedElement() is TextBox t ? EingabeMerken(t) : null; }, RoutingStrategies.Tunnel, true);
         AddHandler(PointerReleasedEvent, (_, _) =>
         {
             _zeigerUnten = false; if (_nachKlick is not { } a) return;
