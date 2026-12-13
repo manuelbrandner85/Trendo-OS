@@ -46,12 +46,10 @@ public partial class MainWindow
     /// <summary>Textfeld mit Übernahme beim Verlassen und mit Enter (einzeilig). Name für Screenreader = Beschriftung.</summary>
     TextBox GsField(string key, string name, string value, string label, Action<string> set, bool multi = false, double? width = null, int minHeight = 70)
     {
-        var shown = value;
         var t = new TextBox { Name = name, Text = value, PlaceholderText = label, AcceptsReturn = multi, TextWrapping = multi ? TextWrapping.Wrap : TextWrapping.NoWrap, MinHeight = multi ? minHeight : 0 };
         AutomationProperties.SetName(t, label);
         if (width is { } w) { t.Width = w; t.HorizontalAlignment = HorizontalAlignment.Left; }
-        void Commit() { var now = t.Text ?? ""; if (now == shown) return; shown = now; ProgramRun(key, () => set(now)); }
-        t.LostFocus += (_, _) => Commit(); OnEnter(t, Commit);
+        FeldAnschluss(t, value, now => ProgramRun(key, () => set(now))); // T-0830
         return t;
     }
 

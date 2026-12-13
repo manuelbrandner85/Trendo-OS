@@ -872,9 +872,11 @@ public partial class MainWindow
             var shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
             if (e.Key is Key.Enter or Key.Tab) { CommitEditor(); g.Select(e.Key == Key.Enter ? (shift ? row - 1 : row + 1) : row, e.Key == Key.Tab ? (shift ? col - 1 : col + 1) : col); g.Focus(); e.Handled = true; }
             else if (e.Key == Key.Escape) { CloseEditor(false); g.Focus(); e.Handled = true; }
+            else if (e.Key == Key.S && e.KeyModifiers == KeyModifiers.Control) { CommitEditor(); g.Focus(); e.Handled = true; _ = SheetSaveClick(false); } // T-0830: wirkte in der offenen Zelle bisher nicht
         };
         tb.TextChanged += (_, _) => { if (_shFormula is { } f) f.Text = tb.Text; };
         tb.LostFocus += (_, _) => { if (_shEditor == tb) CommitEditor(); };
+        OffeneEingaben.Anmelden(tb, zu => { if (_shEditor != tb) return; if (zu) CommitEditor(); else CellTake(tb.Text ?? ""); }, darin: true); // T-0830
         _shEditor = tb; _shOverlay.Children.Add(tb);
         _ui.Post(() => { tb.Focus(); tb.CaretIndex = tb.Text?.Length ?? 0; });
     }
@@ -883,7 +885,11 @@ public partial class MainWindow
     {
         if (_shEditor is not { } tb) return;
         _shEditor = null; _shOverlay?.Children.Remove(tb);
-        var text = tb.Text ?? "";
+        CellTake(tb.Text ?? "");
+    }
+
+    void CellTake(string text)
+    {
         if (text == ActiveSheet.Raw(_shActive.Row, _shActive.Col)) return;
         if (!CanWrite(_shActive.Row, _shActive.Col, text)) return;
         SheetSnapshot(); WriteCell(_shActive.Row, _shActive.Col, text); SheetChanged();

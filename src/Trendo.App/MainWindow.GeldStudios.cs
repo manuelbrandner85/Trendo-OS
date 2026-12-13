@@ -44,13 +44,11 @@ public partial class MainWindow
     /// <summary>Eingabefeld, das beim Verlassen oder mit der Eingabetaste übernimmt – nur, wenn sich der Text geändert hat. Name für Screenreader = Beschriftung.</summary>
     TextBox GeldFeld(string key, string name, string value, string label, Action<string> commit, double width = double.NaN, bool multi = false)
     {
-        var shown = value;
         var t = new TextBox { Name = name, Text = value, PlaceholderText = label, AcceptsReturn = multi, TextWrapping = multi ? TextWrapping.Wrap : TextWrapping.NoWrap, MinHeight = multi ? 64 : 0 };
         if (!double.IsNaN(width)) { t.Width = width; t.HorizontalAlignment = HorizontalAlignment.Left; }
         AutomationProperties.SetName(t, label);
         ToolTip.SetTip(t, label);
-        void Commit() { var now = t.Text ?? ""; if (now == shown) return; shown = now; ProgramRun(key, () => commit(now)); }
-        t.LostFocus += (_, _) => Commit(); OnEnter(t, Commit);
+        FeldAnschluss(t, value, now => ProgramRun(key, () => commit(now))); // T-0830
         return t;
     }
 

@@ -28,6 +28,14 @@ public partial class MainWindow
         var t = new TextBox { Name = name, Text = value, PlaceholderText = hint, AcceptsReturn = multi, TextWrapping = multi ? TextWrapping.Wrap : TextWrapping.NoWrap, MinHeight = multi ? 64 : 0, FontSize = 12.5, Width = width,
             VerticalContentAlignment = multi ? VerticalAlignment.Top : VerticalAlignment.Center };
         ToolTip.SetTip(t, hint);
+        FeldAnschluss(t, value, commit, pause: true);
+        return t;
+    }
+
+    /// <summary>T-0830: der gemeinsame Anschluss eines Textfelds an <see cref="OffeneEingaben"/>. Übernimmt beim Verlassen, mit der Eingabetaste (einzeilig) und vor Speichern, Autosichern, Export, Rückgängig und Schließen;
+    /// wirft <paramref name="commit"/>, kommt die Meldung, und der getippte Text bleibt zum Verbessern stehen. <paramref name="pause"/>: zusätzlich nach einer Sekunde ohne Tippen.</summary>
+    static void FeldAnschluss(TextBox t, string value, Action<string> commit, bool pause = false)
+    {
         var shown = value; var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         // T-0829a2: Was nicht übernommen wurde, gilt nicht als übernommen – sonst hieße es beim nächsten Strg+S „Gespeichert“. Gemeldetes meldet das Ablösen nicht noch einmal.
         MainWindow? w = null; string? dok = null, gemeldet = null; bool laeuft = false, fokus = false;
@@ -37,14 +45,25 @@ public partial class MainWindow
             var alt = shown; shown = now; laeuft = true;
             try { commit(now); } catch { shown = alt; throw; } finally { laeuft = false; }
         }
-        timer.Tick += (_, _) => { timer.Stop(); if (w is not null) w.EingabenFuersSichern(); else Commit(); }; // eine Pause beim Tippen ist kein Befehl: was nicht passt, bleibt still stehen
+        if (pause) timer.Tick += (_, _) => { timer.Stop(); if (w is not null) w.EingabenFuersSichern(); else Commit(); }; // eine Pause beim Tippen ist kein Befehl: was nicht passt, bleibt still stehen
         t.AttachedToVisualTree += (_, _) => { w = TopLevel.GetTopLevel(t) as MainWindow; dok = w?.ProgramActive(w.CurrentView)?.Id; };
         t.GotFocus += (_, _) => fokus = true;
-        t.TextChanged += (_, _) => { timer.Stop(); if ((t.Text ?? "") != shown) timer.Start(); };
+        t.TextChanged += (_, _) => { timer.Stop(); if (pause && (t.Text ?? "") != shown) timer.Start(); };
         t.LostFocus += (_, _) => { fokus = false; if (OffeneEingaben.FokusImMenue(t)) return; if (w is not null) w.EingabeVerlassen(t, Commit); else Commit(); };
         t.DetachedFromVisualTree += (_, _) => { timer.Stop(); var now = t.Text ?? ""; if (now == shown || now == gemeldet || laeuft) return; if (w is not null) w.EingabeAbloesen(t, dok, fokus, Commit); else Commit(); };
         OffeneEingaben.Anmelden(t, zu => { try { Commit(); } catch { if (zu) gemeldet = t.Text ?? ""; throw; } }, () => t.Text = shown); BueroAnzeigen.Add(t, v => { shown = v; t.Text = v; });
-        return t;
+        if (!pause) OnEnter(t, () => { if (w is not null) w.EingabeVerlassen(t, Commit); else Commit(); });
+    }
+
+    /// <summary>Zahl aus einem Feld. Passt der Text nicht, sagt die Meldung, welches Feld gemeint ist – der Wert springt nicht mehr still zurück.</summary>
+    static double FeldZahl(string text, string feld, double min = double.NegativeInfinity, double max = double.PositiveInfinity, bool ueber = false)
+    {
+        var s = (text ?? "").Trim(); var name = feld.Trim().TrimEnd(':');
+        if (System.Text.RegularExpressions.Regex.IsMatch(s, @"^-?\d{1,3}(\.\d{3})+$")) throw new ArgumentException($"{name}: Bitte ohne Tausenderpunkt schreiben, zum Beispiel 1000 oder 1,5.");
+        if (!s.Contains(',')) s = s.Replace('.', ',');
+        if (!double.TryParse(s, System.Globalization.NumberStyles.Float, De, out var v) || !double.IsFinite(v)) throw new ArgumentException($"{name}: Bitte eine Zahl eintragen, zum Beispiel 3 oder 1,5.");
+        if (v < min || v > max || ueber && v <= min) throw new ArgumentException(max < double.PositiveInfinity ? $"{name}: Möglich sind {min.ToString("0.##", De)} bis {max.ToString("0.##", De)}." : $"{name}: Die Zahl muss {(ueber ? "größer als" : "mindestens")} {min.ToString("0.##", De)} sein.");
+        return v;
     }
 
     ComboBox BueroCombo(string key, string name, IEnumerable<(string Id, string Name)> items, string current, Action<string> set, double minWidth = 140)

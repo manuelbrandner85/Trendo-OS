@@ -100,6 +100,7 @@ public sealed class DayTimeline : Panel, IWorkSurface
             void Commit(bool keep) { if (done) return; done = true; if (keep) Renamed?.Invoke(b.Key, box.Text ?? ""); else CancelEdit?.Invoke(); }
             box.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; Commit(true); } else if (e.Key == Key.Escape) { e.Handled = true; Commit(false); } };
             box.LostFocus += (_, _) => Commit(true);
+            OffeneEingaben.Anmelden(box, zu => { if (done) return; if (zu) Commit(true); else if ((box.Text ?? "").Trim().Length > 0) Renamed?.Invoke(b.Key, box.Text ?? ""); }, darin: true); // T-0830
             box.AttachedToVisualTree += (_, _) => Trendo.App.UiThread.Post(() => { box.Focus(); box.SelectAll(); });
             head = box;
         }

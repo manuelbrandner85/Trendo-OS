@@ -14,16 +14,17 @@ namespace Trendo.App;
 /// Die Programmhülle ruft <see cref="Uebernehmen"/> vor allem, was den Stand des Dokuments braucht: Speichern, Autosichern, Export, Rückgängig, Wiederholen, Dokumentwechsel, Schließen.</summary>
 public static class OffeneEingaben
 {
-    sealed record Feld(Control Wo, Action<bool> Tun, Action? Verwerfen);
+    sealed record Feld(Control Wo, Action<bool> Tun, Action? Verwerfen, bool Darin);
     sealed class Liste { public readonly List<Feld> Felder = []; public bool Laeuft; }
     static readonly ConditionalWeakTable<TopLevel, Liste> Fenster = [];
 
     /// <summary>Feld anmelden, solange es im Fenster hängt. <paramref name="uebernehmen"/> schreibt Getipptes ins Dokument; <c>true</c> = das Feld danach schließen, <c>false</c> = offen lassen, der Cursor bleibt.
     /// Passt die Eingabe nicht, wirft es wie jeder Befehl. <paramref name="verwerfen"/> setzt das Feld auf den Stand des Dokuments zurück (Person schließt trotzdem).</summary>
-    public static void Anmelden(Control feld, Action<bool> uebernehmen, Action? verwerfen = null)
+    /// <param name="darin">T-0830: Das Feld liegt mitten in einer Fläche (Zelle, Folie, Zeitleiste) und wäre nach einem Neuzeichnen weg. Solange der Cursor darin steht, zeichnet die Hülle deshalb nicht neu.</param>
+    public static void Anmelden(Control feld, Action<bool> uebernehmen, Action? verwerfen = null, bool darin = false)
     {
         TopLevel? top = null;
-        void An() { if (top is null && (top = TopLevel.GetTopLevel(feld)) is not null) Fenster.GetOrCreateValue(top).Felder.Add(new(feld, uebernehmen, verwerfen)); }
+        void An() { if (top is null && (top = TopLevel.GetTopLevel(feld)) is not null) Fenster.GetOrCreateValue(top).Felder.Add(new(feld, uebernehmen, verwerfen, darin)); }
         feld.AttachedToVisualTree += (_, _) => An();
         feld.DetachedFromVisualTree += (_, _) => { if (top is not null && Fenster.TryGetValue(top, out var l)) l.Felder.RemoveAll(x => x.Wo == feld); top = null; };
         An();
@@ -44,6 +45,7 @@ public static class OffeneEingaben
     }
 
     public static bool Kennt(TopLevel fenster, Control feld) => Fenster.TryGetValue(fenster, out var l) && l.Felder.Any(x => x.Wo == feld);
+    internal static bool CursorDarin(TopLevel fenster) => Fenster.TryGetValue(fenster, out var l) && l.Felder.Any(x => x.Darin && x.Wo.IsFocused);
     public static void Verwerfen(TopLevel fenster) { if (Fenster.TryGetValue(fenster, out var l)) foreach (var x in l.Felder.ToList()) x.Verwerfen?.Invoke(); }
 
     /// <summary>Fehler, die ein Befehl als Satz meldet (siehe <c>ProgramRun</c>); alles andere ist ein Programmfehler.</summary>
@@ -65,14 +67,15 @@ public static class OffeneEingaben
 public partial class MainWindow
 {
     /// <summary>Was in einem Textfeld steht und wo der Cursor ist – um es nach dem Neuzeichnen der Seite genauso wiederherzustellen.</summary>
-    sealed record EingabeStand(TextBox Feld, string Text, int Cursor, int Von, int Bis, bool Fokus, string Key, string? Dokument);
-    EingabeStand? EingabeMerken(Control? c) => c is TextBox { Name.Length: > 0 } t ? new(t, t.Text ?? "", t.CaretIndex, t.SelectionStart, t.SelectionEnd, t.IsFocused, CurrentView, ProgramActive(CurrentView)?.Id) : null;
+    sealed record EingabeStand(TextBox Feld, string Text, int Cursor, int Von, int Bis, bool Fokus, string Key, string? Dokument, int Nr = 0);
+    EingabeStand? EingabeMerken(Control? c) => c is TextBox { Name.Length: > 0 } t ? new(t, t.Text ?? "", t.CaretIndex, t.SelectionStart, t.SelectionEnd, t.IsFocused, CurrentView, ProgramActive(CurrentView)?.Id, Math.Max(0, GleicheFelder(t.Name!).IndexOf(t))) : null;
+    List<TextBox> GleicheFelder(string? name) => ActivePageRoot?.GetLogicalDescendants().OfType<TextBox>().Where(t => t.Name == name).ToList() ?? [];
 
     /// <summary>Dasselbe Feld auf der neu gezeichneten Seite wieder so hinstellen wie gemerkt (nur im selben Dokument).</summary>
     void EingabeZurueck(EingabeStand? m, bool mitText)
     {
-        if (m is null || CurrentView != m.Key || ProgramActive(m.Key)?.Id != m.Dokument || ActivePageRoot is not { } seite) return;
-        if (seite.GetLogicalDescendants().OfType<TextBox>().FirstOrDefault(t => t.Name == m.Feld.Name) is not { } t) return;
+        if (m is null || CurrentView != m.Key || ProgramActive(m.Key)?.Id != m.Dokument || ActivePageRoot is null) return;
+        var gleich = GleicheFelder(m.Feld.Name); if (gleich.Count == 0) return; var t = gleich[Math.Min(m.Nr, gleich.Count - 1)]; // T-0830: bei Zeilen mit gleichem Feldnamen dieselbe Zeile
         if (mitText && t.Text != m.Text) t.Text = m.Text;
         if (!m.Fokus) return;
         void Hin() { if (!t.IsFocused) t.Focus(); var n = t.Text?.Length ?? 0; t.SelectionStart = Math.Min(m.Von, n); t.SelectionEnd = Math.Min(m.Bis, n); if (m.Von == m.Bis) t.CaretIndex = Math.Min(m.Cursor, n); }
@@ -101,7 +104,7 @@ public partial class MainWindow
     /// <summary>Viele Programme haben Felder, die erst beim Verlassen übernehmen. Vor Speichern, Export, Neu, Öffnen und Schließen nimmt die Hülle den Cursor deshalb kurz heraus.</summary>
     (EingabeStand?, Exception?) FeldVerlassen()
     {
-        if (FocusManager is not { } fm || fm.GetFocusedElement() is not TextBox t || !Programs.ContainsKey(CurrentView) || OffeneEingaben.Kennt(this, t) || ActivePageRoot is not { } seite || !seite.IsVisualAncestorOf(t)) return default;
+        if (FocusManager is not { } fm || fm.GetFocusedElement() is not TextBox t || OffeneEingaben.Kennt(this, t) || ActivePageRoot is not { } seite || !seite.IsVisualAncestorOf(t)) return default;
         var m = EingabeMerken(t);
         try { fm.Focus(null); } catch (Exception e) when (OffeneEingaben.AlsMeldung(e)) { return (m, e); }
         if (m is not null && t.IsAttachedToVisualTree() && !t.IsFocused) { t.Focus(); t.SelectionStart = m.Von; t.SelectionEnd = m.Bis; if (m.Von == m.Bis) t.CaretIndex = m.Cursor; }
@@ -116,10 +119,25 @@ public partial class MainWindow
     {
         if (_eingabeLauf > 0 || _eingabeAus || FocusManager is not { } fm || fm.GetFocusedElement() is not TextBox t || !OffeneEingaben.Getippt(t) || OffeneEingaben.Kennt(this, t) || !t.IsEffectivelyVisible) return default;
         var m = EingabeMerken(t); _eingabeLauf++;
-        try { fm.Focus(null); } catch (Exception e) when (OffeneEingaben.AlsMeldung(e)) { return (m, e); } finally { _eingabeLauf--; }
-        if (zurueck && t.IsAttachedToVisualTree() && !t.IsFocused) { t.Focus(); if (m is not null) { t.SelectionStart = m.Von; t.SelectionEnd = m.Bis; if (m.Von == m.Bis) t.CaretIndex = m.Cursor; } }
-        return default;
+        Exception? fehler = null; var text = t.Text; var (von, bis, cursor) = (t.SelectionStart, t.SelectionEnd, t.CaretIndex);
+        try { fm.Focus(null); } catch (Exception e) when (OffeneEingaben.AlsMeldung(e)) { fehler = e; } finally { _eingabeLauf--; }
+        if (zurueck && t.IsAttachedToVisualTree() && !t.IsFocused)
+        {
+            t.Focus(); if (t.Text != text) t.Text = text; // setzt das Feld Halbfertiges zurück („3,“), schreibt die Person trotzdem weiter, wo sie war
+            t.SelectionStart = von; t.SelectionEnd = bis; if (von == bis) t.CaretIndex = cursor;
+        }
+        return fehler is null ? default : (m, fehler);
     }
+
+    /// <summary>Takt der Hülle (Autosichern, Notsicherung): nicht mitten im Wort. Wer gerade tippt, wird erst nach einer Sekunde Pause übernommen; alles andere wird sofort gesichert.</summary>
+    void EingabenTakt(Action sichern)
+    {
+        if (Environment.TickCount64 - _letzteTaste >= 1000 || FocusManager?.GetFocusedElement() is not TextBox t || !OffeneEingaben.Getippt(t)) { _ruhe?.Stop(); sichern(); return; }
+        _mittenImWort = true; try { sichern(); } finally { _mittenImWort = false; }
+        if (_ruhe is null) { _ruhe = new() { Interval = TimeSpan.FromSeconds(1) }; _ruhe.Tick += (_, _) => { if (Environment.TickCount64 - _letzteTaste < 1000) return; _ruhe.Stop(); _nachRuhe?.Invoke(); }; }
+        _nachRuhe = sichern; _ruhe.Stop(); _ruhe.Start();
+    }
+    bool _mittenImWort; Avalonia.Threading.DispatcherTimer? _ruhe; Action? _nachRuhe;
 
     /// <summary>Gleich verschwindet das vordere Fenster oder seine Seite: alles Getippte übernehmen und die Seite noch einmal zeichnen, solange sie vorn ist. Was nicht passt, bleibt im Feld stehen.</summary>
     (EingabeStand? Feld, Exception? Fehler) EingabenVorWechsel(bool zeichnen = true)
@@ -164,7 +182,7 @@ public partial class MainWindow
     void EingabenUebernehmen(bool schliessen, bool verlassen = false)
     {
         var (feld, fehler) = EingabenLauf(schliessen, verlassen);
-        if (fehler is not null) { _eingabeSchlecht = feld; ExceptionDispatchInfo.Throw(fehler); }
+        if (fehler is not null) { _eingabeSchlecht = feld is null ? null : feld with { Fokus = true }; ExceptionDispatchInfo.Throw(fehler); } // T-0830: der Cursor gehört in das Feld, das die Meldung meint
         EingabeZeigen();
     }
 
@@ -174,7 +192,7 @@ public partial class MainWindow
     {
         var (feld, fehler) = EingabenLauf(true, false); if (fehler is null) return null;
         if (feld is { Fokus: false } && feld.Feld != _eingabeFrisch) return feld;
-        _eingabeSchlecht = feld; ExceptionDispatchInfo.Throw(fehler); return null;
+        _eingabeSchlecht = feld is null ? null : feld with { Fokus = true }; ExceptionDispatchInfo.Throw(fehler); return null;
     }
     TextBox? _eingabeFrisch;
 
@@ -182,7 +200,8 @@ public partial class MainWindow
     void EingabenFuersSichern(bool zeigen = true)
     {
         var fehler = EingabenLauf(false, false).Fehler;
-        if (zeigen && fehler is null) EingabeZeigen();
+        if (!_mittenImWort) GetipptesUebernehmen(true); // T-0830: auch Felder, die erst beim Verlassen übernehmen
+        if (zeigen && fehler is null && !_mittenImWort && !OffeneEingaben.CursorDarin(this)) EingabeZeigen();
     }
 
     /// <summary>Hat ein Feld beim Übernehmen einen Befehl ausgeführt, die Seite jetzt einmal neu zeichnen (innerhalb eines Befehls macht der es selbst). Der Cursor bleibt, wo er war.</summary>
@@ -201,6 +220,7 @@ public partial class MainWindow
         if (fehler is not null) _eingabeFrisch = feld;
         if (_eingabeLauf > 0 || _befehl > 0) return; // der laufende Befehl meldet und zeichnet selbst
         if (fehler is null) { if (_eingabeNeu is not null) NachKlick(EingabeZeigen); return; }
+        if (!Programs.ContainsKey(key)) { Toast(Trendo.Core.FriendlyError.From(fehler).Sentence); return; } // T-0830: Seiten außerhalb der Hülle haben keine Meldungszeile; der Text bleibt im Feld
         NachKlick(() =>
         {
             if (!feld.IsAttachedToVisualTree() || CurrentView != key || _progErr.TryGetValue(key, out var da) && da.Error.Sentence == Trendo.Core.FriendlyError.From(fehler).Sentence) return; // schon gemeldet
@@ -213,11 +233,20 @@ public partial class MainWindow
     {
         var key = CurrentView; var m = new EingabeStand(feld, feld.Text ?? "", feld.CaretIndex, feld.SelectionStart, feld.SelectionEnd, fokus, key, dokument);
         if (_eingabeLauf > 0) { try { uebernehmen(); } catch (Exception e) when (OffeneEingaben.AlsMeldung(e)) { } return; }
-        _abloesen = true; _eingabeSchlecht = null; bool schlecht;
-        try { uebernehmen(); } finally { _abloesen = false; schlecht = _eingabeSchlechtAbgeloest; _eingabeSchlechtAbgeloest = false; }
+        _abloesen = true; _eingabeSchlecht = null; bool schlecht; _abloesenDok = ProgramActive(key)?.Id == dokument ? null : ProgramDocs(key).FirstOrDefault(x => x.Id == dokument)?.Title;
+        try { uebernehmen(); } finally { _abloesen = false; _abloesenDok = null; schlecht = _eingabeSchlechtAbgeloest; _eingabeSchlechtAbgeloest = false; }
         if (schlecht) _ui.Post(() => EingabeZurueck(m, true));
     }
-    bool _eingabeSchlechtAbgeloest;
+    bool _eingabeSchlechtAbgeloest; string? _abloesenDok;
+
+    /// <summary>T-0830: Die Meldung gehört zu einem Dokument, das gleich nicht mehr vorn ist: Sie nennt es beim Namen.</summary>
+    static Trendo.Core.FriendlyError FehlerIn(Trendo.Core.FriendlyError f, string titel) => f.Sentence.StartsWith("In „", StringComparison.Ordinal) ? f : f with { Sentence = $"In „{titel}“ wurde eine Angabe nicht übernommen: {f.Sentence}" };
+    void ReiterWechsel(string key, int index)
+    {
+        EingabenFuersSichern();
+        if (index != _progActive.GetValueOrDefault(key) && ProgramActive(key) is { } alt && _progErr.TryGetValue(key, out var e) && _progMsg.GetValueOrDefault(key) == e.Error.Sentence) { var f = FehlerIn(e.Error, alt.Title); _progErr[key] = (f, null); _progMsg[key] = f.Sentence; }
+        _progActive[key] = index; Show(key);
+    }
 
     /// <summary>Dokument schließen. Passt eine offene Eingabe nicht, kommt erst eine Rückfrage; die zweite Aufforderung schließt ohne sie.</summary>
     void ProgramZu(string key, ProgramDocument d)
@@ -272,6 +301,15 @@ public partial class MainWindow
         // T-0830: Was die Person selbst hineinzieht, eintippt oder einfügt, darf im Netz liegen; nur Pfade aus fremden Dokumenten nicht
         AddHandler(DragDrop.DropEvent, (_, e) => { foreach (var f in e.DataTransfer.TryGetFiles() ?? []) Trendo.Core.Buero.Fremdpfad.Vertrauen(Avalonia.Platform.Storage.StorageProviderExtensions.TryGetLocalPath(f)); }, RoutingStrategies.Tunnel, true);
         AddHandler(KeyDownEvent, (_, e) => { if (e.Key == Key.Enter && e.Source is TextBox t) OffeneEingaben.Gewaehlt(t); }, RoutingStrategies.Tunnel, true);
+        // Speichern, Drucken, Öffnen, Neu und Schließen per Taste auf Seiten außerhalb der Hülle (Briefe, CAD, Tabelle, Präsentation …): erst das Getippte
+        AddHandler(KeyDownEvent, (_, e) =>
+        {
+            if (!e.KeyModifiers.HasFlag(KeyModifiers.Control) || e.KeyModifiers.HasFlag(KeyModifiers.Alt) || e.Key is not (Key.S or Key.P or Key.O or Key.N or Key.W or Key.E) || Programs.ContainsKey(CurrentView)) return;
+            var fehler = EingabenLauf(false, false).Fehler ?? GetipptesUebernehmen(true).Fehler;
+            if (fehler is not null) { e.Handled = true; Toast(Trendo.Core.FriendlyError.From(fehler).Sentence); }
+            else if (_eingabeNeu is not null) _ui.Post(() => { if (!OffeneEingaben.CursorDarin(this)) EingabeZeigen(); });
+        }, RoutingStrategies.Tunnel, true);
+        AddHandler(LostFocusEvent, (_, _) => { if (_eingabeNeu is not null && _eingabeLauf == 0 && _befehl == 0 && _zeigt == 0) NachKlick(EingabeZeigen); }, RoutingStrategies.Bubble, true);
         AddHandler(TextInputEvent, (_, _) => _letzteTaste = Environment.TickCount64, RoutingStrategies.Tunnel, true);
         AddHandler(PointerPressedEvent, (_, _) => _zeigerUnten = true, RoutingStrategies.Tunnel, true);
         AddHandler(PointerReleasedEvent, (_, _) =>

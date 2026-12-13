@@ -695,7 +695,7 @@ public partial class MainWindow
                     if (e.Key == Key.Enter) { e.Handled = true; Commit(); DeFocusIcon(id); }
                     else if (e.Key == Key.Escape) { e.Handled = true; name.Text = DeskTitle(id); DeFocusIcon(id); }
                 };
-                name.LostFocus += (_, _) => _ui.Post(Commit, DispatcherPriority.Input);
+                name.LostFocus += (_, _) => { if (_eingabeLauf > 0) Commit(); else _ui.Post(Commit, DispatcherPriority.Input); }; // T-0830: beim Sichern und Schließen sofort
                 sp.Children.Add(Small("Name auf dem Desktop")); sp.Children.Add(name);
                 if (look.Names.ContainsKey(id)) sp.Children.Add(Wide(DeButton("de-name-reset", "Programmnamen verwenden", () => DeskChange("Programmname wiederhergestellt", () => _settings.DesktopLook.Names.Remove(id)))));
             }

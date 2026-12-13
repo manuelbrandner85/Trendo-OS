@@ -386,6 +386,7 @@ public partial class MainWindow
                     else if (e.Key == Key.Enter && (!multi || e.KeyModifiers == KeyModifiers.Control)) { e.Handled = true; Finish(tb.Text ?? ""); }
                 };
                 tb.LostFocus += (_, _) => Finish(tb.Text ?? "");
+                OffeneEingaben.Anmelden(tb, zu => { if (done || BuilderInline != idx) return; if (zu) Finish(tb.Text ?? ""); else BuilderSetBlock(idx, x => x with { Text = tb.Text ?? "" }); }, darin: true); // T-0830
                 tb.AttachedToVisualTree += (_, _) => Trendo.App.UiThread.Post(() => { tb.Focus(); tb.SelectAll(); });
                 ToolTip.SetTip(tb, multi ? "Strg+Enter übernimmt · Esc bricht ab" : "Enter übernimmt · Esc bricht ab");
                 inner = tb;

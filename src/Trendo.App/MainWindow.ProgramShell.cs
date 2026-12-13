@@ -458,7 +458,7 @@ public partial class MainWindow
         if (_progAutosave is null)
         {
             _progAutosave = new DispatcherTimer { Interval = ProgramAutosaveEvery };
-            _progAutosave.Tick += (_, _) => ProgramAutosaveAll();
+            _progAutosave.Tick += (_, _) => EingabenTakt(ProgramAutosaveAll);
             _progAutosave.Start(); InitEingaben();
             Closing += (_, e) =>
             {
@@ -667,7 +667,7 @@ public partial class MainWindow
     void ProgramSaveSoon()
     {
         if (!AutoSaveDocs) return;
-        if (_progSaveSoon is null) { _progSaveSoon = new DispatcherTimer { Interval = ProgramSaveDelay }; _progSaveSoon.Tick += (_, _) => ProgramAutosaveNow(); }
+        if (_progSaveSoon is null) { _progSaveSoon = new DispatcherTimer { Interval = ProgramSaveDelay }; _progSaveSoon.Tick += (_, _) => { _progSaveSoon.Stop(); EingabenTakt(() => ProgramAutosaveNow()); }; }
         _progSaveSoon.Stop(); _progSaveSoon.Start();
     }
 
@@ -724,7 +724,7 @@ public partial class MainWindow
         {
             schlecht = _eingabeSchlecht; _eingabeFrisch = null;
             // E7: Alltagssatz statt Systemtext, dazu ein Knopf (Nochmal, Einrichten, anderen Ort wählen, Claude fragen); der technische Text bleibt aufklappbar
-            var fe = FriendlyError.From(ex); _progMsg[key] = fe.Sentence; _progErr[key] = (fe, () => ProgramRun(key, a));
+            var fe = FriendlyError.From(ex); if (_abloesen && _abloesenDok is { } dok) fe = FehlerIn(fe, dok); _progMsg[key] = fe.Sentence; _progErr[key] = (fe, _abloesenDok is null ? () => ProgramRun(key, a) : null);
             if (!_abloesen) _eingabeFrage.Remove(key); if (schlecht is not null && schliessen is { } s) _eingabeFrage[key] = (s.Was, fe.Sentence, s.Trotzdem, schlecht);
             if (_abloesen) { _eingabeSchlechtAbgeloest = true; return; } // die Seite wird gerade neu gebaut
         }
@@ -815,8 +815,8 @@ public partial class MainWindow
                 switch (e.Key)
                 {
                     case Key.S when d is not null: ProgramRun(key, () => ProgramSave(key)); e.Handled = true; break;
-                    case Key.Z when d is not null: ProgramRun(key, () => { ModelsUndoGuard(key); d.Undo(); }); e.Handled = true; break;
-                    case Key.Y when d is not null: ProgramRun(key, () => { ModelsUndoGuard(key); d.Redo(); }); e.Handled = true; break;
+                    case Key.Z when d is not null: ProgramRun(key, () => { EingabenUebernehmen(true, true); ModelsUndoGuard(key); d.Undo(); }); e.Handled = true; break;
+                    case Key.Y when d is not null: ProgramRun(key, () => { EingabenUebernehmen(true, true); ModelsUndoGuard(key); d.Redo(); }); e.Handled = true; break;
                     case Key.N: ProgramRun(key, () => ProgramNew(key)); e.Handled = true; break;
                     case Key.W when d is not null: ProgramZu(key, d); e.Handled = true; break;
                 }
@@ -1390,8 +1390,8 @@ public partial class MainWindow
         Action doSave = () => ProgramRun(key, () => ProgramSave(key));
         Action doSaveAs = () => _ = ProgramSaveAsPick(key);
         Action doClose = () => ProgramZu(key, d);
-        Action doUndo = () => ProgramRun(key, () => { ModelsUndoGuard(key); if (!d.Undo()) throw new InvalidOperationException("Es gibt nichts rückgängig zu machen."); });
-        Action doRedo = () => ProgramRun(key, () => { ModelsUndoGuard(key); if (!d.Redo()) throw new InvalidOperationException("Es gibt nichts zu wiederholen."); });
+        Action doUndo = () => ProgramRun(key, () => { EingabenUebernehmen(true, true); ModelsUndoGuard(key); if (!d.Undo()) throw new InvalidOperationException("Es gibt nichts rückgängig zu machen."); });
+        Action doRedo = () => ProgramRun(key, () => { EingabenUebernehmen(true, true); ModelsUndoGuard(key); if (!d.Redo()) throw new InvalidOperationException("Es gibt nichts zu wiederholen."); });
         Action CmdRun(ProgramCmd c) => () => ProgramRun(key, () => c.Run(d));
         Action ExportRun(ProgramExport x) => () => ProgramRun(key, () =>
         {
@@ -1410,7 +1410,7 @@ public partial class MainWindow
             var idx = k; var doc = docs[k]; var on = ReferenceEquals(doc, d);
             var t = new Button { Name = $"prog-tab-{k}", Content = doc.Title + (doc.Dirty ? " •" : ""), FontSize = 12.5, Padding = new Thickness(12, 5), Margin = new Thickness(0, 0, 2, 0), CornerRadius = new CornerRadius(10, 10, 0, 0),
                 Background = on ? TileBg : Brushes.Transparent, Foreground = on ? Text : Muted, BorderBrush = on ? EdgeLit : Edge, BorderThickness = new Thickness(1, 1, 1, 0) };
-            t.Click += (_, _) => { EingabenFuersSichern(); _progActive[key] = idx; Show(key); };
+            t.Click += (_, _) => ReiterWechsel(key, idx);
             var x = new Button { Name = $"prog-tab-close-{k}", Content = "×", Padding = new Thickness(6, 1), Margin = new Thickness(0, 0, 8, 0), Background = Brushes.Transparent, FontSize = 12 };
             ToolTip.SetTip(x, doc.Dirty ? (AutoSaveDocs ? "Schließen (Änderungen werden gespeichert)" : "Schließen (Änderungen sind automatisch gesichert)") : "Schließen");
             x.Click += (_, _) => ProgramZu(key, doc);

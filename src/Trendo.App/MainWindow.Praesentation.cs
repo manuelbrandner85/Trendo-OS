@@ -616,11 +616,12 @@ public partial class MainWindow
             var ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control);
             if (e.Key == Key.Escape) { CloseDeckEditor(false); v.Focus(); e.Handled = true; }
             else if (e.Key == Key.Enter && ctrl) { CloseDeckEditor(true); v.Focus(); e.Handled = true; }
+            else if (e.Key == Key.S && e.KeyModifiers == KeyModifiers.Control) { CloseDeckEditor(true); v.Focus(); e.Handled = true; _ = DeckSaveClick(false); } // T-0830: wirkte im offenen Textfeld bisher nicht
             // T-0701: Strg+B/I/U formatiert nur die markierte Stelle – mehrere Textformate in einem Feld
             else if (ctrl && e.Key is Key.B or Key.I or Key.U && s.Kind != ShapeKind.Tabelle) { DeckFormatText(e.Key == Key.B ? "fett" : e.Key == Key.I ? "kursiv" : "unterstrichen"); e.Handled = true; }
         };
         tb.LostFocus += (_, _) => { if (_dkEditor == tb) { CloseDeckEditor(true); Show("praesentation"); } };
-        tb.Tag = index;
+        tb.Tag = index; OffeneEingaben.Anmelden(tb, zu => { if (_dkEditor != tb) return; if (zu) CloseDeckEditor(true); else DeckTake(tb); }, darin: true); // T-0830
         _dkEditor = tb; _dkOverlay.Children.Add(tb);
         _ui.Post(() => { tb.Focus(); if (s.Text is "Titel" or "Untertitel" or "Neuer Text" or "Titel der Präsentation" or "Erster Punkt\nZweiter Punkt\nDritter Punkt") tb.SelectAll(); else tb.CaretIndex = tb.Text?.Length ?? 0; });
     }
@@ -629,7 +630,12 @@ public partial class MainWindow
     {
         if (_dkEditor is not { } tb) return;
         _dkEditor = null; _dkOverlay?.Children.Remove(tb);
-        if (!commit || tb.Tag is not int i || i >= CurrentSlide.Shapes.Count) return;
+        if (commit) DeckTake(tb);
+    }
+
+    void DeckTake(TextBox tb)
+    {
+        if (tb.Tag is not int i || i >= CurrentSlide.Shapes.Count) return;
         var s = CurrentSlide.Shapes[i];
         var old = s.Kind == ShapeKind.Tabelle ? string.Join('\n', (s.Table ?? []).Select(row => string.Join(" | ", row))) : s.Text;
         if ((tb.Text ?? "") != old) DeckSetText(i, tb.Text ?? "");

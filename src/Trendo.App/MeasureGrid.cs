@@ -33,6 +33,7 @@ public sealed class MeasureGrid : Panel, IWorkSurface
             else if (e.Key == Key.Escape) { Finish(false); e.Handled = true; if (VisualRoot is not null) Focus(); }
         };
         _edit.LostFocus += (_, _) => { if (_edit.IsVisible) Finish(true); };
+        OffeneEingaben.Anmelden(_edit, zu => { if (!_edit.IsVisible) return; if (zu) Finish(true); else Take(); }, darin: true); // T-0830
     }
 
     public bool Editing => _edit.IsVisible;
@@ -57,8 +58,13 @@ public sealed class MeasureGrid : Panel, IWorkSurface
     void Finish(bool keep)
     {
         if (!_edit.IsVisible) return; _edit.IsVisible = false;
-        if (keep) { var t = _edit.Text ?? ""; var old = _s.Get(Col, Row); var same = old is null ? t.Trim() == "" : t.Trim() == old.Value.ToString("0.##########", CultureInfo.GetCultureInfo("de-DE")); if (!same) _commit(Col, Row, t); }
+        if (keep) Take();
         InvalidateVisual();
+    }
+
+    void Take()
+    {
+        { var t = _edit.Text ?? ""; var old = _s.Get(Col, Row); var same = old is null ? t.Trim() == "" : t.Trim() == old.Value.ToString("0.##########", CultureInfo.GetCultureInfo("de-DE")); if (!same) _commit(Col, Row, t); }
     }
 
     void Move(int dc, int dr)
