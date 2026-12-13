@@ -49,6 +49,17 @@ public sealed class VShape
     public bool Bold { get; set; }
     /// <summary>Textausrichtung im Kasten: start, middle, end.</summary>
     public string Anchor { get; set; } = "start";
+    public bool Italic { get; set; }
+    /// <summary>T-0829a: feste Textbreite – <see cref="W"/> gilt als Satzspiegel, der Text bricht darin um (Karten). Aus = der Kasten folgt dem Text.</summary>
+    public bool Wrap { get; set; }
+    /// <summary>T-0829a: Zeilenabstand als Vielfaches der Schriftgröße; 0 = üblicher Abstand (<see cref="VectorKit.TextLine"/>).</summary>
+    public double LineH { get; set; }
+    /// <summary>T-0829a: angezeigter Text, wenn er vom bearbeiteten abweicht (eingesetzte Platzhalter). Nur im Speicher, nie in der Datei.</summary>
+    public string Shown { get; set; } = "";
+    /// <summary>T-0829a: gegen Verschieben gesperrt – lässt sich nur noch über die Ebenenliste wählen.</summary>
+    public bool Locked { get; set; }
+    /// <summary>T-0829a: ausgeblendet – bleibt im Dokument, wird aber nirgends gezeichnet.</summary>
+    public bool Hidden { get; set; }
     /// <summary>Eingebettetes Bild als data:-Adresse (PNG/JPEG).</summary>
     public string Image { get; set; } = "";
     public string Group { get; set; } = "";
@@ -112,7 +123,58 @@ public static class VectorKit
     public static string NextId(VDoc d, string kind) { var i = d.Shapes.Count + 1; while (d.Shapes.Any(s => s.Id == $"{kind}-{i}")) i++; return $"{kind}-{i}"; }
 
     public static double EstimateTextWidth(VShape s) => Math.Max(10, s.Text.Split('\n').Max(l => l.Length) * s.FontSize * (s.Bold ? 0.6 : 0.55));
-    public static string[] Lines(VShape s) => (s.Text ?? "").Replace("\r", "").Split('\n');
+    public static string[] Lines(VShape s)
+    {
+        var text = (s.Shown.Length > 0 ? s.Shown : s.Text ?? "").Replace("\r", "");
+        return s.Wrap ? WrapLines(s, text) : text.Split('\n');
+    }
+
+    /// <summary>T-0829a: Zeilenabstand der Form als Vielfaches der Schriftgröße.</summary>
+    public static double LineOf(VShape s) => s.LineH > 0 ? s.LineH : TextLine;
+
+    // ───────────── Umbruch in fester Breite (T-0829a) ─────────────
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<(string, string, double, bool, bool, double), string[]> WrapCache = new();
+
+    /// <summary>Schrift für PDF und Umbruch; fehlt sie auf dem Gerät, gilt Arial.</summary>
+    public static XFont FontOf(VShape s)
+    {
+        PdfTools.EnsureFonts();
+        var style = (s.Bold ? XFontStyleEx.Bold : XFontStyleEx.Regular) | (s.Italic ? XFontStyleEx.Italic : XFontStyleEx.Regular);
+        try { return new XFont(s.Font, s.FontSize, style); }
+        catch (Exception e) when (s.Wrap && e is InvalidOperationException or ArgumentException) { return new XFont("Arial", s.FontSize, style); }
+    }
+
+    /// <summary>Zeilen in der festen Breite der Form – gemessen mit der Schrift des PDFs, damit Fläche, Bild und Druck an derselben Stelle umbrechen.</summary>
+    static string[] WrapLines(VShape s, string text)
+    {
+        var key = (text, s.Font, Math.Round(s.FontSize, 3), s.Bold, s.Italic, Math.Round(s.W, 2));
+        if (WrapCache.TryGetValue(key, out var hit)) return hit;
+        if (WrapCache.Count > 2000) WrapCache.Clear();
+        var font = FontOf(s); var max = s.W + 0.01; var res = new List<string>();
+        using var m = XGraphics.CreateMeasureContext(new XSize(2000, 2000), XGraphicsUnit.Point, XPageDirection.Downwards);
+        foreach (var para in text.Split('\n'))
+        {
+            var line = "";
+            foreach (var word in para.Split(' '))
+            {
+                var test = line.Length == 0 ? word : line + " " + word;
+                if (line.Length == 0 || m.MeasureString(test, font).Width <= max) { line = test; continue; }
+                res.Add(line); line = word;
+            }
+            res.Add(line);
+        }
+        return WrapCache[key] = [.. res];
+    }
+
+    /// <summary>Höhe eines umbrechenden Textes an seine Zeilen anpassen; die Oberkante bleibt stehen, auch bei gedrehtem Text.</summary>
+    public static void FitWrapped(VShape s)
+    {
+        if (s.Kind != "text" || !s.Wrap) return;
+        var a = ToDoc(s, s.W / 2, 0);
+        s.H = s.FontSize * LineOf(s) * Lines(s).Length;
+        var now = ToDoc(s, s.W / 2, 0);
+        s.X += a.X - now.X; s.Y += a.Y - now.Y;
+    }
 
     // ───────────── Geometrie ─────────────
     /// <summary>Pfadpunkte jeder Form (Rechteck, Ellipse, Vieleck, Stern als Pfad) in Koordinaten der Form.</summary>
@@ -257,7 +319,7 @@ public static class VectorKit
     /// <summary>Oberste getroffene Form (Index) oder -1.</summary>
     public static int HitTop(VDoc d, double x, double y, double tol = 4)
     {
-        for (var i = d.Shapes.Count - 1; i >= 0; i--) if (Hit(d.Shapes[i], x, y, tol)) return i;
+        for (var i = d.Shapes.Count - 1; i >= 0; i--) if (!d.Shapes[i].Locked && !d.Shapes[i].Hidden && Hit(d.Shapes[i], x, y, tol)) return i;
         return -1;
     }
 
@@ -446,7 +508,9 @@ public static class VectorKit
             o["closed"] = s.Closed;
             o["nodes"] = new JsonArray(s.Nodes.Select(n => (JsonNode)new JsonArray(R(n.X), R(n.Y), R(n.InX), R(n.InY), R(n.OutX), R(n.OutY))).ToArray());
         }
-        if (s.Kind == "text") { o["text"] = s.Text; o["font"] = s.Font; o["size"] = R(s.FontSize); if (s.Bold) o["bold"] = true; if (s.Anchor != "start") o["anchor"] = s.Anchor; }
+        if (s.Kind == "text") { o["text"] = s.Text; o["font"] = s.Font; o["size"] = R(s.FontSize); if (s.Bold) o["bold"] = true; if (s.Anchor != "start") o["anchor"] = s.Anchor; if (s.Italic) o["italic"] = true; if (s.Wrap) o["wrap"] = true; if (s.LineH > 0) o["lineH"] = R(s.LineH); }
+        if (s.Locked) o["locked"] = true;
+        if (s.Hidden) o["hidden"] = true;
         if (s.Kind == "image") o["image"] = s.Image;
         if (s.Group.Length > 0) o["group"] = s.Group;
         if (s.Tracks.Count > 0)
@@ -469,7 +533,7 @@ public static class VectorKit
             Stroke = Col(S(o["stroke"]), "#000000"), StrokeW = Math.Clamp(N(o["strokeW"], 0), 0, 1000), Radius = Math.Max(0, N(o["radius"], 0)),
             Sides = (int)Math.Clamp(N(o["sides"], 5), 3, 64), Inner = Math.Clamp(N(o["inner"], 0.5), 0.05, 1), Closed = B(o["closed"], true),
             Text = S(o["text"]), Font = S(o["font"], "Segoe UI"), FontSize = Math.Clamp(N(o["size"], 48), 2, 2000), Bold = B(o["bold"], false), Anchor = S(o["anchor"], "start") is "middle" or "end" ? S(o["anchor"]) : "start",
-            Image = S(o["image"]), Group = S(o["group"]),
+            Image = S(o["image"]), Group = S(o["group"]), Italic = B(o["italic"], false), Wrap = B(o["wrap"], false), LineH = Math.Clamp(N(o["lineH"], 0), 0, 5), Locked = B(o["locked"], false), Hidden = B(o["hidden"], false),
         };
         if (o["nodes"] is JsonArray na)
             s.Nodes = na.OfType<JsonArray>().Where(a => a.Count >= 2).Select(a =>
@@ -536,8 +600,8 @@ public static class VectorKit
             case "text":
             {
                 var lines = Lines(s); var ax = s.Anchor == "middle" ? s.W / 2 : s.Anchor == "end" ? s.W : 0;
-                var sb = new StringBuilder($"<text font-family=\"{X(s.Font)}\" font-size=\"{F(s.FontSize)}\"{(s.Bold ? " font-weight=\"700\"" : "")}{(s.Anchor != "start" ? $" text-anchor=\"{s.Anchor}\"" : "")} {PaintAttrs(s, defs, gid, fillOverride)} xml:space=\"preserve\">");
-                for (var i = 0; i < lines.Length; i++) sb.Append($"<tspan x=\"{F(ax)}\" y=\"{F(s.FontSize * (TextBase + i * TextLine))}\">{X(lines[i])}</tspan>");
+                var sb = new StringBuilder($"<text font-family=\"{X(s.Font)}\" font-size=\"{F(s.FontSize)}\"{(s.Bold ? " font-weight=\"700\"" : "")}{(s.Italic ? " font-style=\"italic\"" : "")}{(s.Anchor != "start" ? $" text-anchor=\"{s.Anchor}\"" : "")} {PaintAttrs(s, defs, gid, fillOverride)} xml:space=\"preserve\">");
+                for (var i = 0; i < lines.Length; i++) sb.Append($"<tspan x=\"{F(ax)}\" y=\"{F(s.FontSize * (TextBase + i * LineOf(s)))}\">{X(lines[i])}</tspan>");
                 return sb.Append("</text>").ToString();
             }
             case "image":
@@ -559,6 +623,7 @@ public static class VectorKit
         var i = 0;
         foreach (var s in d.Shapes)
         {
+            if (s.Hidden) continue;
             i++;
             var shape = ShapeBody(s, defs, "v" + i);
             if (shape.Length == 0) continue;
@@ -800,6 +865,7 @@ public static class VectorKit
         if (IsColor(d.Background)) g.DrawRectangle(new XSolidBrush(XC(d.Background, 1)), 0, 0, d.W, d.H);
         foreach (var s in d.Shapes)
         {
+            if (s.Hidden) continue;
             var state = g.Save();
             g.TranslateTransform(s.Cx, s.Cy); g.RotateTransform(s.Rot); g.ScaleTransform(s.Scale); g.TranslateTransform(-s.W / 2, -s.H / 2);
             XBrush? brush = s.Fill.Length == 0 ? null : s.Fill2.Length > 0
@@ -809,9 +875,9 @@ public static class VectorKit
             {
                 case "text":
                 {
-                    var font = new XFont(s.Font, s.FontSize, s.Bold ? XFontStyleEx.Bold : XFontStyleEx.Regular);
+                    var font = FontOf(s);
                     var lines = Lines(s);
-                    for (var i = 0; i < lines.Length; i++) g.DrawString(lines[i], font, brush ?? XBrushes.Black, s.Anchor == "middle" ? s.W / 2 : s.Anchor == "end" ? s.W : 0, s.FontSize * (TextBase + i * TextLine), s.Anchor == "middle" ? XStringFormats.BaseLineCenter : s.Anchor == "end" ? XStringFormats.BaseLineRight : XStringFormats.BaseLineLeft);
+                    for (var i = 0; i < lines.Length; i++) g.DrawString(lines[i], font, brush ?? XBrushes.Black, s.Anchor == "middle" ? s.W / 2 : s.Anchor == "end" ? s.W : 0, s.FontSize * (TextBase + i * LineOf(s)), s.Anchor == "middle" ? XStringFormats.BaseLineCenter : s.Anchor == "end" ? XStringFormats.BaseLineRight : XStringFormats.BaseLineLeft);
                     break;
                 }
                 case "image":

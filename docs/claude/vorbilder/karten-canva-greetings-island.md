@@ -2,7 +2,7 @@
 
 - Programme: „Karten & Einladungen“
 - Vorbilder: Canva, Greetings Island, Paperless Post (alle proprietär; nur Bedienkonzept aus Produktseiten, Blog und App-Store-Beschreibung)
-- Werkzeug: keine fremden Grafiken, Vorlagen oder Texte; eigene Vorlagen aus Farben, Schriften und Texten. Anforderungen mit Prüfungen: `docs/nachbau/karten/anforderungen.md`. Funktionskatalog: `docs/spec/kataloge/STUDIO-CARDS-01_KATALOG.md`. Stand 15.11.2026.
+- Werkzeug: keine fremden Grafiken, Vorlagen oder Texte; eigene Vorlagen aus Farben, Schriften und Texten. Anforderungen mit Prüfungen: `docs/nachbau/karten/anforderungen.md`. Funktionskatalog: `docs/spec/kataloge/STUDIO-CARDS-01_KATALOG.md`. Stand 13.12.2026.
 
 ## Funktionen eines Profi-Programms – Stand in Trendo
 ✓ vorhanden · ◐ teilweise · ✗ fehlt
@@ -15,13 +15,13 @@
 - ✓ Serienkarten mit Namen aus der Gästeliste
 - ✓ Druck-PDF mit Beschnitt, Schnitt- und Falzmarken, TrimBox/BleedBox
 - ✓ Prüfung: Kontrast, Schriftgröße, Rand, Bildauflösung, fehlende Angaben
-- ◐ Text frei verschieben nur senkrecht (Höhe), nicht frei mit der Maus
-- ✗ Online-Antwortseite für Gäste, Umschläge, Ornamente und Rahmen
+- ✓ Freie Arbeitsfläche: ziehen, skalieren, drehen, einrasten, mehrere wählen, gruppieren, Ebenen
+- ✓ Formen, Rahmen und Ornamente als eigene Vektorgrafiken; Umschläge C6/DL aus der Gästeliste
+- ✗ Online-Antwortseite für Gäste
 
 ## Bedienkonzept (Profi-Bauplan A1–A3)
-Oben die Seiten als kleine Vorschau zum Anklicken, darunter die große Seite maßstäblich, darunter die Gästeliste. Rechts: gewählter Text, Seite, Karte (Format, Farbe, Datum, Ort, Antwort bis), Druck und Prüfung. Menüband: Karte, Gäste, Druck.
+Oben die Seiten als kleine Vorschau zum Anklicken, links Vorlagen, Text, Bilder, Formen und Ebenen, in der Mitte die Seite als Arbeitsfläche; die Gästeliste ist eine eigene Ansicht. Eigenschaften: gewähltes Element, Seite, Karte (Format, Farbe, Datum, Ort, Antwort bis), Druck und Prüfung. Menüband: Karte, Gäste, Druck.
 
 ## Nächste Schritte
-1. Text mit der Maus verschieben und drehen
-2. Umschlag (C6/DL) mit Anschrift aus der Gästeliste
-3. Rahmen und Ornamente als eigene Vektorgrafiken
+1. Online-Antwortseite für Gäste (nur mit Freigabe, weil öffentlich)
+2. Weitere eigene Vorlagen und Ornamente

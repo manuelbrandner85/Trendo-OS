@@ -8,6 +8,7 @@ using Avalonia.Media;
 using Avalonia.Media.Immutable;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
+using Avalonia.VisualTree;
 using Trendo.Core.Kreativ;
 using Path = Avalonia.Controls.Shapes.Path;
 
@@ -33,7 +34,7 @@ public static class VectorRender
         return new SolidColorBrush(Color.Parse(fill));
     }
 
-    public static Typeface Face(VShape s) => new(new FontFamily(s.Font.Length > 0 ? s.Font : "Segoe UI"), FontStyle.Normal, s.Bold ? FontWeight.Bold : FontWeight.Normal);
+    public static Typeface Face(VShape s) => new(new FontFamily(s.Font.Length > 0 ? s.Font : "Segoe UI"), s.Italic ? FontStyle.Italic : FontStyle.Normal, s.Bold ? FontWeight.Bold : FontWeight.Normal);
 
     static FormattedText Ft(VShape s, string line) => new(line.Length == 0 ? " " : line, System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Face(s), s.FontSize, Brushes.Black);
 
@@ -44,7 +45,8 @@ public static class VectorRender
     public static void FitText(VShape s)
     {
         if (s.Kind != "text") return;
-        var w = TextWidth(s); var h = s.FontSize * VectorKit.TextLine * VectorKit.Lines(s).Length;
+        if (s.Wrap) { VectorKit.FitWrapped(s); return; } // feste Breite: nur die Höhe folgt dem Text
+        var w = TextWidth(s); var h = s.FontSize * VectorKit.LineOf(s) * VectorKit.Lines(s).Length;
         var a = VectorKit.ToDoc(s, s.Anchor == "middle" ? s.W / 2 : s.Anchor == "end" ? s.W : 0, 0);
         var keepX = s.Anchor == "middle" ? w / 2 : s.Anchor == "end" ? w : 0;
         s.W = w; s.H = h;
@@ -70,6 +72,7 @@ public static class VectorRender
     {
         var box = new Canvas { Width = s.W, Height = s.H, Opacity = Math.Clamp(s.Opacity, 0, 1), RenderTransformOrigin = RelativePoint.Center, Tag = s.Id };
         Canvas.SetLeft(box, s.X); Canvas.SetTop(box, s.Y);
+        if (s.Hidden) { box.IsVisible = false; return box; }
         var tf = new TransformGroup();
         if (Math.Abs(s.Scale - 1) > 1e-9) tf.Children.Add(new ScaleTransform(s.Scale, s.Scale));
         if (Math.Abs(s.Rot) > 1e-9) tf.Children.Add(new RotateTransform(s.Rot));
@@ -82,9 +85,9 @@ public static class VectorRender
                 for (var i = 0; i < lines.Length; i++)
                 {
                     var ft = Ft(s, lines[i]); var w = ft.WidthIncludingTrailingWhitespace;
-                    var t = new TextBlock { Text = lines[i], FontFamily = Face(s).FontFamily, FontSize = s.FontSize, FontWeight = s.Bold ? FontWeight.Bold : FontWeight.Normal, Foreground = brush };
+                    var t = new TextBlock { Text = lines[i], FontFamily = Face(s).FontFamily, FontSize = s.FontSize, FontWeight = s.Bold ? FontWeight.Bold : FontWeight.Normal, FontStyle = s.Italic ? FontStyle.Italic : FontStyle.Normal, Foreground = brush };
                     Canvas.SetLeft(t, s.Anchor == "middle" ? s.W / 2 - w / 2 : s.Anchor == "end" ? s.W - w : 0);
-                    Canvas.SetTop(t, s.FontSize * (VectorKit.TextBase + i * VectorKit.TextLine) - ft.Baseline);
+                    Canvas.SetTop(t, s.FontSize * (VectorKit.TextBase + i * VectorKit.LineOf(s)) - ft.Baseline);
                     box.Children.Add(t);
                 }
                 break;
@@ -173,6 +176,18 @@ public sealed class VectorEditor : DockPanel, IWorkSurface
     /// <summary>T-0820b: Hilfslinien über der Fläche (z. B. Endformat, Beschnitt, Sicherheitsabstand im Druck) – Rechteck in Dokument-Einheiten, Farbe, gestrichelt.
     /// Nur Anzeige; sie liegen nicht im Dokument und kommen in keine Ausgabe.</summary>
     public IReadOnlyList<(Rect R, string Color, bool Dashed)> Guides { get; init; } = [];
+    /// <summary>T-0829a: an Mitte, Rändern, <see cref="Guides"/> und anderen Formen einrasten und die Linie dabei zeigen. Aus = nur Raster (Logo, Animation, Flyer).</summary>
+    public bool SmartSnap { get; init; }
+    /// <summary>T-0829a: Schrittweite der Pfeiltasten in Dokument-Einheiten (mit Umschalt das Zehnfache).</summary>
+    public double NudgeStep { get; init; } = 1;
+    /// <summary>T-0829a: Doppelklick schreibt direkt auf der Fläche statt im Feld der Leiste.</summary>
+    public bool InlineText { get; init; }
+    /// <summary>T-0829a: frisch gezeichnete Form vorbelegen (Schrift, feste Breite …).</summary>
+    public Action<VShape>? Created { get; init; }
+    /// <summary>T-0829a: angezeigter Text zum bearbeiteten (Platzhalter einsetzen).</summary>
+    public Func<string, string>? ShownText { get; init; }
+    /// <summary>T-0829a: kurze Leiste – Füllung, Schrift und Kontur stehen im Inspektor des Programms.</summary>
+    readonly bool _compact;
     public Panel Surface { get; }
     public Viewbox View { get; }
     public Control ContextBar { get; private set; } = new Panel();
@@ -186,16 +201,18 @@ public sealed class VectorEditor : DockPanel, IWorkSurface
     VShape? _creating;
     readonly List<VNode> _pen = [];
 
-    public VectorEditor(VDoc doc, VectorEditorState state, Action<VDoc, string> commit, string namePrefix = "vec")
+    public VectorEditor(VDoc doc, VectorEditorState state, Action<VDoc, string> commit, string namePrefix = "vec", bool compact = false, Control? underlay = null)
     {
+        _compact = compact;
         Doc = doc.Clone(); State = state; Commit = commit; _p = namePrefix;
         foreach (var t in Doc.Shapes.Where(s => s.Kind == "text")) VectorRender.FitText(t);
         State.Selected.RemoveWhere(id => Doc.Find(id) is null);
         _grid = new Canvas { Width = Doc.W, Height = Doc.H, IsHitTestVisible = false };
-        _shapes = new Canvas { Width = Doc.W, Height = Doc.H, IsHitTestVisible = false, ClipToBounds = false };
+        _shapes = new Canvas { Width = Doc.W, Height = Doc.H, IsHitTestVisible = false, ClipToBounds = compact };
         _overlay = new VectorOverlay(this) { Width = Doc.W, Height = Doc.H, IsHitTestVisible = false };
         var bg = VectorKit.IsColor(Doc.Background) ? (IBrush)new SolidColorBrush(Color.Parse(Doc.Background)) : new SolidColorBrush(Color.Parse("#F4F4F5")); // durchsichtig: auf hellem Grund gestalten (die Vorschau unten zeigt auch dunkel)
         Surface = new Panel { Name = _p + "-surface", Width = Doc.W, Height = Doc.H, Background = bg, Focusable = true, Cursor = new Cursor(StandardCursorType.Cross), Children = { _grid, _shapes, _overlay } };
+        if (underlay is not null) { underlay.IsHitTestVisible = false; Surface.Children.Insert(0, underlay); }
         View = new Viewbox { Name = _p + "-view", Stretch = Stretch.Uniform, Child = Surface, Margin = new Thickness(8) };
         _overlay.View = View;
         RedrawShapes(); RedrawGrid();
@@ -212,7 +229,7 @@ public sealed class VectorEditor : DockPanel, IWorkSurface
         ContextBar = BuildBar();
         DockPanel.SetDock(ContextBar, Avalonia.Controls.Dock.Top);
         Children.Add(ContextBar);
-        Children.Add(new Border { Name = _p + "-stage", MinHeight = 120, Background = Brush.Parse("#0B111C"), CornerRadius = new CornerRadius(8), ClipToBounds = true, Child = View });
+        Children.Add(new Border { Name = _p + "-stage", MinHeight = 120, Background = Brush.Parse(!compact ? "#0B111C" : MainWindow.ThemeIsLight ? "#DFE1E6" : "#101113"), CornerRadius = new CornerRadius(8), ClipToBounds = true, Child = View });
         if (State.FocusText) { State.FocusText = false; State.WantFocus = false; AttachedToVisualTree += (_, _) => Trendo.App.UiThread.Post(FocusText); }
         else if (State.WantFocus) AttachedToVisualTree += (_, _) => Trendo.App.UiThread.Post(() => Surface.Focus());
     }
@@ -242,7 +259,7 @@ public sealed class VectorEditor : DockPanel, IWorkSurface
         for (var y = step; y < Doc.H; y += step) _grid.Children.Add(new Line { StartPoint = new Point(0, y), EndPoint = new Point(Doc.W, y), Stroke = pen, StrokeThickness = 1 });
     }
 
-    double Sn(double v, bool snap = true) => snap && State.SnapOn ? VectorKit.Snap(v, State.Grid) : v;
+    double Sn(double v, bool snap = true) => snap && State.SnapOn && (!SmartSnap || State.ShowGrid) ? VectorKit.Snap(v, State.Grid) : v;
 
     /// <summary>Rahmen der Auswahl: eine Form (oder Gruppe aus einer Form) mit ihrer Drehung, sonst achsenparallel.</summary>
     public (double Cx, double Cy, double W, double H, double Rot)? Frame()
@@ -269,10 +286,77 @@ public sealed class VectorEditor : DockPanel, IWorkSurface
         return list;
     }
 
+    // ───────────── Einrasten an Mitte, Rändern und anderen Formen (T-0829a) ─────────────
+    (List<double> X, List<double> Y) SnapTargets()
+    {
+        List<double> xs = [0, Doc.W / 2, Doc.W], ys = [0, Doc.H / 2, Doc.H];
+        foreach (var (r, _, _) in Guides) { xs.AddRange([r.X, r.Right]); ys.AddRange([r.Y, r.Bottom]); }
+        foreach (var s in Doc.Shapes.Where(s => !s.Hidden && !State.Selected.Contains(s.Id)))
+        {
+            var b = VectorKit.Bounds(s);
+            xs.AddRange([b.X, b.X + b.W / 2, b.X + b.W]); ys.AddRange([b.Y, b.Y + b.H / 2, b.Y + b.H]);
+        }
+        return (xs, ys);
+    }
+
+    /// <summary>Verschiebung so anpassen, dass eine der eigenen Kanten auf der nächsten Linie liegt; ohne Treffer in Reichweite unverändert.</summary>
+    (double Delta, double? Line) SnapTo(double delta, double[] own, List<double> targets)
+    {
+        double best = Tol, res = delta; double? line = null;
+        foreach (var o in own) foreach (var t in targets)
+            if (Math.Abs(t - (o + delta)) < best) { best = Math.Abs(t - (o + delta)); res = t - o; line = t; }
+        return (res, line);
+    }
+
+    // ───────────── Text direkt auf der Fläche (T-0829a) ─────────────
+    TextBox? _edit;
+    /// <summary>Das offene Textfeld auf der Fläche, sonst null.</summary>
+    public TextBox? OpenText => _edit;
+
+    /// <summary>Textfeld genau über dem Text öffnen – gleiche Schrift, Größe, Breite und Drehung. Esc oder ein Klick daneben übernimmt.</summary>
+    public void EditText(string id)
+    {
+        if (_edit is not null || Doc.Find(id) is not { Kind: "text", Locked: false, Hidden: false } s) return;
+        var light = VectorKit.IsColor(s.Fill) && LogoKit.Contrast(s.Fill, "#FFFFFF") < 2;
+        var box = new TextBox
+        {
+            Name = _p + "-inline", Text = s.Text, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 0, MinWidth = 40, Padding = new Thickness(0), Width = s.W + 4, BorderThickness = new Thickness(2),
+            BorderBrush = Brush.Parse("#C9A227"), Background = Brush.Parse(light ? "#E6111827" : "#F2FFFFFF"), Foreground = new SolidColorBrush(Color.Parse(VectorKit.IsColor(s.Fill) ? s.Fill : "#1F2937")), CaretBrush = Brush.Parse(light ? "#FFFFFF" : "#111827"),
+            FontFamily = VectorRender.Face(s).FontFamily, FontSize = s.FontSize, LineHeight = s.FontSize * VectorKit.LineOf(s), FontWeight = s.Bold ? FontWeight.Bold : FontWeight.Normal, FontStyle = s.Italic ? FontStyle.Italic : FontStyle.Normal,
+            TextAlignment = s.Anchor switch { "middle" => TextAlignment.Center, "end" => TextAlignment.Right, _ => TextAlignment.Left }, VerticalContentAlignment = VerticalAlignment.Top,
+            RenderTransformOrigin = new RelativePoint(0, 0, RelativeUnit.Relative), RenderTransform = Math.Abs(s.Rot) > 0.01 ? new RotateTransform(s.Rot) : null,
+        };
+        Avalonia.Automation.AutomationProperties.SetName(box, "Text auf der Karte");
+        var layer = new Canvas { Width = Doc.W, Height = Doc.H, Children = { box } };
+        var p = VectorKit.ToDoc(s, 0, 0); Canvas.SetLeft(box, p.X - 2); Canvas.SetTop(box, p.Y - 2);
+        var shown = _shapes.Children.FirstOrDefault(c => Equals(c.Tag, id)); if (shown is not null) shown.Opacity = 0;
+        _edit = box; Surface.Children.Add(layer);
+        void Close()
+        {
+            if (_edit != box) return;
+            _edit = null; Surface.Children.Remove(layer); if (shown is not null) shown.Opacity = s.Opacity;
+            var v = (box.Text ?? "").Replace("\r", "");
+            if (v == s.Text) return;
+            State.Selected.Clear(); State.Selected.Add(id);
+            if (v.Trim().Length == 0) Act("delete"); else Change("Text geändert", x => x.Text = v);
+        }
+        box.KeyDown += (_, e) => { if (e.Key == Key.Escape) { e.Handled = true; Close(); if (Surface.IsAttachedToVisualTree()) Surface.Focus(); } };
+        box.LostFocus += (_, _) => Close(); box.DetachedFromVisualTree += (_, _) => Close();
+        box.Focus(); box.SelectAll();
+    }
+
     // ───────────── Zeiger ─────────────
     void OnPress(object? sender, PointerPressedEventArgs e)
     {
+        if (_edit is { } open && e.Source is Visual src && (src == open || open.IsVisualAncestorOf(src))) return; // Klick im offenen Textfeld
         Surface.Focus(); State.WantFocus = true;
+        if (!Surface.IsAttachedToVisualTree())
+        {
+            // Beim Verlassen eines Feldes wurde Getipptes übernommen und die Seite neu aufgebaut – der Klick wählt trotzdem
+            var at = e.GetPosition(Surface); var i = VectorKit.HitTop(Doc, at.X, at.Y, Tol);
+            State.Selected.Clear(); if (i >= 0) State.Selected.UnionWith(VectorKit.WithGroups(Doc, [Doc.Shapes[i].Id]));
+            Rerender?.Invoke(); return;
+        }
         var pt = e.GetCurrentPoint(Surface); var p = pt.Position; _start = _last = p; _moved = false;
         var shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift); var ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control);
         if (pt.Properties.IsRightButtonPressed)
@@ -290,7 +374,7 @@ public sealed class VectorEditor : DockPanel, IWorkSurface
         {
             case "select":
             {
-                if (Frame() is { } f)
+                if (Frame() is { } f && !Selection.Any(x => x.Locked))
                 {
                     var hs = Handles(f);
                     for (var i = 8; i >= 0; i--)
@@ -302,7 +386,7 @@ public sealed class VectorEditor : DockPanel, IWorkSurface
                 if (e.ClickCount >= 2)
                 {
                     Select([s.Id], false, true);
-                    if (s.Kind == "text") { _drag = DragKind.None; FocusText(); return; }
+                    if (s.Kind == "text") { _drag = DragKind.None; if (InlineText) EditText(s.Id); else FocusText(); return; }
                     if (s.Kind is not "image") { SetTool("nodes"); return; }
                 }
                 if (shift && State.Selected.Contains(s.Id)) { foreach (var id in ctrl ? [s.Id] : VectorKit.WithGroups(Doc, [s.Id])) State.Selected.Remove(id); _drag = DragKind.None; _overlay.InvalidateVisual(); RefreshBar(); return; }
@@ -378,6 +462,12 @@ public sealed class VectorEditor : DockPanel, IWorkSurface
                 var b0 = VectorKit.Bounds(sel.Select(s => _before[s.Id]));
                 if (State.SnapOn) { dx = Sn(b0.X + dx) - b0.X; dy = Sn(b0.Y + dy) - b0.Y; }
                 if (shift) { if (Math.Abs(dx) > Math.Abs(dy)) dy = 0; else dx = 0; }
+                if (SmartSnap && State.SnapOn && !alt)
+                {
+                    var (xs, ys) = SnapTargets();
+                    (dx, _overlay.SnapX) = shift && dx == 0 ? (dx, null) : SnapTo(dx, [b0.X, b0.X + b0.W / 2, b0.X + b0.W], xs);
+                    (dy, _overlay.SnapY) = shift && dy == 0 ? (dy, null) : SnapTo(dy, [b0.Y, b0.Y + b0.H / 2, b0.Y + b0.H], ys);
+                }
                 foreach (var s in sel) { s.X = _before[s.Id].X + dx; s.Y = _before[s.Id].Y + dy; }
                 RedrawShapes(); break;
             }
@@ -386,7 +476,8 @@ public sealed class VectorEditor : DockPanel, IWorkSurface
             {
                 var f = _frame0;
                 var a = (Math.Atan2(p.Y - f.Cy, p.X - f.Cx) - Math.Atan2(_start.Y - f.Cy, _start.X - f.Cx)) * 180 / Math.PI;
-                if (shift || State.SnapOn) a = Math.Round(a / 15) * 15;
+                if (shift || State.SnapOn && !SmartSnap) a = Math.Round(a / 15) * 15;
+                else if (State.SnapOn) { var end = f.Rot + a; var near = Math.Round(end / 15) * 15; if (Math.Abs(end - near) < 4) a = near - f.Rot; } // rastet nahe 15°-Schritten, dazwischen frei
                 foreach (var s in Selection)
                 {
                     var b = _before[s.Id]; var c = Rot((b.Cx, b.Cy), f.Cx, f.Cy, a);
@@ -440,6 +531,13 @@ public sealed class VectorEditor : DockPanel, IWorkSurface
         var f = _frame0; var h = _handle;
         var (lx, ly) = Rot((p.X, p.Y), f.Cx, f.Cy, -f.Rot); // in den ungedrehten Rahmen
         lx = Sn(lx); ly = Sn(ly);
+        if (h is 1 or 5 && Selection.All(s => s.Kind == "text" && s.Wrap)) return; // die Höhe ergibt sich aus dem Text
+        if (SmartSnap && State.SnapOn && Math.Abs(f.Rot) < 0.01)
+        {
+            var (xs, ys) = SnapTargets(); double d;
+            (d, _overlay.SnapX) = h is 1 or 5 ? (0, null) : SnapTo(0, [lx], xs); lx += d;
+            (d, _overlay.SnapY) = h is 3 or 7 ? (0, null) : SnapTo(0, [ly], ys); ly += d;
+        }
         double l = f.Cx - f.W / 2, t = f.Cy - f.H / 2, r = f.Cx + f.W / 2, b = f.Cy + f.H / 2;
         if (h is 0 or 6 or 7) l = lx; if (h is 2 or 3 or 4) r = lx;
         if (h is 0 or 1 or 2) t = ly; if (h is 4 or 5 or 6) b = ly;
@@ -473,6 +571,7 @@ public sealed class VectorEditor : DockPanel, IWorkSurface
     void OnRelease(object? sender, PointerReleasedEventArgs e)
     {
         var drag = _drag; _drag = DragKind.None; e.Pointer.Capture(null);
+        _overlay.SnapX = _overlay.SnapY = null;
         switch (drag)
         {
             case DragKind.Move when _moved: Transformed("Verschoben"); break;
@@ -482,14 +581,21 @@ public sealed class VectorEditor : DockPanel, IWorkSurface
             {
                 var r = _overlay.Band; _overlay.Band = null;
                 if (r is { } band && band.Width + band.Height > Tol)
-                    foreach (var s in Doc.Shapes) { var b = VectorKit.Bounds(s); if (band.Contains(new Rect(b.X, b.Y, b.W, b.H))) State.Selected.Add(s.Id); }
+                    foreach (var s in Doc.Shapes.Where(x => !x.Locked && !x.Hidden)) { var b = VectorKit.Bounds(s); if (band.Contains(new Rect(b.X, b.Y, b.W, b.H))) State.Selected.Add(s.Id); }
                 _overlay.InvalidateVisual(); RefreshBar(); break;
             }
             case DragKind.Node when _moved: { if (Selection.FirstOrDefault() is { } s) VectorKit.Normalize(s); Done("Punkt verschoben"); break; }
             case DragKind.Create when _creating is { } c:
             {
                 _creating = null;
-                if (!_moved)
+                Created?.Invoke(c);
+                if (c.Kind == "text" && c.Wrap)
+                {
+                    if (!_moved) { c.X = _start.X - c.W / 2; c.Y = _start.Y - c.FontSize / 2; } else c.W = Math.Max(c.W, Math.Abs(_last.X - _start.X));
+                    if (ShownText is { } st) c.Shown = st(c.Text);
+                    VectorRender.FitText(c);
+                }
+                else if (!_moved)
                 {
                     if (c.Kind == "text") { c.FontSize = 48; c.X = Sn(_start.X); c.Y = Sn(_start.Y); VectorRender.FitText(c); }
                     else if (c.Kind == "line") { c.X = 0; c.Y = 0; c.W = 1; c.H = 1; c.Nodes = [VNode.Corner(_start.X - 80, _start.Y), VNode.Corner(_start.X + 80, _start.Y)]; VectorKit.Normalize(c); c.H = Math.Max(c.H, 1); }
@@ -549,9 +655,9 @@ public sealed class VectorEditor : DockPanel, IWorkSurface
         State.Node = -1;
         _overlay.InvalidateVisual();
         RefreshBar();
-        SelectionChanged?.Invoke();
     }
 
+    /// <summary>Andere Formen gewählt (Klick, Rahmen, Tastatur) – Inspektor und Ebenenliste ziehen nach, ohne die Seite neu zu bauen.</summary>
     public event Action? SelectionChanged;
 
     /// <summary>Seite neu zeichnen ohne Änderung am Dokument (Werkzeug gewechselt).</summary>
@@ -565,16 +671,19 @@ public sealed class VectorEditor : DockPanel, IWorkSurface
         Children.Remove(ContextBar);
         ContextBar = BuildBar(); DockPanel.SetDock(ContextBar, Avalonia.Controls.Dock.Top);
         Children.Insert(0, ContextBar);
+        SelectionChanged?.Invoke();
     }
 
     // ───────────── Tastatur ─────────────
     void OnKey(object? sender, KeyEventArgs e)
     {
         var ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control); var shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
-        var sel = Selection; var step = shift ? 10 : 1;
+        if (_edit is not null) return; // Tasten gehören dem offenen Textfeld
+        var sel = Selection; var step = (shift ? 10 : 1) * NudgeStep;
         void Nudge(double dx, double dy)
         {
             if (sel.Count == 0) return;
+            if (sel.Any(s => s.Locked)) { Hint("Gesperrt – erst in den Ebenen entsperren."); return; }
             _before = Doc.Shapes.ToDictionary(s => s.Id, s => s.Clone());
             foreach (var s in sel) { s.X += dx; s.Y += dy; }
             Transformed("Verschoben");
@@ -591,7 +700,8 @@ public sealed class VectorEditor : DockPanel, IWorkSurface
                 else { State.Selected.Clear(); State.Node = -1; _overlay.InvalidateVisual(); RefreshBar(); }
                 break;
             case Key.Enter when _pen.Count >= 2: FinishPen(false); break;
-            case Key.A when ctrl: State.Selected.Clear(); foreach (var s in Doc.Shapes) State.Selected.Add(s.Id); _overlay.InvalidateVisual(); RefreshBar(); break;
+            case Key.Enter or Key.F2 when InlineText && sel is [{ Kind: "text" } t0]: EditText(t0.Id); break;
+            case Key.A when ctrl: State.Selected.Clear(); foreach (var s in Doc.Shapes.Where(x => !x.Locked && !x.Hidden)) State.Selected.Add(s.Id); _overlay.InvalidateVisual(); RefreshBar(); break;
             case Key.D when ctrl: Act("duplicate"); break;
             case Key.C when ctrl: Act("copy"); break;
             case Key.X when ctrl: Act("cut"); break;
@@ -615,7 +725,7 @@ public sealed class VectorEditor : DockPanel, IWorkSurface
         var ids = State.Selected.ToList(); var sel = Selection;
         switch (cmd)
         {
-            case "delete": if (sel.Count == 0) return; Doc.Shapes.RemoveAll(s => State.Selected.Contains(s.Id)); State.Selected.Clear(); Done(sel.Count == 1 ? "Form gelöscht" : $"{sel.Count} Formen gelöscht"); return;
+            case "delete": if (sel.Count == 0) return; if (sel.Any(s => s.Locked)) { Hint("Gesperrt – erst in den Ebenen entsperren."); return; } Doc.Shapes.RemoveAll(s => State.Selected.Contains(s.Id)); State.Selected.Clear(); Done(sel.Count == 1 ? "Form gelöscht" : $"{sel.Count} Formen gelöscht"); return;
             case "duplicate": { if (sel.Count == 0) return; var n = VectorKit.Duplicate(Doc, sel); State.Selected.Clear(); State.Selected.UnionWith(n); Done("Dupliziert"); return; }
             case "copy": VectorEditorState.Clipboard.Clear(); VectorEditorState.Clipboard.AddRange(sel.Select(s => s.Clone())); return;
             case "cut": VectorEditorState.Clipboard.Clear(); VectorEditorState.Clipboard.AddRange(sel.Select(s => s.Clone())); Act("delete"); return;
@@ -655,12 +765,12 @@ public sealed class VectorEditor : DockPanel, IWorkSurface
 
     // ───────────── Leiste über der Fläche ─────────────
     TextBox? _textBox;
-    void FocusText() { _textBox?.Focus(); _textBox?.SelectAll(); }
+    void FocusText() { if (InlineText) { if (Selection is [{ Kind: "text" } t]) EditText(t.Id); return; } _textBox?.Focus(); _textBox?.SelectAll(); }
     void FocusTextLater() => State.FocusText = true;
 
     static readonly string[] Swatches = ["#D4A017", "#F5C542", "#FFFFFF", "#111827", "#1E3A8A", "#0F4C5C", "#5FA8D3", "#7A2E1F", "#E0A458", "#16A34A", "#DC2626", "#9333EA"];
 
-    Control ColorPicker(string name, string label, string value, bool allowNone, Action<string> apply)
+    public Control ColorPicker(string name, string label, string value, bool allowNone, Action<string> apply)
     {
         var sw = new Border { Width = 18, Height = 18, CornerRadius = new CornerRadius(4), BorderBrush = Brush.Parse("#66FFFFFF"), BorderThickness = new Thickness(1), Background = VectorKit.IsColor(value) ? new SolidColorBrush(Color.Parse(value)) : Checker() };
         var b = new Button { Name = name, Padding = new Thickness(6, 3), Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { sw, new TextBlock { Text = label, FontSize = 12, VerticalAlignment = VerticalAlignment.Center } } } };
@@ -694,7 +804,7 @@ public sealed class VectorEditor : DockPanel, IWorkSurface
     void Change(string label, Action<VShape> f)
     {
         var sel = Selection; if (sel.Count == 0) return;
-        foreach (var s in sel) { f(s); if (s.Kind == "text") VectorRender.FitText(s); }
+        foreach (var s in sel) { f(s); if (s.Kind == "text") { if (ShownText is { } st) s.Shown = st(s.Text); VectorRender.FitText(s); } }
         State.WantFocus = true; Done(label);
     }
 
@@ -704,13 +814,34 @@ public sealed class VectorEditor : DockPanel, IWorkSurface
     Control BuildBar()
     {
         var bar = new WrapPanel { Name = _p + "-bar", Margin = new Thickness(0, 0, 0, 6) };
+        if (_compact) { bar.Height = 38; bar.ClipToBounds = true; } // feste Höhe: sonst springt die Fläche beim Anklicken unter dem Zeiger weg
         void Add(Control c) { c.Margin = new Thickness(0, 0, 6, 4); c.VerticalAlignment = VerticalAlignment.Center; bar.Children.Add(c); }
         var sel = Selection; var s = sel.FirstOrDefault();
         if (s is null)
         {
-            Add(new TextBlock { Name = _p + "-hint", Text = State.Tool switch { "select" => "Form anklicken oder links ein Werkzeug wählen und auf der Fläche ziehen.", "pen" => "Klicken setzt Ecken, Ziehen setzt Rundungen. Enter beendet.", _ => "Auf der Fläche ziehen." }, Foreground = Brush.Parse("#9CA3AF"), FontSize = 12 });
+            Add(new TextBlock { Name = _p + "-hint", Text = State.Tool switch { "select" when _compact => "Anklicken und ziehen · Doppelklick schreibt in den Text", "select" => "Form anklicken oder links ein Werkzeug wählen und auf der Fläche ziehen.", "pen" => "Klicken setzt Ecken, Ziehen setzt Rundungen. Enter beendet.", _ => "Auf der Fläche ziehen." }, Foreground = Brush.Parse("#9CA3AF"), FontSize = 12 });
         }
         else
+        {
+            if (!_compact) Style(s);
+            var arrange = new Button { Name = _p + "-arrange", Content = "Anordnen ▾", Padding = new Thickness(8, 3), FontSize = 12 };
+            var ap = new StackPanel { Spacing = 4 };
+            var row1 = new WrapPanel(); foreach (var (id, label) in VectorKit.AlignModes) row1.Children.Add(Btn(_p + "-align-" + id, label, () => { arrange.Flyout?.Hide(); Act("align-" + id); }, sel.Count == 1 ? "An der Zeichenfläche ausrichten" : "An der Auswahl ausrichten"));
+            var row2 = new WrapPanel(); foreach (var (id, label) in VectorKit.OrderModes) row2.Children.Add(Btn(_p + "-order-" + id, label, () => { arrange.Flyout?.Hide(); Act("order-" + id); }));
+            var row3 = new WrapPanel { Children = {
+                Btn(_p + "-group", "Gruppieren (Strg+G)", () => { arrange.Flyout?.Hide(); Act("group"); }),
+                Btn(_p + "-ungroup", "Gruppe lösen", () => { arrange.Flyout?.Hide(); Act("ungroup"); }),
+                Btn(_p + "-dist-h", "Waagrecht verteilen", () => { arrange.Flyout?.Hide(); Act("dist-h"); }),
+                Btn(_p + "-topath", "In Pfad umwandeln", () => { arrange.Flyout?.Hide(); Act("topath"); }) } };
+            foreach (var w in new[] { row1, row2, row3 }) foreach (var c in w.Children) c.Margin = new Thickness(0, 0, 4, 4);
+            ap.Children.Add(new TextBlock { Text = "Ausrichten", FontSize = 11, Foreground = Brush.Parse("#9CA3AF") }); ap.Children.Add(row1);
+            ap.Children.Add(new TextBlock { Text = "Reihenfolge", FontSize = 11, Foreground = Brush.Parse("#9CA3AF") }); ap.Children.Add(row2);
+            ap.Children.Add(row3);
+            arrange.Flyout = new Flyout { Content = new Border { MaxWidth = 460, Child = ap }, Placement = PlacementMode.BottomEdgeAlignedLeft };
+            Add(arrange);
+            Add(Btn(_p + "-delete", "Löschen", () => Act("delete"), "Entf"));
+        }
+        void Style(VShape s)
         {
             Add(ColorPicker(_p + "-fill", "Füllung", s.Fill, true, c => { if (FillCommit is { } fc && c.Length > 0) { fc(sel, c); return; } Change("Füllung", x => { x.Fill = c; if (c.Length == 0) x.Fill2 = ""; }); }));
             if (s.Kind is not ("text" or "image" or "line"))
@@ -770,30 +901,14 @@ public sealed class VectorEditor : DockPanel, IWorkSurface
                 bold.Click += (_, _) => Change("Fett", x => x.Bold = bold.IsChecked == true);
                 Add(bold);
             }
-            var arrange = new Button { Name = _p + "-arrange", Content = "Anordnen ▾", Padding = new Thickness(8, 3), FontSize = 12 };
-            var ap = new StackPanel { Spacing = 4 };
-            var row1 = new WrapPanel(); foreach (var (id, label) in VectorKit.AlignModes) row1.Children.Add(Btn(_p + "-align-" + id, label, () => { arrange.Flyout?.Hide(); Act("align-" + id); }, sel.Count == 1 ? "An der Zeichenfläche ausrichten" : "An der Auswahl ausrichten"));
-            var row2 = new WrapPanel(); foreach (var (id, label) in VectorKit.OrderModes) row2.Children.Add(Btn(_p + "-order-" + id, label, () => { arrange.Flyout?.Hide(); Act("order-" + id); }));
-            var row3 = new WrapPanel { Children = {
-                Btn(_p + "-group", "Gruppieren (Strg+G)", () => { arrange.Flyout?.Hide(); Act("group"); }),
-                Btn(_p + "-ungroup", "Gruppe lösen", () => { arrange.Flyout?.Hide(); Act("ungroup"); }),
-                Btn(_p + "-dist-h", "Waagrecht verteilen", () => { arrange.Flyout?.Hide(); Act("dist-h"); }),
-                Btn(_p + "-topath", "In Pfad umwandeln", () => { arrange.Flyout?.Hide(); Act("topath"); }) } };
-            foreach (var w in new[] { row1, row2, row3 }) foreach (var c in w.Children) c.Margin = new Thickness(0, 0, 4, 4);
-            ap.Children.Add(new TextBlock { Text = "Ausrichten", FontSize = 11, Foreground = Brush.Parse("#9CA3AF") }); ap.Children.Add(row1);
-            ap.Children.Add(new TextBlock { Text = "Reihenfolge", FontSize = 11, Foreground = Brush.Parse("#9CA3AF") }); ap.Children.Add(row2);
-            ap.Children.Add(row3);
-            arrange.Flyout = new Flyout { Content = new Border { MaxWidth = 460, Child = ap }, Placement = PlacementMode.BottomEdgeAlignedLeft };
-            Add(arrange);
-            Add(Btn(_p + "-delete", "Löschen", () => Act("delete"), "Entf"));
         }
         var grid = new CheckBox { Name = _p + "-grid", Content = "Raster", IsChecked = State.ShowGrid, FontSize = 12 };
         grid.Click += (_, _) => { State.ShowGrid = grid.IsChecked == true; RedrawGrid(); };
         var snap = new CheckBox { Name = _p + "-snap", Content = "Einrasten", IsChecked = State.SnapOn, FontSize = 12 };
-        ToolTip.SetTip(snap, $"Beim Ziehen auf das Raster ({State.Grid:0} Punkte) und 15°-Schritte einrasten");
+        ToolTip.SetTip(snap, SmartSnap ? "Beim Ziehen an Mitte, Rändern und anderen Elementen einrasten – Alt gedrückt halten schaltet es kurz aus" : $"Beim Ziehen auf das Raster ({State.Grid:0} Punkte) und 15°-Schritte einrasten");
         snap.Click += (_, _) => State.SnapOn = snap.IsChecked == true;
         Add(grid); Add(snap);
-        if (PickImportVisible) Add(Btn(_p + "-import", "Bild oder SVG einsetzen", () => PickImport?.Invoke(), "PNG, JPEG oder SVG – oder einfach auf die Fläche ziehen"));
+        if (PickImportVisible && !_compact) Add(Btn(_p + "-import", "Bild oder SVG einsetzen", () => PickImport?.Invoke(), "PNG, JPEG oder SVG – oder einfach auf die Fläche ziehen"));
         return bar;
     }
 
@@ -806,6 +921,9 @@ public sealed class VectorOverlay(VectorEditor ed) : Control
 {
     public Viewbox? View { get; set; }
     public Rect? Band { get; set; }
+    /// <summary>T-0829a: gerade getroffene Einrastlinien (senkrecht bei X, waagrecht bei Y).</summary>
+    public double? SnapX { get; set; }
+    public double? SnapY { get; set; }
     static readonly IBrush Gold = new ImmutableSolidColorBrush(Color.Parse("#FFD54F"));
     static readonly IBrush Dark = new ImmutableSolidColorBrush(Color.Parse("#111827"));
 
@@ -855,6 +973,9 @@ public sealed class VectorOverlay(VectorEditor ed) : Control
             var last = ed.PenNodes[^1];
             if (!last.IsCorner) { g.DrawLine(thin, new Point(last.InX, last.InY), new Point(last.OutX, last.OutY)); }
         }
+        var snapPen = new Pen(new ImmutableSolidColorBrush(Color.Parse("#E11D8F")), 1.4 * k);
+        if (SnapX is { } sx) g.DrawLine(snapPen, new Point(sx, 0), new Point(sx, ed.Doc.H));
+        if (SnapY is { } sy) g.DrawLine(snapPen, new Point(0, sy), new Point(ed.Doc.W, sy));
         if (Band is { } b) g.DrawRectangle(new SolidColorBrush(Color.Parse("#22FFD54F")), dash, b);
     }
 }

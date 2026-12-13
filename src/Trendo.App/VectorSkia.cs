@@ -45,6 +45,7 @@ public static class VectorSkia
         if (VectorKit.IsColor(bg)) c.Clear(C(bg)); else c.Clear(SKColors.Transparent);
         foreach (var s in d.Shapes)
         {
+            if (s.Hidden) continue;
             c.Save();
             c.Translate((float)s.Cx, (float)s.Cy); c.RotateDegrees((float)s.Rot); c.Scale((float)s.Scale); c.Translate((float)(-s.W / 2), (float)(-s.H / 2));
             var layered = s.Opacity < 1;
@@ -54,7 +55,7 @@ public static class VectorSkia
                 case "text":
                 {
                     if (!VectorKit.IsColor(s.Fill)) break;
-                    using var tf = SKTypeface.FromFamilyName(s.Font, s.Bold ? SKFontStyle.Bold : SKFontStyle.Normal) ?? SKTypeface.Default;
+                    using var tf = SKTypeface.FromFamilyName(s.Font, s.Bold ? s.Italic ? SKFontStyle.BoldItalic : SKFontStyle.Bold : s.Italic ? SKFontStyle.Italic : SKFontStyle.Normal) ?? SKTypeface.Default;
                     using var font = new SKFont(tf, (float)s.FontSize) { Subpixel = true, Edging = SKFontEdging.Antialias };
                     var lines = VectorKit.Lines(s);
                     var widths = lines.Select(l => font.MeasureText(l)).ToList();
@@ -63,7 +64,7 @@ public static class VectorSkia
                     for (var i = 0; i < lines.Length; i++)
                     {
                         var x = s.Anchor == "middle" ? s.W / 2 - widths[i] / 2 : s.Anchor == "end" ? s.W - widths[i] : 0;
-                        c.DrawText(lines[i], (float)x, (float)(s.FontSize * (VectorKit.TextBase + i * VectorKit.TextLine)), font, paint);
+                        c.DrawText(lines[i], (float)x, (float)(s.FontSize * (VectorKit.TextBase + i * VectorKit.LineOf(s))), font, paint);
                     }
                     break;
                 }
