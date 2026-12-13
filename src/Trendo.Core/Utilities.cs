@@ -95,7 +95,7 @@ public static class Calc
                 }
                 if (!Functions.Contains(name)) throw new FormatException($"Unbekannte Funktion „{name}“");
                 var arg = Unary();
-                double Rad(double d) => degrees ? d * Math.PI / 180 : d;
+                double Rad(double d) => degrees ? d % 360 * Math.PI / 180 : d; // T-0829c6: ganze Umdrehungen zuerst weg (genau), sonst wird tan(90 + 180·10⁶) zur Zahl
                 double Deg(double r) => degrees ? r * 180 / Math.PI : r;
                 return name switch
                 {
