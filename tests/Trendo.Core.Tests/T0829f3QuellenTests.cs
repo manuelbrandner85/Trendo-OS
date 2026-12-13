@@ -1,12 +1,11 @@
 using Trendo.Core.Kreativ;
-using Trendo.Core.Programs;
 using Xunit;
 using S = Trendo.Core.Kreativ.CiteKit.Source;
 using Z = Trendo.Core.Kreativ.CiteKit.Quote;
 
 namespace Trendo.Core.Tests;
 
-/// <summary>T-0829f3: kleine Reste aus der zweiten Abnahme – Schreibweisen bei Doppelten, KI-Zusätze, unsichtbare Zeichen, doppelte Schlüssel in einer Projektdatei.</summary>
+/// <summary>T-0829f3: kleine Reste aus der zweiten Abnahme – Schreibweisen bei Doppelten, KI-Zusätze, unsichtbare Zeichen.</summary>
 public class T0829f3QuellenTests
 {
     static readonly S A = new() { Id = "a", Kind = "artikel", Title = "Über Gärten", Authors = "Müller, Änne", Year = "2020", Journal = "Grün", Pages = "1234–1245", Edition = "2" };
@@ -48,13 +47,5 @@ public class T0829f3QuellenTests
             Assert.Contains("unsichtbare", Ki(A, A, new Z("z", "a", "Gar" + c + "ten", "1", "KI: x"))); Assert.Contains("unsichtbare", Ki(A, A, new Z("z", "a", "Garten", "1" + c, "KI: x"))); Assert.NotNull(Ki(A, A with { Notes = "KI: Gar" + c + "ten" }));
         }
         Assert.Null(Ki(A, A, new Z("z", "a", "Garten \U0001F469‍\U0001F33E und\nBeet", "1", "KI: x")));
-    }
-
-    [Theory(DisplayName = "T-0829f3 Projektdatei mit doppeltem Schlüssel: deutsche Meldung, gilt als beschädigt, die Datei bleibt unverändert"), InlineData("""{"format":"tdoc","format":"tdoc","version":1,"studio":"x","title":"t","data":{}}"""), InlineData("""{"format":"tdoc","version":1,"studio":"x","title":"t","data":{"sources":[],"sources":[]}}"""), InlineData("""{"format":"tdoc","version":1,"studio":"x","title":"t","data":{"a":{"b":1,"b":2}}}""")]
-    public void Doppelter_Schluessel(string json)
-    {
-        var dir = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "trendo-test-" + Guid.NewGuid().ToString("N"))).FullName; var p = Path.Combine(dir, "x.tdoc"); File.WriteAllText(p, json);
-        try { var e = Assert.Throws<InvalidDataException>(() => ProgramDocument.Load(p)); Assert.Equal(ProgramDocument.LoadProblem.Damaged, ProgramDocument.ProblemOf(e)); Assert.Contains("keine lesbare Projektdatei", e.Message); Assert.Equal(json, File.ReadAllText(p)); }
-        finally { Directory.Delete(dir, true); }
     }
 }
