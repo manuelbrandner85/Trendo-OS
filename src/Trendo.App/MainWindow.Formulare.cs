@@ -40,7 +40,7 @@ public partial class MainWindow
         ("unterschrift", "✍", "Unterschrift", "Gespeicherte Unterschrift an die angeklickte Stelle – zeichnen rechts unter „Unterschrift“"),
     ];
 
-    static JsonObject FoNew() => new() { ["file"] = "", ["values"] = new JsonObject(), ["overlays"] = new JsonArray(), ["page"] = 0, ["placeText"] = "", ["flatten"] = false };
+    static JsonObject FoNew() => new() { ["file"] = "", ["values"] = new JsonObject(), ["overlays"] = new JsonArray(), ["page"] = 0, ["placeText"] = "", ["flatten"] = false, ["feldnamen"] = "voll" };
 
     private void InitFormulare() => RegisterProgram(FachTabs, new ProgramSpec(FoKey, FoStudio, "Formulare ausfüllen")
     {
@@ -106,6 +106,39 @@ public partial class MainWindow
         var rest = new List<string>(); var voll = PdfFormular.Zuordnen(FoFieldsSafe(d).Select(f => f.Name), roh, rest); foreach (var k in rest) voll[k] = roh[k]; return voll;
     }
 
+    /// <summary>T-0829e5: Eingaben, die im Formular nicht (oder nicht überall) ankommen. Dokumente ohne „feldnamen“ stammen aus der Zeit, als ein kurzer Name für alle Felder dieses Namens galt.</summary>
+    List<PdfFormular.AlterWert> FoOffen(ProgramDocument d)
+    {
+        if (d.Data["values"] is not JsonObject { Count: > 0 } o || d.Text("file") is not { Length: > 0 } f || !File.Exists(f)) return [];
+        try { return PdfFormular.NichtZugeordnet(FoFields(d).Select(x => x.Name), o.Where(kv => kv.Value is not null).ToDictionary(kv => kv.Key, kv => kv.Value.AsText() ?? "", StringComparer.Ordinal), d.Text("feldnamen") != "voll"); }
+        catch (Exception e) when (e is not OutOfMemoryException) { return []; } // nicht lesbar: das sagt schon die Seite
+    }
+
+    /// <summary>Alte Werte in alle früheren Felder eintragen oder so lassen; danach gelten im Dokument volle Feldnamen. Rückgängig geht.</summary>
+    void FoOffenErledigen(ProgramDocument d, bool eintragen)
+    {
+        var offen = FoOffen(d); var werte = FoValues(d); var felder = FoFields(d); var nicht = new List<string>(); var p = FoProfile();
+        foreach (var a in offen)
+        {
+            if (a.NurHier is null) werte.Remove(a.Name);
+            if (eintragen) foreach (var f in felder.Where(x => a.Felder.Contains(x.Name)))
+                if (f.ReadOnly || f.Kind is "Auswahl" or "Liste" or "Optionsfeld" && !f.Options.Contains(a.Wert)) nicht.Add($"„{p.Display(a.Wert)}“ passt nicht in „{f.Name}“"); else werte[f.Name] = a.Wert;
+        }
+        d.Edit(eintragen ? "Alte Werte eintragen" : "Alte Werte so lassen", x => { x["values"] = new JsonObject(werte.Select(kv => KeyValuePair.Create(kv.Key, (JsonNode?)kv.Value))); x["feldnamen"] = "voll"; });
+        _progMsg[FoKey] = nicht.Count > 0 ? string.Join(", ", nicht) + "." : eintragen ? "Eingetragen – bitte kurz prüfen." : "Bleibt so. Mit Rückgängig kommen die Werte zurück.";
+    }
+
+    Border? FoOffenKarte(ProgramDocument d)
+    {
+        var offen = FoOffen(d); if (offen.Count == 0) return null; var p = FoProfile();
+        var texte = new StackPanel { Spacing = 4, Children = { new TextBlock { Text = offen.Count == 1 ? "Eine Eingabe braucht deine Entscheidung" : $"{offen.Count} Eingaben brauchen deine Entscheidung", Foreground = Text, FontSize = 13, FontWeight = FontWeight.SemiBold } } };
+        foreach (var a in offen) texte.Children.Add(new TextBlock { Text = a.Satz(p.Display(a.Wert)), Foreground = Text, FontSize = 12.5, TextWrapping = TextWrapping.Wrap });
+        var knoepfe = new WrapPanel { ItemSpacing = 8, LineSpacing = 6, Margin = new Thickness(0, 4, 0, 0) };
+        if (offen.Any(a => a.Felder.Count > 0)) knoepfe.Children.Add(KrBtn("fo-namen-ja", "In alle diese Felder eintragen", () => FoOffenErledigen(d, true), true, FoKey));
+        knoepfe.Children.Add(KrBtn("fo-namen-nein", offen.All(a => a.NurHier is not null) ? "So lassen" : "Nicht übernehmen", () => FoOffenErledigen(d, false), false, FoKey)); texte.Children.Add(knoepfe);
+        return new Border { Name = "fo-namen", BorderBrush = BueroWarn, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 8), Margin = new Thickness(0, 0, 0, 8), Child = texte };
+    }
+
     /// <summary>Felder der geöffneten PDF (zwischengespeichert, bis sich die Datei ändert).</summary>
     public List<FormField> FoFields(ProgramDocument d)
     {
@@ -125,7 +158,7 @@ public partial class MainWindow
         if (!path.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase)) throw new ArgumentException("Bitte ein Formular als PDF wählen.");
         if (PdfTools.Read(path).NeedsPassword) throw new InvalidOperationException("Dieses Formular ist mit Passwort geschützt – erst in der PDF-Werkstatt mit „Passwort“ entsperren.");
         var full = Path.GetFullPath(path);
-        d.Edit("Formular öffnen", x => { x["file"] = full; x["values"] = new JsonObject(); x["overlays"] = new JsonArray(); x["page"] = 0; });
+        d.Edit("Formular öffnen", x => { x["file"] = full; x["values"] = new JsonObject(); x["overlays"] = new JsonArray(); x["page"] = 0; x["feldnamen"] = "voll"; });
         if (d.Title is "Unbenannt" or "Formular öffnen") d.Title = Path.GetFileNameWithoutExtension(path);
         var fields = FoFields(d);
         var req = fields.Count(f => f.Required);
@@ -221,7 +254,9 @@ public partial class MainWindow
         var r = PdfFormular.Fill(f, target, values, FoOverlays(d), flatten, _core.Audit);
         _progMsg[FoKey] = (flatten ? "Fertig gespeichert (geglättet, nicht mehr änderbar): " : "Gespeichert: ") + Path.GetFileName(target)
             + (r.MissingRequired.Count > 0 ? $" – Achtung, noch leere Pflichtfelder: {string.Join(", ", r.MissingRequired)}." : " – alle Pflichtfelder ausgefüllt.");
-        NotifyFileResult(_progMsg[FoKey]);
+        var offen = FoOffen(d); var profil = FoProfile(); var satz = _progMsg[FoKey];
+        if (offen.Count > 0) { _progMsg[FoKey] = $"Achtung, {string.Join(" ", offen.Select(a => a.Satz(profil.Display(a.Wert))))} {satz}"; satz += $" Achtung, {offen.Count} Eingabe(n) sind nicht überall eingetragen: {string.Join(", ", offen.Select(a => a.Name))}."; } // die Werte selbst nur im Programm
+        NotifyFileResult(satz);
         return target;
     }
 
@@ -316,7 +351,7 @@ public partial class MainWindow
     /// <summary>T-0705: PDF-Formular aus dem Explorer auf die Arbeitsfläche ziehen = öffnen (auch auf die Karte „erster Schritt“).</summary>
     Control FoWorkspace(ProgramDocument d)
     {
-        var c = FoWorkspaceCore(d);
+        var c = FoWorkspaceCore(d); if (FoOffenKarte(d) is { } offen) { DockPanel.SetDock(offen, Avalonia.Controls.Dock.Top); c = new DockPanel { Children = { offen, c } }; }
         BueroFileDrop(c, FoKey, BueroExt(".pdf"), "ein PDF-Formular", (dd, files) => FoOpen(dd, files[0]));
         return c;
     }

@@ -58,6 +58,18 @@ public partial class MainWindow
         }
     }
 
+    (string Pfad, string Satz)? _pdfAlt;
+    /// <summary>T-0829e5: Eine Notsicherung aus der Zeit der kurzen Feldnamen auf volle Namen bringen. Was nicht eindeutig passt, steht mit Wert über dem Formular; das Feld behält den Wert der Datei.</summary>
+    void PdfAlteNamen(string pfad, List<string> namen, LinkField[] felder)
+    {
+        if (PdfFormLink.Live is not { } live || live["id"]?.GetValue<string>() != pfad) return; const string V = "feld:";
+        var roh = live.Where(kv => kv.Key.StartsWith(V, StringComparison.Ordinal) && kv.Value is not null).ToDictionary(kv => kv.Key[V.Length..], kv => kv.Value!.GetValue<string>(), StringComparer.Ordinal);
+        if (roh.Keys.All(namen.Contains) && felder.All(f => roh.ContainsKey(f.Key[V.Length..]))) return; // jetziger Stand: jedes Feld mit vollem Namen
+        var offen = PdfFormular.NichtZugeordnet(namen, roh, true); var voll = PdfFormular.Zuordnen(namen, roh); var neu = new System.Text.Json.Nodes.JsonObject { ["id"] = pfad };
+        foreach (var f in felder) neu[f.Key] = voll.TryGetValue(f.Key[V.Length..], out var w) ? w : f.Read();
+        PdfFormLink.Live = neu; _pdfAlt = offen.Count == 0 ? null : (pfad, "Aus der Sicherung bitte prüfen: " + string.Join(" ", offen.Select(a => a.Satz(a.Wert))));
+    }
+
     /// <summary>PDF öffnen (auch per Test). Mit Passwortschutz erscheint zuerst die Passwortabfrage.</summary>
     /// <summary>Zuletzt geöffnete PDFs (für die Startseite) – nur Pfade, im eigenen Datenordner.</summary>
     public List<string> PdfRecent() => [.. PdfRecentRoh().Where(p => PfadLokal(p) && File.Exists(p))];
@@ -380,12 +392,14 @@ public partial class MainWindow
             {
                 var o = Beside(PdfPath!, "-ausgefuellt");
                 var missing = PdfTools.Fill(PdfPath!, o, inputs.ToDictionary(k => k.Key, k => k.Value()), _core.Audit);
-                LinkClose(PdfFormLink); // T-0714: ausgefüllt gespeichert – Entwurf und Notsicherung weg
+                _pdfAlt = null; LinkClose(PdfFormLink); // T-0714: ausgefüllt gespeichert – Entwurf und Notsicherung weg
                 OpenPdf(o);
                 return $"Formular gespeichert: {Path.GetFileName(o)}" + (missing.Count > 0 ? $" ({missing.Count} Felder unbekannt)" : "");
             });
             form.Children.Add(fill);
+            PdfAlteNamen(Path.GetFullPath(PdfPath!), [.. fields.Select(f => f.Name)], [.. linked]);
             LinkFormFields(PdfFormLink, Path.GetFullPath(PdfPath!), [.. linked]);
+            if (_pdfAlt is { } alt && alt.Pfad == Path.GetFullPath(PdfPath!)) form.Children.Insert(0, new TextBlock { Name = "pdf-form-hinweis", Text = alt.Satz, Foreground = BueroWarn, FontSize = 12, TextWrapping = TextWrapping.Wrap });
             form.Children.Insert(0, LinkUndoRow(PdfFormLink));
             side.Children.Add(new Expander { Header = $"Formular ({fields.Count} Felder)", IsExpanded = true, Content = form });
         }

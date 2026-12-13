@@ -67,6 +67,29 @@ public static class PdfFormular
         return res;
     }
 
+    /// <summary>Wert aus der Zeit, als nur der letzte Teil des Feldnamens gespeichert wurde. Damals galt er für alle Felder dieses Namens. <paramref name="Felder"/> = Felder, die ihn jetzt nicht
+    /// bekommen; leer = es gibt kein solches Feld mehr. <paramref name="NurHier"/> = das Feld, das den Wert als einziges behält.</summary>
+    public sealed record AlterWert(string Name, string Wert, IReadOnlyList<string> Felder, string? NurHier)
+    {
+        public string Satz(string anzeige) => NurHier is not null ? $"„{anzeige}“ steht jetzt nur im Feld „{NurHier}“, nicht in {Liste()}."
+            : Felder.Count > 0 ? $"„{anzeige}“ (Feld „{Name}“) ist nicht eingetragen. Möglich sind: {Liste()}." : $"„{anzeige}“ ist nicht eingetragen: Das Feld „{Name}“ gibt es in diesem Formular nicht.";
+        string Liste() => string.Join(", ", Felder);
+    }
+
+    /// <summary>T-0829e5: Werte, die mit <see cref="Zuordnen"/> nicht oder nur in einem Teil der früheren Felder ankommen. <paramref name="alt"/> = der Stand stammt aus der Zeit der kurzen Namen.</summary>
+    public static List<AlterWert> NichtZugeordnet(IEnumerable<string> namen, IReadOnlyDictionary<string, string> values, bool alt)
+    {
+        var alle = namen.ToHashSet(StringComparer.Ordinal); var res = new List<AlterWert>();
+        foreach (var (k, v) in values)
+        {
+            if (v.Trim().Length == 0) continue; var da = alle.Contains(k); if (da && !alt) continue;
+            var lang = k.Length == 0 ? [] : alle.Where(n => n.EndsWith("." + k, StringComparison.Ordinal)).ToList(); if (da && lang.Count == 0 || !da && lang.Count == 1) continue;
+            var offen = lang.Where(n => !values.ContainsKey(n)).ToList(); if (lang.Count > 0 && offen.Count == 0) continue; // inzwischen überall etwas eingetragen
+            res.Add(new(k, v, offen, da ? k : null));
+        }
+        return res;
+    }
+
     static bool KidsAreWidgets(PdfAcroField f) =>
         f.Elements.GetObject("/Kids") is PdfArray a && a.Elements.Count > 0 && a.Elements.All(e => Deref(e) is PdfDictionary k && !k.Elements.ContainsKey("/T"));
 
@@ -202,19 +225,18 @@ public static class PdfFormular
     /// danach verschwinden Widgets und Formular. Felder ohne Aussehen, aber mit Wert, werden als Text an ihre Stelle geschrieben.</summary>
     static void FlattenForm(PdfDocument d)
     {
-        var fallback = new Dictionary<int, string>(); // nach Objektnummer – PDFsharp hält Felder und Widgets teils als getrennte Objekte
+        var fallback = new Dictionary<int, Feldtext>(); // nach Objektnummer – PDFsharp hält Felder und Widgets teils als getrennte Objekte
         foreach (var f in Terminal(d.AcroForm.Fields))
         {
-            var text = f switch { PdfTextField t => t.Text ?? "", PdfComboBoxField or PdfListBoxField => Str(f.Elements["/V"]), _ => "" };
-            if (text.Length > 0) foreach (var w in Widgets(f)) if (w.Reference is { } r) fallback[r.ObjectNumber] = text;
+            var text = f switch { PdfTextField t => t.Text ?? "", PdfComboBoxField or PdfListBoxField => Anzeige(f), _ => "" };
+            if (text.Length > 0) foreach (var w in Widgets(f)) if (w.Reference is { } r) fallback[r.ObjectNumber] = Feldtext.Von(d, f, w, text);
         }
         var n = 0;
         for (var i = 0; i < d.PageCount; i++)
         {
             var page = d.Pages[i];
             if (page.Elements.GetObject("/Annots") is not PdfArray annots) continue;
-            var keep = new List<PdfItem>(); var ops = new StringBuilder(); var texts = new List<(double X, double Y, double W, double H, string Text, double Schrift)>();
-            var gedreht = PdfTools.Drehung(page) != 0;
+            var keep = new List<PdfItem>(); var ops = new StringBuilder(); var texts = new List<(double X, double Y, double W, double H, Feldtext Text)>();
             foreach (var item in annots.Elements)
             {
                 var w = Deref(item);
@@ -226,8 +248,8 @@ public static class PdfFormular
                 var normal = (w.Elements.GetObject("/AP") as PdfDictionary)?.Elements.GetObject("/N") as PdfDictionary;
                 if (normal is not null && normal.Stream is null) normal = normal.Elements.GetObject(w.Elements.GetName("/AS") is { Length: > 0 } st ? st : "/Off") as PdfDictionary;
                 var text = w.Reference is { } wr ? fallback.GetValueOrDefault(wr.ObjectNumber) : null; var matrix = normal?.Elements.GetObject("/Matrix") as PdfArray;
-                // T-0829e4: PDFsharp zeichnet Textfelder immer ungedreht – auf einer gedrehten Seite läge der Text quer, darum dort selbst schreiben
-                if (normal?.Stream is not null && !(gedreht && text is not null && matrix is null))
+                // T-0829e5: PDFsharp zeichnet Textfelder immer einzeilig, links, in Courier und ungedreht – darum selbst schreiben, mit Schrift, Ausrichtung und Zeilen des Felds
+                if (normal?.Stream is not null && text is not { Selbst: true })
                 {
                     if (normal.Reference is null) d.Internals.AddObject(normal);
                     var bb = normal.Elements.GetObject("/BBox") as PdfArray;
@@ -247,7 +269,7 @@ public static class PdfFormular
                     string F(double v) => v.ToString("0.####", CultureInfo.InvariantCulture);
                     ops.Append(CultureInfo.InvariantCulture, $"q {F(sx)} 0 0 {F(sy)} {F(x1 - bx * sx)} {F(y1 - by * sy)} cm {name} Do Q\n");
                 }
-                else if (text is not null) { var (x, y, b, h) = PdfTools.Angezeigt(page, x1, y1, x2, y2); texts.Add((x, y, b, h, text, Schriftgroesse(w))); }
+                else if (text is not null) { var (x, y, b, h) = PdfTools.Angezeigt(page, x1, y1, x2, y2); texts.Add((x, y, b, h, text)); }
             }
             if (keep.Count == 0) page.Elements.Remove("/Annots"); else { annots.Elements.Clear(); foreach (var k in keep) annots.Elements.Add(k); }
             if (ops.Length > 0)
@@ -256,24 +278,72 @@ public static class PdfFormular
                 page.Contents.AppendContent().CreateStream(Encoding.ASCII.GetBytes("Q\n" + ops));
             }
             if (texts.Count > 0)
-                PdfTools.AufSeite(page, (g, _, _) =>
-                {
-                    foreach (var (x, y, w, h, t, schrift) in texts)
-                    {
-                        var zeilen = t.Replace("\r\n", "\n").Split('\n', '\r'); var font = new XFont("Arial", schrift > 0 ? schrift : Math.Clamp(h / zeilen.Length * 0.6, 6, 12)); var lh = zeilen.Length == 1 && !gedreht ? h : font.GetHeight();
-                        for (var i = 0; i < zeilen.Length; i++) g.DrawString(zeilen[i], font, XBrushes.Black, new XRect(x + 2, y + i * lh, Math.Max(1, w - 4), lh), gedreht ? XStringFormats.TopLeft : XStringFormats.CenterLeft); // oben wie PDFsharp auf ungedrehten Seiten
-                    }
-                });
+                PdfTools.AufSeite(page, (g, _, _) => { foreach (var (x, y, w, h, t) in texts) t.Zeichnen(g, x, y, w, h); });
         }
         d.Internals.Catalog.Elements.Remove("/AcroForm");
     }
 
-    /// <summary>Schriftgröße aus /DA („/Helv 10 Tf“), auch vom Elternfeld; 0 = automatisch.</summary>
-    static double Schriftgroesse(PdfDictionary? x)
+    /// <summary>Angezeigter Text einer Auswahl: /V hält den Exportwert, zu sehen ist die Beschriftung.</summary>
+    static string Anzeige(PdfAcroField f)
     {
-        for (var tiefe = 0; x is not null && tiefe < 50; tiefe++, x = Deref(x.Elements["/Parent"]))
-            if (x.Elements.ContainsKey("/DA")) return Regex.Match(x.Elements.GetString("/DA"), @"([\d.]+)\s+Tf") is { Success: true } m && double.TryParse(m.Groups[1].Value, CultureInfo.InvariantCulture, out var g) ? Math.Min(g, 72) : 0;
-        return 0;
+        var v = Str(f.Elements["/V"]); var namen = ChoiceOptions(f); for (var i = 0; i < namen.Count; i++) if (ExportValue(f, i) == v) return namen[i]; return v;
+    }
+
+    /// <summary>T-0829e5: Text eines Felds mit dem, was das Formular dafür vorgibt: Schriftart, -größe und -farbe (/DA), Ausrichtung (/Q), mehrzeilig, Kästchen je Zeichen, Kennwort.</summary>
+    sealed record Feldtext(string Text, bool Selbst, string Familie, bool Fett, bool Kursiv, double Groesse, XColor Farbe, int Richtung, bool Mehrzeilig, int Kaestchen)
+    {
+        public static Feldtext Von(PdfDocument d, PdfAcroField f, PdfDictionary widget, string text)
+        {
+            var form = d.AcroForm; PdfItem? Erbe(string k) { PdfDictionary? x = widget; for (var t = 0; x is not null && t < 50; t++, x = Deref(x.Elements["/Parent"])) if (x.Elements[k] is { } e) return e; return form.Elements[k]; }
+            static double Zahl(string s) => double.TryParse(s, CultureInfo.InvariantCulture, out var z) ? z : 0;
+            var da = Str(Erbe("/DA")); var tf = Regex.Match(da, @"/(\S+)\s+([\d.]+)\s+Tf"); var schrift = tf.Success ? Uri.UnescapeDataString(tf.Groups[1].Value.Replace('#', '%')) : "Helv";
+            var eintrag = Deref(((Deref(Erbe("/DR"))?.Elements.GetObject("/Font") as PdfDictionary)?.Elements["/" + (tf.Success ? tf.Groups[1].Value : "Helv")])); var (fam, fett, kursiv) = Schriftart(eintrag?.Elements.GetName("/BaseFont") is { Length: > 1 } b ? b.TrimStart('/') : schrift);
+            const string Z = @"([\d.]+)\s+"; var farbe = XColors.Black;
+            if (Regex.Match(da, $"{Z}{Z}{Z}{Z}k\\b") is { Success: true } k) farbe = XColor.FromCmyk(Zahl(k.Groups[1].Value), Zahl(k.Groups[2].Value), Zahl(k.Groups[3].Value), Zahl(k.Groups[4].Value));
+            else if (Regex.Match(da, $"{Z}{Z}{Z}rg\\b") is { Success: true } r) { byte B(int i) => (byte)Math.Round(Math.Clamp(Zahl(r.Groups[i].Value), 0, 1) * 255); farbe = XColor.FromArgb(255, B(1), B(2), B(3)); }
+            else if (Regex.Match(da, $"{Z}g\\b") is { Success: true } g) { var v = (byte)Math.Round(Math.Clamp(Zahl(g.Groups[1].Value), 0, 1) * 255); farbe = XColor.FromArgb(255, v, v, v); }
+            var ff = f is PdfTextField && Erbe("/Ff") is { } e ? e is PdfInteger i1 ? i1.Value : (e as PdfReference)?.Value is PdfIntegerObject i2 ? i2.Value : 0 : 0;
+            var max = Erbe("/MaxLen") is PdfInteger m ? m.Value : 0; var mehr = (ff & (1 << 12)) != 0; text = text.Replace("\r\n", "\n").Replace('\r', '\n');
+            return new((ff & (1 << 13)) != 0 ? new string('*', text.Length) : text, f is PdfTextField, fam, fett, kursiv, Math.Min(Zahl(tf.Groups[2].Value), 72), farbe, Erbe("/Q") is PdfInteger q ? q.Value : 0, mehr || text.Contains('\n'), (ff & (1 << 24)) != 0 && !mehr && max > 1 ? max : 0);
+        }
+
+        static (string, bool, bool) Schriftart(string name)
+        {
+            name = Regex.Replace(name, "^[A-Z]{6}\\+", ""); var fett = Regex.IsMatch(name, "Bold|Bd|Black|^HeB|^CoB|^TiB"); var kursiv = Regex.IsMatch(name, "Italic|Oblique|^(He|Co)(Bo)?O|^Ti(Bo?)?I"); var fam = Regex.Split(name, "[-,]")[0];
+            return (Regex.IsMatch(fam, "^(Helv|Arial|He(Bo|Ob|BO)$)") ? "Arial" : Regex.IsMatch(fam, "^(Times|Ti(Ro|Bo|It|BI)$)") ? "Times New Roman" : Regex.IsMatch(fam, "^Cour|^Co(Bo|Ob|BO)$") ? "Courier New" : Regex.Replace(fam, "(?<=[a-z])(?=[A-Z])|(MT|PS)$", m => m.Length > 0 ? "" : " "), fett, kursiv);
+        }
+
+        public void Zeichnen(XGraphics g, double x, double y, double w, double h)
+        {
+            var fam = new[] { Familie, "Arial", "Segoe UI Symbol" }.FirstOrDefault(s => Text.EnumerateRunes().All(r => r.Value < 32 || PdfTools.HatZeichen(s, r.Value))) ?? Familie; var stil = (Fett ? XFontStyleEx.Bold : 0) | (Kursiv ? XFontStyleEx.Italic : 0);
+            var innen = Math.Max(1, w - 4); var gr = Groesse > 0 ? Groesse : Mehrzeilig ? 12 : Math.Clamp(h * 0.6, 6, 12); XFont font; List<string> zeilen;
+            for (; ; gr = Math.Max(4, gr - 0.5)) // passt der Text nicht ins Feld, wird er kleiner – nichts wird abgeschnitten
+            {
+                font = new XFont(fam, gr, stil); zeilen = Mehrzeilig ? Umbruch(g, font, innen) : [Text];
+                if (gr <= 4 || (Mehrzeilig ? zeilen.Count * font.GetHeight() <= h + 1 : Kaestchen > 0 || g.MeasureString(Text, font).Width <= innen)) break;
+            }
+            var farbe = new XSolidBrush(Farbe);
+            if (Kaestchen > 0) { var i = 0; foreach (var r in Text.EnumerateRunes()) g.DrawString(r.ToString(), font, farbe, new XRect(x + w / Kaestchen * i++, y, w / Kaestchen, h), XStringFormats.Center); return; }
+            var lh = Mehrzeilig ? font.GetHeight() : h; var lage = (Richtung, Mehrzeilig) switch { (1, true) => XStringFormats.TopCenter, (2, true) => XStringFormats.TopRight, (_, true) => XStringFormats.TopLeft, (1, _) => XStringFormats.Center, (2, _) => XStringFormats.CenterRight, _ => XStringFormats.CenterLeft };
+            for (var i = 0; i < zeilen.Count; i++) if (zeilen[i].Length > 0) g.DrawString(zeilen[i], font, farbe, new XRect(x + 2, y + (Mehrzeilig ? 1 : 0) + i * lh, innen, lh), lage);
+        }
+
+        List<string> Umbruch(XGraphics g, XFont font, double breite)
+        {
+            bool Passt(string s) => g.MeasureString(s, font).Width <= breite; var res = new List<string>();
+            foreach (var absatz in Text.Split('\n'))
+            {
+                var zeile = "";
+                foreach (var wort in Regex.Split(absatz, "(?<= )"))
+                {
+                    if (Passt((zeile + wort).TrimEnd())) { zeile += wort; continue; }
+                    if (zeile.Length > 0) res.Add(zeile.TrimEnd()); zeile = "";
+                    foreach (var r in wort.EnumerateRunes()) { if (zeile.Length > 0 && !Passt((zeile + r).TrimEnd())) { res.Add(zeile); zeile = ""; } zeile += r; } // Wort breiter als das Feld
+                }
+                res.Add(zeile.TrimEnd());
+            }
+            return res;
+        }
     }
 
     internal static void Set(PdfAcroField f, string v, string name)
@@ -293,7 +363,8 @@ public static class PdfFormular
             case PdfComboBoxField or PdfListBoxField:
                 var list = ChoiceOptions(f); var i = list.FindIndex(o => string.Equals(o, v.Trim(), StringComparison.OrdinalIgnoreCase));
                 if (i < 0 && v.Trim().Length > 0 && (f is PdfListBoxField || ((int)f.Flags & (1 << 18)) == 0)) throw new ArgumentException($"„{v}“ gibt es im Feld „{name}“ nicht. Möglich: {string.Join(", ", list)}");
-                f.Elements["/V"] = new PdfString(i >= 0 ? ExportValue(f, i) : v.Trim(), PdfStringEncoding.Unicode);
+                var neu = i >= 0 ? ExportValue(f, i) : v.Trim(); if (f is PdfComboBoxField && neu != Str(f.Elements["/V"])) foreach (var w in Widgets(f)) w.Elements.Remove("/AP"); // das alte Bild zeigte sonst weiter den alten Wert
+                f.Elements["/V"] = new PdfString(neu, PdfStringEncoding.Unicode);
                 if (i >= 0) f.Elements["/I"] = new PdfArray(f.Owner, new PdfInteger(i)); else f.Elements.Remove("/I");
                 break;
             case PdfSignatureField or PdfPushButtonField: break;
