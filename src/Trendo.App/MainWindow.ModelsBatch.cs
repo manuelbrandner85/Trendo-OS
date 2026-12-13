@@ -23,8 +23,9 @@ public partial class MainWindow
     /// zurückgeholten Stand still weiterbeschreiben – darum ist Rückgängig/Wiederholen in diesem Programm bis zum Ende oder „Abbrechen“ gesperrt.</summary>
     void ModelsUndoGuard(string key)
     {
-        if (key == ModelsKey && _arenaCts is not null) throw new InvalidOperationException("Rückgängig ist gesperrt, solange die KIs antworten – erst „Abbrechen“ drücken, dann geht es wieder.");
-        if (key == ModelsKey && _modelsCts is not null)
+        if (key != ModelsKey || !ReferenceEquals(ProgramActive(key), _modelsRunDoc)) return; // in einem anderen Dokument läuft nichts
+        if (_arenaCts is not null) throw new InvalidOperationException("Rückgängig ist gesperrt, solange die KIs antworten – erst „Abbrechen“ drücken, dann geht es wieder.");
+        if (_modelsCts is not null)
             throw new InvalidOperationException("Rückgängig ist gesperrt, solange die Fragenreihe läuft – erst „Abbrechen“ drücken, dann geht es wieder.");
     }
 
@@ -44,7 +45,7 @@ public partial class MainWindow
     /// <summary>„Neu starten“: verwirft vorhandene Antworten erst nach Rückfrage und fragt dann alle Paare neu (ein Rückgängig-Schritt holt sie zurück).</summary>
     public async Task<bool> ModelsBatchRestart(ProgramDocument d)
     {
-        if (_modelsBusy) { _progMsg[ModelsKey] = "Es läuft schon eine Abfrage – einen Moment."; ModelsRedraw(); return false; }
+        if (_modelsBusy) { _progMsg[ModelsKey] = ArenaBusyText(d); ModelsRedraw(); return false; }
         var n = ModelsBatchResults(d).Count;
         if (n > 0)
         {
@@ -53,6 +54,7 @@ public partial class MainWindow
             bool yes;
             try { yes = await (ModelsRestartConfirm ?? ModelsRestartDialog)(text); }
             catch (Exception ex) when (ex is InvalidOperationException or OperationCanceledException) { yes = false; }
+            if (T29Gone(ModelsKey, d)) return false;
             if (!yes) { _progMsg[ModelsKey] = "Nicht neu gestartet – die vorhandenen Antworten bleiben. „Fragenreihe fortsetzen“ fragt nur, was fehlt."; ModelsRedraw(); return false; }
         }
         return await ModelsBatchRun(d, restart: true);
@@ -93,7 +95,10 @@ public partial class MainWindow
         ProgramRun(ModelsKey, () =>
         {
             if (!KreativSafe.LocalFile(f, ModelBatch.MaxFileBytes)) throw new ArgumentException("Bitte eine CSV- oder TXT-Datei auf diesem Rechner (höchstens 1 MB).");
-            var qs = ModelBatch.ParseQuestions(File.ReadAllText(f), f);
+            string text;
+            try { text = ClassifierBatch.AsText(File.ReadAllBytes(f)); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException) { throw new InvalidDataException($"„{Path.GetFileName(f)}“ wurde nicht übernommen: {ClassifierBatch.WhyNot(ex)}."); }
+            var qs = ModelBatch.ParseQuestions(text, f);
             if (qs.Count == 0) throw new InvalidDataException("In der Datei stehen keine Fragen. Erwartet: eine Frage je Zeile, bei CSV die Spalte „Frage“ oder die erste Spalte.");
             d.Set("series", string.Join("\n", qs.Select(q => q.Replace("\r", " ").Replace("\n", " "))), "Fragen importiert");
             _progMsg[ModelsKey] = $"{qs.Count} Fragen aus „{Path.GetFileName(f)}“ übernommen. Modelle anhaken, dann „Fragenreihe starten“.";
@@ -107,7 +112,7 @@ public partial class MainWindow
     /// Ist keines der gewählten Modelle erreichbar, meldet das Programm BLOCKIERT und fragt nichts.</summary>
     public async Task<bool> ModelsBatchRun(ProgramDocument d, bool restart = false)
     {
-        if (_modelsBusy) { _progMsg[ModelsKey] = "Es läuft schon eine Abfrage – einen Moment."; ModelsRedraw(); return false; }
+        if (_modelsBusy) { _progMsg[ModelsKey] = ArenaBusyText(d); ModelsRedraw(); return false; }
         IReadOnlyList<string> questions;
         try { questions = ModelBatch.ParseQuestions(d.Text("series")); }
         catch (InvalidOperationException ex) { _progMsg[ModelsKey] = ex.Message; ModelsRedraw(); return false; }
@@ -115,24 +120,26 @@ public partial class MainWindow
         var picked = ModelsPicked(d);
         if (picked.Count == 0) { _progMsg[ModelsKey] = "Wähle zuerst die Modelle aus (oben „Modelle suchen“ und anhaken)."; ModelsRedraw(); return false; }
         var backends = ModelsBackends();
-        _modelsBusy = true; _modelsCts = new CancellationTokenSource();
+        if (ModelsUnreleased(d, picked, backends) is { Count: > 0 } closed) { _arenaSourcesOpen = true; _progMsg[ModelsKey] = ModelsUnreleasedText(closed); ModelsRedraw(); return false; }
+        _modelsBusy = true; _modelsRunDoc = d; _modelsCts = new CancellationTokenSource();
         _modelsBatchProgress = new(0, questions.Count * picked.Count, 1, questions.Count, picked[0]);
-        _progMsg[ModelsKey] = "Modelle werden geprüft …"; ModelsRedraw();
+        T29Say(ModelsKey, d, "Modelle werden geprüft …"); ModelsRedraw();
         try
         {
             // Erreichbarkeit einmal vorab: ein fehlendes Modell steht dann je Frage als Fehler in der Tabelle, statt jedes Mal neu zu warten
             var reach = new Dictionary<string, (IKiBackend? B, string? Why)>();
             foreach (var key in picked)
             {
-                var (name, model) = (key[..key.IndexOf('|')], key[(key.IndexOf('|') + 1)..]);
-                var b = backends.FirstOrDefault(x => x.Name == name);
+                var model = key[(key.IndexOf('|') + 1)..];
+                var b = ModelsBackend(backends, key);
                 if (b is null) { reach[key] = (null, "Diese Quelle ist nicht mehr eingerichtet."); continue; }
                 try { reach[key] = await b.IsUpAsync(_modelsCts.Token) && (await b.ModelsAsync(_modelsCts.Token)).Contains(model) ? (b, null) : (null, "Quelle oder Modell nicht erreichbar."); }
+                catch (OperationCanceledException) when (!_modelsCts.IsCancellationRequested) { reach[key] = (null, ModelBatch.TimedOut); }
                 catch (Exception ex) when (ex is not OperationCanceledException) { reach[key] = (null, KreativSafe.Cut(Trendo.Core.FriendlyError.Say(ex), 200)); }
             }
             if (reach.Values.All(v => v.B is null))
             {
-                _progMsg[ModelsKey] = "BLOCKIERT: Keines der gewählten Modelle ist erreichbar. Voraussetzung: eine KI auf diesem PC (z. B. Ollama mit geladenem Modell) oder Claude über deinen eigenen Zugang – unter „KI-Quellen“ einrichten.";
+                T29Say(ModelsKey, d, "BLOCKIERT: Keines der gewählten Modelle ist erreichbar. Voraussetzung: eine KI auf diesem PC (z. B. Ollama mit geladenem Modell) oder Claude über deinen eigenen Zugang – unter „KI-Quellen“ einrichten.");
                 return false;
             }
             var seriesText = d.Text("series");
@@ -165,26 +172,27 @@ public partial class MainWindow
             var (results, cancelled) = await ModelBatch.RunAsync(questions, picked, Ask, (p, r) =>
             {
                 _modelsBatchProgress = p;
-                if (r is not null && Mine()) d.Track(x => { if (x["batch"] is not JsonArray a) x["batch"] = a = []; a.Add(BatchJson(r)); }); // sofort im Dokument: Notsicherung verliert höchstens die laufende Frage
-                _progMsg[ModelsKey] = r is null ? $"Frage {p.Question} von {p.Questions} geht an {p.Source.Replace("|", " · ")} ({p.Done + 1} von {p.Total}) …"
-                    : $"{p.Done} von {p.Total} erledigt.";
+                if (r is not null && !T29Gone(ModelsKey, d) && Mine()) d.Track(x => { if (x["batch"] is not JsonArray a) x["batch"] = a = []; a.Add(BatchJson(r)); }); // sofort im Dokument: Notsicherung verliert höchstens die laufende Frage
+                T29Say(ModelsKey, d, r is null ? $"Frage {p.Question} von {p.Questions} geht an {p.Source.Replace("|", " · ")} ({p.Done + 1} von {p.Total}) …"
+                    : $"{p.Done} von {p.Total} erledigt.");
                 ModelsRedraw();
             }, before, _modelsCts.Token);
             if (!Mine())
             {
-                _progMsg[ModelsKey] = "Angehalten: Der Stand der Fragenreihe wurde während des Laufs ersetzt – die weiteren Antworten wurden nicht eingetragen.";
+                T29Say(ModelsKey, d, "Angehalten: Der Stand der Fragenreihe wurde während des Laufs ersetzt – die weiteren Antworten wurden nicht eingetragen.");
                 return false;
             }
+            if (T29Gone(ModelsKey, d)) return false; // Dokument ist zu: nichts mehr eintragen, die Meldung vom Schließen bleibt
             d.Track(x => x["batchCancelled"] = cancelled);
             var ok = results.Count(r => r.Ok); var err = results.Count - ok;
-            _progMsg[ModelsKey] = cancelled
+            T29Say(ModelsKey, d, cancelled
                 ? $"Abgebrochen nach {results.Count} von {questions.Count * picked.Count} Antworten – sie bleiben erhalten. „Fragenreihe fortsetzen“ fragt nur, was noch fehlt."
-                : $"Fragenreihe fertig: {ok} Antworten{(err > 0 ? $", {err} Fehler" : "")}. Export als CSV oder Markdown oben unter „Exportieren“.";
+                : $"Fragenreihe fertig: {ok} Antworten{(err > 0 ? $", {err} Fehler" : "")}. Export als CSV oder Markdown oben unter „Exportieren“.");
             _core.Audit.Append(CurrentPrincipal.Name, "models.batch", $"{questions.Count} Fragen, {picked.Count} Modelle, {ok} ok, {err} Fehler{(cancelled ? ", abgebrochen" : "")}");
             return !cancelled && ok > 0;
         }
-        catch (OperationCanceledException) { _progMsg[ModelsKey] = "Abgebrochen, bevor die erste Frage gestellt wurde."; return false; }
-        finally { _modelsBusy = false; _modelsCts?.Dispose(); _modelsCts = null; _modelsBatchProgress = null; ModelsRedraw(); }
+        catch (OperationCanceledException) { if (!T29Gone(ModelsKey, d)) T29Say(ModelsKey, d, "Abgebrochen, bevor die erste Frage gestellt wurde."); return false; }
+        finally { _modelsBusy = false; _modelsRunDoc = null; _modelsCts?.Dispose(); _modelsCts = null; _modelsBatchProgress = null; ModelsRedraw(); }
     }
 
     /// <summary>Karte „Fragenreihe“: Fragenliste, Datei-Import, Start/Fortsetzen, Abbrechen, Fortschritt, Ergebnistabelle je Frage und Modell.</summary>
@@ -195,28 +203,38 @@ public partial class MainWindow
         IReadOnlyList<string> questionList = [];
         try { questionList = ModelBatch.ParseQuestions(d.Text("series")); questions = questionList.Count; } catch (InvalidOperationException ex) { parseError = ex.Message; }
         var head = new DockPanel();
-        var import = new Button { Name = "models-batch-import", Content = "Fragen aus Datei …", Padding = new Thickness(12, 5), IsEnabled = !_modelsBusy, [DockPanel.DockProperty] = Avalonia.Controls.Dock.Right };
+        var import = new Button { Name = "models-batch-import", Content = "Fragen aus Datei …", Padding = new Thickness(12, 5), IsEnabled = !ArenaBusy(d), [DockPanel.DockProperty] = Avalonia.Controls.Dock.Right };
         ToolTip.SetTip(import, "CSV (Spalte „Frage“ oder erste Spalte) oder TXT (eine Frage je Zeile).");
         import.Click += (_, _) => _ = ModelsBatchImport(d);
         head.Children.Add(import);
         head.Children.Add(T29Text(null, "Alle Fragen an alle gewählten Modelle", Text, Schrift.Zwischentitel, true));
         sp.Children.Add(head);
-        var box = KrBox(d, "series", "models-batch-series", "Eine Frage je Zeile. Zeilen mit # am Anfang sind Notizen.", true); box.MinHeight = 90;
+        Action<string>? typed = null; // Anzahl und Startknopf folgen dem Tippen
+        var box = T29Box(d, "series", "models-batch-series", "Eine Frage je Zeile. Zeilen mit # am Anfang sind Notizen.", "Fragenreihe geändert", true, v => typed?.Invoke(v)); box.IsEnabled = !ArenaBusy(d);
         sp.Children.Add(box);
         var picked = d.List("sources").Count;
         // Gegenprüfung T-0739: Fortsetzen anbieten, sobald zur unveränderten Liste Teilergebnisse vorliegen – auch ohne Merker (nach einem Absturz)
         var (kept, missing) = questionList.Count > 0 ? ModelsBatchKept(d, questionList, ModelsPicked(d)) : (new List<ModelBatch.Result>(), 0);
         var resume = kept.Count > 0 && missing > 0;
-        var run = new Button { Name = "models-batch-run", Content = _modelsBusy && _modelsCts is not null ? "Läuft …" : resume ? "Fragenreihe fortsetzen" : "Fragenreihe starten", Padding = new Thickness(14, 6), IsEnabled = !_modelsBusy && questions > 0 && picked > 0 };
+        var run = new Button { Name = "models-batch-run", Content = ArenaBusy(d) && _modelsCts is not null ? "Läuft …" : resume ? "Fragenreihe fortsetzen" : "Fragenreihe starten", Padding = new Thickness(14, 6), IsEnabled = !_modelsBusy && questions > 0 && picked > 0 };
         run.Click += (_, _) => _ = ModelsBatchRun(d);
         var restart = new Button { Name = "models-batch-restart", Content = "Neu starten", Padding = new Thickness(12, 6), IsVisible = resume, IsEnabled = !_modelsBusy };
         ToolTip.SetTip(restart, "Verwirft die vorhandenen Antworten (nach Rückfrage) und fragt alles neu.");
         restart.Click += (_, _) => _ = ModelsBatchRestart(d);
-        var cancel = new Button { Name = "models-batch-cancel", Content = "Abbrechen", Padding = new Thickness(12, 6), IsEnabled = _modelsCts is not null };
+        var cancel = new Button { Name = "models-batch-cancel", Content = "Abbrechen", Padding = new Thickness(12, 6), IsEnabled = _modelsCts is not null && ArenaBusy(d) };
         cancel.Click += (_, _) => ModelsBatchCancel();
-        sp.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { run, restart, cancel,
-            new TextBlock { Name = "models-batch-count", Text = parseError ?? $"{questions} Fragen × {picked} Modelle = {questions * picked} Antworten", Foreground = parseError is null ? T29Muted : T29Warn, FontSize = 12, VerticalAlignment = VerticalAlignment.Center } } });
-        if (_modelsBatchProgress is { } p && _modelsCts is not null)
+        var count = new TextBlock { Name = "models-batch-count", FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
+        void Count() { count.Text = parseError ?? $"{questions} {(questions == 1 ? "Frage" : "Fragen")} × {picked} {(picked == 1 ? "Modell" : "Modelle")} = {questions * picked} Antworten"; count.Foreground = parseError is null ? T29Muted : T29Warn; }
+        Count();
+        typed = v =>
+        {
+            parseError = null; questions = 0; try { questionList = ModelBatch.ParseQuestions(v); questions = questionList.Count; } catch (InvalidOperationException ex) { parseError = ex.Message; questionList = []; }
+            Count(); var open = questionList.Count > 0 && ModelsBatchKept(d, questionList, ModelsPicked(d)) is { Kept.Count: > 0, Missing: > 0 };
+            run.IsEnabled = !_modelsBusy && questions > 0 && picked > 0; run.Content = open ? "Fragenreihe fortsetzen" : "Fragenreihe starten"; restart.IsVisible = open;
+        };
+        sp.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { run, restart, cancel, count } });
+        if (_modelsBusy && !ArenaBusy(d)) sp.Children.Add(T29Text("models-elsewhere", ArenaBusyText(d)));
+        if (_modelsBatchProgress is { } p && _modelsCts is not null && ArenaBusy(d))
         {
             sp.Children.Add(new ProgressBar { Name = "models-batch-progress", Minimum = 0, Maximum = Math.Max(1, p.Total), Value = p.Done, Height = 6 });
             sp.Children.Add(P($"Frage {p.Question} von {p.Questions} · {p.Source.Replace("|", " · ")} · {p.Done} von {p.Total} erledigt", T29Muted, 11));
@@ -255,7 +273,7 @@ public partial class MainWindow
             }
             sp.Children.Add(t);
             if (results.Count > shown.Count) sp.Children.Add(P($"Hier stehen die ersten {shown.Count} von {results.Count} Antworten – vollständig im Export.", T29Muted, 11));
-            if (resume && _modelsCts is null)
+            if (resume && !(_modelsCts is not null && ArenaBusy(d)))
                 sp.Children.Add(P($"⚠ {(d.Flag("batchCancelled") ? "Abgebrochen" : "Unterbrochen")} – {kept.Count} Antworten liegen vor, {missing} fehlen noch. „Fragenreihe fortsetzen“ fragt nur, was noch fehlt; „Neu starten“ fragt alles neu.", T29Warn, 11));
         }
         return new Border { Name = "models-batch-card", Child = sp };

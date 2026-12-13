@@ -7,22 +7,22 @@
 ## Funktionen eines Profi-Programms – Stand in Trendo
 ✓ vorhanden · ◐ teilweise · ✗ fehlt
 
-- ✓ Lernpfad je Fach und Klasse (Mathe, Deutsch, Englisch), nur passende Themen
+- ✓ Lernpfad je Fach und Klasse, nur passende Themen, mit Stand je Thema
 - ✓ Antwort prüfen mit fairer Auswertung (Komma, ungekürzter Bruch, Rest-Schreibweise, Groß/klein)
 - ✓ Hinweise jederzeit; Lösungsweg erst nach eigenem Versuch (sokratischer Modus, im Kinderprofil immer an)
 - ✓ Beherrschung je Thema steigt und fällt; Wiederholung zur rechten Zeit nach FSRS („Heute wiederholen“)
 - ✓ Lokale KI erklärt das Thema; verrät sie die Lösung der offenen Übung, wird die Antwort zurückgehalten, Links werden entfernt
 - ✓ KI erzeugt eine neue Übung als Vorschlag (Vorschau, ein Rückgängig-Schritt); Übungen mit Link oder ohne Antwort abgelehnt
 - ✓ Eigene Übungen per CSV einlesen und ausgeben, in Karteikarten übernehmen; Arbeitsblatt als ODT und DOCX
-- ◐ Fächerangebot: nur drei Fächer mit zwölf Themen – Khan Academy deckt viele Fächer und alle Klassenstufen ab
-- ✗ Einstufungstest am Anfang (wo steht das Kind?)
-- ✗ Bericht für Eltern oder Lehrkräfte (Übungszeit, Fortschritt, Problemthemen)
-- ✗ Vorlesen und Spracheingabe für jüngere Kinder
+- ✓ Nicht auf Anhieb Gelöstes nochmal üben
+- ✓ Einstufung am Anfang: je zwei Aufgaben aus bis zu sechs Themen, danach ein Vorschlag für den Startpunkt
+- ✓ Lernbericht für Eltern oder Lehrkräfte als PDF, DOCX und ODT (Fortschritt, Übungstage, offene Aufgaben; keine Zeitmessung)
+- ◐ Fächerangebot: sieben Fächer mit 50 Themen; Mathe in jeder Klasse, die anderen Fächer nur in einem Teil der Klassen – Khan Academy deckt mehr ab
+- ◐ Vorlesen der Aufgabe und Sprechen der Antwort auf diesem PC; Antwortknöpfe werden nicht mitgelesen
 
 ## Bedienkonzept
-Links der Lernpfad mit Themen und Beherrschungsstufe, in der Mitte die aktuelle Übung mit Eingabefeld, „Prüfen“, „Hinweis“ und „Lösungsweg zeigen“, rechts der KI-Bereich zum Fragen. „Nächste Übung“ ist die einzige Hauptaktion.
+Links der Lernpfad mit Themen und Beherrschungsstufe, in der Mitte eine große Aufgabe mit Antwortfeld oder Antwortknöpfen, „Prüfen“, „Hinweis“ und „Lösungsweg zeigen“, darunter die Frage an die KI. Rechts Fach, Klasse, Wiederholungsplan und eigene Übungen. Hauptaktion ist „Prüfen“, solange eine Aufgabe zum Eintippen offen ist, sonst „Nächste Übung“.
 
 ## Nächste Schritte
-1. Mehr Themen je Fach und weitere Fächer (z. B. Sachkunde, Französisch)
-2. Kurzer Einstufungstest, der den Startpunkt im Lernpfad setzt
-3. Wochenbericht für Eltern als PDF; Vorlesen der Aufgabe über die vorhandene Sprachausgabe
+1. Mehr Klassen in den Fächern außer Mathe, weitere Fächer (z. B. Französisch, Geschichte)
+2. Antwortknöpfe mit vorlesen, Auswahl per Sprache

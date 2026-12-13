@@ -443,7 +443,11 @@ public sealed partial record AgentBlueprint(string Name, string Description, str
 /// <summary>KI-Modelle vergleichen: Antworten messen, blind bewerten (gemischt mit festem Startwert), über mehrere Fragen auswerten und berichten.</summary>
 public static partial class ModelCompare
 {
-    public sealed record Answer(string Source, string Text, double Seconds, bool Ok);
+    public sealed record Answer(string Source, string Text, double Seconds, bool Ok)
+    {
+        /// <summary>T-0829b2: kam die Antwort aus dem Internet (true) oder von diesem PC (false)? null = ältere Runde, unbekannt.</summary>
+        public bool? Online { get; init; }
+    }
     public sealed record Round(string Question, IReadOnlyList<Answer> Answers, IReadOnlyList<int> Order, IReadOnlyList<int> Stars, bool Revealed)
     {
         /// <summary>T-0829b: offen gefragt (Namen von Anfang an sichtbar) – zählt in der Rangliste nicht als Blindstimme.</summary>
@@ -476,6 +480,15 @@ public static partial class ModelCompare
         return a;
     }
 
+    /// <summary>T-0829b2: ausgeloste Reihenfolge für eine blinde Frage (echter Zufall je Frage). Ein fester Startwert ergäbe bei aufeinanderfolgenden Fragen immer dieselbe
+    /// Reihenfolge – dann wäre „A“ stets dieselbe KI. Die gezogene Reihenfolge steht in der Runde und bleibt so.</summary>
+    public static IReadOnlyList<int> RandomOrder(int n)
+    {
+        var a = Enumerable.Range(0, Math.Max(0, n)).ToArray();
+        for (var i = a.Length - 1; i > 0; i--) { var j = System.Security.Cryptography.RandomNumberGenerator.GetInt32(i + 1); (a[i], a[j]) = (a[j], a[i]); }
+        return a;
+    }
+
     public static string Letter(int position) => position < 26 ? ((char)('A' + position)).ToString() : (position + 1).ToString(CultureInfo.InvariantCulture);
 
     public static Round NewRound(string question, IReadOnlyList<Answer> answers, int seed) =>
@@ -496,7 +509,8 @@ public static partial class ModelCompare
 
     public static Round Reveal(Round r) => CanReveal(r) ? r with { Revealed = true } : throw new InvalidOperationException("Bewerte zuerst jede Antwort, dann wird aufgedeckt.");
 
-    /// <summary>Ergebnistabelle: nur aufgedeckte Runden zählen für Sterne und Siege. Gleichstand an der Spitze zählt für alle als Sieg.</summary>
+    /// <summary>Ergebnistabelle: nur aufgedeckte Runden zählen für Sterne, Siege, Dauer, Tempo und Ausfälle (T-0829b2: sonst verriete der Schnitt, wer in einer verdeckten Runde
+    /// geantwortet hat). Gleichstand an der Spitze zählt für alle als Sieg.</summary>
     public static IReadOnlyList<Row> Table(IEnumerable<Round> rounds)
     {
         var rs = rounds.ToList();
@@ -505,11 +519,11 @@ public static partial class ModelCompare
         foreach (var src in sources)
         {
             var mine = rs.SelectMany(r => r.Answers.Select((a, i) => (r, a, i)).Where(x => x.a.Source == src)).ToList();
-            var ok = mine.Where(x => x.a.Ok).ToList();
+            var open = mine.Where(x => x.r.Revealed).ToList(); var ok = open.Where(x => x.a.Ok).ToList();
             var rated = mine.Where(x => x.r.Revealed && x.a.Ok && x.r.Stars[x.i] > 0).ToList();
             var wins = mine.Count(x => x.r.Revealed && x.a.Ok && x.r.Stars[x.i] > 0 && x.r.Stars[x.i] == x.r.Stars.Max());
             rows.Add(new(src, mine.Count, rated.Count, rated.Count == 0 ? 0 : Math.Round(rated.Average(x => (double)x.r.Stars[x.i]), 2), wins,
-                ok.Count == 0 ? 0 : Math.Round(ok.Average(x => x.a.Seconds), 2), ok.Count == 0 ? 0 : Math.Round(ok.Average(x => WordsPerSecond(x.a)), 1), mine.Count - ok.Count));
+                ok.Count == 0 ? 0 : Math.Round(ok.Average(x => x.a.Seconds), 2), ok.Count == 0 ? 0 : Math.Round(ok.Average(x => WordsPerSecond(x.a)), 1), open.Count - ok.Count));
         }
         return rows.OrderByDescending(r => r.AvgStars).ThenByDescending(r => r.Wins).ThenBy(r => r.AvgSeconds).ToList();
     }
@@ -533,9 +547,9 @@ public static partial class ModelCompare
                 var i = r.Order[p]; var a = r.Answers[i];
                 var who = r.Revealed ? $"Antwort {Letter(p)} – {a.Source}" : $"Antwort {Letter(p)}";
                 sb.Append(De, $"\n### {who}\n\n");
-                if (a.Ok) sb.Append(De, $"{a.Seconds:0.0} s · {Words(a.Text)} Wörter · {WordsPerSecond(a):0.0} Wörter/s"); else sb.Append("Keine Antwort");
+                if (!a.Ok) sb.Append("Keine Antwort"); else if (r.Revealed) sb.Append(De, $"{a.Seconds:0.0} s · {Words(a.Text)} Wörter · {WordsPerSecond(a):0.0} Wörter/s"); else sb.Append(De, $"{Words(a.Text)} Wörter");
                 if (r.Stars[i] > 0) sb.Append(De, $" · {r.Stars[i]} von 5 Sternen");
-                sb.Append("\n\n").Append(a.Text.Trim()).Append('\n');
+                sb.Append("\n\n").Append(a.Ok || r.Revealed ? a.Text.Trim() : "Der Grund steht hier nach dem Aufdecken.").Append('\n'); // T-0829b2: Dauer, Tempo und Fehlertext verraten das Modell
             }
         }
         return sb.ToString();
@@ -543,17 +557,20 @@ public static partial class ModelCompare
 
     static string Csv(string s) => KreativSafe.CsvCell(s); // Gegenprüfung T-0739: Formeln entschärft, reine Zahlen bleiben
 
-    /// <summary>Eine Zeile je Antwort, Trennzeichen Semikolon (öffnet Excel und LibreOffice auf Deutsch direkt).</summary>
+    /// <summary>Stimme aus Sicht einer Antwort; leer, wenn nicht abgestimmt wurde oder die Antwort fehlt.</summary>
+    static string VoteOf(Round r, int i) => !r.Answers[i].Ok ? "" : r.Vote switch { null => "", VoteTie => "gleich gut", VoteBad => "schlecht", { } v when v >= 0 && v < r.Answers.Count => v == i ? "besser" : "schlechter", _ => "" };
+
+    /// <summary>Eine Zeile je Antwort, Trennzeichen Semikolon (öffnet Excel und LibreOffice auf Deutsch direkt). Verdeckte Runden nennen weder Quelle noch Dauer und Tempo.</summary>
     public static string Csv(IReadOnlyList<Round> rounds)
     {
-        var sb = new StringBuilder("frage;quelle;buchstabe;ok;sekunden;woerter;woerter_je_sekunde;sterne;aufgedeckt\n");
+        var sb = new StringBuilder("frage;quelle;buchstabe;ok;sekunden;woerter;woerter_je_sekunde;sterne;aufgedeckt;stimme;art\n");
         for (var k = 0; k < rounds.Count; k++)
         {
             var r = rounds[k];
             for (var p = 0; p < r.Order.Count; p++)
             {
                 var i = r.Order[p]; var a = r.Answers[i];
-                sb.Append(CultureInfo.InvariantCulture, $"{Csv(r.Question)};{Csv(r.Revealed ? a.Source : "verdeckt")};{Letter(p)};{(a.Ok ? "ja" : "nein")};{a.Seconds:0.00};{Words(a.Text)};{WordsPerSecond(a):0.0};{r.Stars[i]};{(r.Revealed ? "ja" : "nein")}\n");
+                sb.Append(CultureInfo.InvariantCulture, $"{Csv(r.Question)};{Csv(r.Revealed ? a.Source : "verdeckt")};{Letter(p)};{(a.Ok ? "ja" : "nein")};{(r.Revealed ? a.Seconds.ToString("0.00", CultureInfo.InvariantCulture) : "")};{(a.Ok || r.Revealed ? Words(a.Text) : 0)};{(r.Revealed ? WordsPerSecond(a).ToString("0.0", CultureInfo.InvariantCulture) : "")};{r.Stars[i]};{(r.Revealed ? "ja" : "nein")};{VoteOf(r, i)};{(r.Open ? "offen" : "blind")}\n");
             }
         }
         return sb.ToString();
@@ -594,6 +611,35 @@ public sealed partial class TextClassifier
         TokenRx().Matches((text ?? "").ToLower(De)).Select(m => m.Value).Where(t => t.Length > 1 && !(removeStopwords && Stop.Contains(t))).ToList();
 
     public sealed record Example(string Text, string Label);
+
+    /// <summary>T-0829b2: Wann zwei Beispiele derselbe Text sind: Groß-/Kleinschreibung, Leerraum und Satzzeichen zählen nicht (das Lernverfahren sieht sie auch nicht).</summary>
+    public static string Key(string? text)
+    {
+        var s = text ?? ""; try { s = s.Normalize(NormalizationForm.FormC); } catch (ArgumentException) { } // halbes Ersatzpaar aus einer fremden Datei
+        s = s.ToLower(De); var sb = new StringBuilder(s.Length);
+        foreach (var c in s) if (char.IsLetterOrDigit(c) || char.IsSurrogate(c)) sb.Append(c); else if (sb.Length > 0 && sb[^1] != ' ') sb.Append(' ');
+        var k = sb.ToString().TrimEnd(); return k.Length > 0 ? k : s.Trim();
+    }
+
+    /// <summary>Texte, die in mehr als einer Kategorie stehen (als <see cref="Key"/>).</summary>
+    static HashSet<string> Conflicts(IEnumerable<(string Key, string Label)> keyed)
+    {
+        var first = new Dictionary<string, string>(StringComparer.Ordinal); var hit = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var (k, l) in keyed) if (!first.TryAdd(k, l) && first[k] != l) hit.Add(k);
+        return hit;
+    }
+
+    /// <summary>Beispiele je Kategorie (nach Namen), darin gleiche Texte zusammengefasst (Reihenfolge des ersten Auftretens); Zahlen = Stelle in der Liste. <c>Mixed</c>: Text steht auch in einer anderen Kategorie.</summary>
+    internal static List<(string Label, int Count, List<(List<int> Items, bool Mixed)> Groups)> Grouped(IReadOnlyList<Example> examples)
+    {
+        var all = examples.Select((e, i) => (i, Label: e.Label.Trim())).Where(x => x.Label.Length > 0).Select(x => (x.i, x.Label, Key: Key(examples[x.i].Text))).ToList();
+        var mixed = Conflicts(all.Select(x => (x.Key, x.Label)));
+        return all.GroupBy(x => x.Label, StringComparer.Ordinal).OrderBy(g => g.Key, StringComparer.Ordinal)
+            .Select(g => (g.Key, g.Count(), g.GroupBy(x => x.Key, StringComparer.Ordinal).Select(t => (t.Select(x => x.i).ToList(), mixed.Contains(t.Key))).ToList())).ToList();
+    }
+
+    /// <summary>Gibt es gleiche Texte (in derselben oder in verschiedenen Kategorien)?</summary>
+    public static bool HasDoubles(IReadOnlyList<Example> examples) { var seen = new HashSet<string>(StringComparer.Ordinal); return examples.Any(e => e.Label.Trim().Length > 0 && !seen.Add(Key(e.Text))); }
 
     public static TextClassifier Train(IEnumerable<Example> examples, double alpha = 1.0, bool removeStopwords = true, Action? onEach = null)
     {
@@ -657,17 +703,21 @@ public sealed partial class TextClassifier
         return m;
     }
 
-    /// <summary>Feste Aufteilung je Kategorie: von jeder Kategorie etwa <paramref name="testShare"/> zur Prüfung (mindestens eins, wenn sie zwei oder mehr Beispiele hat), Rest zum Training.</summary>
+    /// <summary>Feste Aufteilung je Kategorie: von jeder Kategorie etwa <paramref name="testShare"/> zur Prüfung (mindestens eins, wenn sie zwei oder mehr Beispiele hat), Rest zum Training.
+    /// T-0829b2: Gleiche Texte stehen immer auf derselben Seite, sonst prüfte sich das Modell an Auswendiggelerntem. Ein Text in mehreren Kategorien lernt immer mit und wird nicht geprüft.
+    /// Ohne gleiche Texte ist die Aufteilung dieselbe wie früher.</summary>
     public static (List<Example> Train, List<Example> Test) Split(IReadOnlyList<Example> examples, double testShare, int seed)
     {
         if (testShare is < 0 or >= 1) throw new ArgumentException("Der Prüfanteil liegt zwischen 0 und 1.");
         var train = new List<Example>(); var test = new List<Example>();
-        foreach (var g in examples.Where(e => e.Label.Trim().Length > 0).GroupBy(e => e.Label.Trim()).OrderBy(g => g.Key, StringComparer.Ordinal))
+        foreach (var (label, count, groups) in Grouped(examples))
         {
-            var items = g.ToList();
-            var order = ModelCompare.Shuffle(items.Count, unchecked(seed + StableHash(g.Key)));
-            var n = testShare == 0 || items.Count < 2 ? 0 : Math.Clamp((int)Math.Round(items.Count * testShare), 1, items.Count - 1);
-            for (var i = 0; i < order.Count; i++) (i < n ? test : train).Add(items[order[i]]);
+            var order = ModelCompare.Shuffle(groups.Count, unchecked(seed + StableHash(label)));
+            var want = testShare == 0 || groups.Count < 2 ? 0 : Math.Clamp((int)Math.Round(count * testShare), 1, count - 1);
+            var picked = new HashSet<int>(); var have = 0;
+            foreach (var i in order) if (!groups[i].Mixed && have + groups[i].Items.Count <= want && picked.Count < groups.Count - 1) { picked.Add(i); have += groups[i].Items.Count; }
+            if (picked.Count == 0 && want > 0 && order.Where(i => !groups[i].Mixed).OrderBy(i => groups[i].Items.Count).Select(i => (int?)i).FirstOrDefault() is { } least) picked.Add(least); // nur große Gruppen: die kleinste prüft
+            foreach (var i in order) (picked.Contains(i) ? test : train).AddRange(groups[i].Items.Select(x => examples[x]));
         }
         return (train, test);
     }
@@ -707,6 +757,9 @@ public sealed partial class TextClassifier
         foreach (var g in groups.Where(g => g.Count() < MinPerClass)) w.Add($"⚠ Kategorie „{g.Key}“ hat nur {g.Count()} Beispiel{(g.Count() == 1 ? "" : "e")} – mindestens {MinPerClass}, besser 20 und mehr.");
         var noLabel = examples.Count(e => e.Label.Trim().Length == 0); if (noLabel > 0) w.Add($"⚠ {noLabel} Beispiel{(noLabel == 1 ? "" : "e")} ohne Kategorie {(noLabel == 1 ? "wird" : "werden")} nicht genutzt.");
         var empty = examples.Count(e => e.Label.Trim().Length > 0 && Tokenize(e.Text).Count == 0); if (empty > 0) w.Add($"⚠ {empty} Beispiel{(empty == 1 ? "" : "e")} ohne verwertbare Wörter.");
+        var same = groups.SelectMany(g => g.Select(e => (Key: Key(e.Text), Label: g.Key))).ToList();
+        var mixed = Conflicts(same).Count; if (mixed > 0) w.Add($"⚠ {(mixed == 1 ? "1 Text steht" : mixed + " Texte stehen")} in mehreren Kategorien – das Modell kann {(mixed == 1 ? "ihn" : "sie")} nicht eindeutig lernen. Für die Genauigkeit {(mixed == 1 ? "zählt er" : "zählen sie")} nicht.");
+        var twice = same.Count - same.Distinct().Count(); if (twice > 0) w.Add($"⚠ {twice} doppelte{(twice == 1 ? "s Beispiel" : " Beispiele")} (Satzzeichen und Großschreibung zählen nicht) – beim Prüfen {(twice == 1 ? "bleibt es" : "bleiben sie")} auf derselben Seite, damit die Genauigkeit stimmt.");
         if (groups.Count >= 2) { var max = groups.Max(g => g.Count()); var min = groups.Min(g => g.Count()); if (min > 0 && max >= 4 * min) w.Add("⚠ Die Kategorien sind sehr ungleich groß – die kleine wird seltener erkannt."); }
         return w;
     }
@@ -715,18 +768,22 @@ public sealed partial class TextClassifier
     public static List<Example> FromCsv(string csv, int max = 50000)
     {
         var rows = Trendo.Core.Sys.Csv.Parse((csv ?? "").TrimStart('\uFEFF'), max + 1);
-        var list = new List<Example>();
+        var list = new List<Example>(); var own = OwnCsv(rows);
         for (var i = 0; i < rows.Count; i++)
         {
             var r = rows[i]; if (r.Count < 2) continue;
             var text = r[0].Trim(); var label = r[1].Trim();
             if (i == 0 && text.ToLowerInvariant() is "text" or "satz" or "beispiel" && label.ToLowerInvariant() is "kategorie" or "label" or "klasse" or "category") continue;
             if (text.Length == 0 && label.Length == 0) continue;
-            list.Add(new(text, label));
+            list.Add(own ? new(KreativSafe.CsvBack(text), KreativSafe.CsvBack(label)) : new(text, label)); // T-0829b2: entschärfte Formeln wie beim Export zurück
             if (list.Count >= max) break;
         }
         return list;
     }
+
+    /// <summary>T-0829b2: Sieht die Tabelle aus wie der Beispiel-Export von Trendo (Kopf „text;kategorie“, keine Formel ohne Hochkomma)? Nur dann gehört das Hochkomma vor einer Formel nicht zum Text.</summary>
+    internal static bool OwnCsv(IReadOnlyList<List<string>> rows) =>
+        rows.Count > 0 && rows[0] is ["text", "kategorie"] && rows.All(r => r.All(c => !Trendo.Core.Business.ExportZelle.Gefaehrlich(c)));
 
     static string Pct(double v) => (v * 100).ToString("0.#", De) + " %";
 

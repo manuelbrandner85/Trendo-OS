@@ -47,7 +47,9 @@ static class T0829b
     public static void Bild(MainWindow w, string name)
     {
         if (Environment.GetEnvironmentVariable("TRENDO_TEST_BILDER") != "1" || Environment.GetEnvironmentVariable("TRENDO_BILD_ORDNER") is not { Length: > 0 } dir) return;
-        for (var i = 0; i < 12 || i < 200 && w.GetVisualDescendants().OfType<Border>().Any(t => t.Name == "splash"); i++) { Pump(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); Thread.Sleep(30); }
+        // Ohne laufende Nachrichtenschleife feuert der Zeitgeber des Startbildschirms nicht verlässlich: er verdeckte sonst die Seite, um die es geht
+        foreach (var t in w.GetVisualDescendants().OfType<Border>().Where(t => t.Name == "splash").ToList()) t.IsVisible = false;
+        for (var i = 0; i < 12; i++) { Pump(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); Thread.Sleep(30); }
         w.CaptureRenderedFrame()?.Save(Path.Combine(dir, name + ".png"), new PngBitmapEncoderOptions());
     }
     static double Hell(Color c) { static double L(byte v) { var x = v / 255.0; return x <= 0.04045 ? x / 12.92 : Math.Pow((x + 0.055) / 1.055, 2.4); } return 0.2126 * L(c.R) + 0.7152 * L(c.G) + 0.0722 * L(c.B); }

@@ -18,8 +18,9 @@ public static class ClassifierBatch
     /// <param name="Total">So viele Zeilen bzw. Dateien hatte die Quelle (ohne Kopfzeile) – mehr als die bearbeiteten, wenn <see cref="MaxItems"/> griff.</param>
     /// <param name="Truncated">Die Quelle hatte mehr als <see cref="MaxItems"/> Einträge; nur die ersten wurden eingeordnet.</param>
     /// <param name="HasHeader">CSV: Die erste Zeile wurde als Überschrift gelesen.</param>
+    /// <param name="Links">Ordner: So viele Verknüpfungen wurden ausgelassen (T-0829b2).</param>
     public sealed record Result(IReadOnlyList<string> Header, IReadOnlyList<IReadOnlyList<string>> Rows, int Skipped, string Source, string Kind, int TextColumn = 0,
-        int Total = 0, bool Truncated = false, bool HasHeader = false);
+        int Total = 0, bool Truncated = false, bool HasHeader = false, int Links = 0);
 
     static readonly CultureInfo De = CultureInfo.GetCultureInfo("de-DE");
     static readonly string[] TextNames = ["text", "satz", "beispiel", "inhalt", "nachricht", "betreff", "beschreibung", "message", "content"];
@@ -78,14 +79,57 @@ public static class ClassifierBatch
 
     /// <summary>CSV-Datei lesen und einordnen: UTF-8 mit oder ohne Kennung, UTF-16 mit Kennung, sonst Windows-1252 (so speichert deutsches Excel „CSV (Trennzeichen-getrennt)“).</summary>
     public static Result ApplyCsvFile(TextClassifier model, string path, IProgress<(int Done, int Total)>? progress = null, CancellationToken ct = default, bool? header = null) =>
-        ApplyCsv(model, Trendo.Core.Sys.TextFileCodec.Decode(File.ReadAllBytes(path)).Text, path, progress, ct, header);
+        ApplyCsv(model, AsText(File.ReadAllBytes(path)), path, progress, ct, header);
+
+    /// <summary>T-0829b2: Text einer Datei; wirft <see cref="InvalidDataException"/>, wenn es keine Textdatei ist (Bild, Programm, Archiv mit falscher Endung).</summary>
+    public static string AsText(byte[] bytes)
+    {
+        var t = Trendo.Core.Sys.TextFileCodec.Decode(bytes).Text;
+        var odd = t.Count(c => c < ' ' && c is not ('\t' or '\n' or '\r' or '\f' or '\x1B'));
+        return t.Contains('\0') || odd * 50 > t.Length ? throw new InvalidDataException("kein Text (binäre Datei)") : t;
+    }
+
+    /// <summary>T-0829b2: Warum eine Datei nicht gelesen wurde, in Worten.</summary>
+    public static string WhyNot(Exception e) => e switch
+    {
+        InvalidDataException => e.Message,
+        FileNotFoundException or DirectoryNotFoundException => "nicht gefunden",
+        UnauthorizedAccessException => "nicht lesbar (kein Zugriff)",
+        IOException { HResult: unchecked((int)0x80070020) or unchecked((int)0x80070021) } => "nicht lesbar (gesperrt, in einem anderen Programm geöffnet)",
+        _ => "nicht lesbar",
+    };
+
+    /// <param name="Links">Ausgelassene Verknüpfungen (Dateien und Ordner).</param>
+    /// <param name="Closed">Unterordner ohne Zugriff.</param>
+    /// <param name="Other">Dateien, die keine Textdatei sind.</param>
+    public sealed record Found(IReadOnlyList<string> Files, int Links, int Closed, int Other = 0);
+
+    /// <summary>T-0829b2: Textdateien eines Ordners mit Unterordnern, nach Pfad sortiert. Symbolischen Verknüpfungen und Junctions wird nicht gefolgt (<see cref="Verknuepfung"/>).</summary>
+    public static Found TextFiles(string dir, CancellationToken ct = default)
+    {
+        var files = new List<string>(); int links = 0, closed = 0, other = 0; var open = new Stack<string>([dir]);
+        while (open.TryPop(out var d))
+        {
+            try
+            {
+                foreach (var e in new DirectoryInfo(d).EnumerateFileSystemInfos())
+                {
+                    ct.ThrowIfCancellationRequested();
+                    var folder = e is DirectoryInfo; if (!folder && !TextExtensions.Contains(e.Extension.ToLowerInvariant())) { other++; continue; }
+                    if ((e.Attributes.HasFlag(FileAttributes.ReparsePoint) || Verknuepfung.ImTest) && Verknuepfung.Ist(e.FullName)) { links++; continue; }
+                    if (folder) open.Push(e.FullName); else files.Add(e.FullName);
+                }
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { closed++; }
+        }
+        files.Sort(StringComparer.OrdinalIgnoreCase); return new(files, links, closed, other);
+    }
 
     /// <summary>Alle Textdateien eines Ordners (mit Unterordnern) einordnen: je Datei eine Zeile.</summary>
     public static Result ApplyFolder(TextClassifier model, string dir, IProgress<(int Done, int Total)>? progress = null, CancellationToken ct = default)
     {
         if (!Directory.Exists(dir)) throw new DirectoryNotFoundException("Den Ordner gibt es nicht.");
-        var all = Directory.EnumerateFiles(dir, "*", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true })
-            .Where(f => TextExtensions.Contains(Path.GetExtension(f).ToLowerInvariant())).Order(StringComparer.OrdinalIgnoreCase).ToList();
+        var found = TextFiles(dir, ct); var all = found.Files;
         var files = all.Take(MaxItems).ToList();
         if (files.Count == 0) throw new InvalidDataException("In diesem Ordner liegen keine Textdateien (" + string.Join(", ", TextExtensions) + ").");
         var rows = new List<IReadOnlyList<string>>(files.Count); var skipped = 0;
@@ -95,21 +139,21 @@ public static class ClassifierBatch
             var f = files[i];
             string text;
             try { text = ReadText(f); }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { skipped++; rows.Add([Path.GetRelativePath(dir, f), "", "", "", "nicht lesbar"]); continue; }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException) { skipped++; rows.Add([Path.GetRelativePath(dir, f), "", "", "", WhyNot(e)]); continue; }
             rows.Add([Path.GetRelativePath(dir, f), .. Cells(model, text), ""]);
             progress?.Report((i + 1, files.Count));
         }
-        return new(["Datei", "Vorhersage", "Sicherheit", "Bekannte Wörter", "Hinweis"], rows, skipped, dir, "ordner", 0, all.Count, all.Count > MaxItems);
+        return new(["Datei", "Vorhersage", "Sicherheit", "Bekannte Wörter", "Hinweis"], rows, skipped, dir, "ordner", 0, all.Count, all.Count > MaxItems, Links: found.Links);
     }
 
-    /// <summary>Anfang einer Textdatei lesen; Kodierung wie beim Öffnen im Editor erkennen (UTF-8 mit/ohne Kennung, UTF-16 mit Kennung, sonst Windows-1252).</summary>
+    /// <summary>Anfang einer Textdatei lesen; Kodierung wie beim Öffnen im Editor erkennen (UTF-8 mit/ohne Kennung, UTF-16 mit Kennung, sonst Windows-1252). Keine Textdatei: <see cref="InvalidDataException"/>.</summary>
     public static string ReadText(string f)
     {
         using var fs = new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
         var buf = new byte[(int)Math.Min(fs.Length, MaxCharsPerFile * 4L)];
         var n = fs.ReadAtLeast(buf, buf.Length, throwOnEndOfStream: false);
         if (fs.Length > n) n = KiAttachments.WholeChars(buf, n); // nicht mitten in einem Zeichen aufhören (sonst hielte die Erkennung UTF-8 für Windows-1252)
-        var text = Trendo.Core.Sys.TextFileCodec.Decode(n == buf.Length ? buf : buf[..n]).Text;
+        var text = AsText(n == buf.Length ? buf : buf[..n]);
         return text.Length > MaxCharsPerFile ? text[..MaxCharsPerFile] : text;
     }
 
@@ -125,7 +169,7 @@ public static class ClassifierBatch
 
     /// <summary>Formel-Einschleusung verhindern (OWASP „CSV Injection“): Zellen, die mit = + - @ Tab oder Wagenrücklauf beginnen, bekommen ein Hochkomma –
     /// außer reinen Zahlen wie -5 oder +3,2, die aus der Quelle durchgereicht werden.</summary>
-    public static string Safe(string s) => s.Length > 0 && s[0] is '=' or '+' or '-' or '@' or '\t' or '\r' && !PlainNumber.IsMatch(s) ? "'" + s : s;
+    public static string Safe(string s) => Trendo.Core.Business.ExportZelle.Gefaehrlich(s) && !PlainNumber.IsMatch(s) ? "'" + s : s;
 
     /// <summary>Als CSV (Semikolon, Zeilenende LF wie der Beispiel-Export; die BOM setzt der Aufrufer beim Schreiben, damit Excel und LibreOffice Umlaute richtig zeigen).</summary>
     public static string ToCsv(Result r)

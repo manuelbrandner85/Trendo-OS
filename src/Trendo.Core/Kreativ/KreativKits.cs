@@ -27,22 +27,31 @@ public static class KreativSafe
         return SecurityElement.Escape(b.ToString()) ?? "";
     }
 
-    static readonly Regex PlainNumber = new(@"^[+-]?\d+([.,]\d+)?$", RegexOptions.CultureInvariant);
-
     /// <summary>T-0739 (Gegenprüfung): CSV-Zelle mit Semikolon-Trenner. Beginnt der Text wie eine Formel (= + - @ Tab CR), bekommt er ein Hochkomma
     /// vorangestellt, damit Tabellenprogramme ihn nicht ausführen – wie bei <c>ImageInfo.Csv</c>. Reine Zahlen wie „-5“ oder „+3,2“ bleiben unverändert.
     /// Felder mit Trenner, Anführungszeichen oder Zeilenumbruch kommen in Anführungszeichen.</summary>
     public static string CsvCell(string? s)
     {
         s ??= "";
-        if (s.Length > 0 && "=+-@\t\r".Contains(s[0]) && !PlainNumber.IsMatch(s)) s = "'" + s;
+        if (Trendo.Core.Business.ExportZelle.Gefaehrlich(s)) s = "'" + s; // T-0829b2: eine Regel für alle Exporte
         return s.IndexOfAny([';', '"', '\n', '\r']) >= 0 ? "\"" + s.Replace("\"", "\"\"") + "\"" : s;
     }
+
+    /// <summary>T-0829b2: wie <see cref="CsvCell"/>, aber umkehrbar mit <see cref="CsvBack"/> – auch ein Text, der selbst mit Hochkomma und Formelzeichen beginnt, kommt unverändert zurück.
+    /// Für Tabellen, die Trendo wieder einliest.</summary>
+    public static string CsvRoundTrip(string? s) => CsvCell(Quotes(s ?? "") > 0 ? "'" + s : s);
+
+    /// <summary>Nimmt das vorangestellte Hochkomma einer entschärften Formel wieder weg („'=1+1“ → „=1+1“); gewöhnlicher Text mit Hochkomma („'s ist kalt“) bleibt.</summary>
+    public static string CsvBack(string s) => Quotes(s) > 0 ? s[1..] : s;
+
+    /// <summary>Anzahl der Hochkommas am Anfang, wenn direkt danach ein Formelzeichen steht, sonst 0.</summary>
+    static int Quotes(string s) { var n = 0; while (n < s.Length && s[n] == '\'') n++; if (n == 0) return 0; var i = n; while (i < s.Length && s[i] == ' ') i++; return i < s.Length && "=+-@\t\r\n＝＋－＠".Contains(s[i]) ? n : 0; }
 
     /// <summary>Kürzt auf höchstens <paramref name="max"/> Textzeichen, ohne ein Emoji oder Ersatzpaar zu zerschneiden.</summary>
     public static string Cut(string s, int max)
     {
-        var e = StringInfo.GetTextElementEnumerator(s ?? ""); var b = new StringBuilder(); var n = 0;
+        if ((s ??= "").Length <= max) return s; // T-0829b2: nie mehr Textzeichen als Zeichen – spart bei 50.000 Beispielen das Zerlegen
+        var e = StringInfo.GetTextElementEnumerator(s); var b = new StringBuilder(); var n = 0;
         while (n < max && e.MoveNext()) { b.Append(e.GetTextElement()); n++; }
         return b.ToString();
     }

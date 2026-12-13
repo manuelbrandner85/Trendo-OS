@@ -431,7 +431,7 @@ public partial class MainWindow
     /// <summary>Tastenkürzel aus dem Schreibfeld, die das Programm ausführt.</summary>
     private bool TextShortcut(Key key, KeyModifiers mods)
     {
-        var ctrl = mods.HasFlag(KeyModifiers.Control) || mods.HasFlag(KeyModifiers.Meta);
+        var ctrl = Tasten.Strg(mods) || mods.HasFlag(KeyModifiers.Meta);
         if (key == Key.Tab)
         {
             if (ctrl || _txView.Caret.InCell || CurPara() is not { List: not ListKind.None }) return false;

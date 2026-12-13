@@ -223,7 +223,7 @@ public partial class MainWindow
     static string Clock(DateTime t) => t.Date == DateTime.Today ? $"heute um {t:HH:mm} Uhr" : $"am {t:dd.MM.yyyy} um {t:HH:mm} Uhr";
 
     /// <summary>Alle Speicherwege der Hülle: erst die Sperre für das Ziel, dann speichern (atomar), dann die alte Sperre freigeben.</summary>
-    void DocSave(ProgramDocument d, string? target = null, bool keepVersion = true, bool overwriteChanged = false)
+    void DocSave(ProgramDocument d, string? target = null, bool keepVersion = true, bool overwriteChanged = false, bool umbenannt = false)
     {
         var to = ProgramDocument.TargetOf(target ?? d.Path ?? throw new InvalidOperationException("Bitte einen Speicherort wählen."));
         // T-0788 (3. Prüfrunde): ein Dokument nur für die lokale KI (z. B. geschützter Stammbaum) wird nie in Claudes Ordner gespeichert – auch nicht mit Strg+S oder automatisch
@@ -242,7 +242,7 @@ public partial class MainWindow
         try { d.Save(to, keepVersion, overwriteChanged); }
         catch (FileChangedOutsideException) { if (_progConflict.Add(d.Id)) _progConflictNew = true; throw; }
         catch { if (!same) ProgLocks.Release(to); throw; }
-        _progConflict.Remove(d.Id);
+        _progConflict.Remove(d.Id); if (!same) ModelsGespeichert(old, d, umbenannt); // T-0829b2: Freigaben für Online-KIs hängen am Platz der Datei
         if (!d.ReadOnly) _progLocked.Remove(d.Id); // unter neuem Namen gespeichert: kein „nur lesen“ mehr
         if (!same && old is not null) ProgLocks.Release(old);
         if (guarded && InClaudeFolder(d.Studio, to))
@@ -606,7 +606,7 @@ public partial class MainWindow
             {
                 // T-0620: von selbst angelegte Datei („Unbenannt.tdoc“) folgt dem neuen Titel – samt Versionen; die alte Datei verschwindet
                 var oldPath = d.Path;
-                DocSave(d, renamed, keepVersion: false);
+                DocSave(d, renamed, keepVersion: false, umbenannt: true);
                 try
                 {
                     var ov = ProgramDocument.VersionDir(oldPath); var nv = ProgramDocument.VersionDir(renamed);

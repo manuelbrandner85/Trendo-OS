@@ -225,10 +225,17 @@ public partial class MainWindow
             if (e.KeyModifiers == KeyModifiers.Alt && KeyChar(e.Key) is var ch && ch != '\0' && MenuOpenTop(ch)) { e.Handled = true; return; }
             // T-0728: Nach dem Neuzeichnen einer Programmseite hat oft kein Element den Fokus – dann kommt die Taste nur beim Fenster an.
             // Die Kürzel der Menüleiste (Fachkürzel wie Videoschnitt S, Bildbearbeitung B) gelten trotzdem, wie in jedem Windows-Programm.
-            if (CurrentView is { } cv && Programs.ContainsKey(cv) && FocusManager?.GetFocusedElement() is var fe && (fe is null || ReferenceEquals(fe, this))
-                && ActiveMenuBar() is { Tag: IEnumerable<MenuTop> model } && MenuShortcut(model, e)) e.Handled = true;
+            if (KuerzelSeite() is { } cv && Programs.ContainsKey(cv) && FocusManager?.GetFocusedElement() is var fe && (fe is null || ReferenceEquals(fe, this))
+                && KuerzelModell(cv) is { } model && MenuShortcut(model, e)) e.Handled = true;
         }, RoutingStrategies.Bubble, handledEventsToo: false);
     }
+    /// <summary>T-0831: Seite, für die Kürzel ohne Fokus gelten – das aktive Fenster. Ein minimiertes Programm bekommt keine Tasten, auch wenn es zuletzt gezeigt wurde.</summary>
+    string? KuerzelSeite() => Windows.Active is { } a ? (a.Minimized ? null : a.Page) : Windows.Stack.Any() ? null : CurrentView;
+
+    /// <summary>T-0829d2: Menüs, deren Kürzel gerade gelten. Trendo- und Windows-Stil: die Leiste im Fenster; Mac und GNOME zeigen sie dort nicht – dann das gemerkte Modell
+    /// des offenen Dokuments bzw. die Menüs der Startseite.</summary>
+    IEnumerable<MenuTop>? KuerzelModell(string key) => ActiveMenuBar()?.Tag as IEnumerable<MenuTop>
+        ?? (OsStyle && Programs.TryGetValue(key, out var spec) ? ProgramActive(key) is null ? ProgramStartMenus(spec) : _osKuerzel.GetValueOrDefault(key) : null);
 
     /// <summary>Tastenkürzel aus dem Modell auslösen (Programme der Hülle: Strg+O, Strg+Umschalt+S …). Einträge, die Textfelder oder das ganze Fenster selbst
     /// bedienen (Kopieren, Hilfe …), stehen nur zur Anzeige da. true = erledigt.</summary>
@@ -538,13 +545,17 @@ public partial class MainWindow
     List<MenuCmd> ProgramKiCmds(string key) => KiClaude(key) is { } c ? [KiOrder(key), c] : [KiOrder(key)];
 
     /// <summary>Menüleiste der Startseite eines Programms (kein Dokument offen).</summary>
-    List<MenuTop> ProgramStartMenus(ProgramSpec spec) =>
-    [
-        new(ProgramMenu.Datei, ProgramFileStart(spec)),
-        new(ProgramMenu.Ansicht, ProgramViewCmds(spec.Key)),
-        new(ProgramMenu.Ki, ProgramKiCmds(spec.Key)),
-        new(ProgramMenu.Hilfe, [.. HelpCmds(spec.Key, spec.Title), MenuCmd.Separator, new("prog-intro-show", "Einführung", () => ProgramIntroShow(spec.Key))]),
-    ];
+    List<MenuTop> ProgramStartMenus(ProgramSpec spec)
+    {
+        EnsureMenuKeys(); // T-0829d2: auch dort, wo keine Leiste gebaut wird (Mac, GNOME)
+        return
+        [
+            new(ProgramMenu.Datei, ProgramFileStart(spec)),
+            new(ProgramMenu.Ansicht, ProgramViewCmds(spec.Key)),
+            new(ProgramMenu.Ki, ProgramKiCmds(spec.Key)),
+            new(ProgramMenu.Hilfe, [.. HelpCmds(spec.Key, spec.Title), MenuCmd.Separator, new("prog-intro-show", "Einführung", () => ProgramIntroShow(spec.Key))]),
+        ];
+    }
 
     /// <summary>Ein vorhandener Knopf als Menüeintrag (Klick oder sein Klappfeld) – für Einträge, deren Knopf schon gebaut ist (Hilfe, Team, freie KI, Profi-Werkzeuge).</summary>
     /// T-0822: liegt der Knopf in der ausgeschalteten Knopfleiste, öffnet sein Klappfeld unter der Menüleiste (<see cref="ShowFlyoutOf"/>).

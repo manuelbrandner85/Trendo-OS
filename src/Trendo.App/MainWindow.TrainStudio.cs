@@ -12,6 +12,7 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Trendo.Core;
 using Trendo.Core.Kreativ;
@@ -71,13 +72,127 @@ public partial class MainWindow
     static Border T29Line() => new() { Height = 1, Background = Edge, Margin = new Thickness(0, Raster.A8) };
     static Button T29Wide(Button b, bool enabled = true) { b.HorizontalAlignment = HorizontalAlignment.Stretch; b.HorizontalContentAlignment = HorizontalAlignment.Center; b.IsEnabled = enabled; return b; }
 
-    /// <summary>Nach dem Neuzeichnen wieder in dasselbe Feld – gesucht wird nur in dieser Arbeitsfläche.</summary>
-    static void T29Refocus(Control root, Func<string?> take) => root.AttachedToVisualTree += (_, _) => UiThread.Post(() =>
+    /// <summary>Nach dem Neuzeichnen wieder in dasselbe Feld – gesucht wird nur in dieser Arbeitsfläche. Ohne ausdrückliches Ziel kehrt der Fokus dorthin zurück, wo gerade geschrieben wurde.</summary>
+    void T29Refocus(Control root, string key, ProgramDocument d, Func<string?> take)
     {
-        if (!root.IsAttachedToVisualTree() || take() is not { Length: > 0 } name) return;
-        if (root.GetVisualDescendants().OfType<Control>().FirstOrDefault(c => c.Name == name) is not { } c) return;
-        c.Focus(); c.BringIntoView(); if (c is TextBox t) t.SelectAll();
-    });
+        var same = _t29Shown.TryGetValue(key, out var last) && last == d.Id; _t29Shown[key] = d.Id;
+        var keep = same ? T29Writing() ?? _t29Keep : null; _t29Keep = keep; // bleibt gemerkt, falls die Seite vor dem Anzeigen noch einmal neu entsteht
+        root.AttachedToVisualTree += (_, _) => UiThread.Post(() =>
+        {
+            if (!root.IsAttachedToVisualTree()) return; _t29Keep = null;
+            var name = take(); if (name is { Length: > 0 }) keep = null; else name = keep?.Name; if (name is null) return;
+            if (root.GetVisualDescendants().OfType<Control>().FirstOrDefault(c => c.Name == name) is not { } c) return;
+            c.Focus(); c.BringIntoView(); if (c is not TextBox t) return;
+            if (keep is not { } k) { t.SelectAll(); return; }
+            var max = (t.Text ?? "").Length; t.CaretIndex = Math.Min(k.Caret, max); t.SelectionStart = Math.Min(k.From, max); t.SelectionEnd = Math.Min(k.To, max);
+        });
+    }
+
+    // ---------------- T-0829b2: Getipptes steht sofort im Dokument ----------------
+
+    readonly Dictionary<string, string> _t29Shown = []; T29Place? _t29Keep;
+    sealed record T29Place(string Name, int Caret, int From, int To);
+    T29Place? T29Writing() => FocusManager?.GetFocusedElement() is TextBox { Name: { Length: > 0 } n } t && TopLevel.GetTopLevel(t) is not null ? new(n, t.CaretIndex, t.SelectionStart, t.SelectionEnd) : null;
+
+    /// <summary>Läuft gerade ein Klick oder ist ein Menü offen? Dann nicht neu zeichnen, sonst ginge der Klick ins Leere.</summary>
+    bool T29Busy() => _zeigerUnten || ActivePageRoot is { } r && r.GetVisualDescendants().OfType<Control>().Any(c => c is ComboBox { IsDropDownOpen: true } or MenuItem { IsSubMenuOpen: true } || c.ContextMenu is { IsOpen: true });
+
+    /// <summary>Ausführen, sobald kein Klick und kein offenes Menü mehr stört – der erste Klick nach dem Schreiben wirkt so immer.</summary>
+    void T29Later(Action a) => UiThread.Post(() => { if (_ddZu) return; if (T29Busy()) { _t29Wait.Add(a); if (_zeigerUnten) NachKlick(T29Flush); T29Watch(); } else a(); }, DispatcherPriority.Background);
+    readonly List<Action> _t29Wait = []; DispatcherTimer? _t29Timer;
+    void T29Flush()
+    {
+        if (_ddZu) { _t29Wait.Clear(); return; } if (_t29Wait.Count == 0 || T29Busy()) return;
+        var all = _t29Wait.ToList(); _t29Wait.Clear(); foreach (var a in all) a();
+    }
+    /// <summary>Für Menüs und ein Loslassen, das niemand meldet: regelmäßig nachsehen, bis nichts mehr wartet.</summary>
+    void T29Watch()
+    {
+        if (_t29Timer is not null) return; var t = _t29Timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(60) };
+        t.Tick += (_, _) => { T29Flush(); if (_t29Wait.Count == 0) { t.Stop(); _t29Timer = null; } }; t.Start();
+    }
+
+    /// <summary>Seite neu zeichnen, ohne das Schreiben zu stören: Feld, Schreibmarke und Markierung bleiben.</summary>
+    void T29Redraw(string key) { if (_ddZu || CurrentView != key) return; _t29Keep = T29Writing() ?? _t29Keep; Show(key); }
+
+    /// <summary>Feld beim gemeinsamen Weg für offene Eingaben (<see cref="OffeneEingaben"/>) anmelden; beim Tippen läuft dieselbe Übernahme. <paramref name="close"/>: das Feld danach schließen.</summary>
+    static void T29Open(TextBox t, Action take, Action? close = null)
+    {
+        t.PropertyChanged += (_, e) => { if (e.Property == TextBox.TextProperty) take(); };
+        OffeneEingaben.Anmelden(t, shut => { take(); if (shut) close?.Invoke(); });
+    }
+
+    /// <summary>Ein Aufenthalt in einem Feld: alles Getippte zusammen ist ein Rückgängig-Schritt.</summary>
+    sealed class T29Stay { public long Step = -1; }
+    void T29Live(ProgramDocument d, T29Stay s, string label, Action<JsonObject> change)
+    {
+        if (s.Step >= 0 && d.TopStep == s.Step) d.Track(change);
+        else { var top = d.TopStep; d.Edit(label, change); if (d.TopStep != top) s.Step = d.TopStep; }
+        ProgramSaveSoon();
+    }
+
+    /// <summary>Angefangene Eingaben, die (noch) nicht gelten: Beispiele ohne Eingabetaste („neu:Kategorie“), doppelte Namen („name:Kategorie“), Werte außerhalb der Grenzen. Sie stehen im Dokument und nach dem Öffnen wieder im Feld.</summary>
+    const string T29Drafts = "unfertig";
+    static string? T29Draft(ProgramDocument d, string key) => (d.Data[T29Drafts] as JsonObject)?[key] is { } v && Js(v) is { Length: > 0 } s ? s : null;
+    static void T29DraftSet(JsonObject x, string key, string? text)
+    {
+        if (string.IsNullOrEmpty(text)) { if (x[T29Drafts] is JsonObject o && o.Remove(key) && o.Count == 0) x.Remove(T29Drafts); return; }
+        if (x[T29Drafts] is not JsonObject all) x[T29Drafts] = all = []; all[key] = text;
+    }
+
+    /// <summary>Feld mit Prüfung: Jeder gültige Wert gilt sofort. Ungültiges bleibt als Entwurf stehen, der Hinweis darunter sagt warum; solange gilt der Wert von vorher.</summary>
+    (TextBox Box, TextBlock Hint) T29Field(ProgramDocument d, string key, string name, Func<string> draft, string value, string placeholder, string label, Func<string, string?> bad, Action<JsonObject, string> set)
+    {
+        var open = T29Draft(d, draft()); var stay = new T29Stay(); var seen = open ?? value;
+        var t = new TextBox { Name = name, Text = seen, PlaceholderText = placeholder };
+        var hint = T29Text(name.Contains("name") ? name.Replace("name", "hint") : name + "-hint", "", T29Warn);
+        string? Why() { var v = (t.Text ?? "").Trim(); return v == value ? null : bad(v); }
+        void Say(string? why) { hint.Text = why is null ? "" : why + (value.Length > 0 ? $" Es gilt weiter „{value}“." : ""); hint.IsVisible = why is not null; }
+        Say(open is null ? null : Why());
+        void Take()
+        {
+            if ((t.Text ?? "") == seen) return; seen = t.Text ?? "";
+            var v = seen.Trim(); var why = Why(); Say(why);
+            T29Live(d, stay, label, x => { T29DraftSet(x, draft(), null); set(x, why is null ? v : value); if (why is not null) T29DraftSet(x, draft(), seen); });
+        }
+        T29Open(t, Take);
+        var shown = seen;
+        bool Left() { if (seen == shown) return false; shown = seen; if (Why() is { } why) _progMsg[key] = why; return true; }
+        t.LostFocus += (_, _) => { if (t.IsAttachedToVisualTree() && Left()) T29Later(() => { if (t.IsAttachedToVisualTree() && !t.IsFocused) T29Redraw(key); }); };
+        OnEnter(t, () => { if (Left()) T29Redraw(key); });
+        return (t, hint);
+    }
+
+    /// <summary>Wie <see cref="KrBox"/>, aber ohne Wartezeit: Jeder Buchstabe steht sofort im Dokument.</summary>
+    TextBox T29Box(ProgramDocument d, string field, string name, string placeholder, string label, bool multi = false, Action<string>? live = null)
+    {
+        var stay = new T29Stay();
+        var t = new TextBox { Name = name, Text = d.Text(field), PlaceholderText = placeholder, AcceptsReturn = multi, TextWrapping = multi ? TextWrapping.Wrap : TextWrapping.NoWrap, MinHeight = multi ? 90 : 0, VerticalContentAlignment = multi ? VerticalAlignment.Top : VerticalAlignment.Center };
+        T29Open(t, () => { var now = t.Text ?? ""; if (now == d.Text(field)) return; T29Live(d, stay, label, x => x[field] = now); live?.Invoke(now); });
+        return t;
+    }
+
+    /// <summary>Meldung zu einer Hintergrundarbeit: Ist gerade ein anderes Dokument vorn, steht der Titel davor.</summary>
+    void T29Say(string key, ProgramDocument d, string text) => _progMsg[key] = ReferenceEquals(ProgramActive(key), d) ? text : $"„{d.Title}“: {text}";
+
+    /// <summary>Ist das Dokument schon geschlossen? Dann steht die Meldung vom Schließen da und bleibt.</summary>
+    bool T29Gone(string key, ProgramDocument d) => _ddZu || ReferenceEquals(_t29Closing, d) || !ProgramDocs(key).Contains(d);
+    ProgramDocument? _t29Closing;
+
+    /// <summary>Dokument schließt: Arbeit dazu endet sofort, weitere Modelle werden nicht gefragt. Die Meldung des Programms sagt, was abgebrochen wurde.</summary>
+    void T29DokumentZu(ProgramDocument d)
+    {
+        _t29Closing = d; // das Abbrechen wirkt sofort, noch bevor das Dokument aus der Liste ist
+        if (ReferenceEquals(_modelsRunDoc, d) && (_arenaCts ?? _modelsCts) is { } ask)
+        {
+            _progMsg[ModelsKey] = _arenaCts is not null ? $"„{d.Title}“ geschlossen – die laufende Frage wurde abgebrochen, es wurde nichts übernommen." : $"„{d.Title}“ geschlossen – die Fragenreihe wurde abgebrochen. Antworten, die schon da waren, " + (d.Dirty ? "liegen nur in der Sicherung – Trendo bietet sie dir zum Wiederherstellen an." : "sind gespeichert.");
+            ask.Cancel();
+        }
+        if (ReferenceEquals(_tsDoc, d) && _tsCts is { } train) { _progMsg[TrainKey] = $"„{d.Title}“ geschlossen – das Training wurde abgebrochen, das bisherige Modell bleibt."; train.Cancel(); }
+        if (ReferenceEquals(_trDoc, d) && _trCancel is { } batch) { _progMsg[TrainKey] = $"„{d.Title}“ geschlossen – das Einordnen wurde abgebrochen, es wurde nichts übernommen."; batch.Cancel(); }
+        if (ReferenceEquals(_tsImportDoc, d) && _tsImport is { } read) { _progMsg[TrainKey] = $"„{d.Title}“ geschlossen – das Einlesen wurde abgebrochen, es wurde nichts übernommen."; read.Cancel(); }
+    }
+    void T29AllesZu() { foreach (var c in new[] { _arenaCts, _modelsCts, _tsCts, _trCancel, _tsImport }) c?.Cancel(); }
 
     /// <summary>Listenauswahl als ruhige Fläche mit Rand statt goldener Füllung – so bleibt auch die zweite, blasse Zeile lesbar.</summary>
     ListBox T29List(ListBox lb)
@@ -116,7 +231,10 @@ public partial class MainWindow
     static IBrush TrainColor(IReadOnlyList<string> classes, string label) { for (var i = 0; i < classes.Count; i++) if (classes[i] == label) return Brush.Parse(TrainColors[i % TrainColors.Length]); return T29Muted; }
 
     CancellationTokenSource? _tsCts; ClassifierTraining.Step _tsStep; ProgressBar? _tsBar; TextBlock? _tsBarText; ProgramDocument? _tsDoc;
-    string? _tsFocus; int _tsEdit = -1; bool _tsSettings, _tsDetails = true;
+    string? _tsFocus; TrainEditing? _tsEdit; bool _tsSettings, _tsDetails = true;
+    /// <summary>Beispiel, das gerade bearbeitet wird – am Eintrag selbst festgemacht, nicht an seiner Zeilennummer.</summary>
+    sealed class TrainEditing(ProgramDocument doc, JsonObject node) { public readonly ProgramDocument Doc = doc; public readonly JsonObject Node = node; public readonly string Original = Js(node["text"]); public readonly T29Stay Stay = new(); public bool Fresh = true; }
+    static int TrainAt(ProgramDocument d, JsonObject node) { var a = d.List("examples"); for (var i = 0; i < a.Count; i++) if (ReferenceEquals(a[i], node)) return i; return -1; }
     /// <summary>Läuft gerade ein Training?</summary>
     public bool TrainRunning => _tsCts is not null;
     /// <summary>Laufendes Training abbrechen (wie der Knopf „Abbrechen“).</summary>
@@ -137,56 +255,117 @@ public partial class MainWindow
 
     // ---------------- Training ----------------
 
-    static string? TrainBlocked(IReadOnlyList<TextClassifier.Example> ex) => TextClassifier.Warnings(ex).FirstOrDefault(w => w.StartsWith('✕'))?.TrimStart('✕', ' ');
+    /// <summary>Was das Training verhindert (sonst null).</summary>
+    static string? TrainBlocked(IReadOnlyList<TextClassifier.Example> ex) => ex.Select(e => e.Label).Where(l => l.Length > 0).Distinct().Take(2).Count() < 2 ? "Es braucht Beispiele aus mindestens zwei Kategorien." : null;
 
-    /// <summary>„Trainieren“: kleine Mengen sofort, große im Hintergrund mit Fortschritt und „Abbrechen“.</summary>
+    /// <summary>T-0829b2: Beispiele und Kategorien eines Standes und was daraus gerechnet ist. Gerechnet wird je Stand einmal; bei großen Mengen im Hintergrund.</summary>
+    sealed class TrainView
+    {
+        public JsonObject? Data; public DateTime Changed; public int Count; public List<TextClassifier.Example> Ex = []; public IReadOnlyList<string> Classes = [];
+        public string Settings = "", Trained = ""; public JsonNode? Model; public TrainFacts? Facts; public bool Pending;
+    }
+    sealed record TrainFacts(string Hash, IReadOnlyList<string> Warnings, int Learn, int Check, int Used, int Groups, TrainCache? Checked);
+    static readonly ConditionalWeakTable<ProgramDocument, TrainView> TrainViews = [];
+
+    static string TrainSettingsText(ProgramDocument d) => "|" + d.Text("share") + "|" + d.Text("seed")
+        + (TrainAlpha(d) == 1 ? "" : "|glättung " + TrainAlpha(d).ToString(CultureInfo.InvariantCulture)) + (d.Flag("keepFill") ? "|füllwörter" : ""); // T-0829b: nur wenn nicht Standard – alte Dokumente behalten ihre Prüfung
+
+    /// <summary>Fingerabdruck der Beispiele und Einstellungen. Mit Doppelten steht die neue Aufteilung darin: Wurde früher mit Doppelten auf beiden Seiten geprüft, war die Genauigkeit zu hoch – dann heißt es „bitte neu trainieren“.</summary>
+    static string TrainHashOf(IReadOnlyList<TextClassifier.Example> ex, string settings) => Sha256Text(string.Join("\n", ex.Select(e => e.Text + "\t" + e.Label)) + settings + (TextClassifier.HasDoubles(ex) ? "|doppelte zusammen" : ""));
+
+    static TrainView TrainNow(ProgramDocument d)
+    {
+        var v = TrainViews.GetOrCreateValue(d); var n = d.List("examples").Count;
+        if (ReferenceEquals(v.Data, d.Data) && v.Changed == d.Changed && v.Count == n) return v;
+        var ex = TrainExamples(d); var same = ex.Count == v.Ex.Count && ex.SequenceEqual(v.Ex);
+        var settings = TrainSettingsText(d); var trained = d.Text("trained"); var model = d.Data["model"];
+        if (!same || settings != v.Settings || trained != v.Trained || !ReferenceEquals(model, v.Model)) { var next = new TrainView { Ex = same ? v.Ex : ex }; TrainViews.AddOrUpdate(d, next); v = next; } // ein laufender Hintergrund füllt dann den alten Stand, nicht diesen
+        v.Data = d.Data; v.Changed = d.Changed; v.Count = n; v.Settings = settings; v.Trained = trained; v.Model = model; v.Classes = TrainClasses(d, v.Ex);
+        return v;
+    }
+
+    static TrainFacts TrainCompute(IReadOnlyList<TextClassifier.Example> ex, string settings, double share, int seed, string trained, TextClassifier? model)
+    {
+        var used = ex.Where(e => e.Label.Length > 0).ToList(); var hash = TrainHashOf(ex, settings); var (tr, te) = TextClassifier.Split(used, share, seed);
+        TrainCache? c = null;
+        if (model is not null && trained.Length > 0 && trained == hash)
+            c = new() { Train = tr.Count, Eval = te.Count == 0 ? null : model.Evaluate(te), Mistakes = te.Count == 0 ? [] : ClassifierTraining.Mistakes(model, ex, share, seed) };
+        return new(hash, TextClassifier.Warnings(ex), tr.Count, te.Count, used.Count, used.Select(e => e.Label).Distinct().Count(), c);
+    }
+
+    /// <summary>Auswertung sofort (Export, Assistent, kleine Mengen).</summary>
+    static TrainFacts TrainFactsNow(ProgramDocument d) { var v = TrainNow(d); return v.Facts ??= TrainCompute(v.Ex, v.Settings, TrainShare(d), TrainSeed(d), v.Trained, TrainModel(d)); }
+
+    /// <summary>Auswertung für die Anzeige: kleine Mengen sofort, große im Hintergrund – bis dahin null, danach zeichnet sich die Seite neu.</summary>
+    TrainFacts? TrainFactsSoon(ProgramDocument d)
+    {
+        var v = TrainNow(d); if (v.Facts is not null) return v.Facts;
+        if (v.Ex.Count < TrainBackgroundFrom || AssistQuiet > 0) return TrainFactsNow(d);
+        if (v.Pending) return null; v.Pending = true;
+        var (ex, settings, share, seed, trained, model) = (v.Ex, v.Settings, TrainShare(d), TrainSeed(d), v.Trained, TrainModel(d));
+        _ = Task.Run(() =>
+        {
+            TrainFacts? f = null; try { f = TrainCompute(ex, settings, share, seed, trained, model); } catch (Exception e) when (e is InvalidOperationException or ArgumentException or KeyNotFoundException) { }
+            _ui.Post(() => { v.Pending = false; if (f is null) return; v.Facts = f; if (TrainViews.TryGetValue(d, out var now) && ReferenceEquals(now, v) && ReferenceEquals(ProgramActive(TrainKey), d)) T29Later(() => T29Redraw(TrainKey)); });
+        });
+        return null;
+    }
+
+    /// <summary>„Trainieren“: kleine Mengen sofort, große im Hintergrund mit Fortschritt und „Abbrechen“. Getippte, noch nicht übernommene Beispiele lernen mit.</summary>
     public void TrainStart(ProgramDocument d)
     {
         if (_tsCts is not null) throw new InvalidOperationException("Es läuft schon ein Training.");
-        if (TrainBlocked(TrainExamples(d)) is { } stop) throw new InvalidOperationException(stop);
-        if (AssistQuiet > 0 || (TrainTestDelayMs <= 0 && d.List("examples").Count * (1L + TrainFolds(d)) < TrainBackgroundFrom)) TrainRun(d); else _ = TrainBackground(d);
+        if (TrainImporting) throw new InvalidOperationException("Es werden gerade Dateien eingelesen – einen Moment.");
+        var typed = TrainTakeDrafts(d);
+        if (TrainBlocked(TrainNow(d).Ex) is { } stop) throw new InvalidOperationException(stop);
+        if (AssistQuiet > 0 || (TrainTestDelayMs <= 0 && d.List("examples").Count * (1L + TrainFolds(d)) < TrainBackgroundFrom)) { TrainRun(d); _progMsg[TrainKey] += typed; } else _ = TrainBackground(d, typed);
     }
 
     /// <summary>Sofort trainieren (wartet auf das Ergebnis) – auch der Weg des Assistenten.</summary>
     public TextClassifier.Evaluation? TrainRun(ProgramDocument d)
     {
-        var ex = TrainExamples(d);
-        if (TrainBlocked(ex) is { } stop) throw new InvalidOperationException(stop);
-        var r = ClassifierTraining.Run(ex, TrainSettings(d));
-        TrainTake(d, r, TrainHash(d), TextClassifier.Warnings(ex));
+        TrainTakeDrafts(d); var v = TrainNow(d);
+        if (TrainBlocked(v.Ex) is { } stop) throw new InvalidOperationException(stop);
+        var r = ClassifierTraining.Run(v.Ex, TrainSettings(d));
+        TrainTake(d, r, r.Model.ToJson(), TrainHashOf(v.Ex, v.Settings), TextClassifier.Warnings(v.Ex));
         return r.Evaluation;
     }
 
-    void TrainTake(ProgramDocument d, ClassifierTraining.Result r, string hash, IReadOnlyList<string> warnings)
+    void TrainTake(ProgramDocument d, ClassifierTraining.Result r, string json, string hash, IReadOnlyList<string> warnings)
     {
         d.Edit("Trainiert", x =>
         {
-            x["model"] = r.Model.ToJson(); x["trained"] = hash; // Fingerabdruck der Beispiele: ändern sie sich, gilt die Prüfung nicht mehr
+            x["model"] = json; x["trained"] = hash; // Fingerabdruck der Beispiele: ändern sie sich, gilt die Prüfung nicht mehr
             if (r.Cross is { Folds.Count: > 0 } c) x["cross"] = new JsonObject { ["hash"] = hash, ["folds"] = new JsonArray(c.Folds.Select(f => (JsonNode)f).ToArray()) }; else x.Remove("cross");
         });
         _core.Audit.Append(Principal.LocalOwner.Name, "ki-training", $"{r.Trained} Beispiele, {r.Model.Labels.Count} Kategorien");
-        _progMsg[TrainKey] = r.Evaluation is { } e
+        T29Say(TrainKey, d, r.Evaluation is { } e
             ? $"✓ Trainiert mit {r.Trained} Beispielen, geprüft mit {e.Count}: Genauigkeit {TrainPct(e.Accuracy)}." + (warnings.Count > 0 ? " " + warnings[0] : "")
-            : $"✓ Trainiert mit {r.Trained} Beispielen. ⚠ Ohne Prüfanteil gibt es keine Genauigkeit.";
+            : $"✓ Trainiert mit {r.Trained} Beispielen. ⚠ Ohne Prüfanteil gibt es keine Genauigkeit.");
     }
 
-    async Task TrainBackground(ProgramDocument d)
+    async Task TrainBackground(ProgramDocument d, string typed)
     {
-        var ex = TrainExamples(d); var (settings, hash, delay) = (TrainSettings(d), TrainHash(d), TrainTestDelayMs);
+        var v = TrainNow(d); var (ex, settings, text, delay) = (v.Ex, TrainSettings(d), v.Settings, TrainTestDelayMs);
         var cts = _tsCts = new CancellationTokenSource(); _tsStep = default; _tsDoc = d;
         _progMsg[TrainKey] = "Training läuft …";
         try
         {
-            var r = await Task.Run(() => ClassifierTraining.Run(ex, settings, s =>
+            var (r, json, hash, warn) = await Task.Run(() =>
             {
-                _ui.Post(() => { if (ReferenceEquals(_tsCts, cts)) { _tsStep = s; TrainStepShow(); } });
-                if (delay > 0) Thread.Sleep(delay);
-            }, cts.Token), cts.Token);
-            TrainTake(d, r, hash, TextClassifier.Warnings(ex)); // inzwischen geänderte Beispiele: der Fingerabdruck passt dann nicht mehr, die Seite sagt es
+                var run = ClassifierTraining.Run(ex, settings, s =>
+                {
+                    _ui.Post(() => { if (ReferenceEquals(_tsCts, cts)) { _tsStep = s; TrainStepShow(); } });
+                    if (delay > 0) Thread.Sleep(delay);
+                }, cts.Token);
+                return (run, run.Model.ToJson(), TrainHashOf(ex, text), TextClassifier.Warnings(ex));
+            }, cts.Token);
+            cts.Token.ThrowIfCancellationRequested(); // inzwischen geschlossen oder abgebrochen: nichts mehr übernehmen
+            TrainTake(d, r, json, hash, warn); _progMsg[TrainKey] += typed; // inzwischen geänderte Beispiele: der Fingerabdruck passt dann nicht mehr, die Seite sagt es
         }
-        catch (OperationCanceledException) { _progMsg[TrainKey] = "Training abgebrochen. Das bisherige Modell bleibt, wie es war."; }
-        catch (Exception e) when (e is InvalidOperationException or ArgumentException) { _progMsg[TrainKey] = e.Message; }
-        finally { _tsCts = null; _tsDoc = null; _tsBar = null; _tsBarText = null; cts.Dispose(); if (CurrentView == TrainKey) Show(TrainKey); }
+        catch (OperationCanceledException) { if (!T29Gone(TrainKey, d)) T29Say(TrainKey, d, "Training abgebrochen. Das bisherige Modell bleibt, wie es war."); }
+        catch (Exception e) when (e is InvalidOperationException or ArgumentException) { T29Say(TrainKey, d, e.Message); }
+        finally { _tsCts = null; _tsDoc = null; _tsBar = null; _tsBarText = null; cts.Dispose(); T29Redraw(TrainKey); }
     }
 
     void TrainStepShow()
@@ -197,21 +376,8 @@ public partial class MainWindow
                 + $": {_tsStep.Done.ToString("N0", De)} von {_tsStep.Total.ToString("N0", De)} Schritten";
     }
 
-    sealed class TrainCache { public string Key = ""; public TextClassifier.Evaluation? Eval; public int Train; public IReadOnlyList<ClassifierTraining.Mistake> Mistakes = []; }
-    static readonly ConditionalWeakTable<ProgramDocument, TrainCache> TrainCaches = [];
-
-    /// <summary>Auswertung und Fehlerliste des gespeicherten Modells – nur, wenn Beispiele und Einstellungen seit dem Training gleich sind. Gerechnet wird einmal je Stand, nicht bei jedem Zeichnen.</summary>
-    static TrainCache? TrainChecked(ProgramDocument d)
-    {
-        var hash = d.Text("trained"); if (hash.Length == 0 || d.Text("model") is not { Length: > 0 } json || hash != TrainHash(d)) return null;
-        var key = $"{hash}|{json.Length}|{string.GetHashCode(json, StringComparison.Ordinal)}";
-        var c = TrainCaches.GetOrCreateValue(d);
-        if (c.Key == key) return c;
-        if (TrainModel(d) is not { } m) return null;
-        var ex = TrainExamples(d); var (tr, te) = TextClassifier.Split(ex, TrainShare(d), TrainSeed(d));
-        c.Train = tr.Count; c.Eval = te.Count == 0 ? null : m.Evaluate(te); c.Mistakes = te.Count == 0 ? [] : ClassifierTraining.Mistakes(m, ex, TrainShare(d), TrainSeed(d)); c.Key = key;
-        return c;
-    }
+    /// <summary>Auswertung und Fehlerliste des gespeicherten Modells – nur, wenn Beispiele und Einstellungen seit dem Training gleich sind.</summary>
+    sealed class TrainCache { public TextClassifier.Evaluation? Eval; public int Train; public IReadOnlyList<ClassifierTraining.Mistake> Mistakes = []; }
 
     static ClassifierTraining.CrossResult? TrainCross(ProgramDocument d) =>
         d.Data["cross"] is JsonObject o && Js(o["hash"]) == d.Text("trained") && o["folds"] is JsonArray { Count: > 0 } f ? new(f.Select(n => Math.Clamp(ProgramDocument.ToNumber(n, 0), 0, 1)).ToList()) : null;
@@ -223,7 +389,7 @@ public partial class MainWindow
     /// <summary>Neue leere Kategorie; der Name ist sofort zum Überschreiben markiert.</summary>
     public string TrainAddClass(ProgramDocument d)
     {
-        var have = TrainClasses(d, TrainExamples(d)); var name = TrainingClasses.NextName(have.ToList());
+        var have = TrainNow(d).Classes; var name = TrainingClasses.NextName(have.ToList());
         d.Edit("Kategorie hinzugefügt", x => TrainSetClasses(x, have.Append(name)));
         _tsFocus = "train-class-name-" + have.Count;
         return name;
@@ -232,51 +398,72 @@ public partial class MainWindow
     /// <summary>Menübefehl „Beispiel hinzufügen“: springt in das Eingabefeld der ersten Kategorie (legt eine an, wenn keine da ist).</summary>
     void TrainNewExample(ProgramDocument d)
     {
-        if (TrainClasses(d, TrainExamples(d)).Count == 0) TrainAddClass(d);
+        if (TrainNow(d).Classes.Count == 0) TrainAddClass(d);
         _tsFocus = "train-new-0"; _progMsg[TrainKey] = "Schreib das Beispiel in das Feld der Kategorie und drück die Eingabetaste.";
     }
 
     public void TrainRenameClass(ProgramDocument d, string from, string to)
     {
-        var have = TrainClasses(d, TrainExamples(d)); var name = TrainingClasses.ValidName(to, have, from);
-        if (name == from) return;
-        d.Edit("Kategorie umbenannt", x =>
-        {
-            TrainSetClasses(x, have.Select(h => h == from ? name : h));
-            foreach (var o in TrainArray(x).OfType<JsonObject>()) if (Js(o["label"]).Trim() == from) o["label"] = name;
-        });
+        var have = TrainNow(d).Classes; var name = TrainingClasses.ValidName(to, have, from);
+        if (name != from) d.Edit("Kategorie umbenannt", x => TrainRename(x, have, from, name));
+    }
+
+    /// <summary>Namen in der Liste, an den Beispielen und an einem angefangenen Beispiel ändern.</summary>
+    static void TrainRename(JsonObject x, IReadOnlyList<string> have, string from, string name)
+    {
+        if (from == name) return;
+        TrainSetClasses(x, have.Select(h => h == from ? name : h));
+        foreach (var o in TrainArray(x).OfType<JsonObject>()) if (Js(o["label"]).Trim() == from) o["label"] = name;
+        if ((x[T29Drafts] as JsonObject)?["neu:" + from] is { } typed) { var text = Js(typed); T29DraftSet(x, "neu:" + from, null); T29DraftSet(x, "neu:" + name, text); }
     }
 
     public void TrainDeleteClass(ProgramDocument d, string name)
     {
-        var have = TrainClasses(d, TrainExamples(d)); var n = 0;
+        var have = TrainNow(d).Classes; var n = 0;
         d.Edit("Kategorie gelöscht", x =>
         {
             TrainSetClasses(x, have.Where(h => h != name)); var a = TrainArray(x);
             for (var i = a.Count - 1; i >= 0; i--) if (a[i] is JsonObject o && Js(o["label"]).Trim() == name) { a.RemoveAt(i); n++; }
+            T29DraftSet(x, "neu:" + name, null); T29DraftSet(x, "name:" + name, null);
         });
         _progMsg[TrainKey] = $"Kategorie „{name}“ mit {n} {(n == 1 ? "Beispiel" : "Beispielen")} gelöscht. Strg+Z holt sie zurück.";
     }
 
     /// <summary>Texte als Beispiele einer Kategorie übernehmen; leere und in dieser Kategorie schon vorhandene fallen weg. Rückgabe: wie viele neu sind.</summary>
-    public int TrainAddTexts(ProgramDocument d, string label, IReadOnlyList<string> texts, string step = "Beispiele hinzugefügt")
+    /// <param name="typed">Aus dem Eingabefeld der Kategorie: Der Entwurf dort ist damit erledigt.</param>
+    public int TrainAddTexts(ProgramDocument d, string label, IReadOnlyList<string> texts, string step = "Beispiele hinzugefügt", bool typed = false)
     {
-        var ex = TrainExamples(d); var classes = TrainClasses(d, ex);
-        var seen = ex.Where(e => e.Label == label).Select(e => e.Text.Trim()).ToHashSet(StringComparer.Ordinal);
-        var fresh = texts.Select(t => KreativSafe.Cut(t.Trim(), 5000)).Where(t => t.Length > 0 && seen.Add(t)).ToList();
-        if (fresh.Count == 0) return 0;
+        var v = TrainNow(d); var classes = v.Classes;
+        var seen = v.Ex.Where(e => e.Label == label).Select(e => e.Text.Trim()).ToHashSet(StringComparer.Ordinal);
+        var fresh = texts.Select(t => KreativSafe.Cut(t.Trim(), TrainingFiles.MaxText)).Where(t => t.Length > 0 && seen.Add(t)).ToList();
+        if (fresh.Count == 0) { if (typed && T29Draft(d, "neu:" + label) is not null) d.Track(x => T29DraftSet(x, "neu:" + label, null)); return 0; }
         d.Edit(step, x =>
         {
+            if (typed) T29DraftSet(x, "neu:" + label, null);
             TrainSetClasses(x, classes.Contains(label) ? classes : classes.Append(label));
             var a = TrainArray(x); foreach (var t in fresh) a.Add(new JsonObject { ["text"] = t, ["label"] = label });
         });
         return fresh.Count;
     }
 
+    /// <summary>Angefangene Beispiele aller Kategorien.</summary>
+    static List<TextClassifier.Example> TrainDrafts(ProgramDocument d) =>
+        [.. TrainNow(d).Classes.SelectMany(c => TrainingClasses.Lines(T29Draft(d, "neu:" + c)).Select(l => new TextClassifier.Example(KreativSafe.Cut(l, TrainingFiles.MaxText), c)))];
+
+    /// <summary>Angefangene Beispiele vor dem Training übernehmen. Rückgabe: Zusatz für die Meldung.</summary>
+    string TrainTakeDrafts(ProgramDocument d)
+    {
+        var n = 0; foreach (var g in TrainDrafts(d).GroupBy(e => e.Label).ToList()) n += TrainAddTexts(d, g.Key, [.. g.Select(e => e.Text)], "Getippte Beispiele übernommen", typed: true);
+        return n == 0 ? "" : n == 1 ? " Das eben getippte Beispiel ist mit dabei." : $" {n} eben getippte Beispiele sind mit dabei.";
+    }
+
+    /// <summary>Beispiele für den Export: der Bestand und was noch in den Eingabefeldern steht.</summary>
+    static List<TextClassifier.Example> TrainAll(ProgramDocument d) { var ex = TrainNow(d).Ex; var have = ex.ToHashSet(); return [.. ex.Where(e => e.Text.Length > 0 || e.Label.Length > 0), .. TrainDrafts(d).Where(have.Add)]; }
+
     public void TrainMove(ProgramDocument d, IReadOnlyList<int> rows, string label)
     {
         if (rows.Count == 0) return;
-        var classes = TrainClasses(d, TrainExamples(d));
+        var classes = TrainNow(d).Classes;
         d.Edit(rows.Count == 1 ? "Beispiel verschoben" : "Beispiele verschoben", x => { TrainSetClasses(x, classes); var a = TrainArray(x); foreach (var i in rows) if (i >= 0 && i < a.Count && a[i] is JsonObject o) o["label"] = label; });
         _progMsg[TrainKey] = $"{(rows.Count == 1 ? "Beispiel" : rows.Count + " Beispiele")} nach „{label}“ verschoben.";
     }
@@ -284,59 +471,55 @@ public partial class MainWindow
     public void TrainRemove(ProgramDocument d, IReadOnlyList<int> rows)
     {
         if (rows.Count == 0) return;
-        var classes = TrainClasses(d, TrainExamples(d));
+        var classes = TrainNow(d).Classes;
         d.Edit(rows.Count == 1 ? "Beispiel entfernt" : "Beispiele entfernt", x => { TrainSetClasses(x, classes); var a = TrainArray(x); foreach (var i in rows.Distinct().OrderDescending()) if (i >= 0 && i < a.Count) a.RemoveAt(i); });
     }
 
-    const long TrainFileMax = 20L * 1024 * 1024; const int TrainFilesMax = 5000;
+    CancellationTokenSource? _tsImport; ProgramDocument? _tsImportDoc;
+    /// <summary>Werden gerade Dateien als Beispiele eingelesen?</summary>
+    public bool TrainImporting => _tsImport is not null;
 
-    /// <summary>Dateien oder Ordner als Beispiele einer Kategorie. CSV: je Zeile die erste Spalte. Eine einzelne TXT-Datei: je Zeile ein Beispiel. Ordner oder mehrere Dateien: jede Textdatei ist ein Beispiel.</summary>
-    public int TrainAddFiles(ProgramDocument d, string label, IReadOnlyList<string> paths)
-    {
-        var texts = new List<string>(); var skipped = 0;
-        foreach (var p in paths.Take(TrainFilesMax))
-        {
-            if (!Directory.Exists(p)) { TrainReadInto(texts, p, paths.Count > 1, ref skipped); continue; }
-            if (!KreativSafe.LocalDir(p)) throw new ArgumentException("Bitte einen Ordner auf diesem Rechner ablegen.");
-            foreach (var f in TrainTextFiles(p)) TrainReadInto(texts, f, true, ref skipped);
-        }
-        var n = TrainAddTexts(d, label, texts);
-        _progMsg[TrainKey] = n == 0 ? "Nichts übernommen: In den Dateien stehen keine neuen Texte. Möglich sind Textdateien (.txt, .md, .eml …) und CSV."
-            : $"{n} {(n == 1 ? "Beispiel" : "Beispiele")} für „{label}“ übernommen{(skipped > 0 ? $", {skipped} Dateien übersprungen (kein Text oder zu groß)" : "")}.";
-        return n;
-    }
-
-    static IEnumerable<string> TrainTextFiles(string dir) => Directory.EnumerateFiles(dir, "*", new EnumerationOptions { IgnoreInaccessible = true })
-        .Where(f => ClassifierBatch.TextExtensions.Contains(Path.GetExtension(f).ToLowerInvariant())).Order(StringComparer.OrdinalIgnoreCase).Take(TrainFilesMax);
-
-    static void TrainReadInto(List<string> texts, string file, bool whole, ref int skipped)
-    {
-        if (!KreativSafe.LocalFile(file, TrainFileMax) || !ClassifierBatch.TextExtensions.Contains(Path.GetExtension(file).ToLowerInvariant())) { skipped++; return; }
-        string t; try { t = ClassifierBatch.ReadText(file); } catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException) { skipped++; return; }
-        if (file.EndsWith(".csv", StringComparison.OrdinalIgnoreCase))
-        {
-            var rows = Trendo.Core.Sys.Csv.Parse(t.TrimStart('﻿'), 50_001).Where(r => r.Count > 0).Select(r => r[0].Trim()).ToList();
-            texts.AddRange(rows.Count > 1 && rows[0].ToLowerInvariant() is "text" or "satz" or "beispiel" ? rows.Skip(1) : rows);
-        }
-        else if (whole) texts.Add(t); else texts.AddRange(TrainingClasses.Lines(t));
-    }
+    /// <summary>Dateien oder Ordner als Beispiele einer Kategorie (<see cref="TrainingFiles.ForClass"/>).</summary>
+    public void TrainAddFiles(ProgramDocument d, string label, IReadOnlyList<string> paths) => TrainRead(d, "Beispiele hinzugefügt", ct => TrainingFiles.ForClass(label, paths, ct), (load, m) =>
+        m.New.Count > 0 ? $"{TrainCount(m.New.Count)} für „{label}“ übernommen." : load.Examples.Count > 0 ? $"Nichts Neues: Alle Texte stehen schon in „{label}“."
+            : "Nichts übernommen: In den Dateien stehen keine neuen Texte. Möglich sind Textdateien (.txt, .md, .eml …) und CSV.");
 
     /// <summary>Auf die freie Fläche der linken Spalte gelegt: CSV mit Text und Kategorie – oder ein Ordner, dessen Unterordner die Kategorien sind.</summary>
-    public void TrainDropExamples(ProgramDocument d, string path)
+    public void TrainDropExamples(ProgramDocument d, params string[] paths)
     {
-        if (!Directory.Exists(path)) { TrainImportFile(d, path); return; }
-        if (!KreativSafe.LocalDir(path)) throw new ArgumentException("Bitte einen Ordner auf diesem Rechner ablegen.");
-        var found = new List<(string Label, string Text)>(); var skipped = 0;
-        foreach (var dir in Directory.EnumerateDirectories(path, "*", new EnumerationOptions { IgnoreInaccessible = true }).Order(StringComparer.OrdinalIgnoreCase).Take(100))
+        var folder = paths.Any(Directory.Exists);
+        TrainRead(d, folder ? "Ordner übernommen" : "CSV importiert", ct => TrainingFiles.WithLabels(paths, ct), (load, m) =>
+            m.New.Count > 0 ? folder ? $"{TrainCount(m.New.Count)} aus {m.New.Select(e => e.Label).Distinct().Count()} Unterordnern übernommen." : $"{TrainCount(m.New.Count)} importiert. Jetzt „Trainieren“."
+                : load.Examples.Count > 0 ? "Nichts Neues: Alle Beispiele sind schon da."
+                : folder ? "In diesem Ordner sind keine Unterordner mit Textdateien. Leg je Kategorie einen Unterordner an oder zieh den Ordner direkt auf eine Kategorie."
+                : "In der Datei stehen keine Beispiele. Erwartet: erste Spalte Text, zweite Spalte Kategorie.");
+    }
+
+    static string TrainCount(int n) => n == 1 ? "1 Beispiel" : $"{n.ToString("N0", De)} Beispiele";
+
+    /// <summary>Einlesen im Hintergrund, Doppelte weglassen, alles in einem Rückgängig-Schritt übernehmen. Kleine Mengen sind fertig, bevor die Seite neu gezeichnet wird.</summary>
+    void TrainRead(ProgramDocument d, string step, Func<CancellationToken, TrainingFiles.Load> read, Func<TrainingFiles.Load, TrainingClasses.Merged, string> say)
+    {
+        if (TrainImporting) throw new InvalidOperationException("Es werden schon Dateien eingelesen – einen Moment.");
+        var have = TrainNow(d).Ex; var cts = new CancellationTokenSource();
+        var work = Task.Run(() => { var load = read(cts.Token); return (Load: load, New: TrainingClasses.Merge(have, load.Examples)); });
+        void Take((TrainingFiles.Load Load, TrainingClasses.Merged New) r)
         {
-            var texts = new List<string>(); foreach (var f in TrainTextFiles(dir)) TrainReadInto(texts, f, true, ref skipped);
-            var label = KreativSafe.Cut(Path.GetFileName(dir).Trim(), TrainingClasses.MaxName);
-            found.AddRange(texts.Select(t => KreativSafe.Cut(t.Trim(), 5000)).Where(t => t.Length > 0).Select(t => (label, t)));
+            var now = TrainNow(d); var m = ReferenceEquals(now.Ex, have) ? r.New : TrainingClasses.Merge(now.Ex, r.Load.Examples); // inzwischen geändert: mit dem neuen Stand vergleichen
+            if (m.New.Count > 0) d.Edit(step, x => { TrainSetClasses(x, now.Classes.Concat(m.New.Select(e => e.Label.Trim())).Where(l => l.Length > 0).Distinct()); var a = TrainArray(x); foreach (var e in m.New) a.Add(new JsonObject { ["text"] = e.Text, ["label"] = e.Label }); });
+            T29Say(TrainKey, d, say(r.Load, m) + (m.Doubles > 0 ? $" {m.Doubles.ToString("N0", De)} {(m.Doubles == 1 ? "doppeltes Beispiel" : "doppelte Beispiele")} weggelassen." : "")
+                + (m.Mixed > 0 ? $" ⚠ {(m.Mixed == 1 ? "1 Text steht" : m.Mixed.ToString("N0", De) + " Texte stehen")} auch in einer anderen Kategorie – so kann die KI {(m.Mixed == 1 ? "ihn" : "sie")} nicht eindeutig lernen." : "") + TrainingFiles.Left(r.Load));
         }
-        if (found.Count == 0) throw new InvalidDataException("In diesem Ordner sind keine Unterordner mit Textdateien. Leg je Kategorie einen Unterordner an oder zieh den Ordner direkt auf eine Kategorie.");
-        var classes = TrainClasses(d, TrainExamples(d)); var folders = found.Select(f => f.Label).Distinct().ToList();
-        d.Edit("Ordner übernommen", x => { TrainSetClasses(x, classes.Concat(folders).Distinct()); var a = TrainArray(x); foreach (var (l, t) in found) a.Add(new JsonObject { ["text"] = t, ["label"] = l }); });
-        _progMsg[TrainKey] = $"{found.Count} Beispiele aus {folders.Count} Unterordnern übernommen{(skipped > 0 ? $", {skipped} Dateien übersprungen" : "")}.";
+        bool quick; try { quick = AssistQuiet > 0 || work.Wait(400); } catch (AggregateException) { quick = true; }
+        if (quick) { using (cts) Take(work.GetAwaiter().GetResult()); return; }
+        _tsImport = cts; _tsImportDoc = d; _progMsg[TrainKey] = "Dateien werden eingelesen …"; _ = Later();
+        async Task Later()
+        {
+            try { var r = await work; cts.Token.ThrowIfCancellationRequested(); DdErgebnis(TrainKey, () => Take(r)); }
+            catch (OperationCanceledException) { if (!T29Gone(TrainKey, d)) T29Say(TrainKey, d, "Einlesen abgebrochen – es wurde nichts übernommen."); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or InvalidDataException) { DdErgebnis(TrainKey, () => throw e); }
+            finally { _tsImport = null; _tsImportDoc = null; cts.Dispose(); T29Redraw(TrainKey); }
+        }
     }
 
     async Task TrainPickExamples(ProgramDocument d, string label, bool folder)
@@ -354,7 +537,7 @@ public partial class MainWindow
 
     Control TrainWorkspace(ProgramDocument d)
     {
-        var ex = TrainExamples(d); var classes = TrainClasses(d, ex);
+        var v = TrainNow(d); var (ex, classes) = (v.Ex, v.Classes); if (_tsEdit is { } e0 && (!ReferenceEquals(e0.Doc, d) || TrainAt(d, e0.Node) < 0)) _tsEdit = null; // anderes Dokument oder zurückgenommen: nicht mehr bearbeiten
         var left = TrainLeft(d, ex, classes); var mid = TrainMiddle(d, ex); var right = TrainRight(d, classes);
         TrainDropTarget(mid, d); TrainDropTarget(right, d); // T-0740: CSV oder Ordner zum Einordnen
         static Shape Arrow(string name) => new() { Name = name, Data = Geometry.Parse("M0,6 L14,6 M9,1 L14,6 L9,11"), Stroke = T29Muted, StrokeThickness = 2, StrokeLineCap = PenLineCap.Round, StrokeJoin = PenLineJoin.Round, Width = 16, Height = 13, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
@@ -373,7 +556,7 @@ public partial class MainWindow
         }
         Arrange(1200);
         outer.SizeChanged += (_, e) => Arrange(e.NewSize.Width);
-        T29Refocus(outer, () => { var f = _tsFocus; _tsFocus = null; return f; });
+        T29Refocus(outer, TrainKey, d, () => { var f = _tsFocus; _tsFocus = null; return f; });
         return WorkSurface.Mark(outer, "Kategorien mit Beispielen, Training mit Fortschritt und Ausprobieren in drei Spalten (wie Teachable Machine)");
     }
 
@@ -390,9 +573,10 @@ public partial class MainWindow
     Border TrainLeft(ProgramDocument d, List<TextClassifier.Example> ex, IReadOnlyList<string> classes)
     {
         var list = new StackPanel { Name = "train-examples", Spacing = Raster.A12 };
-        var cards = new List<(Border Card, string Label)>();
+        var cards = new List<(Border Card, TrainName Label)>();
         var byLabel = ex.Select((e, i) => (e, i)).ToLookup(x => x.e.Label, x => new TrainRow(x.i, x.e.Text));
-        for (var c = 0; c < classes.Count; c++) { var card = TrainClassCard(d, [.. byLabel[classes[c]]], classes, c); cards.Add((card, classes[c])); list.Children.Add(card); }
+        for (var c = 0; c < classes.Count; c++) { var name = new TrainName { Now = classes[c] }; var card = TrainClassCard(d, [.. byLabel[classes[c]]], classes, c, name); cards.Add((card, name)); list.Children.Add(card); }
+        if (TrainImporting && ReferenceEquals(_tsImportDoc, d)) list.Children.Insert(0, new StackPanel { Name = "train-reading", Spacing = 4, Children = { T29Text(null, "Dateien werden eingelesen …", Text), new ProgressBar { IsIndeterminate = true, Height = 6, MinWidth = 0 }, T29Btn("train-reading-stop", "Abbrechen", () => _tsImport?.Cancel(), "Es wird dann nichts übernommen") } });
         var loose = byLabel[""].Where(r => r.Text.Trim().Length > 0).ToList();
         if (loose.Count > 0)
             list.Children.Add(new Border { Name = "train-loose", BorderBrush = T29Warn, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(Raster.EckeKlein), Padding = new Thickness(Raster.A12, Raster.A8),
@@ -403,7 +587,7 @@ public partial class MainWindow
         // Dateien vom Desktop: auf eine Karte = Beispiele dieser Kategorie, daneben = CSV mit Kategorien oder Ordner mit Unterordnern
         Border? lit = null;
         void Light(Border? b) { if (ReferenceEquals(b, lit)) return; if (lit is not null) lit.BorderBrush = Edge; lit = b; if (b is not null) b.BorderBrush = Accent; }
-        (Border Card, string Label)? Hit(Point p) { foreach (var x in cards) if (x.Card.TranslatePoint(default, pane) is { } o && new Rect(o, x.Card.Bounds.Size).Contains(p)) return x; return null; }
+        (Border Card, string Label)? Hit(Point p) { foreach (var x in cards) if (x.Card.TranslatePoint(default, pane) is { } o && new Rect(o, x.Card.Bounds.Size).Contains(p)) return (x.Card, x.Label.Now); return null; }
         DragDrop.SetAllowDrop(pane, true);
         pane.AddHandler(DragDrop.DragOverEvent, (_, e) => { var ok = e.DataTransfer.Contains(DataFormat.File); e.DragEffects = ok ? DragDropEffects.Copy : DragDropEffects.None; Light(ok ? Hit(e.GetPosition(pane))?.Card : null); e.Handled = true; });
         pane.AddHandler(DragDrop.DragLeaveEvent, (_, _) => Light(null));
@@ -411,7 +595,7 @@ public partial class MainWindow
         {
             var files = e.DataTransfer.TryGetFiles()?.Select(f => f.TryGetLocalPath()).OfType<string>().ToList() ?? []; var hit = Hit(e.GetPosition(pane)); Light(null);
             if (files.Count == 0) return; e.Handled = true;
-            ProgramRun(TrainKey, () => { if (hit is { } h) TrainAddFiles(d, h.Label, files); else TrainDropExamples(d, files[0]); });
+            ProgramRun(TrainKey, () => { if (hit is { } h) TrainAddFiles(d, h.Label, files); else TrainDropExamples(d, [.. files]); });
         });
         TrainRowDrag(d, pane, Hit, Light);
         return pane;
@@ -441,17 +625,21 @@ public partial class MainWindow
         {
             if (press is not { } p) return; var was = moving; var target = hit(e.GetPosition(pane)); End(); if (!was) return;
             e.Pointer.Capture(null); e.Handled = true; if (target is not { } t) return;
-            var ex = TrainExamples(d); var rows = p.Rows.Where(i => i < ex.Count && ex[i].Label != t.Label).ToList();
+            var ex = TrainNow(d).Ex; var rows = p.Rows.Where(i => i < ex.Count && ex[i].Label != t.Label).ToList();
             if (rows.Count > 0) ProgramRun(TrainKey, () => TrainMove(d, rows, t.Label));
         }, RoutingStrategies.Tunnel | RoutingStrategies.Bubble, true);
         pane.AddHandler(InputElement.KeyDownEvent, (_, e) => { if (moving && e.Key == Key.Escape) { End(); e.Handled = true; } }, RoutingStrategies.Tunnel);
         pane.PointerCaptureLost += (_, _) => { if (moving) End(); };
     }
 
-    Border TrainClassCard(ProgramDocument d, List<TrainRow> rows, IReadOnlyList<string> classes, int c)
+    /// <summary>Name einer Karte; er ändert sich beim Tippen, ohne dass die Karte neu gezeichnet wird.</summary>
+    sealed class TrainName { public string Now = ""; }
+
+    Border TrainClassCard(ProgramDocument d, List<TrainRow> rows, IReadOnlyList<string> classes, int c, TrainName cat)
     {
-        var name = classes[c];
-        var title = KrField(TrainKey, "train-class-name-" + c, name, "Name der Kategorie", v => TrainRenameClass(d, name, v));
+        var name = cat.Now;
+        string? Bad(string v) { try { TrainingClasses.ValidName(v, TrainNow(d).Classes, cat.Now); return null; } catch (ArgumentException e) { return e.Message; } }
+        var (title, hint) = T29Field(d, TrainKey, "train-class-name-" + c, () => "name:" + cat.Now, name, "Name der Kategorie", "Kategorie umbenannt", Bad, (x, v) => { TrainRename(x, TrainNow(d).Classes, cat.Now, v); cat.Now = v; });
         title.FontWeight = FontWeight.SemiBold; title.Background = Brushes.Transparent; title.BorderBrush = Brushes.Transparent; title.MinHeight = Raster.KnopfKlein; title.Padding = new Thickness(6, 4); title.Foreground = Text;
         AutomationProperties.SetName(title, "Name der Kategorie " + (c + 1));
         ToolTip.SetTip(title, "Zum Umbenennen hineinklicken");
@@ -459,15 +647,17 @@ public partial class MainWindow
         Button more = null!;
         more = T29IconBtn("train-class-more-" + c, $"Mehr zu „{name}“", T29Dots, () => more.ContextMenu!.Open(more), 13, 3);
         more.ContextMenu = new ContextMenu { Placement = PlacementMode.Bottom, Items = {
-            I("train-class-files-" + c, "Dateien hinzufügen …", () => _ = TrainPickExamples(d, name, false)),
-            I("train-class-folder-" + c, "Ordner hinzufügen …", () => _ = TrainPickExamples(d, name, true)),
+            I("train-class-files-" + c, "Dateien hinzufügen …", () => _ = TrainPickExamples(d, cat.Now, false)),
+            I("train-class-folder-" + c, "Ordner hinzufügen …", () => _ = TrainPickExamples(d, cat.Now, true)),
             new Separator(),
-            I("train-class-del-" + c, "Kategorie löschen", () => ProgramRun(TrainKey, () => TrainDeleteClass(d, name))) } };
+            I("train-class-del-" + c, "Kategorie löschen", () => ProgramRun(TrainKey, () => TrainDeleteClass(d, cat.Now))) } };
         var count = new TextBlock { Name = "train-class-count-" + c, Text = rows.Count == 1 ? "1 Beispiel" : $"{rows.Count.ToString("N0", De)} Beispiele", Foreground = rows.Count < TextClassifier.MinPerClass ? T29Warn : T29Muted, FontSize = Schrift.Hilfe, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0) };
         var head = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto"), Children = {
             new Border { Width = 10, Height = 10, CornerRadius = new CornerRadius(5), Background = TrainColor(classes, name), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 4, 0) },
             Pos(title, 1), Pos(count, 2), Pos(more, 3) } };
-        var quick = new TextBox { Name = "train-new-" + c, PlaceholderText = "Beispiel eintippen, dann Eingabetaste", AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MaxHeight = 90, MinHeight = Raster.Knopf };
+        var quick = new TextBox { Name = "train-new-" + c, PlaceholderText = "Beispiel eintippen, dann Eingabetaste", Text = T29Draft(d, "neu:" + name), AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MaxHeight = 90, MinHeight = Raster.Knopf };
+        var typing = new T29Stay(); // Entwurf im Dokument: geht bei keinem Speichern, Schließen oder Wechseln verloren
+        T29Open(quick, () => { if ((quick.Text ?? "") != (T29Draft(d, "neu:" + cat.Now) ?? "")) T29Live(d, typing, "Beispiel getippt", x => T29DraftSet(x, "neu:" + cat.Now, quick.Text)); });
         AutomationProperties.SetName(quick, $"Neues Beispiel für „{name}“");
         ToolTip.SetTip(quick, "Mehrere eingefügte Zeilen werden mehrere Beispiele");
         quick.AddHandler(InputElement.KeyDownEvent, (_, e) =>
@@ -477,46 +667,47 @@ public partial class MainWindow
             _tsFocus = quick.Name;
             ProgramRun(TrainKey, () =>
             {
-                var n = TrainAddTexts(d, name, lines, lines.Count == 1 ? "Beispiel hinzugefügt" : "Beispiele hinzugefügt");
-                _progMsg[TrainKey] = n == 0 ? $"Das steht schon in „{name}“." : n == 1 ? $"Beispiel in „{name}“ übernommen." : $"{n} Beispiele in „{name}“ übernommen.";
+                var n = TrainAddTexts(d, cat.Now, lines, lines.Count == 1 ? "Beispiel hinzugefügt" : "Beispiele hinzugefügt", typed: true);
+                _progMsg[TrainKey] = n == 0 ? $"Das steht schon in „{cat.Now}“." : n == 1 ? $"Beispiel in „{cat.Now}“ übernommen." : $"{n} Beispiele in „{cat.Now}“ übernommen.";
             });
         }, RoutingStrategies.Tunnel);
-        var body = new StackPanel { Spacing = Raster.A8, Children = { head } };
+        var body = new StackPanel { Spacing = Raster.A8, Children = { head, hint } };
         if (rows.Count > 0) body.Children.Add(TrainList(d, "train-list-" + c, rows, classes, name));
         body.Children.Add(quick);
         return new Border { Name = "train-class-" + c, Background = T29Inner, BorderBrush = Edge, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(Raster.EckeKlein), Padding = new Thickness(Raster.A12, Raster.A8), Child = body };
     }
 
-    void TrainEditRow(int index) { _tsEdit = index; Show(TrainKey); }
+    void TrainEditRow(ProgramDocument d, int index) { var a = d.List("examples"); _tsEdit = index >= 0 && index < a.Count && a[index] is JsonObject o ? new(d, o) : null; _tsFocus = null; Show(TrainKey); }
 
     ListBox TrainList(ProgramDocument d, string name, List<TrainRow> rows, IReadOnlyList<string> classes, string label)
     {
         var lb = T29List(new ListBox { Name = name, ItemsSource = rows, SelectionMode = SelectionMode.Multiple, MaxHeight = 196, Background = Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(0) });
         AutomationProperties.SetName(lb, label.Length > 0 ? $"Beispiele in „{label}“" : "Beispiele ohne Kategorie");
         void Remove(IEnumerable<TrainRow> rs) { var idx = rs.Select(r => r.Index).ToList(); _tsFocus = name; ProgramRun(TrainKey, () => TrainRemove(d, idx)); }
+        var edit = _tsEdit is { } ed ? TrainAt(d, ed.Node) : -1;
         lb.ItemTemplate = new FuncDataTemplate<TrainRow>((r, _) =>
         {
             if (r is null) return new Panel();
-            if (r.Index == _tsEdit) return TrainRowEditor(d, r, name);
+            if (r.Index == edit && _tsEdit is { } now) return TrainRowEditor(d, now, r, name);
             var del = T29IconBtn("train-del-" + r.Index, "Beispiel entfernen", T29Cross, () => Remove([r]), 8); del.Height = 24; del.Width = 24;
             var t = new TextBlock { Name = "train-ex-" + r.Index, Text = r.Text.ReplaceLineEndings(" "), Foreground = Text, FontSize = Schrift.Text, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
             return new Grid { Background = Brushes.Transparent, ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { t, Pos(del, 1) } };
         });
         lb.Styles.Add(new Avalonia.Styling.Style(x => Avalonia.Styling.Selectors.OfType<ListBoxItem>(x)) { Setters = { new Avalonia.Styling.Setter(PaddingProperty, new Thickness(6, 1)), new Avalonia.Styling.Setter(MinHeightProperty, 26.0) } });
-        if (rows.FindIndex(r => r.Index == _tsEdit) is var at and >= 0) lb.AttachedToVisualTree += (_, _) => UiThread.Post(() => { if (lb.IsAttachedToVisualTree()) { lb.BringIntoView(); lb.ScrollIntoView(at); } });
-        lb.DoubleTapped += (_, e) => { if (e.Source is Visual v && v.FindAncestorOfType<TextBox>(true) is null && v.FindAncestorOfType<Button>(true) is null && v.FindAncestorOfType<ListBoxItem>(true) is { DataContext: TrainRow r }) TrainEditRow(r.Index); };
+        if (rows.FindIndex(r => r.Index == edit) is var at and >= 0) lb.AttachedToVisualTree += (_, _) => UiThread.Post(() => { if (lb.IsAttachedToVisualTree()) { lb.BringIntoView(); lb.ScrollIntoView(at); } });
+        lb.DoubleTapped += (_, e) => { if (e.Source is Visual v && v.FindAncestorOfType<TextBox>(true) is null && v.FindAncestorOfType<Button>(true) is null && v.FindAncestorOfType<ListBoxItem>(true) is { DataContext: TrainRow r }) TrainEditRow(d, r.Index); };
         lb.AddHandler(InputElement.KeyDownEvent, (_, e) =>
         {
             if (e.Source is Visual v && (v.FindAncestorOfType<TextBox>(true) is not null || v.FindAncestorOfType<Button>(true) is not null)) return;
             var sel = lb.SelectedItems?.OfType<TrainRow>().ToList() ?? []; if (sel.Count == 0) return;
-            if (e.Key == Key.Delete) { e.Handled = true; Remove(sel); } else if (e.Key is Key.F2 or Key.Enter) { e.Handled = true; TrainEditRow(sel[0].Index); }
+            if (e.Key == Key.Delete) { e.Handled = true; Remove(sel); } else if (e.Key is Key.F2 or Key.Enter) { e.Handled = true; TrainEditRow(d, sel[0].Index); }
         }, RoutingStrategies.Tunnel);
         MenuItem I(string n, string text, Action a, string keys = "") { var m = new MenuItem { Name = n, Header = text, InputGesture = keys.Length > 0 ? KeyGesture.Parse(keys) : null }; m.Click += (_, _) => a(); return m; }
         var menu = new ContextMenu();
         menu.Opening += (_, e) =>
         {
             menu.Items.Clear(); var sel = lb.SelectedItems?.OfType<TrainRow>().ToList() ?? []; if (sel.Count == 0) { e.Cancel = true; return; }
-            menu.Items.Add(I("train-row-edit", "Bearbeiten", () => TrainEditRow(sel[0].Index), "F2"));
+            menu.Items.Add(I("train-row-edit", "Bearbeiten", () => TrainEditRow(d, sel[0].Index), "F2"));
             var to = new MenuItem { Name = "train-row-move", Header = "Verschieben nach" };
             for (var i = 0; i < classes.Count; i++) if (classes[i] != label) { var c = classes[i]; to.Items.Add(I("train-row-move-" + i, c.Replace("_", "__"), () => ProgramRun(TrainKey, () => TrainMove(d, sel.Select(s => s.Index).ToList(), c)))); }
             to.IsEnabled = to.Items.Count > 0; menu.Items.Add(to);
@@ -526,21 +717,27 @@ public partial class MainWindow
         return lb;
     }
 
-    /// <summary>Zeile im Bearbeiten: Eingabetaste oder Verlassen übernimmt, Esc verwirft.</summary>
-    TextBox TrainRowEditor(ProgramDocument d, TrainRow r, string list)
+    /// <summary>Zeile im Bearbeiten: Getipptes gilt sofort, Eingabetaste oder Verlassen beendet, Esc holt den alten Text zurück.</summary>
+    TextBox TrainRowEditor(ProgramDocument d, TrainEditing ed, TrainRow r, string list)
     {
-        var box = new TextBox { Name = "train-text-" + r.Index, Text = r.Text, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MaxHeight = 120 }; var done = false;
+        var box = new TextBox { Name = "train-text-" + r.Index, Text = r.Text, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MaxHeight = 120 };
         AutomationProperties.SetName(box, "Beispiel bearbeiten");
-        ToolTip.SetTip(box, "Eingabetaste übernimmt, Esc verwirft");
+        ToolTip.SetTip(box, "Eingabetaste ist fertig, Esc holt den alten Text zurück");
+        T29Open(box, () =>
+        {
+            if (!ReferenceEquals(_tsEdit, ed) || TrainAt(d, ed.Node) < 0) return;
+            var now = (box.Text ?? "").Trim(); if (now.Length == 0) now = ed.Original; // leer gelassen ist kein Beispiel
+            if (now != Js(ed.Node["text"])) T29Live(d, ed.Stay, "Beispiel geändert", _ => ed.Node["text"] = now);
+        }, () => { if (ReferenceEquals(_tsEdit, ed)) { _tsEdit = null; _tsFocus ??= list; } });
         void Finish(bool keep)
         {
-            if (done || _tsEdit != r.Index) return; done = true; _tsEdit = -1; var now = (box.Text ?? "").Trim();
-            if (keep && now.Length > 0 && now != r.Text)
-                ProgramRun(TrainKey, () => d.Edit("Beispiel geändert", x => { if (x["examples"] is JsonArray a && r.Index < a.Count && a[r.Index] is JsonObject o) o["text"] = now; }));
-            else _ui.Post(() => { if (CurrentView == TrainKey) Show(TrainKey); });
+            if (!ReferenceEquals(_tsEdit, ed)) return; _tsEdit = null;
+            if (!keep && Js(ed.Node["text"]) != ed.Original)
+                if (d.TopStep == ed.Stay.Step) { d.Undo(); ProgramSaveSoon(); } else T29Live(d, new(), "Beispiel geändert", _ => ed.Node["text"] = ed.Original);
+            T29Redraw(TrainKey);
         }
-        box.AttachedToVisualTree += (_, _) => UiThread.Post(() => { if (box.IsAttachedToVisualTree() && !box.IsFocused) { box.Focus(); box.SelectAll(); } });
-        box.LostFocus += (_, _) => { if (box.IsAttachedToVisualTree()) Finish(true); }; // beim Neuzeichnen verschwindet das Feld – dann gilt der neue Stand
+        box.AttachedToVisualTree += (_, _) => UiThread.Post(() => { if (!ed.Fresh || !box.IsAttachedToVisualTree()) return; ed.Fresh = false; box.Focus(); box.SelectAll(); });
+        box.LostFocus += (_, _) => { if (box.IsAttachedToVisualTree()) T29Later(() => { if (box.IsAttachedToVisualTree() && !box.IsFocused) Finish(true); }); };
         box.AddHandler(InputElement.KeyDownEvent, (_, e) =>
         {
             if (e.Key == Key.Escape) { e.Handled = true; _tsFocus = list; Finish(false); }
@@ -551,10 +748,9 @@ public partial class MainWindow
 
     Border TrainMiddle(ProgramDocument d, List<TextClassifier.Example> ex)
     {
-        var used = ex.Where(e => e.Label.Length > 0).ToList(); var running = _tsCts is not null && ReferenceEquals(_tsDoc, d);
+        var facts = TrainFactsSoon(d); var running = _tsCts is not null && ReferenceEquals(_tsDoc, d);
         var sp = new StackPanel { Name = "train-mid", Spacing = Raster.A12 };
-        var (learn, check) = TextClassifier.Split(used, TrainShare(d), TrainSeed(d)); var groups = used.Select(e => e.Label).Distinct().Count();
-        sp.Children.Add(T29Text("train-plan", used.Count == 0 ? "Noch keine Beispiele." : $"{used.Count.ToString("N0", De)} Beispiele in {groups} {(groups == 1 ? "Kategorie" : "Kategorien")}: {learn.Count.ToString("N0", De)} zum Lernen, {check.Count.ToString("N0", De)} bleiben zum Prüfen zurück.", Text, Schrift.Text));
+        sp.Children.Add(T29Text("train-plan", facts is null ? $"{TrainCount(ex.Count)} werden geprüft …" : facts.Used == 0 ? "Noch keine Beispiele." : $"{facts.Used.ToString("N0", De)} Beispiele in {facts.Groups} {(facts.Groups == 1 ? "Kategorie" : "Kategorien")}: {facts.Learn.ToString("N0", De)} zum Lernen, {facts.Check.ToString("N0", De)} bleiben zum Prüfen zurück.", Text, Schrift.Text));
         if (running)
         {
             _tsBar = new ProgressBar { Name = "train-progress", Minimum = 0, Height = 8, MinWidth = 0, Foreground = Accent }; AutomationProperties.SetName(_tsBar, "Fortschritt des Trainings");
@@ -564,13 +760,14 @@ public partial class MainWindow
         }
         else
         {
-            var run = T29Wide(T29Btn("train-go-run", "Trainieren", () => ProgramRun(TrainKey, () => TrainStart(d)), "Lernt mit einem Teil der Beispiele und prüft mit dem Rest (F5)"), TrainBlocked(ex) is null && !_trBusy && _tsCts is null);
-            run.Classes.Add("accent"); run.Classes.Add("haupt"); run.Height = Raster.KnopfGross; run.FontWeight = FontWeight.SemiBold;
+            var run = T29Wide(T29Btn("train-go-run", "Trainieren", () => ProgramRun(TrainKey, () => TrainStart(d)), "Lernt mit einem Teil der Beispiele und prüft mit dem Rest (F5)"), TrainBlocked(ex) is null && !_trBusy && !TrainImporting && _tsCts is null);
+            if (run.IsEnabled) { run.Classes.Add("accent"); run.Classes.Add("haupt"); } // gesperrt bleibt er grau
+            run.Height = Raster.KnopfGross; run.FontWeight = FontWeight.SemiBold;
             sp.Children.Add(run);
-            var model = TrainModel(d); var loaded = d.Text("trained").Length == 0; var fresh = model is not null && !loaded && d.Text("trained") == TrainHash(d);
-            sp.Children.Add(T29Text("train-state", model is null ? "Noch nicht trainiert." : fresh ? $"✓ Fertig trainiert. Die KI kennt {model.VocabularySize.ToString("N0", De)} Wörter." : loaded ? "Ein geladenes Modell ist bereit." : "⚠ Beispiele oder Einstellungen sind neuer als das Modell. Bitte neu trainieren.", fresh ? T29Good : model is null || loaded ? T29Muted : T29Warn));
+            var model = TrainModel(d); var loaded = d.Text("trained").Length == 0; var fresh = model is not null && !loaded && d.Text("trained") == facts?.Hash;
+            sp.Children.Add(T29Text("train-state", model is null ? "Noch nicht trainiert." : facts is null && !loaded ? "Wird geprüft …" : fresh ? $"✓ Fertig trainiert. Die KI kennt {model.VocabularySize.ToString("N0", De)} Wörter." : loaded ? "Ein geladenes Modell ist bereit." : "⚠ Beispiele oder Einstellungen sind neuer als das Modell. Bitte neu trainieren.", fresh ? T29Good : model is null || loaded || facts is null ? T29Muted : T29Warn));
         }
-        foreach (var w in TextClassifier.Warnings(ex)) sp.Children.Add(T29Text(null, w.TrimStart('✕', ' '), w.StartsWith('✕') ? T29Muted : T29Status(w)));
+        foreach (var w in facts?.Warnings ?? []) sp.Children.Add(T29Text(null, w.TrimStart('✕', ' '), w.StartsWith('✕') ? T29Muted : T29Status(w)));
         sp.Children.Add(TrainSettingsBox(d));
         sp.Children.Add(new StackPanel { Spacing = Raster.A8, Children = {
             T29Wide(T29Btn("train-save", "Modell speichern", () => ProgramExportByName(TrainKey, d, "json"), "Als Trendo-Modell (.json) – lässt sich hier wieder laden"), d.Text("model").Length > 0 && !running),
@@ -582,16 +779,18 @@ public partial class MainWindow
     {
         var set = new StackPanel { Spacing = 4 };
         void Field(string label, string tip, Control c) { var l = T29Text(null, label); ToolTip.SetTip(l, tip); ToolTip.SetTip(c, tip); AutomationProperties.SetName(c, label); set.Children.Add(l); c.Margin = new Thickness(0, 0, 0, 6); set.Children.Add(c); }
-        TextBox Number(string name, string field, string def, string label, Func<double, string?> bad) => KrField(TrainKey, name, d.Text(field, def), def, v =>
+        void Number(string name, string field, string def, string label, string head, string tip, Func<double, string?> bad)
         {
-            v = v.Trim().TrimEnd('%', ' ');
-            if (!double.TryParse(v.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var n) || !double.IsFinite(n)) throw new ArgumentException($"„{v}“ ist keine Zahl.");
-            if (bad(n) is { } why) throw new ArgumentException(why);
-            d.Set(field, v, label);
-        });
-        Field("Zum Prüfen zurückhalten (Prozent)", "0 bis 50. Diese Beispiele sieht die KI beim Lernen nicht.", Number("train-p-share", "share", "20", "Prüfanteil", n => n is < 0 or > 50 ? "Der Prüfanteil liegt zwischen 0 und 50 Prozent." : null));
-        Field("Startwert der Aufteilung", "Gleicher Startwert = gleiche Prüfbeispiele", Number("train-p-seed", "seed", "42", "Startwert", n => n != Math.Floor(n) || Math.Abs(n) > int.MaxValue ? "Der Startwert ist eine ganze Zahl." : null));
-        Field("Vorsicht bei seltenen Wörtern", "Glättung, 0,01 bis 10. Kleiner: einzelne Wörter zählen stärker. Größer: die KI urteilt vorsichtiger.", Number("train-p-alpha", "alpha", "1", "Glättung", n => n is < 0.01 or > 10 ? "Der Wert liegt zwischen 0,01 und 10." : null));
+            var (box, hint) = T29Field(d, TrainKey, name, () => field, d.Text(field, def), def, label, v =>
+            {
+                v = v.TrimEnd('%', ' ');
+                return !double.TryParse(v.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var n) || !double.IsFinite(n) ? v.Length == 0 ? "Hier fehlt eine Zahl." : $"„{v}“ ist keine Zahl." : bad(n);
+            }, (x, v) => x[field] = v.TrimEnd('%', ' '));
+            Field(head, tip, box); set.Children.Add(hint);
+        }
+        Number("train-p-share", "share", "20", "Prüfanteil", "Zum Prüfen zurückhalten (Prozent)", "0 bis 50. Diese Beispiele sieht die KI beim Lernen nicht.", n => n is < 0 or > 50 ? "Der Prüfanteil liegt zwischen 0 und 50 Prozent." : null);
+        Number("train-p-seed", "seed", "42", "Startwert", "Startwert der Aufteilung", "Gleicher Startwert = gleiche Prüfbeispiele", n => n != Math.Floor(n) || Math.Abs(n) > int.MaxValue ? "Der Startwert ist eine ganze Zahl." : null);
+        Number("train-p-alpha", "alpha", "1", "Glättung", "Vorsicht bei seltenen Wörtern", "Glättung, 0,01 bis 10. Kleiner: einzelne Wörter zählen stärker. Größer: die KI urteilt vorsichtiger.", n => n is < 0.01 or > 10 ? "Der Wert liegt zwischen 0,01 und 10." : null);
         int[] folds = [0, 3, 5, 10];
         var cv = new ComboBox { Name = "train-p-folds", ItemsSource = folds.Select(f => f == 0 ? "Aus" : $"{f} Durchgänge").ToList(), SelectedIndex = Math.Max(0, Array.IndexOf(folds, TrainFolds(d))), HorizontalAlignment = HorizontalAlignment.Stretch };
         cv.SelectionChanged += (_, _) => { if (cv.SelectedIndex >= 0 && folds[cv.SelectedIndex] != TrainFolds(d)) ProgramRun(TrainKey, () => d.Set("folds", folds[cv.SelectedIndex].ToString(CultureInfo.InvariantCulture), "Kreuzprüfung")); };
@@ -616,7 +815,7 @@ public partial class MainWindow
             var result = new StackPanel { Name = "train-probe-result", Spacing = 6 };
             TextBox? probe = null;
             void Predict(string text) => TrainPrediction(d, result, model, classes, text, () => probe?.Text ?? text);
-            probe = KrBox(d, "probe", "train-probe", "Neuer Text, z. B. „Bitte zahlen Sie bis Montag“", true, Predict); probe.MinHeight = 64; probe.MaxHeight = 160; AutomationProperties.SetName(probe, "Text zum Ausprobieren");
+            probe = T29Box(d, "probe", "train-probe", "Neuer Text, z. B. „Bitte zahlen Sie bis Montag“", "Text zum Ausprobieren", true, Predict); probe.MinHeight = 64; probe.MaxHeight = 160; AutomationProperties.SetName(probe, "Text zum Ausprobieren");
             right.Children.Add(probe); right.Children.Add(result); Predict(d.Text("probe"));
             right.Children.Add(T29Line()); TrainQuality(d, right);
             var batch = TrainBatchCard(d); batch.ContextMenu = TrainBatchMenu(d); right.Children.Add(T29Line()); right.Children.Add(batch); // T-0740: Modell anwenden
@@ -660,7 +859,8 @@ public partial class MainWindow
     /// <summary>Güte auf den zurückgehaltenen Beispielen – nur, was wirklich gerechnet wurde.</summary>
     void TrainQuality(ProgramDocument d, StackPanel right)
     {
-        if (TrainChecked(d) is not { } chk)
+        if (TrainFactsSoon(d) is not { } facts) { right.Children.Add(T29Text("train-checking", "Die Güte wird geprüft …")); return; }
+        if (facts.Checked is not { } chk)
         {
             var loaded = d.Text("trained").Length == 0;
             right.Children.Add(T29Text("train-stale", loaded ? "Geladenes Modell – ohne eigene Prüfung." : "⚠ Die Beispiele oder Einstellungen haben sich seit dem Training geändert. „Trainieren“ macht die Prüfung neu.", loaded ? T29Muted : T29Warn, Schrift.Text));
@@ -693,7 +893,7 @@ public partial class MainWindow
                 var b = new Button { Name = "train-mistake-" + m.Index, Background = Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(6, 4), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left,
                     Content = new StackPanel { Children = { new TextBlock { Text = KreativSafe.Cut(m.Text.ReplaceLineEndings(" "), 120), Foreground = Text, FontSize = Schrift.Hilfe, TextTrimming = TextTrimming.CharacterEllipsis }, T29Text(null, $"ist {m.Right}, erkannt als {m.Predicted} ({(m.Confidence * 100).ToString("0", De)} %)") } } };
                 ToolTip.SetTip(b, "Dieses Beispiel links öffnen"); AutomationProperties.SetName(b, $"Falsch erkannt: {KreativSafe.Cut(m.Text, 60)}");
-                b.Click += (_, _) => TrainEditRow(m.Index);
+                b.Click += (_, _) => TrainEditRow(d, m.Index);
                 mis.Children.Add(b);
             }
             det.Children.Add(mis);

@@ -23,9 +23,15 @@ public sealed class ShareServer : IAsyncDisposable
         _loop = Task.Run(Loop);
     }
 
+    /// <summary>Adressen im Heimnetz, die wahrscheinlichste zuerst (T-0829d2): echte Adapter mit Verbindung zum Router vor solchen ohne, virtuelle (Hyper-V, VirtualBox, VPN …) zuletzt.</summary>
     public static IReadOnlyList<(string Name, IPAddress Ip)> LanAddresses() =>
         NetworkInterface.GetAllNetworkInterfaces().Where(n => n.OperationalStatus == OperationalStatus.Up && n.NetworkInterfaceType != NetworkInterfaceType.Loopback)
+            .OrderBy(n => NetzRang(n.Name, n.Description, n.NetworkInterfaceType, n.GetIPProperties().GatewayAddresses.Any(g => g.Address.AddressFamily == AddressFamily.InterNetwork && !g.Address.Equals(IPAddress.Any))))
             .SelectMany(n => n.GetIPProperties().UnicastAddresses.Where(u => FolderShare.IsPrivateLan(u.Address)).Select(u => (n.Name, u.Address))).ToList();
+
+    static readonly string[] Virtuell = ["virtual", "vethernet", "hyper-v", "vmware", "virtualbox", "docker", "wsl", "podman", "tailscale", "zerotier", "wireguard", "openvpn", "vpn", "tap-", "wintun", "npcap", "hamachi", "bluetooth"];
+    internal static int NetzRang(string name, string beschreibung, NetworkInterfaceType art, bool router) =>
+        (art is NetworkInterfaceType.Tunnel or NetworkInterfaceType.Ppp || Virtuell.Any(v => name.Contains(v, StringComparison.OrdinalIgnoreCase) || beschreibung.Contains(v, StringComparison.OrdinalIgnoreCase)) ? 2 : 0) + (router ? 0 : 1);
 
     private async Task Loop()
     {
