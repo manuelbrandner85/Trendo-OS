@@ -50,10 +50,10 @@ public sealed class SheetChartView(SheetChart chart, Func<ChartData> data) : Con
             }
             return;
         }
-        double min = d.Min, max = Math.Max(d.Max, min + 1e-9); var step = ChartData.NiceStep(max - min); max = Math.Ceiling(max / step) * step; min = Math.Floor(min / step) * step;
-        double Y(double v) => plot.Bottom - (v - min) / (max - min) * plot.Height;
+        var (min, max, striche) = d.Achse();
+        double Y(double v) => plot.Bottom - (v / 2 - min / 2) / (max / 2 - min / 2) * plot.Height; // halbiert: die Spanne selbst kann überlaufen
         var gridPen = new Pen(new SolidColorBrush(Color.Parse("#FFE5E7EB")), 1);
-        for (var v = min; v <= max + step / 2; v += step)
+        foreach (var v in striche)
         {
             g.DrawLine(gridPen, new Point(plot.Left, Y(v)), new Point(plot.Right, Y(v)));
             var lab = T(ChartData.AxisLabel(v), 11, muted); g.DrawText(lab, new Point(plot.Left - 6 - lab.Width, Y(v) - lab.Height / 2));

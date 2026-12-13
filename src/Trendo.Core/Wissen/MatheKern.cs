@@ -63,7 +63,7 @@ public static partial class MatheKern
         if (teile.Count > 1) return MatheArt.Gleichungssystem;
         if (s.Contains('=')) return MatheArt.Gleichung;
         var t = TermLeser.Lies(s);
-        if (!t.Variablen().Any()) return MatheArt.Bruchrechnen;
+        if (!t.Variablen().Any()) return Hat(t, x => x is Konst or Fkt) ? MatheArt.Vereinfachen : MatheArt.Bruchrechnen; // sinh(1), sin(1), π: kein Bruch
         return HatKlammerProdukt(t) ? MatheArt.Ausmultiplizieren : MatheArt.Vereinfachen;
     }
 
@@ -258,9 +258,12 @@ public static partial class MatheKern
         if (luecken.Count > 0) schritte.Add(new Schritt("Definitionsbereich: Der Ausgangsterm ist an diesen Stellen nicht definiert – die Vereinfachung gilt nur dort, wo der Nenner nicht 0 ist", string.Join(", ", luecken)));
         var proben = new List<Probe> { ProbeGleichwertig(t, ergebnis) };
         var vars = ergebnis.Variablen().ToList();
-        return new Loesung(art, eingabe, (ausmultiplizieren ? "Multipliziere aus: " : "Vereinfache: ") + A(t), schritte, A(ergebnis), TermText.Latex(ergebnis), proben,
+        return new Loesung(art, eingabe, (ausmultiplizieren ? "Multipliziere aus: " : "Vereinfache: ") + A(t), schritte, A(ergebnis) + Naeherung(ergebnis), TermText.Latex(ergebnis), proben,
             vars.Count == 1 ? TermText.Eingabe(t) + ";" + TermText.Eingabe(ergebnis) : "", vars.FirstOrDefault() ?? "x");
     }
+
+    /// <summary>T-0829c4: ohne Variable ist der Zahlenwert gefragt – sinh(1) = e/2 − 1/(2·e) ≈ 1,175201.</summary>
+    static string Naeherung(Term t) => !t.Variablen().Any() && Hat(t, x => x is Konst or Fkt) && Auswertung.Wert(t) is var w && double.IsFinite(w) ? " ≈ " + Zahlwort(w) : "";
 
     /// <summary>Ein Glied in einzelne Monome zerlegen (ohne Zusammenfassen), Regeln merken (binomische Formeln, Distributivgesetz).</summary>
     static List<Term> Aufloesen(Term g, List<string> regeln)

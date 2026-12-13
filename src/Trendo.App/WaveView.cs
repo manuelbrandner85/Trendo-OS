@@ -90,9 +90,9 @@ public sealed class WaveView : Control, IWorkSurface
         g.FillRectangle(new SolidColorBrush(Color.Parse("#1E2533")), new Rect(0, 0, w, Ruler));
         if (Seconds > 0)
         {
-            var step = new[] { 0.1, 0.25, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300 }.FirstOrDefault(s => w / (Seconds / s) >= 70, 600);
+            var step = new[] { 0.1, 0.25, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300 }.FirstOrDefault(s => w / (Seconds / s) >= 70, Math.Max(600, Math.Ceiling(Seconds * 70 / Math.Max(w, 70) / 600) * 600)); // T-0829c4: sehr lange Spuren bekommen gröbere Marken statt Millionen
             var tick = new Pen(new SolidColorBrush(Color.Parse("#55FFFFFF")), 1);
-            for (var t = 0.0; t <= Seconds + 1e-9; t += step)
+            foreach (var t in GraphView.Gitter(0, Seconds + 1e-9, step))
             {
                 var x = ToX(t); g.DrawLine(tick, new Point(x, Ruler - 6), new Point(x, Ruler));
                 var ft = new FormattedText(Trendo.Core.Media.AudioEdit.Time(t), System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Typeface.Default, 10, new SolidColorBrush(Color.Parse("#AAB4C3")));

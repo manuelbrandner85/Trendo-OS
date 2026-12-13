@@ -48,9 +48,10 @@ public sealed class CncPathView : Control, IWorkSurface
         ctx.FillRectangle(new SolidColorBrush(Color.Parse("#212121")), new Rect(Bounds.Size));
         // Raster alle 10 mm in der Werkstückebene und Arbeitsraum
         var grid = new Pen(new SolidColorBrush(Color.Parse("#363636")), 1); var env = new Pen(new SolidColorBrush(Color.Parse("#557FD3FF")), 1, new DashStyle([4, 3], 0));
-        var (cx, cy, _, r) = Frame(); var step = r > 200 ? 50 : r > 60 ? 10 : 5;
-        for (var gx = Math.Floor((cx - r * 1.4) / step) * step; gx <= cx + r * 1.4; gx += step) ctx.DrawLine(grid, Project(gx, cy - r * 1.4, 0), Project(gx, cy + r * 1.4, 0));
-        for (var gy = Math.Floor((cy - r * 1.4) / step) * step; gy <= cy + r * 1.4; gy += step) ctx.DrawLine(grid, Project(cx - r * 1.4, gy, 0), Project(cx + r * 1.4, gy, 0));
+        var (cx, cy, _, r) = Frame(); double step = r > 200 ? 50 : r > 60 ? 10 : 5;
+        while (r / step > 100 && step < 1e300) step *= 10; // T-0829c4: riesige Bahnen aus fremdem G-Code – das Raster wird gröber statt endlos
+        foreach (var gx in GraphView.Gitter(Math.Floor((cx - r * 1.4) / step) * step, cx + r * 1.4, step)) ctx.DrawLine(grid, Project(gx, cy - r * 1.4, 0), Project(gx, cy + r * 1.4, 0));
+        foreach (var gy in GraphView.Gitter(Math.Floor((cy - r * 1.4) / step) * step, cy + r * 1.4, step)) ctx.DrawLine(grid, Project(cx - r * 1.4, gy, 0), Project(cx + r * 1.4, gy, 0));
         var (ex, ey, _) = Envelope; Point[] box = [Project(0, 0, 0), Project(ex, 0, 0), Project(ex, ey, 0), Project(0, ey, 0)];
         for (var i = 0; i < 4; i++) ctx.DrawLine(env, box[i], box[(i + 1) % 4]);
         ctx.DrawLine(new Pen(Brush.Parse("#F05252"), 2), Project(0, 0, 0), Project(Math.Min(ex, r * 0.3 + 5), 0, 0));
