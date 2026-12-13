@@ -190,7 +190,7 @@ public class T0829f3_Ui
 
     public static TheoryData<string, string> Stile() { var d = new TheoryData<string, string>(); foreach (var s in new[] { "trendo", "windows", "mac", "linux" }) foreach (var t in new[] { "dunkel", "hell" }) d.Add(s, t); return d; }
 
-    static List<string> UnterDerMaus(MainWindow w, Func<Button, bool> welche)
+    internal static List<string> UnterDerMaus(MainWindow w, Func<Button, bool> welche)
     {
         var r = new List<string>(); var namen = w.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible && b.IsEffectivelyEnabled && b.Name is { Length: > 0 } && welche(b)).Select(b => b.Name!).ToList(); Assert.NotEmpty(namen);
         foreach (var n in namen)

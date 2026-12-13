@@ -139,7 +139,7 @@ public sealed partial class MainWindow
         if (EffectiveTheme(_settings.Theme) == "hell") RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Light;
         // „Wie Windows“: stellt Windows auf hell oder dunkel um, zieht Trendo mit
         if (Application.Current?.PlatformSettings is { } ps)
-            ps.ColorValuesChanged += (_, _) => _ui.Post(() => { if (_settings.Theme == "system" && EffectiveTheme("system") != _theme && IsVisible) Reopen(CurrentView); });
+            ps.ColorValuesChanged += (_, _) => _ui.Post(DesignNachziehen);
         // Hintergrund nach Tageszeit: jede Minute prüfen
         var t = new DispatcherTimer { Interval = TimeSpan.FromMinutes(1) };
         t.Tick += (_, _) =>
@@ -147,7 +147,7 @@ public sealed partial class MainWindow
             var w = _settings.CurrentWallpaper(DateTime.Now);
             if (w == _wallName) return;
             SetWallpaper(w);
-            if (_settings.AccentFromWallpaper && CurrentView == "settings") Reopen("settings");
+            if (_settings.AccentFromWallpaper && CurrentView == "settings" && !_pruefFelder.Any(p => PruefSatz(p) is not null)) Reopen("settings");
         };
         OwnTimer(t);
         if (!Motionless)
@@ -307,7 +307,7 @@ public sealed partial class MainWindow
 
     private void Reopen(string page)
     {
-        SaveSettings();
+        SaveSettings(); _ = EingabenLauf(false, true); ProgramAutosaveAll(); // T-0829f5: gesichert, bevor das neue Fenster die Sicherungen liest
         _reopenSection = _settingsSection;
         var w = new MainWindow(_core, _opt with { Page = page, FirstRun = false, ScreenshotPath = null, AutoExitSeconds = 0 }, _probe) { WindowState = WindowState, Width = Width, Height = Height };
         w._reopening = true;
@@ -336,7 +336,7 @@ public sealed partial class MainWindow
             var b = new Button { Name = "style-" + id, Margin = new Thickness(0, 0, 8, 8), Padding = new Thickness(12, 8), CornerRadius = new CornerRadius(10),
                 Content = new StackPanel { Children = { new TextBlock { Text = label, FontWeight = FontWeight.SemiBold, Foreground = Text }, new TextBlock { Text = hint, FontSize = Schrift.Hilfe, Foreground = Muted } } } };
             Picked(b, on, label);
-            var sid = id; b.Click += (_, _) => { _settings.Style = sid; SaveSettings(); ApplyTheme(_settings); _core.Audit.Append(Principal.LocalOwner.Name, "look.style", sid); _settingsSection = "aussehen"; Reopen("settings"); };
+            var sid = id; b.Click += (_, _) => Umbau("settings", () => { _settings.Style = sid; SaveSettings(); ApplyTheme(_settings); _core.Audit.Append(Principal.LocalOwner.Name, "look.style", sid); _settingsSection = "aussehen"; }, sid);
             styles.Children.Add(b);
         }
         var themes = new WrapPanel();
@@ -345,7 +345,7 @@ public sealed partial class MainWindow
             var on = _settings.Theme == id;
             var b = new Button { Name = "theme-" + id, Content = label, Margin = new Thickness(0, 0, 8, 8), Padding = new Thickness(12, 8), CornerRadius = new CornerRadius(10) };
             Picked(b, on, label);
-            b.Click += (_, _) => { _settings.Theme = id; _settingsSection = "aussehen"; Reopen("settings"); };
+            b.Click += (_, _) => Umbau("settings", () => { _settings.Theme = id; _settingsSection = "aussehen"; }, id);
             themes.Children.Add(b);
         }
         // T-0816c (D3, freigegeben 04.12.2026): Symbole in Leiste und Desktop-Kacheln – „Schlicht“ (Standard) oder die bisherigen Foto-Symbole.
@@ -388,11 +388,11 @@ public sealed partial class MainWindow
                 Foreground = Brush.Parse(Trendo.Core.Sys.A11y.TextOn(id)), // D2: Fokus- und Hover-Schrift der Farbfläche passend gemessen (kein Inhalt, aber Vorlage)
                 BorderBrush = Brushes.White, BorderThickness = new Thickness(!_settings.AccentFromWallpaper && _settings.Accent == id ? 3 : 0) };
             ToolTip.SetTip(b, label); Avalonia.Automation.AutomationProperties.SetName(b, "Akzentfarbe " + label);
-            b.Click += (_, _) => { _settingsSection = "farbe"; _settings.Accent = id; _settings.AccentFromWallpaper = false; Reopen("settings"); };
+            b.Click += (_, _) => Umbau("settings", () => { _settingsSection = "farbe"; _settings.Accent = id; _settings.AccentFromWallpaper = false; }, id);
             colors.Children.Add(b);
         }
         var auto = new CheckBox { Name = "accent-auto", Content = "Farbe passend zum Hintergrund wählen", IsChecked = _settings.AccentFromWallpaper, Foreground = Text };
-        auto.IsCheckedChanged += (_, _) => { _settingsSection = "farbe"; _settings.AccentFromWallpaper = auto.IsChecked == true; Reopen("settings"); };
+        auto.IsCheckedChanged += (_, _) => { var an = auto.IsChecked == true; Umbau("settings", () => { _settingsSection = "farbe"; _settings.AccentFromWallpaper = an; }); };
         sections.Children.Add(Section("farbe", "Akzentfarbe", new StackPanel { Spacing = 6, Children = { colors, auto } }));
 
         var walls = new WrapPanel();
@@ -401,7 +401,7 @@ public sealed partial class MainWindow
             var on = !_settings.WallpaperByTime && _settings.Wallpaper == id;
             var b = new Button { Name = "wall-" + id, Margin = new Thickness(0, 0, 10, 10), Padding = new Thickness(3), BorderBrush = on ? Accent : Brushes.Transparent, BorderThickness = new Thickness(2), Background = Brushes.Transparent, CornerRadius = new CornerRadius(8),
                 Content = new StackPanel { Spacing = 4, Children = { new Image { Source = LoadWallpaper(id), Width = 150, Height = 84, Stretch = Stretch.UniformToFill }, new TextBlock { Text = label, Foreground = Text, FontSize = Schrift.Hilfe, HorizontalAlignment = HorizontalAlignment.Center } } } };
-            b.Click += (_, _) => { _settingsSection = "hintergrund"; _settings.Wallpaper = id; _settings.WallpaperByTime = false; SaveSettings(); SetWallpaper(id); if (_settings.AccentFromWallpaper) Reopen("settings"); else Show("settings"); };
+            b.Click += (_, _) => { void Setzen() { _settingsSection = "hintergrund"; _settings.Wallpaper = id; _settings.WallpaperByTime = false; SaveSettings(); SetWallpaper(id); } if (_settings.AccentFromWallpaper) Umbau("settings", Setzen, id); else { Setzen(); Show("settings"); } };
             walls.Children.Add(b);
         }
         var byTime = new CheckBox { Name = "wall-bytime", Content = "Hintergrund nach Tageszeit wechseln (Morgen · Wellen · Bergsee · Polarlicht)", IsChecked = _settings.WallpaperByTime, Foreground = Text };
@@ -409,14 +409,14 @@ public sealed partial class MainWindow
         sections.Children.Add(Section("hintergrund", "Hintergrund", new StackPanel { Spacing = 6, Children = { walls, byTime } }));
 
         var motion = new CheckBox { Name = "reduce-motion", Content = "Bewegung reduzieren (keine Animationen)", IsChecked = _settings.ReduceMotion, Foreground = Text };
-        motion.IsCheckedChanged += (_, _) => { _settingsSection = "bedienung"; _settings.ReduceMotion = motion.IsChecked == true; Reopen("settings"); };
+        motion.IsCheckedChanged += (_, _) => { var an = motion.IsChecked == true; Umbau("settings", () => { _settingsSection = "bedienung"; _settings.ReduceMotion = an; }); };
         var power = new WrapPanel();
         foreach (var (id, label) in new[] { ("auto", "Automatisch"), ("hoch", "Volle Effekte"), ("sparsam", "Sparsam (Raspberry Pi)") })
         {
             var on = _settings.PowerProfile == id;
             var b = new Button { Name = "power-" + id, Content = label, Margin = new Thickness(0, 0, 8, 8), Padding = new Thickness(12, 8), CornerRadius = new CornerRadius(10) };
             Picked(b, on, label);
-            b.Click += (_, _) => { _settingsSection = "bedienung"; _settings.PowerProfile = id; Reopen("settings"); };
+            b.Click += (_, _) => Umbau("settings", () => { _settingsSection = "bedienung"; _settings.PowerProfile = id; }, id);
             power.Children.Add(b);
         }
         var upd = new CheckBox { Name = "auto-update", Content = $"Updates automatisch laden ({_updateInfo})", IsChecked = _settings.AutoUpdate, Foreground = Text, IsEnabled = !_roleChild }; // T-0764 (14.): Updates stellt ein Erwachsener ein
@@ -476,7 +476,7 @@ public sealed partial class MainWindow
         desk.Children.Add(orderToggle);
         desk.Children.Add(order);
         var apply = new Button { Name = "btn-apply-desktop", Content = "Startbildschirm übernehmen", Background = Accent, Foreground = OnAccent, CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 6) };
-        apply.Click += (_, _) => Reopen("start");
+        apply.Click += (_, _) => Umbau("start");
         desk.Children.Add(apply);
         sections.Children.Add(Section("start", "Startbildschirm anpassen", desk));
 

@@ -92,7 +92,10 @@ public class T0829fKiWege_Ui
         Assert.False((await l.Setze(ziel, Buch("KI · Vorschlag", notes: "KI: im Gespräch genannt"))).Nein); Assert.True(CiteKit.FromKi(MainWindow.CiteSources(d)[^1])); await l.Nein(() => l.Setze(ziel + "/origin", ""), "Kennzeichen entfernt");
         // Notizen der Person: anhängen mit Kennzeichen ja, überschreiben nein
         l.W.CiteSet(d, MainWindow.CiteSources(d)[0].Id, "notes", "Meine Notiz"); await l.Nein(() => l.Setze("sources/0/notes", "KI: ersetzt"), "Notiz ersetzt"); await l.Nein(() => l.Setze("sources/0/notes", "Meine Notiz\nSeite 4 belegt das."), "Zusatz ohne Kennzeichen");
-        Assert.False((await l.Setze("sources/0/notes", "Meine Notiz\nKI: Seite 4 könnte passen.")).Nein); Assert.False((await l.Setze("sources/0/tags", "Boden")).Nein); Assert.False((await l.Setze("sources/0/collections", "Einleitung")).Nein);
+        Assert.False((await l.Setze("sources/0/notes", "Meine Notiz\nKI: Seite 4 könnte passen.")).Nein); 
+        // Schlagwörter und Sammlungen: ergänzen ja, entfernen nein (T-0829f5)
+        var alt = MainWindow.CiteSources(d)[0]; Assert.False((await l.Setze("sources/0/tags", alt.Tags + "\nKI-Wort")).Nein); Assert.False((await l.Setze("sources/0/collections", alt.Collections + "\nEinleitung 2")).Nein);
+        await l.Nein(() => l.Setze("sources/0/tags", "KI-Wort"), "Schlagwort der Person entfernt"); await l.Nein(() => l.Setze("sources/0/collections", ""), "Sammlung geleert");
         // die Kennzeichnung überlebt Bearbeiten durch die Person und Zusammenführen mit einer Quelle ohne Kennzeichen
         l.W.CiteSet(d, "q-ki", "place", "Ort"); Assert.True(CiteKit.FromKi(MainWindow.CiteSources(d).Single(s => s.Id == "q-ki")));
         d.Edit("Person", x => ((JsonArray)x["sources"]!).Add(new JsonObject { ["id"] = "q-eigen", ["kind"] = "buch", ["authors"] = "Nie, Gab Es", ["title"] = "Erfundenes Buch", ["year"] = "2021" })); l.W.CiteMerge(d, "q-ki");

@@ -143,7 +143,7 @@ public partial class MainWindow
         }
         else if (_rsHits.Count > 0) center = ResearchHitsView();
         else center = new StackPanel { Name = "rs-empty", Spacing = 10, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, Children = {
-            new TextBlock { Text = "📖", FontSize = 52, HorizontalAlignment = HorizontalAlignment.Center },
+            new TextBlock { Text = "📖", Foreground = Text, FontSize = 52, HorizontalAlignment = HorizontalAlignment.Center },
             new TextBlock { Text = "Suchen, lesen, markieren, zitieren", Foreground = Text, FontSize = 20, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center },
             P("Oben einen Suchbegriff eingeben und „Suchen“ – oder eine Adresse lesen, oder links einen Startpunkt wählen. Markierte Stellen werden rechts zu Zitaten mit Quelle.", Muted, 12.5) } };
 
@@ -162,7 +162,7 @@ public partial class MainWindow
 
         var browser = new Grid { Name = "rs-browser", [WorkSurface.KindProperty] = "Lese-Browser (Quellen, Lesebereich, Zitate)", ColumnDefinitions = new ColumnDefinitions("250,12,*,12,330"), Children = {
             Card(new ScrollViewer { Content = left }),
-            Pos(new Border { Background = Brush.Parse("#0B1424"), CornerRadius = new CornerRadius(12), MinHeight = 460, Child = center }, 2),
+            Pos(new Border { Background = Brush.Parse(C("#0B1424", "#FFFFFF")), CornerRadius = new CornerRadius(12), MinHeight = 460, Child = center }, 2),
             Pos(Card(new ScrollViewer { Content = right }), 4) } };
         return SysPage("Recherche (Lesemodus)", new StackPanel { Spacing = 8, Children = { Card(top), browser } });
     }

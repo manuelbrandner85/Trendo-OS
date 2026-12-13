@@ -127,7 +127,7 @@ public partial class MainWindow
     public CiteKit.Source CiteAdd(ProgramDocument d, string kind)
     {
         if (!CiteKit.Kinds.Any(k => k.Id == kind)) throw new ArgumentException("Art: Buch, Buchbeitrag, Artikel oder Webseite.");
-        var v = CiS(d);
+        EingabeMussPassen(CiteKey, d); var v = CiS(d);
         var s = new CiteKit.Source { Id = NewId("q"), Kind = kind, Accessed = kind == "webseite" ? DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : "", Collections = v.Filter.StartsWith("s:", StringComparison.Ordinal) ? v.Filter[2..] : "" };
         CiSave(d, CiteSources(d).Append(s).ToList(), "Neue Quelle");
         CiZeige(v, s.Id); v.Tab = "angaben"; _ciFokus = "cite-f-title";
@@ -161,6 +161,7 @@ public partial class MainWindow
 
     public void CiteRemove(ProgramDocument d, string id)
     {
+        if (CiS(d).Sel == id) EingabeMussPassen(CiteKey, d);
         var all = CiteSources(d); if (all.All(s => s.Id != id)) return; var quotes = CiteQuotes(d); var weg = quotes.Count(q => q.SourceId == id);
         var rest = all.Where(s => s.Id != id).ToList(); var v = CiS(d); var shown = CiGefiltert(d, all); var pos = shown.FindIndex(s => s.Id == id);
         d.Edit("Quelle entfernt", x => { x["sources"] = CiJsonList(rest); x["quotes"] = CiJsonList(quotes.Where(q => q.SourceId != id)); (x["drafts"] as JsonObject)?.Remove(id); });
@@ -218,7 +219,7 @@ public partial class MainWindow
     /// <param name="wahl">Je Angabe der gewählte Wert; fehlt einer, gilt der vorgeschlagene (vollständigster Eintrag, KI zuletzt).</param>
     public int CiteMerge(ProgramDocument d, string id, IReadOnlyDictionary<string, string>? wahl = null)
     {
-        if (NurPersonSperre(CiteKey, "Doppelte zusammenführen")) return 0;
+        if (NurPersonSperre(CiteKey, "Doppelte zusammenführen")) return 0; EingabeMussPassen(CiteKey, d);
         var all = CiteSources(d); var same = CiGleiche(d, id); if (same.Count == 0) throw new InvalidOperationException("Zu dieser Quelle gibt es keine doppelte.");
         var ids = same.Select(s => s.Id).ToHashSet(); var eins = CiteKit.Merge(same, wahl); var at = all.FindIndex(s => ids.Contains(s.Id));
         var rest = all.Where(s => !ids.Contains(s.Id)).ToList(); rest.Insert(Math.Min(at, rest.Count), eins);
@@ -484,7 +485,9 @@ public partial class MainWindow
     }
 
     /// <summary>Jede Änderung durch eine KI. Angefangene Zitate (drafts) sind ganz gesperrt (<see cref="ProgramSpec.KiLocked"/>): Beim Übernehmen würden sie sonst zu Angaben der Person.</summary>
-    string? CiKiCheck(JsonObject vorher, JsonObject nachher) => CiRohProblem(vorher, nachher) ?? CiteKit.KiProblem(CiSourcesOf(vorher), CiQuotesOf(vorher), CiSourcesOf(nachher), CiQuotesOf(nachher), _ciEigene);
+    string? CiKiCheck(JsonObject vorher, JsonObject nachher) => CiRohProblem(vorher, nachher) ?? CiteKit.KiSammlungen(CiTexte(vorher["collections"]) ?? [], CiTexte(nachher["collections"])) ?? CiteKit.KiProblem(CiSourcesOf(vorher), CiQuotesOf(vorher), CiSourcesOf(nachher), CiQuotesOf(nachher), _ciEigene);
+
+    static List<string>? CiTexte(JsonNode? n) => n is JsonArray a && a.All(x => x is JsonValue v && v.TryGetValue<string>(out _)) ? [.. a.Select(Js)] : null;
 
     static readonly HashSet<string> CiQuelleKeys = [.. CiJson(new() { Origin = "x", Editors = "x", Notes = "x", Tags = "x", Collections = "x", Files = "x", Isbn = "x" }).Select(p => p.Key)], CiZitatKeys = ["id", "source", "text", "page", "note"];
 

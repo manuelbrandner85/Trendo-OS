@@ -1,7 +1,9 @@
 using System.Runtime.ExceptionServices;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.LogicalTree;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 using Trendo.Core;
 using Trendo.Core.Programs;
 
@@ -38,6 +40,7 @@ public partial class MainWindow
     /// <param name="ziel">Seite, die gezeigt werden soll; bei einem Fenster, das schließt, leer.</param>
     bool EingabeHaeltWechsel(string ziel, string? fenster = null, bool nachKlick = false)
     {
+        if (_designOffen) _ui.Post(DesignNachziehen);
         if (_pruefFelder.Count == 0 || _haelt || _eingabeAus || _eingabeLauf > 0) return false;
         var zurueck = _backWindow; var wo = fenster ?? (ziel == "start" ? null : zurueck ?? TargetWindow(ziel));
         bool Weg(EingabePruefung p) => ziel == p.Key ? ProgramActive(p.Key)?.Id != p.Dok || p.Sicht().Wo != p.Hier.Wo : wo is not null && _framePage.GetValueOrDefault(wo) == p.Key;
@@ -87,18 +90,88 @@ public partial class MainWindow
     Control? WechselKarte(string key)
     {
         if (!_wechselFrage.TryGetValue(key, out var f)) return null;
-        if (_eingabeFrage.ContainsKey(key) || ProgramActive(key)?.Id != f.Dok || !_pruefFelder.Any(p => p.Key == key && p.Dok == f.Dok && PruefSatz(p) is not null)) { _wechselFrage.Remove(key); return null; }
-        Button K(string name, string text, Action tun, bool haupt) { var b = new Button { Name = name, Content = text, Focusable = false, Padding = new Thickness(12, 4), Margin = new Thickness(0, 0, 6, 4) }; b.Background = haupt ? Accent : TileBg; b.Foreground = haupt ? OnAccent : Text; b.BorderBrush = haupt ? Accent : Edge; b.BorderThickness = new Thickness(1); b.BehaeltFarbe(); b.Click += (_, _) => tun(); return b; }
+        if (_eingabeFrage.ContainsKey(key) || ProgramActive(key)?.Id != f.Dok || !_pruefFelder.Any(p => p.Key == key && p.Dok == f.Dok && PruefSatz(p) is not null)) { _wechselFrage.Remove(key); if (f.Wahl == Befehl) MeldungWeg(key, f.Satz); return null; }
+        Button K(string name, string text, Action tun, bool haupt) { var b = new Button { Name = name, Content = text, Focusable = false, Padding = new Thickness(12, 4), Margin = new Thickness(0, 0, 6, 4) }; b.Background = haupt ? Accent : TileBg; b.Foreground = haupt ? OnAccent : Text; b.BorderBrush = haupt ? Accent : Edge; b.BorderThickness = new Thickness(1); b.BehaeltFarbe(); b.Focusable = f.Wahl == Befehl; b.Click += (_, _) => tun(); return b; }
         var knoepfe = new WrapPanel { Children = { K("eingabe-frage-bleiben", "Text verbessern", Bleiben, true), K("eingabe-frage-weiter", "Ohne diesen Text weiter", f.Weiter, false) } };
         return new Border { Name = "eingabe-frage", Background = TileBg, BorderBrush = Accent, BorderThickness = new Thickness(3, 0, 0, 0), CornerRadius = new CornerRadius(4), Padding = new Thickness(12, 8),
-            Child = new StackPanel { Spacing = 6, Children = { new TextBlock { Name = "eingabe-frage-text", Text = $"{f.Satz} Der Text steht noch im Feld. Gehst du jetzt weiter, ist er weg. Dieselbe Wahl noch einmal geht ohne ihn weiter.", Foreground = Text, FontSize = 13, TextWrapping = TextWrapping.Wrap }, knoepfe } } };
+            Child = new StackPanel { Spacing = 6, Children = { new TextBlock { Name = "eingabe-frage-text", Text = f.Satz + (f.Wahl == Befehl ? " Der Text steht noch im Feld, und der Befehl ist noch nicht ausgeführt. „Ohne diesen Text weiter“ verwirft den Text und führt ihn aus." : " Der Text steht noch im Feld. Gehst du jetzt weiter, ist er weg. Dieselbe Wahl noch einmal geht ohne ihn weiter."), Foreground = Text, FontSize = 13, TextWrapping = TextWrapping.Wrap }, knoepfe } } };
 
         void Bleiben()
         {
-            _wechselFrage.Remove(key);
+            _wechselFrage.Remove(key); if (f.Wahl == Befehl) MeldungWeg(key, f.Satz);
             var m = _pruefFelder.Where(p => p.Key == key && p.Dok == f.Dok && PruefSatz(p) is not null).Select(p => EingabeMerken(p.Feld)).ToList(); Show(key);
             for (var i = m.Count - 1; i >= 0; i--) EingabeZurueck(m[i] is { } x ? x with { Fokus = i == 0 } : null, true);
         }
+    }
+
+    // ---------------- T-0829f5: Befehle, Design und Stil ----------------
+
+    const string Befehl = "\0befehl";
+
+    /// <summary>Ein Befehl (Neues Dokument, Quelle entfernen, Speichern …) lief nicht, weil ein Text nicht passt: Die Person kann ihn verbessern oder ohne ihn weitermachen.</summary>
+    void BefehlFragen(string key, EingabeStand schlecht, string satz, Action befehl)
+    {
+        if (KiActing || schlecht.Dokument is not { } dok || !_pruefFelder.Any(p => p.Key == key && p.Feld == schlecht.Feld && PruefSatz(p) is not null)) return;
+        _wechselFrage[key] = (Befehl, dok, schlecht.Text, satz, Weiter);
+        void Weiter()
+        {
+            if (NurPersonSperre(key, "Ohne diesen Text weiter")) return;
+            _wechselFrage.Remove(key); TextVerwerfen(key); ProgramRun(key, befehl);
+        }
+    }
+    void TextVerwerfen(string key) { foreach (var p in _pruefFelder.Where(p => p.Key == key).ToList()) if (PruefSatz(p) is { } s) { MeldungWeg(key, s); p.Verwerfen(); } }
+
+    /// <summary>Für Befehle, die dem offenen Feld seine Quelle wegnehmen. Steht darin Text, der nicht passt, läuft der Befehl nicht – auch nicht beim zweiten Versuch; die Person entscheidet über den Knopf.</summary>
+    void EingabeMussPassen(string key, ProgramDocument d)
+    {
+        if (_befehl == 0 || _eingabeAus || _eingabeLauf > 0 || CurrentView != key) return;
+        if (_pruefFelder.FirstOrDefault(p => p.Key == key && p.Dok == d.Id && PruefSatz(p) is not null) is not { } p) return;
+        _eingabeSchlecht = PruefStand(p, p.Feld.IsFocused); throw new InvalidOperationException(PruefSatz(p));
+    }
+
+    /// <summary>Einstellung ändern, für die Trendo die Oberfläche neu aufbaut (Design, Stil, Farbe …). Ginge dabei Text verloren, fragt Trendo erst; bis dahin ist nichts umgestellt.</summary>
+    /// <param name="wahl">Unterscheidet Knöpfe derselben Reihe (Design hell/dunkel …): Nur dieselbe Wahl noch einmal geht ohne den Text weiter.</param>
+    void Umbau(string page, Action? aendern = null, string wahl = "", [System.Runtime.CompilerServices.CallerLineNumber] int zeile = 0)
+    {
+        var diese = (page, zeile, wahl); if (_umbauWahl != diese) foreach (var k in _eingabeFrage.Where(x => x.Value.Was == "umbau").Select(x => x.Key).ToList()) _eingabeFrage.Remove(k);
+        _umbauWahl = diese; var von = CurrentView; if (UmbauHaelt(() => { if (CurrentView != von) Show(von); Umbau(page, aendern, wahl, zeile); })) return;
+        aendern?.Invoke(); Reopen(page);
+    }
+
+    (string, int, string) _umbauWahl;
+    bool UmbauHaelt(Action weiter)
+    {
+        if (_haelt || _eingabeAus || _eingabeLauf > 0) return false;
+        bool Gefragt(string k, string text) => _eingabeFrage.TryGetValue(k, out var f) && f.Was == "umbau" && f.Feld?.Text == text;
+        string key, satz; EingabeStand stand;
+        if (_pruefFelder.Select(p => (P: p, Satz: PruefSatz(p))).FirstOrDefault(x => x.Satz is not null && !Gefragt(x.P.Key, x.P.Feld.Text ?? "")) is { P: { } p, Satz: { } s })
+            (key, satz, stand) = (p.Key, s, PruefStand(p, true));
+        else if (EingabenLauf(false, true) is { Fehler: { } fehler, Feld: { } feld } && _frames.FirstOrDefault(x => x.Value.Frame.IsVisualAncestorOf(feld.Feld)).Key is { } id && _framePage.GetValueOrDefault(id) is { } seite && Programs.ContainsKey(seite) && ProgramActive(seite) is { } dok && !Gefragt(seite, feld.Text))
+            (key, satz, stand) = (seite, FriendlyError.From(fehler).Sentence, feld with { Key = seite, Dokument = dok.Id, Fokus = true });
+        else return false;
+        if (KiActing) { _nurPersonGestoppt ??= $"{satz} Das hat die Person geschrieben. Claude stellt deshalb nichts um und verwirft den Text nicht."; return true; }
+
+        if (CurrentView != key && !Programs.ContainsKey(CurrentView)) Show(CurrentView); // Schalter und Häkchen zeigen wieder, was wirklich gilt
+        MeldungWeg(key, satz); _wechselFrage.Remove(key); _eingabeFrage[key] = ("umbau", satz, Ja, stand);
+        _progActive[key] = ProgramDocs(key).FindIndex(x => x.Id == stand.Dokument); Show(key); UpdateLayout(); EingabeZurueck(stand, true);
+        return true;
+
+        void Ja()
+        {
+            if (NurPersonSperre(key, "Ohne diesen Text weiter")) return;
+            TextVerwerfen(key); if (ActivePageRoot?.GetLogicalDescendants().OfType<TextBox>().FirstOrDefault(t => t.Name == stand.Feld.Name) is { } t) OffeneEingaben.Verwerfen(this, t);
+            weiter();
+        }
+    }
+
+    bool _designOffen;
+    internal Func<bool>? DesignAndersOverride;
+    /// <summary>Windows hat hell oder dunkel gewechselt. Das hat die Person nicht in Trendo gewählt, deshalb keine Frage: Solange ein Text nicht passt, wartet der Umbau; nach dem nächsten Seitenwechsel ohne solchen Text kommt er.</summary>
+    internal void DesignNachziehen()
+    {
+        _designOffen = false; if (!IsVisible || !(DesignAndersOverride?.Invoke() ?? _settings.Theme == "system" && EffectiveTheme("system") != _theme)) return;
+        if (_pruefFelder.Any(p => PruefSatz(p) is not null)) { _designOffen = true; return; }
+        Reopen(CurrentView);
     }
 
     /// <summary>Programmfenster schließen: erst fragen, wenn dabei Text verloren ginge.</summary>

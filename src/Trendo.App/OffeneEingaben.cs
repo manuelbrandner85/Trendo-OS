@@ -45,6 +45,8 @@ public static class OffeneEingaben
 
     public static bool Kennt(TopLevel fenster, Control feld) => Fenster.TryGetValue(fenster, out var l) && l.Felder.Any(x => x.Wo == feld);
     public static void Verwerfen(TopLevel fenster) { if (Fenster.TryGetValue(fenster, out var l)) foreach (var x in l.Felder.ToList()) x.Verwerfen?.Invoke(); }
+    /// <summary>Nur dieses eine Feld verwerfen.</summary>
+    public static void Verwerfen(TopLevel fenster, Control feld) { if (Fenster.TryGetValue(fenster, out var l)) foreach (var x in l.Felder.Where(x => x.Wo == feld).ToList()) x.Verwerfen?.Invoke(); }
 
     /// <summary>Fehler, die ein Befehl als Satz meldet (siehe <c>ProgramRun</c>); alles andere ist ein Programmfehler.</summary>
     public static bool AlsMeldung(Exception ex) => ex is IOException or ArgumentException or InvalidOperationException or UnauthorizedAccessException or InvalidDataException or FormatException or KeyNotFoundException
@@ -182,6 +184,7 @@ public partial class MainWindow
     /// <summary>Übernehmen, was inzwischen passt, den Rest verwerfen, dann weiter.</summary>
     void EingabeOhne(Action weiter)
     {
+        foreach (var (k, f) in _eingabeFrage) MeldungWeg(k, f.Satz); // T-0829f5: die Frage ist beantwortet
         _eingabeFrage.Clear(); _ = EingabenLauf(true, true); OffeneEingaben.Verwerfen(this); _eingabeAus = true;
         try { weiter(); } finally { _eingabeAus = false; }
     }
@@ -191,9 +194,9 @@ public partial class MainWindow
     {
         if (!_eingabeFrage.TryGetValue(key, out var f)) return null;
         Button K(string name, string text, Action tun, bool haupt) { var b = new Button { Name = name, Content = text, Focusable = false, Padding = new Thickness(12, 4), Margin = new Thickness(0, 0, 6, 4) }; if (haupt) { b.Background = Accent; b.Foreground = OnAccent; } b.Click += (_, _) => tun(); return b; }
-        return karte("prog-eingabe", $"{f.Satz} Wenn du jetzt schließt, geht diese eine Angabe verloren; alles andere wird gesichert. {(f.Was == "fenster" ? "Noch einmal Schließen" : "Noch einmal Strg+W")} schließt trotzdem.",
+        return karte("prog-eingabe", f.Was == "umbau" ? $"{f.Satz} Der Text steht noch im Feld. Für diese Wahl baut Trendo die Oberfläche neu auf; dabei ginge er verloren, alles andere wird gesichert. Dieselbe Wahl noch einmal geht ohne ihn weiter." : $"{f.Satz} Wenn du jetzt schließt, geht diese eine Angabe verloren; alles andere wird gesichert. {(f.Was == "fenster" ? "Noch einmal Schließen" : "Noch einmal Strg+W")} schließt trotzdem.",
             [K("prog-eingabe-bleiben", "Angabe verbessern", () => { _eingabeFrage.Remove(key); var m = f.Feld is { } x ? EingabeMerken(ActivePageRoot?.GetLogicalDescendants().OfType<TextBox>().FirstOrDefault(t => t.Name == x.Feld.Name)) : null; OffeneEingaben.Verwerfen(this); Show(key); EingabeZurueck(m is null ? null : m with { Fokus = true }, true); }, true),
-             K("prog-eingabe-zu", "Trotzdem schließen", f.Weiter, false)]);
+             K("prog-eingabe-zu", f.Was == "umbau" ? "Ohne diesen Text weiter" : "Trotzdem schließen", f.Weiter, false)]);
     }
 
     /// <summary>Trendo wird geschlossen: offene Eingaben übernehmen. <c>true</c> = noch nicht schließen, eine Angabe passt nicht und die Person wurde noch nicht gefragt. Windows und das Programm selbst hält das nie auf.</summary>

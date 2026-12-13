@@ -71,7 +71,7 @@ public partial class MainWindow
     /// <summary>Statuspunkt: farbiger Punkt, bei „Status mit Zeichen“ zusätzlich ✓ ⚠ ✕ (nicht nur Farbe).</summary>
     private string Dot(A11y.Level l) => _settings.ColorBlind ? A11y.Symbol(l) : "●";
 
-    private CheckBox Opt(string name, string label, bool on, Action<bool> set, string page) { var cb = new CheckBox { Name = name, Content = label, IsChecked = on, Foreground = Text }; cb.IsCheckedChanged += (_, _) => { set(cb.IsChecked == true); SaveSettings(); Reopen(page); }; return cb; }
+    private CheckBox Opt(string name, string label, bool on, Action<bool> set, string page) { var cb = new CheckBox { Name = name, Content = label, IsChecked = on, Foreground = Text }; cb.IsCheckedChanged += (_, _) => { var an = cb.IsChecked == true; Umbau(page, () => { set(an); SaveSettings(); }, name); }; return cb; }
 
     // ---------- Sehen ----------
     private Control BedienSeeView()
@@ -119,7 +119,7 @@ public partial class MainWindow
         var ef = Field("settings-file", "Datei zum Einlesen (.json)");
         sp.Children.Add(Card(Section("Einstellungen sichern", "Alle Einstellungen in eine Datei speichern oder auf einem anderen Rechner wieder einlesen.",
             Line(Act("settings-export", "Speichern", () => Try(V, () => { var f = Path.Combine(WorkFolder("Einstellungen"), $"trendo-einstellungen-{DateTime.Now:yyyyMMdd-HHmm}.json"); A11y.ExportSettings(_settings, f); Say("Gespeichert: " + f, V); }), true),
-                ef, Act("settings-import", "Einlesen", () => Try(V, () => { var s = A11y.ImportSettings(Clean(ef), _settings); UseSettings(s); s.Save(_core.DataRoot); /* T-0764 (14. Prüfrunde, H1): Rolle, Person, Ordner und Sperren bleiben */ _core.Audit.Append("app", "settings.import", Path.GetFileName(Clean(ef))); Reopen(V); }))))));
+                ef, Act("settings-import", "Einlesen", () => Try(V, () => { var s = A11y.ImportSettings(Clean(ef), _settings); Umbau(V, () => { UseSettings(s); s.Save(_core.DataRoot); /* T-0764 (14. Prüfrunde, H1): Rolle, Person, Ordner und Sperren bleiben */ _core.Audit.Append("app", "settings.import", Path.GetFileName(Clean(ef))); }); }))))));
         return BedienPage("Bedienung – Hilfen", sp);
     }
 

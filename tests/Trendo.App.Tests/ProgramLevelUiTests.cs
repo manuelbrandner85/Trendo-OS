@@ -72,6 +72,7 @@ public class ProgramLevel_Ui
         text.Text = "[1,2]"; In<Button>(data, "prog-data-apply").Press(); Settle();
         Assert.Contains("JSON-Objekt", w.ProgramMessage(key)); Assert.Equal("T-Shirt Basic", w.ProgramActive(key)!.Text("name"));
         data = w.Find<Button>("prog-data"); text = In<TextBox>(data, "prog-data-text");
+        Assert.Equal("[1,2]", text.Text); In<Button>(data, "prog-data-reset").Press(); // T-0829f5: abgelehnter Text bleibt stehen
         text.Text = text.Text!.Replace("T-Shirt Basic", "T-Shirt Bio"); In<Button>(data, "prog-data-apply").Press(); Settle();
         Assert.Equal("T-Shirt Bio", w.ProgramActive(key)!.Text("name"));
         Assert.Equal("Projektdaten bearbeitet", w.ProgramActive(key)!.UndoLabel);

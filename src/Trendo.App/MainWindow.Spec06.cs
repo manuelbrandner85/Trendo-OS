@@ -88,10 +88,10 @@ public partial class MainWindow
         if (back is not null)
         {
             face.Children.Add(new Border { Height = 1, Background = Edge, Margin = new Thickness(0, 4) });
-            face.Children.Add(new TextBlock { Name = "learn-back", Text = back, Foreground = Brush.Parse("#7FD3FF"), FontSize = 24, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center });
+            face.Children.Add(new TextBlock { Name = "learn-back", Text = back, Foreground = Brush.Parse(C("#7FD3FF", "#0B5C8A")), FontSize = 24, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center });
         }
         return new Border { Name = "learn-card", [WorkSurface.KindProperty] = "Lernkarte", MinHeight = 260, CornerRadius = new CornerRadius(18), Padding = new Thickness(28), BoxShadow = CardShadow,
-            Background = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative), GradientStops = { new GradientStop(Color.Parse("#FF3F3F3F"), 0), new GradientStop(Color.Parse("#FF2D2D2D"), 1) } },
+            Background = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative), GradientStops = { new GradientStop(Color.Parse(C("#FF383838", "#FFF7F8FA")), 0), new GradientStop(Color.Parse(C("#FF282828", "#FFEDF0F5")), 1) } },
             BorderBrush = Brush.Parse("#557FD3FF"), BorderThickness = new Thickness(1), Child = face };
     }
 
@@ -99,7 +99,7 @@ public partial class MainWindow
     {
         var (total, due, _, _) = Learn.Progress(LearnDeck);
         var sp = new StackPanel { Spacing = 14 };
-        if (_learnMsg.Length > 0) sp.Children.Add(new TextBlock { Name = "learn-msg", Text = _learnMsg, Foreground = Brush.Parse("#4ADE80"), FontSize = 12.5 });
+        if (_learnMsg.Length > 0) sp.Children.Add(new TextBlock { Name = "learn-msg", Text = _learnMsg, Foreground = Brush.Parse(C("#4ADE80", "#166534")), FontSize = 12.5 });
         var card = Learn.SessionQueue(LearnDeck).FirstOrDefault();
         if (card is null)
         {
@@ -119,13 +119,13 @@ public partial class MainWindow
         else
         {
             var row = new UniformGrid { Name = "learn-grades", Columns = 4, HorizontalAlignment = HorizontalAlignment.Center, Width = 620 };
-            foreach (var (g, label, key, col) in new[] { (Grade.Falsch, "Nochmal", "1", "#EF4444"), (Grade.Schwer, "Schwer", "2", "#F59E0B"), (Grade.Gut, "Gut", "3", "#22C55E"), (Grade.Leicht, "Leicht", "4", "#3B82F6") })
+            foreach (var (g, label, key, col) in new[] { (Grade.Falsch, "Nochmal", "1", "#DC2626"), (Grade.Schwer, "Schwer", "2", "#B45309"), (Grade.Gut, "Gut", "3", "#15803D"), (Grade.Leicht, "Leicht", "4", "#2563EB") })
             {
                 var gg = g; var days = Learn.PreviewDays(card.Id, g);
                 var b = new Button { Name = "learn-grade-" + key, Margin = new Thickness(4), Padding = new Thickness(10, 8), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center,
                     Background = Brush.Parse(col), Foreground = Brushes.White,
                     Content = new StackPanel { Spacing = 1, Children = { new TextBlock { Text = $"{label} ({key})", FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center }, new TextBlock { Text = g == Grade.Falsch ? "morgen" : $"in {days} T.", FontSize = 11, HorizontalAlignment = HorizontalAlignment.Center } } } };
-                b.Click += (_, _) => LearnGrade(gg); row.Children.Add(b);
+                b.BehaeltFarbe(); b.Click += (_, _) => LearnGrade(gg); row.Children.Add(b);
             }
             sp.Children.Add(row);
         }
@@ -294,7 +294,7 @@ public partial class MainWindow
         sp.Children.Add(H(LearnDeck ?? "Alle Stapel", 13));
         Fact("Karten", total.ToString()); Fact("Heute fällig", due.ToString()); Fact("Sitzen sicher (≥ 21 Tage)", learned.ToString()); Fact("Machen Mühe", hard.ToString());
         Fact("Lernserie", $"{streak} Tag{(streak == 1 ? "" : "e")}{(today ? " ✓ heute" : "")}");
-        if (Learn.Reminder() is { } rem) sp.Children.Add(new TextBlock { Name = "learn-reminder", Text = rem, Foreground = Brush.Parse("#FACC15"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap });
+        if (Learn.Reminder() is { } rem) sp.Children.Add(new TextBlock { Name = "learn-reminder", Text = rem, Foreground = Brush.Parse(C("#FACC15", "#7A5A00")), FontSize = 11.5, TextWrapping = TextWrapping.Wrap });
         // 7-Tage-Vorschau
         var fc = Learn.Forecast();
         sp.Children.Add(H("Nächste 7 Tage", 12));

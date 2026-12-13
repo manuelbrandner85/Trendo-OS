@@ -697,6 +697,8 @@ public partial class MainWindow
 
     private static void OnEnter(TextBox t, Action commit) => t.KeyDown += (_, e) => { if (e.Key == Key.Enter && !t.AcceptsReturn) { commit(); e.Handled = true; } };
 
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ProgramDocument, string> DatenEntwurf = [];
+
     /// <summary>Befehl ausführen: Fehler werden zur Meldung, danach Seite neu zeichnen.</summary>
     /// <remarks>T-0829a2: Passt eine offene Eingabe nicht, läuft der Befehl nicht; die Meldung und der getippte Text bleiben. <paramref name="schliessen"/> macht daraus beim Schließen eine Rückfrage.</remarks>
     internal void ProgramRun(string key, Action a) => ProgramLauf(key, a, null);
@@ -716,6 +718,7 @@ public partial class MainWindow
             // E7: Alltagssatz statt Systemtext, dazu ein Knopf (Nochmal, Einrichten, anderen Ort wählen, Claude fragen); der technische Text bleibt aufklappbar
             var fe = FriendlyError.From(ex); if (_abloesen && _abloesenDok is { } dok) fe = FehlerIn(fe, dok); _progMsg[key] = fe.Sentence; _progErr[key] = (fe, _abloesenDok is null ? () => ProgramRun(key, a) : null);
             if (!_abloesen) _eingabeFrage.Remove(key); if (schlecht is not null && schliessen is { } s) _eingabeFrage[key] = (s.Was, fe.Sentence, s.Trotzdem, schlecht);
+            if (schlecht is not null && schliessen is null && !_abloesen) BefehlFragen(key, schlecht, fe.Sentence, a); // T-0829f5
             if (_abloesen) { _eingabeSchlechtAbgeloest = true; return; } // die Seite wird gerade neu gebaut
         }
         finally { _befehl--; _eingabeNeu = null; _eingabeSchlecht = null; }
@@ -749,6 +752,7 @@ public partial class MainWindow
         var msg = _progMsg.GetValueOrDefault(key) is { Length: > 0 } m0 ? m0 : null;
         if (_eingabeFrage.TryGetValue(key, out var ef) && ef.Satz == msg) msg = null; // T-0829a2: steht schon in der Rückfrage
         var wechsel = WechselKarte(key); if (msg is not null && _wechselFrage.TryGetValue(key, out var wf) && wf.Satz.Contains(msg, StringComparison.Ordinal)) msg = null; // T-0829f3: ebenso
+        if (msg is not null && !_progMsg.ContainsKey(key)) msg = null; // T-0829f5: gehörte zu einer Frage, die sich gerade erledigt hat
         var isErr = msg is not null && _progErr.TryGetValue(key, out var pe) && pe.Error.Sentence == msg;
         var errCard = isErr && _progErr[key].Error.Fix != ErrorFix.None ? ProgramErrorCard(key, _progErr[key].Error, _progErr[key].Retry) : null; // E7: Fehler mit „Was tun?“
         // Karten über der Arbeit – nur wenn es etwas zu entscheiden gibt (sonst beginnt die Arbeitsfläche direkt unter den Werkzeugen)
@@ -808,8 +812,8 @@ public partial class MainWindow
                 switch (e.Key)
                 {
                     case Key.S when d is not null: ProgramRun(key, () => ProgramSave(key)); e.Handled = true; break;
-                    case Key.Z when d is not null: ProgramRun(key, () => { ModelsUndoGuard(key); d.Undo(); }); e.Handled = true; break;
-                    case Key.Y when d is not null: ProgramRun(key, () => { ModelsUndoGuard(key); d.Redo(); }); e.Handled = true; break;
+                    case Key.Z when d is not null: ProgramRun(key, () => { EingabeMussPassen(key, d); ModelsUndoGuard(key); d.Undo(); }); e.Handled = true; break;
+                    case Key.Y when d is not null: ProgramRun(key, () => { EingabeMussPassen(key, d); ModelsUndoGuard(key); d.Redo(); }); e.Handled = true; break;
                     case Key.N: ProgramRun(key, () => ProgramNew(key)); e.Handled = true; break;
                     case Key.W when d is not null: ProgramZu(key, d); e.Handled = true; break;
                 }
@@ -1399,8 +1403,8 @@ public partial class MainWindow
         Action doSave = () => ProgramRun(key, () => ProgramSave(key));
         Action doSaveAs = () => _ = ProgramSaveAsPick(key);
         Action doClose = () => ProgramZu(key, d);
-        Action doUndo = () => ProgramRun(key, () => { ModelsUndoGuard(key); if (!d.Undo()) throw new InvalidOperationException("Es gibt nichts rückgängig zu machen."); });
-        Action doRedo = () => ProgramRun(key, () => { ModelsUndoGuard(key); if (!d.Redo()) throw new InvalidOperationException("Es gibt nichts zu wiederholen."); });
+        Action doUndo = () => ProgramRun(key, () => { EingabeMussPassen(key, d); ModelsUndoGuard(key); if (!d.Undo()) throw new InvalidOperationException("Es gibt nichts rückgängig zu machen."); });
+        Action doRedo = () => ProgramRun(key, () => { EingabeMussPassen(key, d); ModelsUndoGuard(key); if (!d.Redo()) throw new InvalidOperationException("Es gibt nichts zu wiederholen."); });
         Action CmdRun(ProgramCmd c) => () => ProgramRun(key, () => c.Run(d));
         Action ExportRun(ProgramExport x) => () => ProgramRun(key, () =>
         {
@@ -1410,7 +1414,7 @@ public partial class MainWindow
             _core.Audit.Append(Principal.LocalOwner.Name, "program.export", $"{spec.Studio} {Path.GetFileName(res)}");
             _progMsg[key] = "Exportiert: " + res; BigExported(key, d, res); NotifyFileResult(_progMsg[key]); // T-0743: Ergebnis zurück an die Karte eines Großprojekts
         });
-        Action VersionRun((string File, DateTime When) v) => () => ProgramRun(key, () => { ModelsUndoGuard(key); d.RestoreVersion(v.File); _progMsg[key] = $"Stand vom {v.When:dd.MM.yyyy HH:mm} zurückgeholt – Strg+Z macht es rückgängig."; });
+        Action VersionRun((string File, DateTime When) v) => () => ProgramRun(key, () => { EingabeMussPassen(key, d); ModelsUndoGuard(key); d.RestoreVersion(v.File); _progMsg[key] = $"Stand vom {v.When:dd.MM.yyyy HH:mm} zurückgeholt – Strg+Z macht es rückgängig."; });
         var goldGiven = false; // V-03: nur der erste sichtbare Hauptbefehl des Programms ist golden
         // V9: Reiter der offenen Dokumente
         var tabs = new WrapPanel { Name = "prog-tabs" };
@@ -1780,18 +1784,22 @@ public partial class MainWindow
             var b = new Button { Name = $"prog-history-{i}", HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, Background = Brushes.Transparent, Padding = new Thickness(8, 3),
                 Content = new TextBlock { Text = steps[i], Foreground = Text, FontSize = 12.5 } };
             ToolTip.SetTip(b, back == 1 ? "Diesen Schritt rückgängig machen" : $"Bis vor diesen Schritt zurück ({back} Schritte)");
-            b.Click += (_, _) => ProgramRun(key, () => { ModelsUndoGuard(key); for (var n = 0; n < back; n++) d.Undo(); _progMsg[key] = $"{back} Schritt(e) zurück – „Wiederholen“ holt sie zurück."; });
+            b.Click += (_, _) => ProgramRun(key, () => { EingabeMussPassen(key, d); ModelsUndoGuard(key); for (var n = 0; n < back; n++) d.Undo(); _progMsg[key] = $"{back} Schritt(e) zurück – „Wiederholen“ holt sie zurück."; });
             hist.Children.Add(b);
         }
 
         // Projektdaten
         var json = new TextBox { Name = "prog-data-text", Text = d.Data.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }), AcceptsReturn = true, FontFamily = new FontFamily("Consolas, Cascadia Mono, monospace"), FontSize = 12, Width = 560, Height = 380, TextWrapping = TextWrapping.NoWrap };
+        // T-0829f5: abgelehnter Text bleibt stehen, bis er passt oder die Person ihn verwirft
+        var entwurf = new StackPanel { Spacing = 6, IsVisible = false, Children = { P("Das ist dein Text. Er ist noch nicht übernommen.", Text, 12) } }; var verwerfen = new Button { Name = "prog-data-reset", Content = "Verwerfen und gespeicherte Daten zeigen", Padding = new Thickness(12, 6) }; entwurf.Children.Add(verwerfen);
+        if (DatenEntwurf.TryGetValue(d, out var offen)) { entwurf.IsVisible = true; json.Text = offen; }
+        verwerfen.Click += (_, _) => { DatenEntwurf.Remove(d); json.Text = d.Data.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }); entwurf.IsVisible = false; };
         var apply = new Button { Name = "prog-data-apply", Content = "Übernehmen", Background = Accent, Foreground = OnAccent, Padding = new Thickness(12, 6) };
-        apply.Click += (_, _) => ProgramRun(key, () => { d.ReplaceData(json.Text ?? ""); d.NeueHerkunft(); /* T-0825a: eingefügte Daten können von anderswo stammen */ _progMsg[key] = "Projektdaten übernommen – „Rückgängig“ stellt den alten Stand her."; });
+        apply.Click += (_, _) => ProgramRun(key, () => { EingabeMussPassen(key, d); DatenEntwurf.AddOrUpdate(d, json.Text ?? ""); d.ReplaceData(json.Text ?? ""); DatenEntwurf.Remove(d); d.NeueHerkunft(); /* T-0825a: eingefügte Daten können von anderswo stammen */ _progMsg[key] = "Projektdaten übernommen – „Rückgängig“ stellt den alten Stand her."; });
 
         return [
             Tool("prog-history", $"Verlauf ({steps.Count})", "Änderungen ansehen und zu einem früheren Stand zurückspringen", new ScrollViewer { MaxHeight = 360, Width = 320, Content = hist }),
-            Tool("prog-data", PlainWords.Plain("Projektdaten"), "Die gespeicherten Daten des Dokuments direkt bearbeiten (Fachwort: Projektdaten, JSON)", new StackPanel { Spacing = 6, Children = { P("Genau das, was gespeichert wird. Übernehmen ist ein Schritt im Verlauf.", null, 12), json, apply } }),
+            Tool("prog-data", PlainWords.Plain("Projektdaten"), "Die gespeicherten Daten des Dokuments direkt bearbeiten (Fachwort: Projektdaten, JSON)", new StackPanel { Spacing = 6, Children = { P("Genau das, was gespeichert wird. Übernehmen ist ein Schritt im Verlauf.", null, 12), entwurf, json, apply } }),
         ];
     }
 }
