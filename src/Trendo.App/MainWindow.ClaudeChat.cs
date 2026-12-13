@@ -1206,7 +1206,7 @@ public partial class MainWindow
     void ClaudeChatDelete(ClaudeDock dock, string id)
     {
         if (!_chatUis.TryGetValue(dock, out var ui) || ui.Running) return;
-        var c = CChats.Delete(ChatStudio(dock), id);
+        var c = CChats.All(ChatStudio(dock)).FirstOrDefault(x => x.Id == id);
         ui.ConfirmDelete = null;
         if (c is null) { RenderChatList(dock); return; }
         try
@@ -1217,11 +1217,12 @@ public partial class MainWindow
                 else if (_opt.Isolated) Directory.Delete(c.Folder, true); // Testmodus: Temp-Ordner, nie den echten Papierkorb
                 else RecycleBin.Move(c.Folder);
             }
+            CChats.Delete(ChatStudio(dock), id); // T-0828e: erst wenn der Ordner wirklich im Papierkorb liegt – sonst wäre der Chat weg und der Ordner verwaist
             CMemory.Delete(c.Id); CDocs.Delete(c.Id); CStages.Done(c.Id);
             var snapDir = Path.Combine(_core.DataRoot, "claude-chats", "sicherung", c.Id);
             if (Directory.Exists(snapDir)) Directory.Delete(snapDir, true); // eigene Sicherungskopie von Trendo, keine Nutzerdaten
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { _claudeMsg = "Ordner ließ sich nicht verschieben: " + Trendo.Core.FriendlyError.Say(e); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { _claudeMsg = $"„{c.Title}“ ist noch da. {Trendo.Core.FriendlyError.Say(e)}"; Toast(_claudeMsg); RenderChatList(dock); return; }
         _core.Audit.Append(Principal.LocalOwner.Name, "claude.chat.geloescht", c.Title);
         if (ui.ChatId == id) { ui.ChatId = CChats.All(ChatStudio(dock)).FirstOrDefault()?.Id; if (ui.LastSnapshotChat == id) ui.LastSnapshot = null; }
         RenderChatList(dock); RenderChat(dock);

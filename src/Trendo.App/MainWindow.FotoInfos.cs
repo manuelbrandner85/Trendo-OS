@@ -28,40 +28,71 @@ public partial class MainWindow
         FvMarkieren(v, off ? "Farbe entfernt" : "Farbe " + PhotoXmp.Labels.First(x => x.Id == id).Name, m => m with { Label = off ? "" : id });
     }
 
-    void FvMarkieren(FotoSicht v, string label, Func<PhotoMark, PhotoMark> change) => _ = FvSchreiben(v, label, FvAuswahl(v.S).Select(p => (p, change)).ToList(), undo: false);
+    /// <summary>Angaben der Auswahl ändern: sofort zeigen, im Hintergrund speichern. Danach gilt, was wirklich in der Seitendatei steht.</summary>
+    void FvMarkieren(FotoSicht v, string label, Func<PhotoMark, PhotoMark> change)
+    {
+        var s = v.S; var sel = FvAuswahl(s); if (sel.Count == 0) { s.Note = "Wähle erst ein Foto aus."; FvNoteZeigen(); return; }
+        var step = new FotoSchritt(label, sel.Select(p => p.Path).ToList()); s.Undo.Add(step); if (s.Undo.Count > FvSchritteMax) s.Undo.RemoveAt(0);
+        foreach (var p in sel) if (p.MarkProblem.Length == 0) p.Mark = change(p.Mark);
+        _ = FvSchreiben(s, step, sel, undo: false, (p, attempts) => { var x = PhotoXmp.Change(p.Path, change, attempts); if (x.Changed) step.Done.Add(x); });
+        v.Raster?.Repaint(); FvInfo(v); FvNoteZeigen();
+    }
+    const int FvSchritteMax = 100;
 
     void FvRueckgaengig(FotoSicht v)
     {
-        if (v.S.Undo.Count == 0 || v.S.Saving) return; var (label, items) = v.S.Undo.Pop();
-        var by = (v.S.Items ?? []).ToDictionary(p => p.Path, StringComparer.OrdinalIgnoreCase);
-        _ = FvSchreiben(v, label, items.Where(x => by.ContainsKey(x.Path)).Select(x => (by[x.Path], (Func<PhotoMark, PhotoMark>)(_ => x.Before))).ToList(), undo: true);
+        var s = v.S; if (s.Undo.Count == 0) return; var step = s.Undo[^1]; s.Undo.RemoveAt(s.Undo.Count - 1);
+        var want = step.Photos.ToHashSet(StringComparer.OrdinalIgnoreCase); var l = (s.Items ?? []).Where(p => want.Contains(p.Path)).ToList();
+        if (l.Count == 0) { s.Note = "Diese Fotos sind nicht mehr in der Bibliothek."; FvNoteZeigen(); return; }
+        Dictionary<string, PhotoXmp.Step>? by = null; // die Liste ist erst vollständig, wenn der Auftrag davor fertig ist – deshalb im Hintergrund nachschlagen
+        _ = FvSchreiben(s, step, l, undo: true, (p, attempts) => { by ??= step.Done.ToDictionary(x => x.Image, StringComparer.OrdinalIgnoreCase); if (by.TryGetValue(p.Path, out var x)) { PhotoXmp.Undo(x, attempts); step.Done.Remove(x); } });
+        FvNoteZeigen();
     }
 
-    /// <summary>Angaben in die Seitendateien schreiben. Wenige sofort, viele im Hintergrund (die Seite bleibt bedienbar, weitere Änderungen warten).</summary>
-    async Task FvSchreiben(FotoSicht v, string label, List<(PhotoItem Photo, Func<PhotoMark, PhotoMark> Change)> jobs, bool undo)
+    /// <summary>T-0828e: Seitendateien immer im Hintergrund schreiben, Aufträge nacheinander in der Reihenfolge der Eingabe. Eine gesperrte Datei hält kurz auf
+    /// (wenige Versuche, nach drei Fehlschlägen nur noch einer) und friert die Seite nie ein.</summary>
+    async Task FvSchreiben(FotoStand s, FotoSchritt step, List<PhotoItem> photos, bool undo, Action<PhotoItem, int> write)
     {
-        var s = v.S;
-        if (jobs.Count == 0) { s.Note = undo ? "Diese Fotos sind nicht mehr in der Bibliothek." : "Wähle erst ein Foto aus."; FvNoteZeigen(); return; }
-        if (s.Saving) { s.Note = "Einen Moment, die letzte Änderung wird noch gespeichert."; FvNoteZeigen(); return; }
-        var by = CurrentPrincipal; var audit = _core.Audit; var done = new List<(string, PhotoMark)>(); var errors = new List<string>(); var marks = new List<(PhotoItem, PhotoMark)>();
+        var by = CurrentPrincipal; var audit = _core.Audit; var errors = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase); var now = new List<PhotoItem>(); var ok = 0; var shown = s.Items;
+        s.Writes++; foreach (var p in photos) { s.Open4[p.Path] = s.Open4.GetValueOrDefault(p.Path) + 1; s.Marked.Add(p.Path); }
+        if (photos.Count > 25) s.Note = $"{photos.Count:N0} Fotos werden gespeichert …";
         void Work()
         {
-            foreach (var (p, change) in jobs)
+            var row = 0;
+            foreach (var p in photos)
+            {
                 try
                 {
                     ChildWrite.Demand(by, PhotoXmp.SidecarPath(p.Path), audit, checkName: false); // Kinderprofil: nur in freigegebenen Ordnern
-                    var (before, after) = PhotoXmp.Update(p.Path, change); marks.Add((p, after)); if (!before.Same(after)) done.Add((p.Path, before));
+                    write(p, row >= 3 ? 1 : 4); ok++; row = 0;
                 }
-                catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException) { errors.Add(e is UnauthorizedAccessException ? $"„{p.Name}“: In diesem Ordner darf Trendo nicht schreiben." : e.Message); }
+                catch (Exception e) { row++; errors[p.Path] = (e is UnauthorizedAccessException ? $"„{p.Name}“: In diesem Ordner darf Trendo nicht schreiben." : e is IOException or InvalidDataException ? e.Message : $"„{p.Name}“: {FriendlyError.Say(e)}"); }
+                var real = new PhotoItem { Path = p.Path, Taken = p.Taken }; PhotoLibrary.ReloadMark(real); now.Add(real);
+            }
         }
-        if (jobs.Count <= 25) Work();
-        else { s.Saving = true; s.Note = $"{jobs.Count:N0} Fotos werden gespeichert …"; FvNoteZeigen(); try { await Task.Run(Work); } finally { s.Saving = false; } }
-        foreach (var (p, m) in marks) { p.Mark = m; p.MarkProblem = ""; }
-        if (!undo && done.Count > 0) s.Undo.Push((label, done));
-        s.Note = errors.Count > 0 ? (errors.Count > 1 ? $"{errors.Count} Fotos nicht gespeichert. " : "") + errors[0] : (undo ? "Zurückgenommen: " : "") + label + (jobs.Count > 1 ? $" · {jobs.Count:N0} Fotos" : "");
-        if (done.Count > 0) audit.Append(Principal.LocalOwner.Name, undo ? "fotos.angaben.zurueck" : "fotos.angaben", $"{done.Count} Fotos: {label}");
-        if (_fvSicht is not { } now || now.S != s) return; // Seite inzwischen gewechselt: gespeichert ist trotzdem
-        now.Raster?.Repaint(); FvInfo(now); FvNoteZeigen();
+        var task = _fvDisk = _fvDisk.ContinueWith(_ => Work(), CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
+        await task;
+        s.Writes--; var fresh = ReferenceEquals(shown, s.Items) ? null : (s.Items ?? []).ToDictionary(p => p.Path, StringComparer.OrdinalIgnoreCase); var dirty = undo;
+        foreach (var (p, real) in photos.Zip(now))
+        {
+            if (--s.Open4[p.Path] > 0) continue; // ein jüngerer Auftrag für dieses Foto läuft noch
+            s.Open4.Remove(p.Path);
+            foreach (var t in fresh?.GetValueOrDefault(p.Path) is { } f && !ReferenceEquals(f, p) ? new[] { p, f } : [p])
+            { if (!t.Mark.Same(real.Mark) || t.MarkProblem != real.MarkProblem) dirty = true; t.Mark = real.Mark; t.MarkProblem = real.MarkProblem; }
+        }
+        if (undo && step.Done.Count > 0 && errors.Count > 0) s.Undo.Add(step); // was nicht ging, lässt sich noch einmal versuchen
+        else if (!undo && step.Done.Count == 0) s.Undo.Remove(step); // es hat sich nichts geändert
+        foreach (var p in photos) if (errors.TryGetValue(p.Path, out var x)) s.Failed[p.Path] = x; else s.Failed.Remove(p.Path);
+        s.Note = (undo ? "Zurückgenommen: " : "") + step.Label + (photos.Count > 1 ? $" · {photos.Count:N0} Fotos" : "");
+        if (s.Failed.Count > 0)
+        {
+            s.Note = (s.Failed.Count > 1 ? $"{s.Failed.Count:N0} Fotos nicht gespeichert. " : "Nicht gespeichert. ") + string.Join(" ", s.Failed.Values.Distinct().Take(2));
+            if (s.Writes == 0) s.Failed.Clear(); // eine spätere gelungene Änderung verdeckt den Fehler nicht, solange noch gespeichert wird
+        }
+        if (ok > 0) audit.Append(Principal.LocalOwner.Name, undo ? "fotos.angaben.zurueck" : "fotos.angaben", $"{ok} Fotos: {step.Label}");
+        if (_fvSicht is not { } v || v.S != s) return; // Seite inzwischen gewechselt: gespeichert ist trotzdem
+        if (dirty) { v.Raster?.Repaint(); FvInfo(v); }
+        FvNoteZeigen();
     }
 
     void FvInfo(FotoSicht v)
@@ -179,7 +210,7 @@ public partial class MainWindow
         if (one.Lens.Length > 0) Fact("Objektiv", one.Lens);
         var exp = string.Join(" · ", new[] { one.Exposure, one.FNumber, one.Iso is { } iso ? "ISO " + iso : "", one.Focal }.Where(x => x.Length > 0)); if (exp.Length > 0) Fact("Belichtung", exp);
         var dim = Fact("Größe", DiskMapView.Size(one.Bytes));
-        if (!one.CloudOnly) _ = Task.Run(() => { if (FotoBilder.Size(one.Path) is { } wh) _ui.Post(() => dim.Text = $"{wh.W} × {wh.H} · {DiskMapView.Size(one.Bytes)}"); });
+        if (!one.CloudOnly) _fvMassArbeit.Start(() => { if (FotoBilder.Size(one.Path) is { } wh) _ui.Post(() => dim.Text = $"{wh.W} × {wh.H} · {DiskMapView.Size(one.Bytes)}"); });
         if (one.HasPlace) Fact("Ort", $"{Math.Abs(one.Lat!.Value).ToString("0.00000", De)}° {(one.Lat < 0 ? "Süd" : "Nord")}, {Math.Abs(one.Lon!.Value).ToString("0.00000", De)}° {(one.Lon < 0 ? "West" : "Ost")}");
         Fact("Ordner", one.Folder);
         return facts;
@@ -196,7 +227,7 @@ public partial class MainWindow
             if (one.HasPlace) A("fv-near", "Fotos im Umkreis von 2 km", () => FvUmkreis(s, one.Lat!.Value, one.Lon!.Value, 2));
         }
         if (!s.AskTrash) { PlatteVorfrage(A("fv-trash", "In den Papierkorb …", () => FvPapierkorbFragen(v))); return acts; }
-        var yes = PlatteZiel(Act("fv-trash-yes", "Ja, in den Papierkorb", () => FvPapierkorb(v), true), () => $"{FvAuswahl(s).Count} Foto(s), z. B. {string.Join(", ", FvAuswahl(s).Take(3).Select(p => $"„{p.Path}“"))}");
+        var yes = PlatteZiel(Act("fv-trash-yes", "Ja, in den Papierkorb", () => { _ = FvPapierkorb(v); }, true), () => $"{FvAuswahl(s).Count} Foto(s), z. B. {string.Join(", ", FvAuswahl(s).Take(3).Select(p => $"„{p.Path}“"))}");
         acts.Children.Add(new Border { Name = "fv-trash-ask", Background = Brush.Parse("#33F59E0B"), CornerRadius = new CornerRadius(8), Padding = new Thickness(8), Child = new StackPanel { Spacing = 6, Children = {
             new TextBlock { Text = sel.Count == 1 ? "Dieses Foto mit seinen Angaben in den Papierkorb legen?" : $"{sel.Count:N0} Fotos mit ihren Angaben in den Papierkorb legen?", Foreground = Text, FontSize = 12.5, TextWrapping = TextWrapping.Wrap },
             new WrapPanel { ItemSpacing = 6, LineSpacing = 6, Children = { yes, Act("fv-trash-no", "Nein", () => { s.AskTrash = false; FvInfo(v); }) } } } } });
@@ -205,24 +236,27 @@ public partial class MainWindow
 
     void FvPapierkorbFragen(FotoSicht v) { v.S.AskTrash = true; v.S.Right = true; FvRaender(v); FvInfo(v); _ui.Post(() => FvFind<Border>(v.Info, "fv-trash-ask")?.BringIntoView()); }
 
-    void FvPapierkorb(FotoSicht v)
+    async Task FvPapierkorb(FotoSicht v)
     {
-        var s = v.S; var gone = new List<string>(); string? why = null;
+        var s = v.S; if (!s.AskTrash) return; s.AskTrash = false; var gone = new List<string>(); string? why = null; var sel = FvAuswahl(s); // ein zweiter Klick beim Warten zählt nicht
+        if (!_fvDisk.IsCompleted) { s.Note = "Einen Moment, die letzte Änderung wird noch gespeichert."; FvNoteZeigen(); await _fvDisk; } // sonst entstünde die Seitendatei neu, wenn das Foto schon weg ist
         void Weg(string f) { if (TrashOverride is { } fake) fake(f); else RecycleBin.Move(f); }
-        foreach (var p in FvAuswahl(s))
+        foreach (var p in sel)
             try
             {
                 ChildWrite.Demand(CurrentPrincipal, p.Path, _core.Audit, checkName: false);
-                var side = PhotoXmp.SidecarPath(p.Path); Weg(p.Path); gone.Add(p.Path);
-                if (File.Exists(side)) Weg(side);
+                var side = PhotoXmp.Belonging(p.Path); Weg(p.Path); gone.Add(p.Path);
+                foreach (var x in side) Weg(x);
             }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException or PlatformNotSupportedException) { why = $"„{p.Name}“ ließ sich nicht in den Papierkorb legen: {e.Message}"; }
-        var set = gone.ToHashSet(StringComparer.OrdinalIgnoreCase); Albums.Forget(gone); s.Items?.RemoveAll(p => set.Contains(p.Path));
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException or PlatformNotSupportedException) { why = gone.Contains(p.Path) ? $"„{p.Name}“ liegt im Papierkorb, seine Angaben daneben ließen sich nicht mitnehmen: {e.Message}" : $"„{p.Name}“ bleibt, wo es ist. {e.Message}"; }
+        var set = gone.ToHashSet(StringComparer.OrdinalIgnoreCase); 
+        try { Albums.Forget(gone); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { why ??= "In den Alben stehen die Fotos noch: " + FriendlyError.Say(e); }
+        s.Items?.RemoveAll(p => set.Contains(p.Path));
         s.Sel.Clear(); s.Current = s.Lupe = null; s.AskTrash = false;
         foreach (var g in s.Groups ?? []) g.RemoveAll(p => set.Contains(p.Path));
         s.Groups?.RemoveAll(g => g.Count < 2);
         if (gone.Count > 0) _core.Audit.Append(Principal.LocalOwner.Name, "photo.trash", $"{gone.Count} Fotos");
-        s.Note = why ?? $"{gone.Count} {(gone.Count == 1 ? "Foto liegt im Papierkorb und lässt" : "Fotos liegen im Papierkorb und lassen")} sich dort wiederherstellen."; Show(PhotosKey);
+        s.Note = why is not null ? (gone.Count > 0 ? $"{gone.Count} von {sel.Count} im Papierkorb. " : "") + why : $"{gone.Count} {(gone.Count == 1 ? "Foto liegt im Papierkorb und lässt" : "Fotos liegen im Papierkorb und lassen")} sich dort wiederherstellen."; Show(PhotosKey);
     }
 
     /// <summary>Rechtsklick im Raster: groß ansehen, Sterne, Farbe, Favoriten, bearbeiten, Ordner, Papierkorb.</summary>

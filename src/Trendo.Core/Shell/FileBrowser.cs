@@ -197,12 +197,42 @@ public sealed class FileBrowser
         return WindowsTrashProblem(path);
     }
 
+    public const string UnknownDriveReason = "Trendo kann nicht feststellen, ob es auf diesem Laufwerk einen Papierkorb gibt";
+
+    /// <summary>T-0828e: Was die Papierkorb-Prüfung von Windows wissen muss – ersetzbar, damit Netzlaufwerk, USB-Stick und Verknüpfungen ohne solche Geräte prüfbar sind.
+    /// <paramref name="FinalPath"/>: echter Ordner hinter Verknüpfung oder Laufwerksbuchstabe, null = nicht auflösbar; <paramref name="IsSubst"/> für „X:“;
+    /// <paramref name="Volume"/>: Wurzel des Laufwerks; <paramref name="DriveType"/> wie GetDriveType (3 = fest eingebaut); <paramref name="Policy"/>: Papierkorb-Einstellung.</summary>
+    public sealed record DriveProbe(Func<string, string?> FinalPath, Func<string, bool> IsSubst, Func<string, string?> Volume, Func<string, int> DriveType, Func<string, BinPolicy?> Policy);
+    static readonly DriveProbe WindowsProbe = new(LangerPfad.Endpfad, IsSubst, VolumePath, v => (int)GetDriveType(v), ReadWindowsPolicy);
+
     /// <summary>Wie <see cref="TrashProblem"/>, nur mit den echten Windows-Einstellungen (für <see cref="SystemRecycle"/>).</summary>
-    public static string? WindowsTrashProblem(string path)
+    public static string? WindowsTrashProblem(string path) => OperatingSystem.IsWindows() ? WindowsTrashProblem(path, WindowsProbe) : null;
+
+    /// <summary>T-0828e: Nur ein lokales, fest eingebautes Laufwerk hat sicher einen Papierkorb. Geprüft wird der echte Ordner, in dem das Element liegt:
+    /// Hinter einer Verknüpfung auf C: kann ein Netzlaufwerk oder USB-Stick stecken. Das Element selbst wird nicht aufgelöst – ist es eine Verknüpfung,
+    /// wandert nur sie in den Papierkorb. Im Zweifel gilt: kein Papierkorb.</summary>
+    public static string? WindowsTrashProblem(string path, DriveProbe probe)
     {
-        if (!OperatingSystem.IsWindows()) return null;
-        if (!WindowsHasRecycleBin(path)) return NoBinReason;
-        return PolicyProblem(path, ReadWindowsPolicy(path));
+        try
+        {
+            static bool Drive(string p) => p.Length >= 3 && p[1] == ':' && p[2] == '\\' && char.IsAsciiLetter(p[0]);
+            static string Root(string v) => v.EndsWith('\\') ? v : v + "\\";
+            var full = StripLongPrefix(System.IO.Path.GetFullPath(path)).TrimEnd('\\', '/');
+            if (full.StartsWith(@"\\", StringComparison.Ordinal) || !Drive(full) || probe.IsSubst(full[..2])) return NoBinReason; // Netzpfad, Laufwerkswurzel, SUBST
+            if (System.IO.Path.GetDirectoryName(full) is not { Length: > 0 } dir) return NoBinReason;
+            // die Wurzel des angegebenen Laufwerks: ein verbundenes Netzlaufwerk braucht gar nicht erst geöffnet zu werden
+            if (probe.DriveType(full[..3]) != 3) return NoBinReason;
+            if (probe.FinalPath(dir) is not { Length: > 0 } real) return UnknownDriveReason;
+            real = StripLongPrefix(real);
+            if (real.StartsWith(@"\\", StringComparison.Ordinal) || !Drive(Root(real)) || probe.IsSubst(real[..2])) return NoBinReason;
+            foreach (var p in new[] { real, full }) // T-0757: auch als Ordner eingehängte Laufwerke – ihre Art zählt, nicht die von C:
+            {
+                if (probe.Volume(p) is not { Length: > 0 } volume) return UnknownDriveReason;
+                if (probe.DriveType(Root(volume)) != 3) return NoBinReason; // Wechseldatenträger legen oft nicht ab, auch mit $Recycle.Bin
+            }
+            return probe.Policy(real) is { } policy ? PolicyProblem(path, policy) : UnknownDriveReason;
+        }
+        catch (Exception e) when (e is IOException or ArgumentException or UnauthorizedAccessException or NotSupportedException or System.Security.SecurityException) { return UnknownDriveReason; }
     }
 
     static string? PolicyProblem(string path, BinPolicy? p)
@@ -293,24 +323,6 @@ public sealed class FileBrowser
     }
 
     static long? VolumeBytes(string volume) => GetDiskFreeSpaceEx(volume, out _, out var total, out _) && total > 0 ? (long)total : null;
-
-    static bool WindowsHasRecycleBin(string path)
-    {
-        try
-        {
-            var full = System.IO.Path.GetFullPath(path);
-            if (full.StartsWith(@"\\", StringComparison.Ordinal)) return false; // Netzpfad
-            var root = System.IO.Path.GetPathRoot(full);
-            if (string.IsNullOrEmpty(root) || root.Length < 2 || root[1] != ':') return false;
-            if (IsSubst(root[..2])) return false;
-            // T-0757: als Ordner eingehängte Laufwerke – die Art des eingehängten Laufwerks zählt, nicht die von C:
-            if (VolumePath(full) is { } vol && !string.Equals(vol, root.EndsWith('\\') ? root : root + "\\", StringComparison.OrdinalIgnoreCase))
-                return GetDriveType(vol) == 3; // DRIVE_FIXED
-            var d = new DriveInfo(root);
-            return d.DriveType == DriveType.Fixed; // Zweitprüfung: Wechseldatenträger legen oft nicht ab, auch mit $Recycle.Bin – dort immer nachfragen
-        }
-        catch (Exception e) when (e is IOException or ArgumentException or UnauthorizedAccessException) { return false; }
-    }
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true, EntryPoint = "QueryDosDeviceW")]
     static extern uint QueryDosDevice(string lpDeviceName, char[] lpTargetPath, uint ucchMax);

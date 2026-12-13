@@ -1,9 +1,9 @@
 using System.Globalization;
-using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
+using Trendo.Core.Shell;
 using Trendo.Core.Sys;
 
 namespace Trendo.App;
@@ -74,24 +74,26 @@ public sealed class DiskMapView : Control
     }
 }
 
-/// <summary>In den Papierkorb verschieben (nicht endgültig löschen): Windows über die Shell (rückholbar), Linux nach ~/.local/share/Trash.</summary>
+/// <summary>In den Papierkorb verschieben (nicht endgültig löschen): Windows über die Shell (rückholbar), Linux nach ~/.local/share/Trash.
+/// T-0828e: Windows löscht auf Netzlaufwerken, USB-Sticks und hinter Verknüpfungen dorthin still endgültig. Deshalb geht unter Windows alles über
+/// <see cref="FileBrowser.SystemRecycle"/> – die eine Stelle, die das vorher prüft. Ohne Papierkorb wird nichts gelöscht, sondern abgelehnt.</summary>
 public static class RecycleBin
 {
-    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-    struct ShFileOp { public IntPtr hwnd; public uint wFunc; public string pFrom; public string? pTo; public ushort fFlags; public int fAnyOperationsAborted; public IntPtr hNameMappings; public string? lpszProgressTitle; }
-    [DllImport("shell32.dll", CharSet = CharSet.Unicode)] static extern int SHFileOperationW(ref ShFileOp op);
-    const uint FO_DELETE = 3; const ushort FOF_ALLOWUNDO = 0x40, FOF_NOCONFIRMATION = 0x10, FOF_SILENT = 0x4, FOF_NOERRORUI = 0x400;
+    public static void Move(string path) => Move(path, OperatingSystem.IsWindows() ? FileBrowser.SystemRecycle : LinuxTrash);
 
-    public static void Move(string path)
+    /// <param name="recycle">Der eigentliche Papierkorb; meldet <see cref="NoRecycleBinException"/>, wo es keinen gibt (Tests setzen einen eigenen ein).</param>
+    public static void Move(string path, Action<string> recycle)
     {
         if (!File.Exists(path) && !Directory.Exists(path)) throw new FileNotFoundException("Nicht gefunden: " + Path.GetFileName(path));
-        if (OperatingSystem.IsWindows())
-        {
-            var op = new ShFileOp { wFunc = FO_DELETE, pFrom = Path.GetFullPath(path) + "\0\0", fFlags = FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_SILENT | FOF_NOERRORUI };
-            var r = SHFileOperationW(ref op);
-            if (r != 0 || op.fAnyOperationsAborted != 0) throw new IOException($"Konnte nicht in den Papierkorb verschieben (Code {r}).");
-            return;
-        }
+        try { recycle(path); }
+        catch (NoRecycleBinException e) { throw new IOException(Declined(e.Reason), e); }
+    }
+
+    /// <summary>Ablehnung als eigener Satz, z. B. „Auf diesem Laufwerk gibt es keinen Papierkorb. Trendo löscht dort nichts.“</summary>
+    public static string Declined(string reason) => char.ToUpper(reason[0], System.Globalization.CultureInfo.GetCultureInfo("de-DE")) + reason[1..] + ". Trendo löscht dort nichts.";
+
+    static void LinuxTrash(string path)
+    {
         var trash = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".local", "share", "Trash");
         Directory.CreateDirectory(Path.Combine(trash, "files")); Directory.CreateDirectory(Path.Combine(trash, "info"));
         var name = Path.GetFileName(path.TrimEnd('/')); var target = Path.Combine(trash, "files", name);

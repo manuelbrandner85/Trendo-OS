@@ -266,10 +266,13 @@ public partial class MainWindow
                 new TextBlock { Text = $"{extra} Kopien in den Papierkorb verschieben? Das älteste Foto jeder Gruppe bleibt.", Foreground = Text },
                 new WrapPanel { Children = { PlatteZiel(Act("photo-dups-yes", "Ja, verschieben", () => Try("medien", () =>
                 {
-                    var gone = new List<string>();
-                    foreach (var x in _photoDups.SelectMany(g => g.Skip(1))) { if (TrashOverride is { } fake) fake(x.Path); else RecycleBin.Move(x.Path); gone.Add(x.Path); }
-                    Albums.Forget(gone); _photos!.RemoveAll(p => gone.Contains(p.Path)); _photoDups = null; _photoDupAsk = false;
-                    _core.Audit.Append(Principal.LocalOwner.Name, "photo.dups_trash", gone.Count.ToString()); Say($"{gone.Count} Kopien im Papierkorb.", "medien");
+                    var gone = new List<string>(); string? why = null;
+                    foreach (var x in _photoDups.SelectMany(g => g.Skip(1)))
+                        try { if (TrashOverride is { } fake) fake(x.Path); else RecycleBin.Move(x.Path); gone.Add(x.Path); }
+                        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { why = $"„{Path.GetFileName(x.Path)}“ bleibt, wo es ist. {e.Message}"; } // T-0828e: die übrigen trotzdem, und die Liste stimmt danach
+                    Albums.Forget(gone); _photos!.RemoveAll(p => gone.Contains(p.Path)); _photoDupAsk = false;
+                    _photoDups = why is null ? null : _photoDups.Select(g => g.Where(p => !gone.Contains(p.Path)).ToList()).Where(g => g.Count > 1).ToList();
+                    _core.Audit.Append(Principal.LocalOwner.Name, "photo.dups_trash", gone.Count.ToString()); Say($"{gone.Count} Kopien im Papierkorb.{(why is null ? "" : " " + why)}", "medien");
                 }), true), () => _photoDups is { } dg ? $"{dg.Sum(g => g.Count - 1)} Kopie(n), z. B. {string.Join(", ", dg.SelectMany(g => g.Skip(1)).Take(3).Select(x => $"„{x.Path}“"))} – das älteste Foto jeder Gruppe bleibt" : null), new Border { Width = 6 }, Act("photo-dups-no", "Nein", () => { _photoDupAsk = false; Show("medien"); }) } } } } });
         }
         return sp;

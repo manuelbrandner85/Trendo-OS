@@ -32,11 +32,20 @@ public partial class MainWindow
         public string? Current, Lupe; public double Offset, Tile = 170;
         public PhotoFilter Filter = new(); public string Scope = "alle", Sort = "neu";
         public List<List<PhotoItem>>? Groups; public int Limit = PhotoPrint.Default; public string? Searching;
-        public bool AskTrash, Saving; public string Note = "";
-        public readonly Stack<(string Label, List<(string Path, PhotoMark Before)> Items)> Undo = new();
+        public bool AskTrash; public string Note = "";
+        public readonly List<FotoSchritt> Undo = [];
+        /// <summary>Offene Schreibaufträge insgesamt und je Foto; erst wenn der letzte eines Fotos fertig ist, gilt, was in der Seitendatei steht.</summary>
+        public int Writes; public readonly Dictionary<string, int> Open4 = new(StringComparer.OrdinalIgnoreCase); public readonly Dictionary<string, string> Failed = new(StringComparer.OrdinalIgnoreCase);
+        /// <summary>Was beim letzten Einlesen fehlte und warum.</summary>
+        public PhotoReport Report = new();
+        /// <summary>Seit Beginn des Einlesens geänderte Fotos – das Einlesen kann noch den alten Stand gesehen haben.</summary>
+        public readonly HashSet<string> Marked = new(StringComparer.OrdinalIgnoreCase);
         public readonly HashSet<string> Open = new(StringComparer.OrdinalIgnoreCase) { "kopf:ordner", "kopf:alben", "kopf:zeit" };
         public bool OpenSet; public bool? Left, Right; public readonly MapViewState Map = new();
     }
+
+    /// <summary>Ein Schritt für „Rückgängig“. Die Liste füllt der Hintergrund, sobald die Seitendateien geschrieben sind.</summary>
+    sealed class FotoSchritt(string label, List<string> photos) { public string Label { get; } = label; public List<string> Photos { get; } = photos; public List<PhotoXmp.Step> Done { get; init; } = []; }
 
     /// <summary>Bedienelemente der gerade gezeigten Bibliothek – damit Auswahl und Sterne nur das Nötige neu zeichnen.</summary>
     sealed class FotoSicht
@@ -44,18 +53,25 @@ public partial class MainWindow
         public required ProgramDocument Doc; public required FotoStand S; public required Grid Work;
         public FotoRaster? Raster; public ScrollViewer? Roller; public Border? Info; public TextBlock? Count, Note, LupeText; public Button? UndoBtn, FilterOff;
         public Panel? Empty; public Grid? Center; public WrapPanel? LeftFoot; public Control? LeftPane, RightPane;
-        public FotoLupe? Lupe; public Border? LupeBox; public int LupeTicket; public Bitmap? LupeBmp;
+        public FotoLupe? Lupe; public Border? LupeBox; public volatile int LupeTicket; public Bitmap? LupeBmp;
     }
 
     FotoStand? _fv; FotoSicht? _fvSicht; FotoBilder? _fvBilder;
-    FotoBilder FvBilder { get { if (_fvBilder is null) { _fvBilder = new(); Closed += (_, _) => { _fv?.Cts?.Cancel(); _fvBilder?.Dispose(); }; } return _fvBilder; } }
+    FotoBilder FvBilder { get { if (_fvBilder is null) { _fvBilder = new(); Closed += (_, _) => { _fv?.Cts?.Cancel(); _fvBilder?.Dispose(); _fvDisk.Wait(TimeSpan.FromSeconds(10)); }; } return _fvBilder; } } // Sterne kurz vor dem Schließen gehen nicht verloren
+    /// <summary>T-0828e: Seitendateien werden nacheinander im Hintergrund geschrieben – diese Aufgabe endet mit dem letzten Auftrag und wirft nie.</summary>
+    Task _fvDisk = Task.CompletedTask;
+    readonly NurLetzte _fvLupeArbeit = new(), _fvMassArbeit = new();
     PhotoLibrary FvLibrary => new(_core.DataRoot);
 
     // ---------- Einblick für Tests und Messung ----------
     public FotoRaster? FotosRaster => _fvSicht?.Raster;
     public FotoLupe? FotosLupe => _fvSicht is { LupeBox.IsVisible: true } s ? s.Lupe : null;
     public IReadOnlyList<PhotoItem> FotosGeladen => _fv is { Loading: false, Items: { } l } ? l : [];
-    public bool FotosBeschaeftigt => _fv is { } s && (s.Loading || s.Searching is not null || s.Saving);
+    public bool FotosBeschaeftigt => _fv is { } s && (s.Loading || s.Searching is not null || s.Writes > 0);
+    public bool FotosSchreiben => _fv is { Writes: > 0 };
+    /// <summary>Tests: Dekodieren für die Lupe und Fingerabdruck nachbilden (null = echt).</summary>
+    public static Func<string, int, Bitmap?>? FotosDecodeOverride { get; set; }
+    public static Func<string, PhotoPrint?>? FotosPrintOverride { get; set; }
     public int FotosGruppen => _fv?.Groups?.Count ?? 0;
     public string FotosHinweis => _fv?.Note ?? "";
     public long FotosVorschauBytes => _fvBilder?.CachedBytes ?? 0;
@@ -70,6 +86,9 @@ public partial class MainWindow
 
     /// <summary>Ordner der Bibliothek. Nur vorhandene lokale Ordner – eine fremde Projektdatei darf keine Netzwerkfreigabe öffnen.</summary>
     static List<string> FvFolders(ProgramDocument d) => d.List("folders").Select(Js).Where(KreativSafe.LocalDir).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+
+    /// <summary>Ordner, die in der Bibliothek stehen, aber gerade fehlen (Stick abgezogen, Ordner verschoben). Netzpfade werden nicht angefasst, nur genannt.</summary>
+    static List<string> FvFehlen(ProgramDocument d) => d.List("folders").Select(Js).Where(f => f.Length > 0 && !KreativSafe.LocalDir(f)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
     static T? FvFind<T>(Control? root, string name) where T : Control => root?.GetLogicalDescendants().OfType<T>().FirstOrDefault(c => c.Name == name);
 
@@ -95,20 +114,22 @@ public partial class MainWindow
     {
         var s = FvStand(d); var folders = FvFolders(d);
         s.Cts?.Cancel(); var cts = s.Cts = new CancellationTokenSource();
-        s.Loaded = string.Join("|", folders); s.Groups = null; s.Searching = null;
+        s.Loaded = string.Join("|", folders); s.Groups = null; s.Searching = null; s.Report = new();
         if (folders.Count == 0) { s.Items = []; s.Loading = false; return; }
-        s.Loading = true; s.Progress = 0;
+        s.Loading = true; s.Progress = 0; s.Marked.Clear();
         try
         {
             var lib = FvLibrary;
             var melder = new Melder(n => _ui.Post(() => { s.Progress = n; if (s.Loading && _fvSicht is { } v && v.S == s) FvZahl(v); }));
-            var items = await Task.Run(() => lib.Scan(folders, melder, cts.Token));
+            var offen = _fvDisk; var report = new PhotoReport(); var before = s.Items;
+            var items = await Task.Run(() => { offen.Wait(cts.Token); return lib.Scan(folders, melder, cts.Token, report: report); });
             if (cts.IsCancellationRequested) return;
-            s.Items = items;
+            if (before is not null && s.Marked.Count > 0) { var by = before.Where(p => s.Marked.Contains(p.Path)).ToDictionary(p => p.Path, StringComparer.OrdinalIgnoreCase); foreach (var p in items) if (by.TryGetValue(p.Path, out var o)) { p.Mark = o.Mark; p.MarkProblem = o.MarkProblem; } } // während des Lesens bewertet
+            s.Items = items; s.Report = report;
             if (items.Count == PhotoLibrary.Max) s.Note = $"Es werden höchstens {PhotoLibrary.Max:N0} Fotos gezeigt. Nimm einzelne Unterordner auf, um alle zu sehen.";
         }
         catch (OperationCanceledException) { return; }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or AggregateException) { s.Items = []; s.Note = "Die Ordner ließen sich nicht lesen: " + (e.InnerException ?? e).Message; }
+        catch (Exception e) { if (cts.IsCancellationRequested) return; s.Items = []; s.Note = "Die Ordner ließen sich nicht lesen: " + FriendlyError.Say(e); _core.Audit.Append("app", "fotos.einlesen.fehler", e.GetType().Name); } // auch Unerwartetes: sonst bliebe „werden gelesen“ stehen
         finally { if (s.Cts == cts) s.Loading = false; }
         if (_fv == s && CurrentView == PhotosKey) Show(PhotosKey);
     }
@@ -131,7 +152,7 @@ public partial class MainWindow
     {
         if (_fvSicht is not { Note: { } n, UndoBtn: { } u } v) return;
         n.Text = v.S.Note; u.IsVisible = v.S.Undo.Count > 0;
-        if (v.S.Undo.Count > 0) ToolTip.SetTip(u, "Rückgängig: " + v.S.Undo.Peek().Label + " (Strg+Z)");
+        if (v.S.Undo.Count > 0) ToolTip.SetTip(u, "Rückgängig: " + v.S.Undo[^1].Label + " (Strg+Z)");
     }
 
     // ---------- Aufbau ----------
@@ -174,7 +195,7 @@ public partial class MainWindow
         }
         var right = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, HorizontalAlignment = HorizontalAlignment.Right };
         void R(Button b, string tip) { b.Margin = default; ToolTip.SetTip(b, tip); right.Children.Add(b); }
-        if (s.View != "einsortieren" && FvFolders(d).Count > 0) // „Ordner hinzufügen …“ steht schon in der Kopfzeile der Hülle
+        if (s.View != "einsortieren" && d.List("folders").Count > 0) // „Ordner hinzufügen …“ steht schon in der Kopfzeile der Hülle
         {
             var reload = Act("fv-reload", "Neu einlesen", () => FvNeuEinlesen(d)); reload.IsEnabled = !s.Loading; R(reload, "Ordner neu lesen (F5)");
             if (s.View != "karte")
@@ -186,12 +207,42 @@ public partial class MainWindow
         return new Grid { Name = "fv-head", ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = 8, Children = { tabs, Pos(right, 1) } };
     }
 
-    void FvNeuEinlesen(ProgramDocument d) { var s = FvStand(d); if (s.Loading) return; s.Loaded = "?"; s.Note = ""; Show(PhotosKey); }
+    void FvNeuEinlesen(ProgramDocument d) { var s = FvStand(d); if (s.Loading) return; s.Loaded = "?"; s.Note = ""; _fvBilder?.ForgetFailed(); Show(PhotosKey); }
+
+    /// <summary>T-0828e: sagt, welche Ordner und Fotos fehlen und warum – sonst sieht die Bibliothek vollständig aus, obwohl der Stick nicht steckt.</summary>
+    Control? FvFehlt(ProgramDocument d, FotoStand s)
+    {
+        var missing = FvFehlen(d); var r = s.Loading ? new PhotoReport() : s.Report; if (missing.Count == 0 && r.IsEmpty) return null;
+        var lines = new List<string>(); var all = new List<string>();
+        static string Namen(IReadOnlyList<string> l, int total) => string.Join(", ", l.Take(3).Select(x => $"„{x}“")) + (total > 3 ? $" und {total - 3} weitere" : "");
+        if (missing.Count > 0) { lines.Add($"Nicht erreichbar: {Namen(missing, missing.Count)}. Steck das Laufwerk an und wähle „Neu einlesen“."); all.AddRange(missing); }
+        foreach (var g in r.Photos.GroupBy(x => x.Reason).OrderByDescending(g => g.Count()))
+            lines.Add($"{g.Count():N0} {(g.Count() == 1 ? "Foto fehlt" : "Fotos fehlen")} hier ({g.Key}): {Namen(g.Select(x => Path.GetFileName(x.Path)).ToList(), g.Count())}");
+        foreach (var g in r.Folders.GroupBy(x => x.Reason))
+            lines.Add($"{g.Count():N0} {(g.Count() == 1 ? "Ordner fehlt" : "Ordner fehlen")} hier ({g.Key}): {Namen(g.Select(x => x.Path).ToList(), g.Count())}");
+        all.AddRange(r.Photos.Select(x => $"{x.Path} ({x.Reason})")); all.AddRange(r.Folders.Select(x => $"{x.Path} ({x.Reason})"));
+        var text = new TextBlock { Name = "fv-problems-text", Text = string.Join("\n", lines), Foreground = Text, FontSize = 12.5, TextWrapping = TextWrapping.Wrap, MaxLines = 6, TextTrimming = TextTrimming.CharacterEllipsis };
+        ToolTip.SetTip(text, string.Join("\n", all.Take(25)) + (all.Count > 25 ? $"\n… und {all.Count - 25} weitere" : "")); AutomationProperties.SetLiveSetting(text, AutomationLiveSetting.Polite);
+        var off = new WrapPanel { ItemSpacing = 6, LineSpacing = 4 }; var i = 0;
+        foreach (var f in missing.Take(3))
+        {
+            var b = Act("fv-missing-remove-" + i++, $"„{(Path.GetFileName(Path.TrimEndingDirectorySeparator(f)) is { Length: > 0 } n ? n : f)}“ aus der Bibliothek nehmen", () => ProgramRun(PhotosKey, () => FvOrdnerWeg(d, s, f))); b.Margin = default; b.Padding = new Thickness(8, 3); ToolTip.SetTip(b, f + "\nNur der Eintrag in der Bibliothek verschwindet."); off.Children.Add(b);
+        }
+        var sp = new StackPanel { Spacing = 5, Children = { text } }; if (off.Children.Count > 0) sp.Children.Add(off);
+        return new Border { Name = "fv-problems", Background = Brush.Parse("#33F59E0B"), CornerRadius = new CornerRadius(8), Padding = new Thickness(10, 6), Margin = new Thickness(0, 0, 0, 6), Child = sp };
+    }
+
+    static void FvOrdnerWeg(ProgramDocument d, FotoStand s, string root)
+    {
+        s.Scope = "alle"; d.Edit("Ordner aus der Bibliothek genommen", x => { if (x["folders"] is JsonArray a) foreach (var n in a.Where(n => Js(n).Equals(root, StringComparison.OrdinalIgnoreCase)).ToList()) a.Remove(n); });
+        s.Note = $"„{Path.GetFileName(Path.TrimEndingDirectorySeparator(root))}“ ist nicht mehr in der Bibliothek. Die Fotos sind unverändert da.";
+    }
 
     Control FvBibliothek(FotoSicht v)
     {
         var s = v.S; var d = v.Doc;
-        if (FvFolders(d).Count == 0) return FvLeer(d);
+        var fehlt = FvFehlt(d, s);
+        if (FvFolders(d).Count == 0) return fehlt is null ? FvLeer(d) : new DockPanel { Children = { Dk(fehlt, Avalonia.Controls.Dock.Top), FvLeer(d) } };
         var colors = new FotoFarben(Text, Muted, Brush.Parse(C("#FF222327", "#FFF1F1F3")), Brush.Parse(C("#FF3D341C", "#FFF6E9BF")), Accent, Edge, Brush.Parse(C("#F2C94C", "#7A5B00")));
         var raster = v.Raster = new FotoRaster(FvBilder, colors, s.Sel) { Name = "fv-grid", TileSize = s.Tile };
         raster.Opened += p => FvLupe(v, p);
@@ -210,7 +261,7 @@ public partial class MainWindow
             Child = new ScrollViewer { Content = v.Info, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled } };
         var body = new Grid { Name = "fv-body", ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Children = { left, Pos(v.Center, 1), Pos(right, 2) } };
         body.SizeChanged += (_, _) => FvRaender(v); FvRaender(v);
-        return body;
+        return fehlt is null ? body : new DockPanel { Children = { Dk(fehlt, Avalonia.Controls.Dock.Top), body } };
     }
 
     /// <summary>Schmales Fenster: erst die Infos, dann der Baum weichen dem Raster. Was die Person selbst ein- oder ausblendet, gilt.</summary>
@@ -294,11 +345,7 @@ public partial class MainWindow
         var s = v.S; var foot = v.LeftFoot!; foot.Children.Clear();
         if (s.Scope.StartsWith("ordner:", StringComparison.Ordinal) && FvFolders(v.Doc).FirstOrDefault(f => f.Equals(s.Scope[7..], StringComparison.OrdinalIgnoreCase)) is { } root)
         {
-            var b = Act("fv-folder-remove", "Aus der Bibliothek nehmen", () => ProgramRun(PhotosKey, () =>
-            {
-                s.Scope = "alle"; v.Doc.Edit("Ordner aus der Bibliothek genommen", x => { if (x["folders"] is JsonArray a) foreach (var n in a.Where(n => Js(n).Equals(root, StringComparison.OrdinalIgnoreCase)).ToList()) a.Remove(n); });
-                s.Note = $"„{Path.GetFileName(root)}“ ist nicht mehr in der Bibliothek. Die Fotos sind unverändert da.";
-            }));
+            var b = Act("fv-folder-remove", "Aus der Bibliothek nehmen", () => ProgramRun(PhotosKey, () => FvOrdnerWeg(v.Doc, s, root)));
             ToolTip.SetTip(b, "Der Ordner verschwindet nur aus dieser Ansicht. Auf der Platte ändert sich nichts."); foot.Children.Add(b);
         }
         else if (s.Scope.StartsWith("album:", StringComparison.Ordinal) && s.Scope[6..] is var album && album != Trendo.Core.Sys.PhotoAlbum.Favorites)
@@ -471,8 +518,10 @@ public partial class MainWindow
         v.LupeText!.Text = $"{p.Name} · {p.Taken:dd.MM.yyyy HH:mm} · {at + 1} von {v.Raster.Count}";
         AutomationProperties.SetName(v.LupeBox, "Foto groß: " + v.LupeText.Text); FvZahl(v); FvInfo(v);
         var ticket = ++v.LupeTicket; var lupe = v.Lupe!; lupe.Set(null, 0, "Foto wird geladen …"); v.LupeBmp?.Dispose(); v.LupeBmp = null;
-        _ = Task.Run(() =>
+        var decode = FotosDecodeOverride ?? FotoBilder.Decode;
+        _fvLupeArbeit.Start(() => // T-0828e: beim schnellen Blättern höchstens ein Foto zugleich, danach gleich das zuletzt gewählte
         {
+            if (ticket != v.LupeTicket) return;
             Bitmap? full = null; (int W, int H)? dim = null; string? why = null;
             void Give(Bitmap? b, bool last) => _ui.Post(() =>
             {
@@ -483,10 +532,11 @@ public partial class MainWindow
             try
             {
                 dim = FotoBilder.Size(p.Path);
-                if (dim is { } wh && Math.Max(wh.W, wh.H) > 3000) Give(FotoBilder.Decode(p.Path, 1200), false); // große Fotos: sofort eine Vorschau
-                full = FotoBilder.Decode(p.Path, 8192);
+                if (dim is { } wh && Math.Max(wh.W, wh.H) > 3000) Give(decode(p.Path, 1200), false); // große Fotos: sofort eine Vorschau
+                if (ticket != v.LupeTicket) return; // weitergeblättert: das volle Bild braucht niemand mehr
+                full = decode(p.Path, 8192);
             }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or OutOfMemoryException)
+            catch (Exception e)
             { why = e is FileNotFoundException or DirectoryNotFoundException ? "Dieses Foto gibt es nicht mehr. „Neu einlesen“ bringt die Bibliothek auf den neuesten Stand." : "Das Foto lässt sich nicht öffnen: " + e.Message; }
             Give(full, true);
         });
@@ -569,7 +619,7 @@ public partial class MainWindow
         if (_fv is not { Loading: false, Searching: null, Items: { } items } s) return;
         var cts = s.Cts = new CancellationTokenSource(); var todo = items.Where(p => p.Print is null && !p.CloudOnly).ToList();
         s.Searching = $"0 von {todo.Count:N0} Fotos verglichen"; Show(PhotosKey);
-        var lib = FvLibrary; var limit = s.Limit; var copy = items.ToList();
+        var lib = FvLibrary; var limit = s.Limit; var copy = items.ToList(); var print = FotosPrintOverride ?? FotoBilder.Print; var bad = 0;
         try
         {
             s.Groups = await Task.Run(() =>
@@ -579,7 +629,8 @@ public partial class MainWindow
                 {
                     Parallel.ForEach(todo, new ParallelOptions { CancellationToken = cts.Token, MaxDegreeOfParallelism = Math.Clamp(Environment.ProcessorCount - 2, 1, 8) }, p =>
                     {
-                        try { p.Print = FotoBilder.Print(p.Path); } catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException) { } // unlesbar: bleibt ohne Vergleich
+                        try { p.Print = print(p.Path); } catch (Exception e) when (e is not OutOfMemoryException) { } // ein unlesbares Foto darf die Suche nicht beenden
+                        if (p.Print is null) Interlocked.Increment(ref bad);
                         if (Interlocked.Increment(ref n) is var k && k % 25 == 0)
                             _ui.Post(() => { if (s.Searching is null) return; s.Searching = $"{k:N0} von {todo.Count:N0} Fotos verglichen"; if (_fvSicht is { } v && v.S == s) FvZahl(v); });
                     });
@@ -588,8 +639,10 @@ public partial class MainWindow
                 return PhotoLibrary.Similar(copy, limit, cts.Token);
             });
             s.Note = s.Groups.Count == 0 ? "Keine ähnlichen Fotos gefunden." : $"{s.Groups.Count:N0} {(s.Groups.Count == 1 ? "Gruppe" : "Gruppen")} mit {s.Groups.Sum(g => g.Count):N0} Fotos.";
+            if (bad > 0) s.Note += $" {bad:N0} {(bad == 1 ? "Foto ließ" : "Fotos ließen")} sich nicht vergleichen.";
         }
         catch (OperationCanceledException) { s.Note = "Suche abgebrochen."; }
+        catch (Exception e) { s.Note = "Die Suche ging nicht zu Ende: " + FriendlyError.Say(e); _core.Audit.Append("app", "fotos.aehnliche.fehler", e.GetType().Name); }
         finally { s.Searching = null; }
         if (_fv == s && CurrentView == PhotosKey) Show(PhotosKey);
     }

@@ -323,8 +323,11 @@ public partial class MainWindow
     // ---------- SYS-02: Medien ----------
     private Control MediaView()
     {
-        if (_mediaTab == "fotos") return AppsPage("Medien", new StackPanel { Spacing = 8, Children = { MediaTabs(), PhotoView() } });
-        return AppsPage("Medien", new StackPanel { Spacing = 8, Children = { MediaTabs(), MusicView() } });
+        var sp = new StackPanel { Spacing = 8, Children = { MediaTabs() } };
+        // T-0828e: Diese Seite zeigte ihre Meldungen („2 Kopien im Papierkorb“, „Hier gibt es keinen Papierkorb“) nie an. Einmal zeigen, der nächste Handgriff räumt sie weg.
+        if (_w45For == "medien" && _w45Msg.Length > 0) { sp.Children.Add(ResultCard(_w45Msg)); _w45For = _w45Msg = ""; }
+        sp.Children.Add(_mediaTab == "fotos" ? PhotoView() : MusicView());
+        return AppsPage("Medien", sp);
     }
 
     private string ProjectsRoot => ProjectsBase(UserSettings.DefaultProjectsFolder()); // T-0764 (14. Prüfrunde, M)

@@ -676,6 +676,7 @@ public partial class MainWindow
     public void PhotosApply(ProgramDocument d)
     {
         if (_photosPlan is not { Count: > 0 } plan) throw new InvalidOperationException("Starte zuerst den Probelauf.");
+        if (FotosSchreiben) throw new InvalidOperationException("Sterne werden gerade noch gespeichert. Versuch es gleich noch einmal.");
         var copy = d.Text("mode") != "verschieben";
         string? log = null;
         UserDirFixedNames(d.Text("target")); // T-0764 (13. Prüfrunde): Ordner/Datei frei getippt – Kinder nur Freigabe, keine neue ausführbare Endung
@@ -690,7 +691,7 @@ public partial class MainWindow
         }
         var n = System.Text.Json.JsonSerializer.Deserialize<PhotoOrganizer.RunLog>(File.ReadAllText(log))?.Items.Count ?? 0;
         _core.Audit.Append(Principal.LocalOwner.Name, "fotos.einsortieren", $"{n} {(copy ? "kopiert" : "verschoben")}");
-        _progMsg[PhotosKey] = $"{n} Fotos {(copy ? "kopiert" : "verschoben")}" + (n < plan.Count ? $", {plan.Count - n} lagen schon dort oder fehlten" : "") + ". „Rückgängig“ setzt es zurück.";
+        _progMsg[PhotosKey] = $"{n} Fotos {(copy ? "kopiert" : "verschoben")}" + (n < plan.Count ? $", {plan.Count - n} lagen schon dort, fehlten oder hätten am Ziel fremde Angaben bekommen" : "") + ". „Rückgängig“ setzt es zurück.";
     }
 
     string PhotosUndoDir => Path.Combine(_core.DataRoot, "werkzeuge", "rueckgaengig");
@@ -701,11 +702,12 @@ public partial class MainWindow
         // nur eigene Protokolle: eine fremde Projektdatei darf auf keine andere Datei zeigen
         var inOwn = KreativSafe.LocalFile(log) && Path.GetDirectoryName(Path.GetFullPath(log))!.Equals(Path.GetFullPath(PhotosUndoDir), StringComparison.OrdinalIgnoreCase);
         if (!inOwn) throw new InvalidOperationException("Es gibt nichts rückgängig zu machen.");
+        if (FotosSchreiben) throw new InvalidOperationException("Sterne werden gerade noch gespeichert. Versuch es gleich noch einmal.");
         var back = (System.Text.Json.JsonSerializer.Deserialize<PhotoOrganizer.RunLog>(File.ReadAllText(log))?.Items ?? []).Select(i => (i.To, i.From)).ToList();
         var (ok, skip) = PhotoOrganizer.Undo(CurrentPrincipal, _core.Audit, log);
         FvUmgezogen(back); // T-0828b
         var copy = d.Text("lastKind") == "kopieren";
-        _progMsg[PhotosKey] = (copy ? $"{ok} Kopien entfernt. Die Originale sind unverändert." : $"{ok} Fotos liegen wieder am alten Platz.") + (skip > 0 ? $" {skip} wurden inzwischen geändert oder ersetzt und bleiben, wo sie sind." : "");
+        _progMsg[PhotosKey] = (copy ? $"{ok} Kopien entfernt. Die Originale sind unverändert." : $"{ok} Fotos liegen wieder am alten Platz.") + (skip > 0 ? $" {skip} wurden inzwischen geändert, ersetzt oder sind gesperrt und bleiben, wo sie sind." : "");
         d.Edit("Rückgängig", x => { x["lastLog"] = ""; x["lastKind"] = ""; });
     }
 

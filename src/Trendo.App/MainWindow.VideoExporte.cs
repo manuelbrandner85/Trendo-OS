@@ -51,7 +51,8 @@ public partial class MainWindow
                     B("ve-exp-folder", "Ordner öffnen", () => RevealInFolder(f.FullName)),
                     B("ve-exp-del", "🗑", () =>
                     {
-                        if (ExportRecycleOverride is { } o) o(f.FullName); else RecycleBin.Move(f.FullName);
+                        try { if (ExportRecycleOverride is { } o) o(f.FullName); else RecycleBin.Move(f.FullName); }
+                        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { _progMsg[VK] = $"„{f.Name}“ ist noch da. {e.Message}"; Show(VK); return; } // T-0828e
                         _progMsg[VK] = $"„{f.Name}“ liegt im Papierkorb."; _core.Audit.Append(Principal.LocalOwner.Name, "video.export.geloescht", f.Name); Show(VK);
                     }) } } } } });
         }

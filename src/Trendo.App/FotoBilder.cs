@@ -55,8 +55,8 @@ public sealed class FotoBilder : IDisposable
             _ = Task.Run(() =>
             {
                 Bitmap? b = null;
-                try { b = Decode(j.Path, j.Edge); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or NotSupportedException or OutOfMemoryException) { }
-                UiThread.Post(() => Finish(j, b));
+                try { b = Decode(j.Path, j.Edge); } catch (Exception ex) { System.Diagnostics.Trace.WriteLine("Vorschaubild: " + ex.Message); } // jede Ursache: die Kachel zeigt „Keine Vorschau möglich“
+                finally { UiThread.Post(() => Finish(j, b)); } // T-0828e: den Ladeplatz immer freigeben, sonst laden nach ein paar Fehlern keine Bilder mehr
             });
         }
     }
@@ -65,6 +65,11 @@ public sealed class FotoBilder : IDisposable
     {
         _running--; _open.Remove(j.Key);
         if (_disposed) { b?.Dispose(); return; }
+        try { Give(j, b); } finally { Pump(); }
+    }
+
+    void Give(Job j, Bitmap? b)
+    {
         var e = _cache[j.Key] = new Entry { Bmp = b, Bytes = b is null ? 0 : (long)b.PixelSize.Width * b.PixelSize.Height * 4, Used = j.Done.Count, Stamp = ++_clock };
         _bytes += e.Bytes;
         foreach (var d in j.Done) d.Take(b);
@@ -74,8 +79,13 @@ public sealed class FotoBilder : IDisposable
                 _cache.Remove(k); _bytes -= old.Bytes; old.Bmp?.Dispose();
                 if (_bytes <= MaxBytes * 3 / 4) break;
             }
-        Pump();
     }
+
+    /// <summary>„Neu einlesen“: Bilder, die nicht gingen (gesperrt, Laufwerk weg), beim nächsten Zeigen noch einmal versuchen.</summary>
+    public void ForgetFailed() { foreach (var k in _cache.Where(x => x.Value.Bmp is null).Select(x => x.Key).ToList()) _cache.Remove(k); }
+
+    /// <summary>Wie oft Vorschaubilder gerade gebunden sind (Tests).</summary>
+    internal int InUse => _cache.Values.Sum(e => e.Used);
 
     public void Dispose()
     {

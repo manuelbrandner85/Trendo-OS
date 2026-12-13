@@ -126,20 +126,18 @@ public sealed class PhotoLibrary(string dataRoot)
     string IndexFile => System.IO.Path.Combine(dataRoot, "fotos", "bibliothek.json");
     sealed record Index(int Version, List<PhotoItem> Items);
 
-    /// <summary>Fotos der Ordner (mit Unterordnern, ohne versteckte), neueste zuerst. <paramref name="progress"/> meldet die Zahl der gelesenen Fotos.</summary>
-    public List<PhotoItem> Scan(IEnumerable<string> folders, IProgress<int>? progress = null, CancellationToken ct = default, int max = Max)
+    /// <summary>Fotos der Ordner (mit Unterordnern, ohne versteckte), neueste zuerst. <paramref name="progress"/> meldet die Zahl der gelesenen Fotos,
+    /// <paramref name="report"/> sammelt, was fehlt und warum.</summary>
+    public List<PhotoItem> Scan(IEnumerable<string> folders, IProgress<int>? progress = null, CancellationToken ct = default, int max = Max, PhotoReport? report = null)
     {
-        var known = LoadIndex();
-        var files = new List<FileInfo>(); var sidecars = new HashSet<string>(StringComparer.OrdinalIgnoreCase); var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var opt = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, MaxRecursionDepth = 16, AttributesToSkip = FileAttributes.Hidden | FileAttributes.System };
-        foreach (var dir in folders.Where(KreativSafe.LocalDir))
-            foreach (var f in new DirectoryInfo(dir).EnumerateFiles("*", opt))
-            {
-                ct.ThrowIfCancellationRequested();
-                var ext = f.Extension.ToLowerInvariant();
-                if (ext == ".xmp") sidecars.Add(f.FullName);
-                else if (files.Count < max && MediaLibrary.Pictures.Contains(ext) && seen.Add(f.FullName)) files.Add(f);
-            }
+        var known = LoadIndex(); report ??= new();
+        var files = new List<FileInfo>(); var sidecars = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var f in PhotoFolders.Files(folders.Where(KreativSafe.LocalDir), 16, report, ct))
+        {
+            var ext = f.Extension.ToLowerInvariant();
+            if (ext == ".xmp") sidecars.Add(f.FullName);
+            else if (files.Count < max && MediaLibrary.Pictures.Contains(ext)) files.Add(f);
+        }
         var items = new ConcurrentBag<PhotoItem>(); var done = 0;
         Parallel.ForEach(files, new ParallelOptions { CancellationToken = ct, MaxDegreeOfParallelism = Math.Clamp(Environment.ProcessorCount, 2, 8) }, f =>
         {
@@ -149,7 +147,8 @@ public sealed class PhotoLibrary(string dataRoot)
                 var ticks = f.LastWriteTimeUtc.Ticks;
                 it = known.TryGetValue(f.FullName, out var k) && k.Bytes == f.Length && k.Ticks == ticks && k.CloudOnly == Cloud(f) ? k : ReadItem(f, ticks);
             }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return; } // zwischen Auflisten und Lesen verschwunden
+            catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException && Directory.Exists(System.IO.Path.GetPathRoot(f.FullName))) { return; } // zwischen Auflisten und Lesen gelöscht
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { report.AddPhoto(f.FullName, PhotoReport.Reason(e)); return; }
             if (sidecars.Contains(PhotoXmp.SidecarPath(it.Path)) || sidecars.Contains(System.IO.Path.ChangeExtension(it.Path, ".xmp"))) ReloadMark(it);
             items.Add(it);
             if (Interlocked.Increment(ref done) is var n && n % 100 == 0) progress?.Report(n);

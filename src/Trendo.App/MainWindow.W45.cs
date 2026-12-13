@@ -13,7 +13,7 @@ public partial class MainWindow
     public static readonly List<(string Key, string Label, string Module)> BusinessTabs = [];
     /// <summary>Studio-ID → Seite, die beim Klick auf die Studio-Kachel öffnet.</summary>
     public static readonly Dictionary<string, string> StudioPages = new(StringComparer.OrdinalIgnoreCase);
-    private string _w45Msg = "";
+    private string _w45Msg = "", _w45For = "";
 
     private void InitWave45()
     {
@@ -118,5 +118,5 @@ public partial class MainWindow
         var d = Path.Combine(root, sub); Directory.CreateDirectory(d); return d;
     }
 
-    private void Say(string msg, string view) { _w45Msg = msg; Show(view); NotifyFileResult(msg); }
+    private void Say(string msg, string view) { _w45Msg = msg; _w45For = view; Show(view); NotifyFileResult(msg); }
 }

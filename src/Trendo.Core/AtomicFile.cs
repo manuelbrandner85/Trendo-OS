@@ -12,7 +12,7 @@ public static class AtomicFile
     /// <summary>Reste abgebrochener Schreibvorgänge, die älter sind, werden beim nächsten Schreiben derselben Datei entfernt.</summary>
     public static readonly TimeSpan StaleAfter = TimeSpan.FromMinutes(2);
 
-    public static void WriteAllText(string path, string text) => WriteAllBytes(path, Utf8.GetBytes(text));
+    public static void WriteAllText(string path, string text, int attempts = SafeFile.Attempts) => WriteAllBytes(path, Utf8.GetBytes(text), attempts);
 
     /// <summary>T-0813 Korrektur 2: eindeutiger Name für eine Zwischendatei neben <paramref name="path"/> („name.1a2b3c4d.tmp“) – nie „name.tmp“, das eine Datei der Person sein kann.</summary>
     static string TempFor(string path) => Path.GetFullPath(path) + "." + Guid.NewGuid().ToString("N")[..8] + ".tmp";
@@ -32,7 +32,7 @@ public static class AtomicFile
         }
     }
 
-    public static void WriteAllBytes(string path, byte[] bytes)
+    public static void WriteAllBytes(string path, byte[] bytes, int attempts = SafeFile.Attempts)
     {
         var full = Path.GetFullPath(path);
         var dir = Path.GetDirectoryName(full)!;
@@ -45,7 +45,7 @@ public static class AtomicFile
                 fs.Write(bytes, 0, bytes.Length);
                 fs.Flush(true); // bis auf den Datenträger – sonst kann nach einem Stromausfall eine leere Datei unter dem richtigen Namen liegen
             }
-            SafeFile.Move(tmp, full);
+            SafeFile.Move(tmp, full, attempts);
         }
         catch
         {

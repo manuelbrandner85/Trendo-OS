@@ -129,9 +129,13 @@ public partial class MainWindow
         var rec = VisionTags.Build(file, sha, w, h, objects, desc, descTags, text, sources, DateTime.UtcNow);
         ViStore(d, rec);
         // T-0764 (13. Prüfrunde): Seitendatei entsteht neben dem Bild – im Kinderprofil nur in der Freigabe (sonst ohne Seitendatei, die Erkennung bleibt)
-        if (d.Text("sidecar") != "nein" && Trendo.Core.Sys.ChildWrite.Problem(CurrentPrincipal, Path.GetDirectoryName(Path.GetFullPath(file)) ?? file, checkName: false) is null) VisionTags.WriteSidecar(rec);
+        if (d.Text("sidecar") != "nein" && Trendo.Core.Sys.ChildWrite.Problem(CurrentPrincipal, Path.GetDirectoryName(Path.GetFullPath(file)) ?? file, checkName: false) is null && !VisionTags.WriteSidecar(rec)) _viSideKept++;
         return rec;
     }
+
+    /// <summary>T-0828e: So oft blieb eine vorhandene Seitendatei stehen (fremd oder beschädigt) – die Erkennung selbst ist trotzdem gespeichert.</summary>
+    int _viSideKept;
+    string ViSideNote() => _viSideKept == 0 ? "" : $" {(_viSideKept == 1 ? "Bei einem Bild" : $"Bei {_viSideKept} Bildern")} blieb die vorhandene Seitendatei unverändert (von einem anderen Programm oder beschädigt).";
 
     string ViNothingReady() => "Für die Erkennung ist noch nichts eingerichtet: „Objekterkennung einrichten“ (YOLOX, kostenlos) oder in der KI-Bibliothek ein Modell unter „Bilder verstehen“ laden. Text im Bild braucht Tesseract (Zusatzprogramme).";
 
@@ -141,11 +145,11 @@ public partial class MainWindow
         var img = d.Text("image");
         if (!KreativSafe.LocalFile(img, VisionMaxBytes)) { _progMsg[VisionKey] = "Öffne zuerst ein Bild – oder erkenne einen ganzen Ordner."; Show(VisionKey); return; }
         if (_viBusy) return;
-        _viBusy = true; _progMsg[VisionKey] = "Bild wird erkannt …"; Show(VisionKey);
+        _viBusy = true; _viSideKept = 0; _progMsg[VisionKey] = "Bild wird erkannt …"; Show(VisionKey);
         try
         {
             var r = await VisionRecognizeFile(d, img);
-            _progMsg[VisionKey] = r is null ? "⚠ " + ViNothingReady() : $"✓ Erkannt: {(r.Tags.Count > 0 ? string.Join(", ", r.Tags.Take(8)) : "keine Schlagworte")} ({string.Join(", ", r.Sources)}).";
+            _progMsg[VisionKey] = r is null ? "⚠ " + ViNothingReady() : $"✓ Erkannt: {(r.Tags.Count > 0 ? string.Join(", ", r.Tags.Take(8)) : "keine Schlagworte")} ({string.Join(", ", r.Sources)})." + ViSideNote();
             if (r is not null) _core.Audit.Append(Principal.LocalOwner.Name, "vision.erkennen", Path.GetFileName(img));
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or InvalidOperationException or UnauthorizedAccessException or FormatException or System.Text.Json.JsonException or System.ComponentModel.Win32Exception)
@@ -163,7 +167,7 @@ public partial class MainWindow
             .Where(f => VisionExt.Contains(Path.GetExtension(f).ToLowerInvariant())).Order(StringComparer.OrdinalIgnoreCase).Take(VisionMaxBatch).ToList();
         if (files.Count == 0) { _progMsg[VisionKey] = "In diesem Ordner liegen keine Bilder."; Show(VisionKey); return 0; }
         var known = VisionResults(d).ToDictionary(r => r.File, r => r.Sha256, StringComparer.OrdinalIgnoreCase);
-        _viBusy = true; _viCancel = new CancellationTokenSource(); var done = 0; var same = 0; var bad = 0; var none = false;
+        _viBusy = true; _viSideKept = 0; _viCancel = new CancellationTokenSource(); var done = 0; var same = 0; var bad = 0; var none = false;
         try
         {
             for (var i = 0; i < files.Count; i++)
@@ -182,7 +186,7 @@ public partial class MainWindow
             }
             var stopped = _viCancel.IsCancellationRequested;
             _progMsg[VisionKey] = none ? "⚠ " + ViNothingReady()
-                : $"{(stopped ? "Angehalten: " : "✓ ")}{done} Bilder erkannt" + (same > 0 ? $", {same} unverändert übernommen" : "") + (bad > 0 ? $", {bad} nicht lesbar" : "") + ". Suche oben, z. B. „zeig alle Fotos mit Hund“.";
+                : $"{(stopped ? "Angehalten: " : "✓ ")}{done} Bilder erkannt" + (same > 0 ? $", {same} unverändert übernommen" : "") + (bad > 0 ? $", {bad} nicht lesbar" : "") + ". Suche oben, z. B. „zeig alle Fotos mit Hund“." + ViSideNote();
             if (done > 0) _core.Audit.Append(Principal.LocalOwner.Name, "vision.ordner", $"{done} Bilder");
             return done;
         }

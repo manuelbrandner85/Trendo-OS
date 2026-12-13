@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using Trendo.Core.Kreativ;
 
 namespace Trendo.Core.Sys;
 
@@ -16,16 +17,14 @@ public sealed class PhotoAlbum(string dataRoot)
     /// <summary>Fotos aus den Ordnern (rekursiv, ohne versteckte), neueste zuerst; höchstens <paramref name="max"/>.</summary>
     public static List<Photo> Scan(IEnumerable<string> folders, int max = 5000)
     {
-        var res = new List<Photo>(); var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var opt = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, MaxRecursionDepth = 8, AttributesToSkip = FileAttributes.Hidden | FileAttributes.System };
-        foreach (var d in folders.Where(Directory.Exists))
-            foreach (var f in Directory.EnumerateFiles(d, "*", opt))
-            {
-                if (!MediaLibrary.Pictures.Contains(System.IO.Path.GetExtension(f).ToLowerInvariant()) || !seen.Add(System.IO.Path.GetFullPath(f))) continue;
-                var fi = new FileInfo(f); var exif = fi.Extension.ToLowerInvariant() is ".jpg" or ".jpeg" ? PhotoSorter.ExifDate(f) : null;
-                res.Add(new(fi.FullName, exif ?? fi.LastWriteTime, fi.Length, exif is not null));
-                if (res.Count >= max) return Sort(res);
-            }
+        var res = new List<Photo>();
+        foreach (var fi in PhotoFolders.Files(folders.Where(Directory.Exists), 8)) // T-0828e: über Verknüpfungen erschien dasselbe Foto doppelt – und galt dann als Kopie
+        {
+            if (!MediaLibrary.Pictures.Contains(fi.Extension.ToLowerInvariant())) continue;
+            var exif = fi.Extension.ToLowerInvariant() is ".jpg" or ".jpeg" ? PhotoSorter.ExifDate(fi.FullName) : null;
+            res.Add(new(fi.FullName, exif ?? fi.LastWriteTime, fi.Length, exif is not null));
+            if (res.Count >= max) return Sort(res);
+        }
         return Sort(res);
     }
     static List<Photo> Sort(List<Photo> l) => l.OrderByDescending(p => p.Taken).ThenBy(p => p.Path, StringComparer.OrdinalIgnoreCase).ToList();
@@ -37,7 +36,7 @@ public sealed class PhotoAlbum(string dataRoot)
     /// <summary>Gleiche Fotos (gleiche Größe, dann gleicher SHA-256), je Gruppe das älteste zuerst (das bleibt).</summary>
     public static List<List<Photo>> Duplicates(IEnumerable<Photo> photos) =>
         photos.GroupBy(p => p.Bytes).Where(g => g.Count() > 1)
-            .SelectMany(g => g.GroupBy(p => { try { return J.Sha(p.Path); } catch (IOException) { return Guid.NewGuid().ToString(); } }))
+            .SelectMany(g => g.GroupBy(p => { try { return J.Sha(p.Path); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return Guid.NewGuid().ToString(); } }))
             .Where(g => g.Count() > 1).Select(g => g.OrderBy(p => File.GetCreationTime(p.Path)).ThenBy(p => p.Path.Length).ToList()).ToList();
 
     // ---------- Alben (Name → Pfade) ----------

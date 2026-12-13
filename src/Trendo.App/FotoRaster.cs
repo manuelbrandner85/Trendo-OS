@@ -25,7 +25,7 @@ public sealed class FotoKachel : Border
     public int Index { get; private set; } = -1;
     public PhotoItem? Photo { get; private set; }
     public bool HasImage => _img.Source is not null;
-    int _edge;
+    int _edge, _ticket;
 
     public FotoKachel()
     {
@@ -42,9 +42,10 @@ public sealed class FotoKachel : Border
         if (ReferenceEquals(Photo, p) && _edge == edge) return;
         Clear(pics); Photo = p; _edge = edge;
         _empty.Text = p.CloudOnly ? "Nur online – Enter lädt das Foto" : "";
-        pics.Request(p, edge, () => ReferenceEquals(Photo, p) && _edge == edge, b =>
+        var t = ++_ticket; // T-0828e: dasselbe Foto kann während des Ladens ein zweites Mal gebunden werden – nur die jüngste Anforderung behält das Bild
+        pics.Request(p, edge, () => t == _ticket, b =>
         {
-            if (!ReferenceEquals(Photo, p) || _edge != edge) { pics.Release(p, edge); return; }
+            if (t != _ticket) { pics.Release(p, edge); return; }
             _img.Source = b; if (b is null) { pics.Release(p, edge); if (!p.CloudOnly) _empty.Text = "Keine Vorschau möglich"; }
         });
     }
@@ -54,7 +55,7 @@ public sealed class FotoKachel : Border
     {
         if (Photo is null) return;
         if (_img.Source is not null) { _img.Source = null; pics.Release(Photo, _edge); }
-        Photo = null;
+        Photo = null; _ticket++;
     }
 
     /// <summary>Aussehen und Ansage nach Auswahl und Angaben.</summary>

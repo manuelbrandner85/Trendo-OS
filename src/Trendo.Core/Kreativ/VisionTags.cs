@@ -143,12 +143,13 @@ public static partial class VisionTags
         return sb.ToString();
     }
 
-    /// <summary>Seitendatei schreiben. Eine fremde Seitendatei (z. B. von einer Bildverwaltung) wird nie überschrieben – dann false.</summary>
+    /// <summary>Seitendatei schreiben. Eine fremde (z. B. von einer Bildverwaltung) oder beschädigte Seitendatei wird nie überschrieben – dann false.</summary>
     public static bool WriteSidecar(Recognition r)
     {
         var p = SidecarPath(r.File);
         if (File.Exists(p) && !File.ReadAllText(p).Contains(SidecarMarker + "=\"1\"", StringComparison.Ordinal)) return false;
-        AtomicFile.WriteAllText(p, File.Exists(p) ? PhotoXmp.CarryOver(p, Xmp(r)) : Xmp(r)); // T-0828b: Sterne, Farbmarke und eigene Schlagwörter aus „Fotos verwalten“ bleiben
+        if ((File.Exists(p) ? PhotoXmp.CarryOver(p, Xmp(r)) : Xmp(r)) is not { } text) return false; // T-0828b: Sterne, Farbmarke und eigene Schlagwörter aus „Fotos verwalten“ bleiben
+        AtomicFile.WriteAllText(p, text);
         return true;
     }
 

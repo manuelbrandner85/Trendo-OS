@@ -248,6 +248,18 @@ public partial class MainWindow
     /// <summary>T-0815: Ziel der Lösch-Karte für ein Lied (Titel und Datei).</summary>
     static string MsLiedZiel(MusicSong s) => $"das Lied „{s.Title}“{(string.IsNullOrEmpty(s.File) ? "" : $", Datei „{s.File}“")}";
 
+    void MsLoeschen(MusicSong s)
+    {
+        try
+        {
+            Songs.Remove(s.Id, p => { if (SongRecycleOverride is { } o) o(p); else RecycleBin.Move(p); });
+            if (_msSel == s.Id) _msSel = null;
+            _msMsg = $"„{s.Title}“ liegt im Papierkorb."; _core.Audit.Append(Principal.LocalOwner.Name, "musik.studio.geloescht", s.Id);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { _msMsg = $"„{s.Title}“ ist noch da. {e.Message}"; } // T-0828e: z. B. Laufwerk ohne Papierkorb
+        Show(MS);
+    }
+
     public IReadOnlyList<(string Id, string Label, Action Run)> MsSongActions(MusicSong s)
     {
         void Tab(string t) { _msSel = s.Id; _msDetailTab = t; Show(MS); }
@@ -264,7 +276,7 @@ public partial class MainWindow
             ("tovideo", "In den Videoschnitt", () => MsToVideo(s)),
             ("folder", "Ordner öffnen", () => Launch(Path.GetDirectoryName(s.File)!)),
             ("rename", "Umbenennen", () => Tab("lied")),
-            ("delete", "Löschen", () => { Songs.Remove(s.Id, p => { if (SongRecycleOverride is { } o) o(p); else RecycleBin.Move(p); }); if (_msSel == s.Id) _msSel = null; _msMsg = $"„{s.Title}“ liegt im Papierkorb."; _core.Audit.Append(Principal.LocalOwner.Name, "musik.studio.geloescht", s.Id); Show(MS); }),
+            ("delete", "Löschen", () => MsLoeschen(s)),
         ];
     }
 
@@ -575,7 +587,7 @@ public partial class MainWindow
             Act("ms-export-mp3c", "MP3 mit Cover", () => MsExportMp3WithCover(s)),
             Act("ms-export-wav", "Als WAV", () => MsExport(s, "wav")), Act("ms-export-flac", "Als FLAC", () => MsExport(s, "flac")),
             Act("ms-folder", "Ordner öffnen", () => Launch(Path.GetDirectoryName(s.File)!)),
-            Act("ms-delete", "Löschen", () => { Songs.Remove(s.Id, p => { if (SongRecycleOverride is { } o) o(p); else RecycleBin.Move(p); }); _msSel = null; _msMsg = $"„{s.Title}“ liegt im Papierkorb."; _core.Audit.Append(Principal.LocalOwner.Name, "musik.studio.geloescht", s.Id); Show(MS); }) } };
+            Act("ms-delete", "Löschen", () => MsLoeschen(s)) } };
         foreach (var c in actions.Children) c.Margin = new Thickness(0, 0, 6, 6);
         lied.Children.Add(new StackPanel { Spacing = 4, Children = { H("Weitergeben", 13), name, actions } });
         return MsCard("ms-detail", new ScrollViewer { Content = sp });

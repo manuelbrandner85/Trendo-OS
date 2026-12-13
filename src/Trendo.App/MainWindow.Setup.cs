@@ -427,7 +427,7 @@ public sealed partial class MainWindow
         ReloadStudios();
     }
 
-    private void FinishSetup()
+    internal void FinishSetup()
     {
         if (_settings.SetupDone) return;
         Directory.CreateDirectory(_settings.ProjectsFolder);
@@ -441,7 +441,8 @@ public sealed partial class MainWindow
             using var f = File.Create(dest); s.CopyTo(f);
         }
         // B3: passende Studios auf Desktop (und als Vorschlag aufs Handy)
-        foreach (var id in Interests.StudiosFor(_settings.Interests)) if (!OnDesktop(id)) _settings.DesktopIcons.Add(id);
+        // T-0828e: über den gemeinsamen Weg, damit „Rückgängig“ im Desktop-Editor die Symbole der Einrichtung kennt und sie nicht still mit wegnimmt
+        DeskChange("Symbole aus der Einrichtung", () => { foreach (var id in Interests.StudiosFor(_settings.Interests)) if (!OnDesktop(id)) _settings.DesktopIcons.Add(id); });
         // B8: Lesezeichen aus Edge/Chrome, Windows-Ordner in der Suche
         if (_wizBookmarks && !_opt.Isolated)
             foreach (var f in BrowserImport.BookmarkFiles(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)))

@@ -49,7 +49,10 @@ public class T0828bFotos_Ui
         public void Da() => Bis(() => W.FotosRaster is { Count: > 0 } && !W.FotosBeschaeftigt, "Fotos geladen");
         public void Voll() { if (W.Windows.Active is { Maximized: false } p) { W.Windows.ToggleMaximize(p.Id); Settle(); } }
         public FotoRaster R => W.FotosRaster!;
-        public void Tap(string name) { var b = V<Control>(W, name); b.BringIntoView(); Settle(); RealClick(W, V<Control>(W, name)); Settle(); }
+        /// <summary>T-0828e: Sterne und Schlagwörter speichert der Hintergrund; jede Bedienung wartet hier, bis sie auf der Platte stehen.</summary>
+        public bool Warten { get; set; } = true;
+        public void Ruhe() { Settle(); if (Warten && W.FotosSchreiben) Bis(() => !W.FotosSchreiben, "gespeichert"); }
+        public void Tap(string name) { var b = V<Control>(W, name); b.BringIntoView(); Settle(); RealClick(W, V<Control>(W, name)); Ruhe(); }
         public FotoKachel Kachel(string foto)
         {
             var roller = V<ScrollViewer>(W, "fv-scroll"); FotoKachel? Da() => W.GetVisualDescendants().OfType<FotoKachel>().FirstOrDefault(t => t.IsVisible && t.Photo?.Name == foto && t.TranslatePoint(new Point(0, t.Bounds.Height / 2), roller) is { Y: > 0 } p && p.Y < roller.Bounds.Height);
@@ -63,7 +66,7 @@ public class T0828bFotos_Ui
             var t = Kachel(foto); var at = t.TranslatePoint(new Point(t.Bounds.Width / 2, t.Bounds.Height / 2), W)!.Value;
             W.MouseDown(at, MouseButton.Left, m); W.MouseUp(at, MouseButton.Left, m); Settle();
         }
-        public void Taste(PhysicalKey k, RawInputModifiers m = RawInputModifiers.None) { W.Key(k, m); Settle(); }
+        public void Taste(PhysicalKey k, RawInputModifiers m = RawInputModifiers.None) { W.Key(k, m); Ruhe(); }
         public void Tippen(string feld, string text)
         {
             V<Control>(W, feld).BringIntoView(); Settle(); var c = V<Control>(W, feld);
@@ -235,7 +238,7 @@ public class T0828bFotos_Ui
         t.Klick("strand1.jpg"); t.Tippen("fv-kw-add", "Möwe"); t.Taste(PhysicalKey.Enter); Assert.Equal(["Möwe"], PhotoXmp.Read(t.F("strand1.jpg")).Keywords);
         t.Klick("strand0.jpg"); t.Klick("strand1.jpg", RawInputModifiers.Control); t.Tippen("fv-kw-add", "Urlaub, Meer"); t.Tap("fv-kw-ok");
         Assert.Equal(["Möwe", "Urlaub", "Meer"], PhotoXmp.Read(t.F("strand1.jpg")).Keywords); Assert.Equal(["Urlaub", "Meer"], PhotoXmp.Read(t.F("strand0.jpg")).Keywords);
-        var chip = V<WrapPanel>(t.W, "fv-keywords").Children.OfType<Button>().First(b => AutomationProperties.GetName(b)!.Contains("Urlaub")); RealClick(t.W, chip); Settle();
+        var chip = V<WrapPanel>(t.W, "fv-keywords").Children.OfType<Button>().First(b => AutomationProperties.GetName(b)!.Contains("Urlaub")); RealClick(t.W, chip); t.Ruhe();
         Assert.Equal(["Möwe", "Meer"], PhotoXmp.Read(t.F("strand1.jpg")).Keywords); Assert.Equal(["Meer"], PhotoXmp.Read(t.F("strand0.jpg")).Keywords);
     }
 

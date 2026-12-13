@@ -242,23 +242,66 @@ public static class PhotoOrganizer
         var skip = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         if (skipDuplicates)
             foreach (var g in PhotoAlbum.Duplicates(list)) foreach (var d in g.Skip(1)) skip.Add(d.Path);
-        var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase); var plan = new List<Move>();
+        var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase); var plan = new List<Move>(); var claims = new Dictionary<string, (string Stem, bool Shared)>(StringComparer.OrdinalIgnoreCase);
         foreach (var p in list.Where(p => !skip.Contains(p.Path)))
         {
             var dir = Path.Combine(target, Folder(p.Taken, scheme));
             var name = FileName(p, rename); var dst = Path.Combine(dir, name);
             if (string.Equals(Path.GetFullPath(dst), Path.GetFullPath(p.Path), StringComparison.OrdinalIgnoreCase)) continue;
             // schon einsortiert (gleicher Inhalt unter dem Namen oder einem „(n)“-Namen)? Dann nicht noch einmal
-            var already = false;
-            for (var i = 2; used.Contains(dst) || File.Exists(dst); i++)
+            var already = false; var shared = File.Exists(Shared(p.Path));
+            for (var i = 2; used.Contains(dst) || File.Exists(dst) || SidecarProblem(p.Path, dst) || Claimed(p.Path, dst, shared); i++)
             {
-                if (!used.Contains(dst) && SameContent(dst, p.Path)) { already = true; break; }
+                if (!used.Contains(dst) && File.Exists(dst) && SameContent(dst, p.Path)) { already = true; break; }
                 dst = Path.Combine(dir, Path.GetFileNameWithoutExtension(name) + $" ({i})" + Path.GetExtension(name));
             }
             if (already) continue;
-            used.Add(dst); plan.Add(new(p.Path, dst));
+            used.Add(dst); claims[Shared(dst)] = (Shared(p.Path), shared || claims.TryGetValue(Shared(dst), out var c) && c.Shared); plan.Add(new(p.Path, dst));
         }
         return plan;
+
+        // zwei verschiedene Fotos gleichen Namensstamms dürfen sich am Ziel keine „foto.xmp“ teilen
+        bool Claimed(string from, string to, bool mine) => claims.TryGetValue(Shared(to), out var c) && !c.Stem.Equals(Shared(from), StringComparison.OrdinalIgnoreCase) && (c.Shared || mine);
+    }
+
+    // ---------- Seitendateien (T-0828e) ----------
+
+    /// <summary>„foto.xmp“ – die Schreibweise von Lightroom und Bridge; RAW und JPG einer Aufnahme teilen sie sich.</summary>
+    static string Shared(string photo) => Path.ChangeExtension(photo, ".xmp");
+
+    /// <summary>Liegt am Ziel schon eine Seitendatei, die nicht zu diesem Foto gehört, oder bekäme ein dort liegendes Foto die Angaben dieses Fotos?</summary>
+    static bool SidecarProblem(string from, string to)
+    {
+        if (File.Exists(PhotoXmp.SidecarPath(to))) return true;
+        string sf = Shared(from), st = Shared(to);
+        if (File.Exists(st)) return !File.Exists(sf) || !SameContent(sf, st);
+        return File.Exists(sf) && NeededBy(st, to).Any();
+    }
+
+    /// <summary>Andere Dateien gleichen Namensstamms im selben Ordner, die eine gemeinsame „foto.xmp“ noch brauchen.</summary>
+    internal static IEnumerable<string> NeededBy(string shared, string except)
+    {
+        var dir = Path.GetDirectoryName(shared)!; var stem = Path.GetFileNameWithoutExtension(shared);
+        return !Directory.Exists(dir) ? [] : Directory.EnumerateFiles(dir, stem + ".*").Where(f => Path.GetFileNameWithoutExtension(f).Equals(stem, StringComparison.OrdinalIgnoreCase)
+            && !Path.GetExtension(f).Equals(".xmp", StringComparison.OrdinalIgnoreCase) && !f.Equals(except, StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>Seitendateien eines schon umgezogenen Fotos nachziehen. „foto.xmp“ bleibt liegen und wird nur kopiert, solange ein anderes Foto sie braucht.
+    /// Vorher muss geklärt sein, dass am Ziel nichts Fremdes liegt; überschrieben wird nie. <paramref name="done"/>: was mitging und ob es am Ziel neu ist.</summary>
+    static void Follow(string from, string to, bool copy, Action<LogItem, bool> done)
+    {
+        string own = PhotoXmp.SidecarPath(from), sf = Shared(from);
+        if (File.Exists(own)) One(own, PhotoXmp.SidecarPath(to), copy);
+        if (File.Exists(sf)) One(sf, Shared(to), copy || NeededBy(sf, from).Any());
+
+        void One(string a, string b, bool keep)
+        {
+            var sha = J.Sha(a); var there = File.Exists(b);
+            if (there) { if (!keep && J.Sha(b) == sha) File.Delete(a); } // das zweite Foto des Paars: die Datei ist schon da
+            else if (keep) File.Copy(a, b, overwrite: false);
+            else File.Move(a, b, overwrite: false);
+            done(new(a, b, sha), !there);
+        }
     }
 
     static bool SameContent(string a, string b)
@@ -272,14 +315,16 @@ public static class PhotoOrganizer
     {
         /// <summary>T-0828b: Seitendateien (Sterne, Farbmarke, Schlagwörter), die mit ihrem Foto mitgegangen sind. Fehlt in älteren Protokollen.</summary>
         public List<LogItem>? Sidecars { get; init; }
+        /// <summary>T-0828e: Am Ziel lag beim Lauf keine fremde Seitendatei – was dort jetzt liegt, gehört zum Foto. Fehlt in älteren Protokollen.</summary>
+        public bool Clean { get; init; }
     }
 
-    /// <summary>Kopiert oder verschiebt Datei für Datei direkt zum Ziel (ohne Zwischennamen), überschreibt nie.
+    /// <summary>Kopiert oder verschiebt Datei für Datei direkt zum Ziel (ohne Zwischennamen), überschreibt nie. Läge am Ziel eine fremde Seitendatei, bleibt das Foto, wo es ist.
     /// Das Protokoll für „Rückgängig“ entsteht auch, wenn der Lauf mittendrin abbricht (z. B. Platte voll); eine halbe Kopie wird gelöscht.</summary>
     public static string Run(Principal by, AuditLog audit, List<Move> plan, string undoDir, bool copy)
     {
         foreach (var m in plan) ChildWrite.DemandMove(by, m.From, m.To, audit, fromReadOnly: copy); // T-0764 (13. Prüfrunde): Zielordner frei getippt – Kinder nur in der Freigabe
-        var done = new List<LogItem>(); var sidecars = new List<LogItem>();
+        var done = new List<LogItem>(); var sidecars = new List<LogItem>(); var placed = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         Directory.CreateDirectory(undoDir);
         var log = Path.Combine(undoDir, $"fotos-{(copy ? "kopiert" : "verschoben")}-{DateTime.Now:yyyyMMdd-HHmmss-fff}.json");
         try
@@ -287,6 +332,8 @@ public static class PhotoOrganizer
             foreach (var m in plan)
             {
                 if (File.Exists(m.To) || !File.Exists(m.From)) continue;
+                var pair = placed.GetValueOrDefault(Shared(m.To))?.Equals(Shared(m.From), StringComparison.OrdinalIgnoreCase) == true && !File.Exists(PhotoXmp.SidecarPath(m.To));
+                if (!pair && SidecarProblem(m.From, m.To)) continue; // seit dem Probelauf aufgetaucht
                 Directory.CreateDirectory(Path.GetDirectoryName(m.To)!);
                 var sha = J.Sha(m.From);
                 if (copy)
@@ -295,39 +342,64 @@ public static class PhotoOrganizer
                     catch (IOException) { if (File.Exists(m.To) && new FileInfo(m.To).Length != new FileInfo(m.From).Length) File.Delete(m.To); throw; }
                 }
                 else File.Move(m.From, m.To, overwrite: false);
-                done.Add(new(m.From, m.To, sha));
-                // T-0828b: „foto.jpg.xmp“ geht mit, sonst verlöre das Foto Sterne und Schlagwörter; eine vorhandene am Ziel bleibt
-                string sf = PhotoXmp.SidecarPath(m.From), st = PhotoXmp.SidecarPath(m.To);
-                if (!File.Exists(sf) || File.Exists(st)) continue;
-                var ssha = J.Sha(sf);
-                if (copy) File.Copy(sf, st, overwrite: false); else File.Move(sf, st, overwrite: false);
-                sidecars.Add(new(sf, st, ssha));
+                done.Add(new(m.From, m.To, sha)); placed[Shared(m.To)] = Shared(m.From);
+                var mine = new List<(LogItem Item, bool New)>();
+                try { Follow(m.From, m.To, copy, (i, fresh) => mine.Add((i, fresh))); } // sonst verlöre das Foto Sterne und Schlagwörter
+                catch (Exception e) when (!copy && e is IOException or UnauthorizedAccessException)
+                {
+                    // Seitendatei gesperrt: Foto und Angaben bleiben zusammen am alten Platz
+                    foreach (var (i, fresh) in mine) if (!File.Exists(i.From)) File.Move(i.To, i.From); else if (fresh) File.Delete(i.To);
+                    if (!File.Exists(m.From)) { File.Move(m.To, m.From); done.RemoveAt(done.Count - 1); }
+                    throw;
+                }
+                foreach (var (i, _) in mine) if (!sidecars.Any(x => x.To.Equals(i.To, StringComparison.OrdinalIgnoreCase))) sidecars.Add(i);
             }
         }
-        finally { File.WriteAllText(log, JsonSerializer.Serialize(new RunLog(DateTime.Now, copy ? "kopieren" : "verschieben", done) { Sidecars = sidecars })); }
+        finally { File.WriteAllText(log, JsonSerializer.Serialize(new RunLog(DateTime.Now, copy ? "kopieren" : "verschieben", done) { Sidecars = sidecars, Clean = true })); }
         return log;
     }
 
-    /// <summary>Macht einen Lauf rückgängig: Kopien werden nur gelöscht, wenn ihr Inhalt unverändert ist; verschobene Fotos kommen zurück, wenn am alten Platz nichts liegt.
-    /// Was nicht geht, bleibt unangetastet und wird gezählt.</summary>
+    /// <summary>Macht einen Lauf rückgängig: Kopien werden nur gelöscht, wenn sie samt Seitendatei unverändert sind; verschobene Fotos kommen mit ihren Angaben zurück
+    /// (auch mit erst danach vergebenen Sternen), wenn am alten Platz nichts im Weg liegt. Was nicht geht, bleibt unangetastet und wird gezählt.</summary>
     public static (int Done, int Skipped) Undo(Principal by, AuditLog audit, string log)
     {
         var l = JsonSerializer.Deserialize<RunLog>(File.ReadAllText(log)) ?? throw new InvalidDataException("Protokoll unlesbar.");
         foreach (var m in l.Items) ChildWrite.DemandMove(by, m.To, m.From, audit, fromReadOnly: false); // T-0764 (13. Prüfrunde)
+        var known = (l.Sidecars ?? []).DistinctBy(x => x.To, StringComparer.OrdinalIgnoreCase).ToDictionary(x => x.To, x => x.Sha, StringComparer.OrdinalIgnoreCase);
+        // Seitendatei am Ziel: gehört sie zum Foto? Bei älteren Protokollen nur, was mitging oder in „Fotos verwalten“ entstand
+        bool Ours(string f) => File.Exists(f) && (l.Clean || known.ContainsKey(f) || PhotoXmp.IsOwnFile(f));
+        bool Untouched(string f) => known.TryGetValue(f, out var sha) && J.Sha(f) == sha;
         int ok = 0, skip = 0;
         foreach (var m in l.Items)
         {
+            string own = PhotoXmp.SidecarPath(m.To), st = Shared(m.To), ownBack = PhotoXmp.SidecarPath(m.From), sharedBack = Shared(m.From);
             if (!File.Exists(m.To) || J.Sha(m.To) != m.Sha) { skip++; continue; }
-            if (l.Kind == "kopieren") { File.Delete(m.To); ok++; }
-            else if (!File.Exists(m.From)) { Directory.CreateDirectory(Path.GetDirectoryName(m.From)!); File.Move(m.To, m.From); ok++; }
-            else skip++;
-        }
-        foreach (var m in l.Sidecars ?? [])
-        {
-            if (!File.Exists(m.To)) continue;
-            // Kopie: nur unverändert löschen. Verschoben: auch mit neuen Sternen zurück zum Foto, sobald dieses wieder am alten Platz liegt
-            if (l.Kind == "kopieren") { if (!File.Exists(m.To[..^4]) && J.Sha(m.To) == m.Sha) File.Delete(m.To); }
-            else if (!File.Exists(m.From) && File.Exists(m.From[..^4])) File.Move(m.To, m.From);
+            if (l.Kind == "kopieren")
+            {
+                if (Ours(own) && !Untouched(own) || Ours(st) && !Untouched(st)) { skip++; continue; } // die Kopie wurde inzwischen bewertet
+                File.Delete(m.To); if (Ours(own)) File.Delete(own); if (Ours(st) && !NeededBy(st, m.To).Any()) File.Delete(st); ok++; continue;
+            }
+            // Geht eine Seitendatei nicht zurück, bleibt auch das Foto: lieber am neuen Platz mit Sternen als am alten ohne
+            if (File.Exists(m.From) || Ours(own) && File.Exists(ownBack) && !SameContent(own, ownBack) || Ours(st) && File.Exists(sharedBack) && !SameContent(st, sharedBack) && !Untouched(st)) { skip++; continue; }
+            Directory.CreateDirectory(Path.GetDirectoryName(m.From)!);
+            bool photoBack = false, ownMoved = false;
+            try
+            {
+                File.Move(m.To, m.From); photoBack = true;
+                if (Ours(own)) { if (File.Exists(ownBack)) File.Delete(own); else { File.Move(own, ownBack); ownMoved = true; } }
+                if (Ours(st))
+                {
+                    var needed = NeededBy(st, m.To).Any();
+                    if (File.Exists(sharedBack)) { if (!needed) File.Delete(st); } else if (needed) File.Copy(st, sharedBack); else File.Move(st, sharedBack);
+                }
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                if (ownMoved) File.Move(ownBack, own); // gesperrt: Foto und Angaben bleiben zusammen am neuen Platz
+                if (photoBack) File.Move(m.From, m.To);
+                skip++; continue;
+            }
+            ok++;
         }
         File.Delete(log);
         return (ok, skip);

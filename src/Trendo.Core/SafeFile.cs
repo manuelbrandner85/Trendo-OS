@@ -7,11 +7,12 @@ public static class SafeFile
 {
     public const int Attempts = 20;
 
-    public static void Move(string source, string destination)
+    /// <param name="attempts">T-0828e: weniger Versuche, wo viele Dateien nacheinander drankommen und eine Meldung besser ist als Warten.</param>
+    public static void Move(string source, string destination, int attempts = Attempts)
     {
         for (var i = 0; ; i++)
             try { File.Move(source, destination, true); return; }
-            catch (Exception e) when ((e is UnauthorizedAccessException || e is IOException and not FileNotFoundException and not DirectoryNotFoundException) && i < Attempts - 1)
+            catch (Exception e) when ((e is UnauthorizedAccessException || e is IOException and not FileNotFoundException and not DirectoryNotFoundException) && i < attempts - 1)
             { Thread.Sleep(25 * (i + 1)); }
     }
 
