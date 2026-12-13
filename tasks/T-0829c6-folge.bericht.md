@@ -18,3 +18,21 @@ Zweig `claude/T-0829c5-fix`, Teil 1 (`claude/T-0829c6-tan`) ist enthalten.
 - Eine CSV-Datei mit genau einer Zeile wie `1,2` wird als eine Zahl gelesen. Wer dort zwei Spalten meint, setzt `sep=,` davor.
 - Zwei Textspalten mit „Komma und Leerzeichen“ ohne Zahlen (`Eva, Ulm`) sind von „Müller, Hans“ nicht zu unterscheiden und bleiben eine Spalte.
 - Winkelminuten und -sekunden (′ ″) liest der Mathe-Helfer nicht.
+
+## Sicherheit und Nebenbefund
+
+- Die Muster zur Trennzeichen-Erkennung liefen bei Zeilen mit sehr vielen Leerzeichen quadratisch. Sie arbeiten jetzt ohne Rückverfolgung und sehen höchstens die letzten 4096 Zeichen einer Zeile an. 20 Zeilen zu je 1 Mio. Zeichen: vorher nach 20 s keine Antwort, jetzt unter 1 s Rechenzeit, Inhalt unverändert.
+- Der Wächter T-0771 war auf main rot (`Dispatcher.UIThread.Post` in `FunctionPlotView.cs`). Beide Stellen nutzen jetzt `UiThread.Post`.
+
+## Tests
+
+- Neue Tests auf dem alten Stand: 39 von 92 rot (Punkte 1 bis 4), 26 rot bei Punkt 6 und 7. Jetzt alle grün.
+- Core nach dem Zusammenführen mit main 0.9.151: 1603 grün, 1 rot (T-0771, danach behoben), 8 übersprungen. Danach Tabelle, CSV, Office und die T-0829c5/c6-Tests erneut: 425 grün, 0 rot.
+- Oberfläche vor dem Zusammenführen: 636 grün, mit echtem Zeichnen 223 grün. Danach gezielt: 272 grün.
+- `tools/Trendo.Render` baut mit 0 Fehlern. Kein Volltest.
+
+## ENTWICKLUNGSBERICHT
+
+- Projekt: Trendo OS, Tabelle, Geldbereiche und Mathe-Helfer. Sprache: C#. Rust eingesetzt: NEIN.
+- Grund der Sprachwahl: Korrekturen in vorhandenem C#-Code, ein Sprachwechsel brächte nichts.
+- Offene Probleme: siehe Grenzen.
