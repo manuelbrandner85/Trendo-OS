@@ -81,25 +81,25 @@ public class T0829e2PdfTests : IDisposable
         PdfTools.Merge([b, b], F("doppelt.pdf")); Assert.Equal("Kunde=Schulz Kunde_2=Schulz", Felder(F("doppelt.pdf")));
     }
 
-    [Fact(DisplayName = "B3: Umordnen behält alles und richtet Lesezeichen auf die neue Stelle; gelöschte Seiten nehmen ihr Feld, ihr Lesezeichen und die Anlagen mit")]
+    [Fact(DisplayName = "B3: Umordnen behält alles und richtet Lesezeichen auf die neue Stelle; gelöschte Seiten nehmen ihr Feld, dessen Wert und ihr Lesezeichen mit, Anlagen bleiben beim Dokument")]
     public void Ordnen()
     {
         var a = Verwoben(F("a.pdf")); PdfTools.Rearrange([new(a, 2), new(a, 0, 90), new(a, 1)], F("o.pdf"));
         Assert.Equal("Kunde=Meier Konto=GEHEIMFELD", Felder(F("o.pdf")));
         Assert.Equal("GEHEIMTITEL→3", Zeichen(F("o.pdf"))); Assert.Equal("a.txt:GEHEIMANLAGE", Anlagen(F("o.pdf")));
-        PdfTools.Rearrange([new(a, 0), new(a, 2)], F("w.pdf")); Assert.Equal("Kunde=Meier", Felder(F("w.pdf"))); Assert.Equal("", Zeichen(F("w.pdf")) + Anlagen(F("w.pdf"))); Assert.DoesNotContain("GEHEIM", Alles(F("w.pdf")));
+        PdfTools.Rearrange([new(a, 0), new(a, 2)], F("w.pdf")); Assert.Equal("Kunde=", Felder(F("w.pdf"))); Assert.Equal("", Zeichen(F("w.pdf"))); Assert.Equal("a.txt:GEHEIMANLAGE", Anlagen(F("w.pdf"))); Assert.DoesNotContain("GEHEIM", Alles(F("w.pdf")).Replace("GEHEIMANLAGE", ""));
         PdfTools.Rearrange([new(a, 0), new(a, 0), new(a, 1), new(a, 2)], F("doppelt.pdf")); Assert.StartsWith("Kunde=Meier", Felder(F("doppelt.pdf"))); // dieselbe Seite zweimal: ein Feld, mehrere Anzeigen
     }
 
-    [Fact(DisplayName = "B3: Teilen, Seiten auswählen und Schwärzen behalten die Felder der erhaltenen Seiten; von der geschwärzten bleibt weder Feld noch Lesezeichen")]
+    [Fact(DisplayName = "B3: Teilen und Seiten auswählen behalten die Felder der erhaltenen Seiten; nach dem Schwärzen gibt es weder Formular noch Lesezeichen noch Anlagen")]
     public void Teilen_und_Schwaerzen()
     {
         var a = Verwoben(F("a.pdf")); var teile = PdfTools.Split(a, F("teile"));
-        Assert.Equal(["Kunde=Meier", "Kunde=Meier Konto=GEHEIMFELD", ""], teile.Select(Felder)); Assert.Equal(["", "GEHEIMTITEL→1", ""], teile.Select(Zeichen));
+        Assert.Equal(["Kunde=", "Kunde= Konto=GEHEIMFELD", ""], teile.Select(Felder)); Assert.Equal(["", "GEHEIMTITEL→1", ""], teile.Select(Zeichen));
         var bereiche = PdfTools.SplitRanges(a, F("bereiche"), "1-2; 3"); Assert.Equal(["Kunde=Meier Konto=GEHEIMFELD", ""], bereiche.Select(Felder));
-        PdfTools.SelectPages(a, "2", F("s.pdf")); Assert.Equal("Kunde=Meier Konto=GEHEIMFELD", Felder(F("s.pdf")));
-        PdfTools.Redact(a, F("r3.pdf"), [new RedactBox(2, 60, 100, 300, 60)], Weiss); Assert.Equal("Kunde=Meier Konto=GEHEIMFELD", Felder(F("r3.pdf"))); Assert.Equal("GEHEIMTITEL→2", Zeichen(F("r3.pdf")));
-        PdfTools.Redact(a, F("r2.pdf"), [new RedactBox(1, 60, 100, 300, 60)], Weiss); Assert.Equal("Kunde=Meier", Felder(F("r2.pdf"))); Assert.DoesNotContain("GEHEIM", Alles(F("r2.pdf")));
+        PdfTools.SelectPages(a, "2", F("s.pdf")); Assert.Equal("Kunde= Konto=GEHEIMFELD", Felder(F("s.pdf")));
+        PdfTools.Redact(a, F("r3.pdf"), [new RedactBox(2, 60, 100, 300, 60)], Weiss); Assert.Equal("", Felder(F("r3.pdf")) + Zeichen(F("r3.pdf")) + Anlagen(F("r3.pdf"))); // beim Schwärzen kommt nichts davon mit
+        PdfTools.Redact(a, F("r2.pdf"), [new RedactBox(1, 60, 100, 300, 60)], Weiss); Assert.Equal("", Felder(F("r2.pdf"))); Assert.DoesNotContain("GEHEIM", Alles(F("r2.pdf")));
     }
 
     /// <summary>Verschachtelte Lesezeichen (Umlaute, zugeklappt, Webadresse, benanntes Ziel), Felder „Adresse.Ort“ und „Adresse.Plz“, Optionsfeld mit zwei Anzeigen, ausgeblendete Ebene.</summary>

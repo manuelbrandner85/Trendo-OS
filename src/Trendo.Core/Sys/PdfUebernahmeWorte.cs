@@ -7,11 +7,11 @@ namespace Trendo.Core.Sys;
 sealed partial class PdfUebernahme
 {
     /// <summary>Name, Wert, Vorgabe, Auswahlliste und Hinweise eines Felds. Leeres zählt nicht.</summary>
-    internal static IEnumerable<string> Feldworte(PdfDictionary f)
+    internal static IEnumerable<string> Feldworte(PdfDictionary f, HashSet<string>? ohne = null)
     {
         foreach (var k in AmFeld)
         {
-            if (k == "/FT") continue;
+            if (k == "/FT" || ohne?.Contains(k) == true) continue;
             if (Wort(f.Elements[k]) is { Length: > 0 } s) { if (s != "/Off") yield return s; }
             else if (Wert(f.Elements[k]) is PdfArray a)
                 foreach (var e in a.Elements)
@@ -42,19 +42,19 @@ sealed partial class PdfUebernahme
         {
             bool Da(int i) => _erste.ContainsKey((d, i)); var ganz = Alle(d);
             foreach (var (t, z) in TitelVon(d)) if (ganz || z is null || q.Ziel(z) is { } w && Da(w.Seite)) gutTitel.Add(t); else titel.Add(t);
-            for (var i = 0; i < d.PageCount; i++)
-                if (Wert(d.Pages[i].Elements["/Annots"]) is PdfArray a)
-                    foreach (var w in a.Elements.Select(Wert).OfType<PdfDictionary>().Where(w => w.Elements.GetName("/Subtype") == "/Widget")) if (Da(i)) gutFelder.UnionWith(w.Elements.ContainsKey("/Opt") && Knopfart(w) ? [] : Feldworte(w)); else foreach (var k in Kette(w)) felder.UnionWith(Feldworte(k));
+            foreach (var (i, _, worte) in Urstand(d).Anzeigen) if (!Da(i)) felder.UnionWith(worte);
+            var imFormular = _formular.Where(x => x.Doc == d).ToLookup(x => (PdfObject)x.F.Anzeige, x => x.F, ReferenceEqualityComparer.Instance);
+            foreach (var (i, w, _) in Urstand(d).Anzeigen)
+                if (Da(i)) { var f = imFormular[w].FirstOrDefault(); if (f is null || !f.Knopf || !w.Elements.ContainsKey("/Opt")) gutFelder.UnionWith(Feldworte(w, f is null ? [] : [.. NichtErben(d, f)])); }
         }
-        foreach (var (_, _, f) in _formular)
+        foreach (var (_, doc, f) in _formular)
         {
-            gutFelder.UnionWith(f.Pfad.Select(k => Wort(k.Elements["/T"]) ?? "")); foreach (var k in NurName) if (Wort(f.Pfad[0].Elements[k]) is { } s) gutFelder.Add(s);
-            if (!Knopfart(f.Anzeige)) continue;
+            gutFelder.UnionWith(f.Pfad.Select(k => Wort(k.Elements["/T"]) ?? "")); if (!AuchEntfernt(doc, f.Pfad[0])) foreach (var k in NurName) if (Wort(f.Pfad[0].Elements[k]) is { } s) gutFelder.Add(s);
+            if (!f.Knopf) continue;
             gutFelder.UnionWith(Zustaende(f.Anzeige)); if (f.Selbst) { gutFelder.UnionWith(Feldworte(f.Anzeige)); continue; }
             if (Wert(f.Pfad[0].Elements["/Kids"]) is PdfArray kinder && Wert(f.Anzeige.Elements["/Opt"]) is PdfArray opt) // von der Liste eines Optionsfelds nur der eigene Eintrag
                 for (var i = 0; i < Math.Min(kinder.Elements.Count, opt.Elements.Count); i++) if (ReferenceEquals(Wert(kinder.Elements[i]), f.Anzeige) && Wort(opt.Elements[i]) is { } s) gutFelder.Add(s);
         }
         felder.ExceptWith(gutFelder); titel.ExceptWith(gutTitel); return new(felder, titel);
-        static bool Knopfart(PdfDictionary w) => w.Elements.GetName("/FT") == "/Btn";
     }
 }

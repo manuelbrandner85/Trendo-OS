@@ -36,9 +36,10 @@ public class T0829e2VerlustTests : IDisposable
     [Fact(DisplayName = "B3: Anlagen und Lesezeichen – nur genannt, wenn Seiten fehlen oder geschwärzt sind; eine schlichte PDF verliert nichts")]
     public void Anlagen_Lesezeichen()
     {
-        var a = Verwoben(F("a.pdf")); var b = PdfBestand.Lesen(a); Assert.Empty(b.Verlust(new(true))); Assert.Equal(["1 angehängte Datei", "Lesezeichen auf fehlende Seiten"], b.Verlust(new(true, Alle: false, Folge: false)));
-        Assert.Equal(["1 angehängte Datei", "Formularfelder auf geschwärzten Seiten (liegt ein Balken auf einem Feld, entfällt dasselbe Feld auch auf anderen Seiten)", "Lesezeichen auf geschwärzte Seiten"], b.Verlust(new(true, Schwaerzen: true)));
-        var l = new List<string>(); PdfTools.Split(a, F("t"), verlust: l); Assert.Equal(b.Verlust(new(true, Alle: false, Folge: false)), l);
+        var a = Verwoben(F("a.pdf")); var b = PdfBestand.Lesen(a); Assert.Empty(b.Verlust(new(true))); Assert.Equal(["Lesezeichen auf fehlende Seiten"], b.Verlust(new(true, Alle: false, Folge: false)));
+        Assert.Empty(b.Verlust(new(true, Schwaerzen: true))); // dafür gilt der feste Hinweis
+        Assert.Equal("Die angehängte Datei ist weiter enthalten.", b.AnlagenHinweis(new(true, Alle: false))); Assert.Null(b.AnlagenHinweis(new(true))); Assert.Null(b.AnlagenHinweis(new(true, Alle: false, Schwaerzen: true)));
+        var l = new List<string>(); PdfTools.Split(a, F("t"), verlust: l); foreach (var v in b.Verlust(new(true, Alle: false, Folge: false))) Assert.Contains(v, l);
         var s = F("schlicht.pdf"); PdfTools.NewBlank(s); l.Clear(); PdfTools.Merge([s, s], F("m.pdf"), verlust: l); Assert.Empty(l); Assert.Equal(new PdfBestand(), PdfBestand.Lesen(s));
     }
 }

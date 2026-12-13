@@ -429,13 +429,14 @@ public static partial class PdfTools
                 {
                     int x0 = Math.Clamp((int)Math.Floor(b.X * s), 0, px.W), x1 = Math.Clamp((int)Math.Ceiling((b.X + b.W) * s), 0, px.W);
                     int y0 = Math.Clamp((int)Math.Floor(b.YTop * s), 0, px.H), y1 = Math.Clamp((int)Math.Ceiling((b.YTop + b.H) * s), 0, px.H);
+                    if (x1 <= x0 || y1 <= y0) throw new ArgumentException($"Ein Balken liegt ganz außerhalb von Seite {i + 1} und würde nichts schwärzen. Bitte lösche ihn oder zieh ihn neu. Es wurde keine Datei erstellt.");
                     for (var y = y0; y < y1; y++) for (var x = x0; x < x1; x++) { var k = (y * px.W + x) * 4; px.Px[k] = 0; px.Px[k + 1] = 0; px.Px[k + 2] = 0; px.Px[k + 3] = 255; }
                 }
                 // Hintergrund weiß, damit durchsichtige Stellen nicht schwarz werden
                 for (var k = 0; k < px.Px.Length; k += 4) if (px.Px[k + 3] < 255) { var a = px.Px[k + 3] / 255.0; px.Px[k] = (byte)(px.Px[k] * a + 255 * (1 - a)); px.Px[k + 1] = (byte)(px.Px[k + 1] * a + 255 * (1 - a)); px.Px[k + 2] = (byte)(px.Px[k + 2] * a + 255 * (1 - a)); px.Px[k + 3] = 255; }
                 var f = Path.Combine(Path.GetTempPath(), $"trendo-schwaerzen-{Guid.NewGuid():N}.png"); tmp.Add(f);
                 File.WriteAllBytes(f, PngCodec.Encode(px, fast: false));
-                var np = target.AddPage(); np.Width = XUnit.FromPoint(pw); np.Height = XUnit.FromPoint(ph);
+                var np = target.AddPage(); np.Width = XUnit.FromPoint(pw); np.Height = XUnit.FromPoint(ph); um.Bildseite(src, i, np);
                 using var g = XGraphics.FromPdfPage(np);
                 using var img = Sys.PdfOeffner.Bild(f);
                 g.DrawImage(img, 0, 0, pw, ph);

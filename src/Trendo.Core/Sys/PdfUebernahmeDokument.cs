@@ -14,8 +14,38 @@ sealed partial class PdfUebernahme
     readonly HashSet<PdfObject> _gepaart = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>Formularfeld zu einer Anmerkung: Stelle in /Annots, ob die Anmerkung selbst das Feld ist, und der Weg vom Feld bis zur Wurzel.</summary>
-    /// <paramref name="Wertort"/>: der Knoten, an dem der wirksame Wert steht.
-    sealed record Feld(int Annot, bool Selbst, List<PdfDictionary> Pfad, PdfDictionary? Wertort, PdfDictionary Anzeige);
+    /// <paramref name="Geerbt"/>: was die Anzeige von einem Knoten darüber bekommen hat.
+    sealed record Feld(int Annot, bool Selbst, List<PdfDictionary> Pfad, PdfDictionary Anzeige, List<(string Was, PdfDictionary Von)> Geerbt)
+    {
+        public bool Knopf => Anzeige.Elements.GetName("/FT") == "/Btn";
+    }
+
+    /// <summary>Stand der Felder vor der ersten Änderung: zu welchen Seiten jeder Knoten gehört, und die Angaben jeder Anzeige samt allen Knoten darüber.</summary>
+    sealed record Felderstand(Dictionary<PdfObject, HashSet<int>> Seiten, List<(int Seite, PdfDictionary Anzeige, List<string> Worte)> Anzeigen);
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<PdfDocument, Felderstand> _urstand = []; // beim Teilen wird dieselbe Quelle mehrmals benutzt
+    static Felderstand Urstand(PdfDocument d) => _urstand.GetValue(d, static d =>
+    {
+        var s = new Felderstand(new(ReferenceEqualityComparer.Instance), []); var worte = new Dictionary<PdfObject, List<string>>(ReferenceEqualityComparer.Instance);
+        for (var i = 0; i < d.PageCount; i++)
+            if (Wert(d.Pages[i].Elements["/Annots"]) is PdfArray a)
+                foreach (var w in a.Elements.Select(Wert).OfType<PdfDictionary>())
+                {
+                    if (w.Elements.GetName("/Subtype") != "/Widget" && !w.Elements.ContainsKey("/FT")) continue;
+                    var alle = new List<string>();
+                    foreach (var k in Kette(w))
+                    {
+                        if (!s.Seiten.TryGetValue(k, out var n)) s.Seiten[k] = n = []; n.Add(i);
+                        if (!worte.TryGetValue(k, out var f)) worte[k] = f = [.. Feldworte(k)]; alle.AddRange(f);
+                    }
+                    s.Anzeigen.Add((i, w, alle));
+                }
+        return s;
+    });
+    /// <summary>Gehört der Knoten auch zu einem Feld auf einer Seite, die fehlt?</summary>
+    bool AuchEntfernt(PdfDocument d, PdfDictionary knoten) => Urstand(d).Seiten.TryGetValue(knoten, out var n) && n.Any(i => !_erste.ContainsKey((d, i)));
+    /// <summary>Was die Anzeige nicht behalten darf, weil es von einem solchen Knoten kommt. Die Wahl eines Optionsfelds entscheidet <see cref="Knopf"/>.</summary>
+    IEnumerable<string> NichtErben(PdfDocument d, Feld f) => f.Geerbt.Where(g => !f.Knopf && g.Was is "/V" or "/DV" or "/RV" or "/Opt" or "/I" && !f.Knopf && AuchEntfernt(d, g.Von)).Select(g => g.Was);
+    int _ohneWert;
     readonly HashSet<string> _umbenannt = new(StringComparer.Ordinal);
 
 
@@ -34,8 +64,9 @@ sealed partial class PdfUebernahme
     public void Abschliessen()
     {
         var quellen = _folge.Select(x => x.Doc).Distinct().ToList(); Verknuepfen();
-        if (schwaerzen) { Ebenen(quellen); foreach (var d in quellen) Verlust.AddRange(PdfBestand.Von(d).Verlust(new(true, Schwaerzen: true))); if (_ohneAussehen > 0) Verlust.Add(_ohneAussehen == 1 ? "1 Formularfeld ohne gespeichertes Aussehen" : $"{_ohneAussehen} Formularfelder ohne gespeichertes Aussehen"); return; }
+        if (schwaerzen) { Ebenen(quellen); foreach (var d in quellen) Verlust.AddRange(PdfBestand.Von(d).Verlust(new(true, Schwaerzen: true))); if (_ohneAussehen > 0) Verlust.Add(_ohneAussehen == 1 ? "Inhalt von 1 ausgefüllten Formularfeld, weil die PDF kein Aussehen dafür enthält" : $"Inhalt von {_ohneAussehen} ausgefüllten Formularfeldern, weil die PDF kein Aussehen dafür enthält"); return; }
         Formular(); Lesezeichen(quellen); Anlagen(quellen); Ebenen(quellen);
+        if (_ohneWert > 0) Verlust.Add(_ohneWert == 1 ? "Eintrag eines Formularfelds, das es auch auf einer fehlenden Seite gibt (sichtbar bleibt er)" : $"Einträge von {_ohneWert} Formularfeldern, die es auch auf fehlenden Seiten gibt (sichtbar bleiben sie)");
         foreach (var d in quellen)
         {
             var alle = Alle(d); var folge = quellen.Count == 1 && !_leere && _folge.Select(x => x.Nr).SequenceEqual(Enumerable.Range(0, d.PageCount));
@@ -106,13 +137,15 @@ sealed partial class PdfUebernahme
             var (_, doc, feld) = gruppe.First(); var pfad = feld.Pfad;
             var sicht = new List<PdfDictionary>(); foreach (var x in gruppe) if (Eigenstaendig(x.Seite, x.F.Annot) is { } w && !sicht.Any(y => ReferenceEquals(y, w))) sicht.Add(w);
             if (sicht.Count == 0) continue;
+            var weg = NichtErben(doc, feld).ToList(); if (weg.Contains("/V")) _ohneWert++;
+            foreach (var w in sicht) foreach (var k in weg) w.Elements.Remove(k);
             PdfDictionary unten;
             if (sicht.Count == 1 && feld.Selbst) unten = sicht[0]; // Feld und Anmerkung sind dasselbe Objekt
             else
             {
                 unten = new PdfDictionary(ziel); ziel.Internals.AddObject(unten); var kinder = new PdfArray(ziel);
                 foreach (var k in AmFeld) if (sicht[0].Elements[k] is { } v) unten.Elements[k] = v; // der wirksame Wert (geerbt oder eigen) steht seit FeldLoesen an der Anzeige
-                foreach (var k in NurName) if (Kopie(pfad[0].Elements[k]) is { } v) unten.Elements[k] = v;
+                foreach (var k in NurName) if ((k == "/T" || !AuchEntfernt(doc, pfad[0])) && Kopie(pfad[0].Elements[k]) is { } v) unten.Elements[k] = v;
                 if (unten.Elements.GetName("/FT") == "/Sig") unten.Elements.Remove("/V");
                 if (unten.Elements.GetName("/FT") == "/Btn") Knopf(unten, pfad[0], [.. gruppe.Select(x => x.F)], sicht);
                 unten.Elements["/Kids"] = kinder;
@@ -129,7 +162,7 @@ sealed partial class PdfUebernahme
         foreach (var doc in _formular.Select(x => x.Doc).Distinct())
         {
             if (Wert(doc.Internals.Catalog.Elements["/AcroForm"]) is not PdfDictionary alt) continue;
-            if (Wert(alt.Elements["/NeedAppearances"]) is PdfBoolean { Value: true } or PdfBooleanObject { Value: true }) form.Elements["/NeedAppearances"] = new PdfBoolean(true);
+            if (Wert(alt.Elements["/NeedAppearances"]) is PdfBoolean { Value: true } or PdfBooleanObject { Value: true } && _ohneWert == 0) form.Elements["/NeedAppearances"] = new PdfBoolean(true);
             if (Wert(alt.Elements["/DR"]) is PdfDictionary dr && Wert(dr.Elements["/Font"]) is PdfDictionary fonts)
                 foreach (var (k, v) in fonts.Elements) if (benutzt.Contains(k.TrimStart('/')) && !schriften.Elements.ContainsKey(k) && Kopie(v, Schriften) is { } s) schriften.Elements[k] = s;
         }

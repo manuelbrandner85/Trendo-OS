@@ -43,51 +43,41 @@ public class T0829e2FeldbaumTests : IDisposable
         var a = Akte();
         PdfTools.SelectPages(a, "1", F("s.pdf")); PdfTools.Rearrange([new(a, 0)], F("r.pdf")); var teile = PdfTools.Split(a, F("t"));
         foreach (var f in new[] { F("s.pdf"), F("r.pdf"), teile[0] })
-        { Assert.Equal("Akte.Person.Ort=Berlin Telefon=0301234 Wahl=", Felder(f)); Assert.DoesNotContain("GEHEIM", Alles(f)); Assert.Equal("", Zeichen(f)); Assert.Contains("Rufnummer", Alles(f)); }
+        { Assert.Equal("Akte.Person.Ort=Berlin Telefon= Wahl=", Felder(f)); Assert.DoesNotContain("GEHEIM", Alles(f)); Assert.Equal("", Zeichen(f)); Assert.DoesNotContain("Rufnummer", Alles(f)); Assert.DoesNotContain("0301234", Alles(f)); }
+        var l = new List<string>(); PdfTools.SelectPages(a, "1", F("s2.pdf"), verlust: l); Assert.Contains(l, v => v.StartsWith("Eintrag eines Formularfelds, das es auch auf einer fehlenden Seite gibt")); // Telefon
         // die andere Hälfte behält, was auf ihr zu sehen ist
-        Assert.Equal("Akte.Person.Befund=GEHEIMBEFUND Telefon=0301234 Wahl=/GEHEIMJA", Felder(teile[1])); Assert.Equal("GEHEIMKAPITEL→1(GEHEIMQUELLE→0)", Zeichen(teile[1]));
+        Assert.Equal("Akte.Person.Befund= Telefon= Wahl=/GEHEIMJA", Felder(teile[1])); Assert.Equal("GEHEIMKAPITEL→1(GEHEIMQUELLE→0)", Zeichen(teile[1]));
         PdfTools.Rearrange([new(a, 1), new(a, 0)], F("o.pdf")); Assert.Equal("Akte.Person.Befund=GEHEIMBEFUND Akte.Person.Ort=Berlin Telefon=0301234 Wahl=/GEHEIMJA", string.Join(" ", Felder(F("o.pdf")).Split(' ').Order(StringComparer.Ordinal)));
     }
 
-    [Fact(DisplayName = "B3 Feldbaum: Liegt ein Balken auf einem Feld, verschwindet dasselbe Feld auch von den anderen Seiten – und das wird genannt; unverdeckte Felder bleiben")]
-    public void Balken_auf_Feld()
+    [Fact(DisplayName = "B3 Feldbaum: Nach dem Schwärzen gibt es kein Formular mehr, egal wo der Balken liegt")]
+    public void Schwaerzen()
     {
-        var a = Akte(); var l = new List<string>(); PdfTools.Redact(a, F("r.pdf"), [new RedactBox(1, 60, 842 - 525, 200, 30)], Weiss, verlust: l);
-        Assert.Equal("Akte.Person.Ort=Berlin Wahl=", Felder(F("r.pdf"))); foreach (var w in new[] { "GEHEIM", "0301234", "Telefon", "Rufnummer" }) Assert.DoesNotContain(w, Alles(F("r.pdf")));
-        Assert.Contains(l, v => v.Contains("Formularfelder auf geschwärzten Seiten") && v.Contains("anderen Seiten")); Assert.Equal(PdfBestand.Lesen(a).Verlust(new(true, Schwaerzen: true)), l);
-        PdfTools.Redact(a, F("n.pdf"), [new RedactBox(1, 60, 20, 200, 30)], Weiss); Assert.Equal("Akte.Person.Ort=Berlin Telefon=0301234 Wahl=", Felder(F("n.pdf"))); Assert.DoesNotContain("GEHEIM", Alles(F("n.pdf")));
+        var a = Akte(); foreach (var y in new[] { 842 - 525, 20 })
+        {
+            var l = new List<string>(); PdfTools.Redact(a, F("r.pdf"), [new RedactBox(1, 60, y, 200, 30)], Weiss, verlust: l); var alles = Alles(F("r.pdf"));
+            foreach (var w in new[] { "GEHEIM", "0301234", "Telefon", "Rufnummer", "Berlin", "/AcroForm", "/Widget", "/Outlines" }) Assert.DoesNotContain(w, alles);
+            Assert.Contains(l, v => v.StartsWith("Inhalt von 2 ausgefüllten Formularfeldern")); // Ort und Telefon haben kein Aussehen
+        }
     }
 
-    [Fact(DisplayName = "B3 Feldbaum: Erbt ein verdecktes Feld den Wert vom Elternfeld, verschwindet auch das Nachbarfeld mit demselben geerbten Wert")]
-    public void Geerbter_Wert_verdeckt()
-    {
-        var f = F("erbe.pdf");
-        File.WriteAllBytes(f, Roh("", "<</Type/Catalog/Pages 2 0 R/AcroForm<</Fields[5 0 R]>>>>", "<</Type/Pages/Kids[3 0 R 4 0 R]/Count 2/MediaBox[0 0 595 842]>>",
-            "<</Type/Page/Parent 2 0 R/Resources<<>>/Annots[6 0 R]>>", "<</Type/Page/Parent 2 0 R/Rotate 90/Resources<<>>/Annots[7 0 R]>>", "<</T(Haupt)/FT/Tx/V(GEHEIM)/Kids[6 0 R 7 0 R]>>",
-            "<</Type/Annot/Subtype/Widget/Parent 5 0 R/T(A)/Rect[72 600 200 620]>>", "<</Type/Annot/Subtype/Widget/Parent 5 0 R/T(B)/Rect[100 700 200 720]>>"));
-        static byte[] Quer(int p, int dpi) { var px = new Pixmap(842 * dpi / 72, 595 * dpi / 72); px.Fill(255, 255, 255, 255); return PngCodec.Encode(px); }
-        // um 90° gedreht liegt x=100–200, y=700–720 bei 700–720 von links und 100–200 von oben
-        PdfTools.Redact(f, F("r.pdf"), [new RedactBox(1, 705, 120, 10, 10)], Quer); Assert.DoesNotContain("GEHEIM", Alles(F("r.pdf"))); Assert.Equal("", Felder(F("r.pdf")));
-        PdfTools.Redact(f, F("n.pdf"), [new RedactBox(1, 110, 120, 10, 10)], Quer); Assert.Equal("Haupt.A=GEHEIM", Felder(F("n.pdf")));
-    }
-
-    [Fact(DisplayName = "B3 Feldbaum: Die Selbstprüfung findet Angaben entfernter Felder, Lesezeichen und Anlagen und gibt dann keine Datei aus")]
+    [Fact(DisplayName = "B3 Feldbaum: Die Selbstprüfung findet Angaben entfernter Felder und Lesezeichen und gibt dann keine Datei aus")]
     public void Selbstpruefung()
     {
-        HashSet<string> leer = [], x = ["GEHEIMKAPITEL"], feld = ["0301234"], anlage = ["a.txt"]; var a = Akte(); var v = Verwoben(F("v.pdf"));
+        HashSet<string> leer = [], x = ["GEHEIMKAPITEL"], feld = ["0301234"]; var a = Akte();
         void Nein(string f, PdfWorte w, string was)
         {
             using var d = PdfSharp.Pdf.IO.PdfReader.Open(f, PdfSharp.Pdf.IO.PdfDocumentOpenMode.Modify);
             Assert.Contains(was, Assert.Throws<PdfNichtLesbarException>(() => PdfTools.SchreibenGeprueft(d, F("x.pdf"), [], null, w)).Message); Assert.False(File.Exists(F("x.pdf")));
         }
-        Nein(a, new(feld, leer, leer), "Formularfelds"); Nein(a, new(leer, x, leer), "Lesezeichens"); Nein(v, new(leer, leer, anlage), "Anlage");
-        using var gut = PdfSharp.Pdf.IO.PdfReader.Open(a, PdfSharp.Pdf.IO.PdfDocumentOpenMode.Modify); PdfTools.SchreibenGeprueft(gut, F("gut.pdf"), [], null, new(x, feld, anlage)); Assert.True(File.Exists(F("gut.pdf"))); // gleicher Text an anderer Stelle ist erlaubt
+        Nein(a, new(feld, leer), "Formularfelds"); Nein(a, new(leer, x), "Lesezeichens");
+        using var gut = PdfSharp.Pdf.IO.PdfReader.Open(a, PdfSharp.Pdf.IO.PdfDocumentOpenMode.Modify); PdfTools.SchreibenGeprueft(gut, F("gut.pdf"), [], null, new(x, feld)); Assert.True(File.Exists(F("gut.pdf"))); // gleicher Text an anderer Stelle ist erlaubt
     }
 
     [Fact(DisplayName = "B3 Feldbaum: Gleiche Namen aus mehreren Dateien lösen keinen Fehlalarm aus")]
     public void Kein_Fehlalarm()
     {
         var a = Akte(); var b = F("b.pdf"); File.Copy(a, b);
-        PdfTools.Rearrange([new(a, 0), new(b, 0), new(b, 1)], F("o.pdf")); Assert.Contains("Telefon=0301234", Felder(F("o.pdf"))); Assert.Contains("Telefon_2=0301234", Felder(F("o.pdf")));
+        PdfTools.Rearrange([new(a, 0), new(b, 0), new(b, 1)], F("o.pdf")); Assert.Contains("Telefon= ", Felder(F("o.pdf"))); Assert.Contains("Telefon_2=0301234", Felder(F("o.pdf")));
     }
 }

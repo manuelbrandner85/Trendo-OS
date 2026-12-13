@@ -91,6 +91,39 @@ public class T0832PdfSchwaerzen_Ui
         finally { Directory.Delete(dir, true); }
     }
 
+    /// <summary>Seite 1: gedrehtes Textfeld (Matrix), zwei Ankreuzfelder (an/aus), verstecktes Feld, Notiz. Seite 2 wird geschwärzt.</summary>
+    static string Formular(string ziel, string seite)
+    {
+        static string A(string farbe, string form = "", string inhalt = "") { var s = $"{farbe} rg 0 0 40 10 re f {inhalt}"; return $"<</Type/XObject/Subtype/Form/BBox[0 0 40 10]{form}/Length {s.Length}>>\nstream\n{s}\nendstream"; }
+        string F(string rect, string rest, string ap) => $"<</Type/Annot/Subtype/Widget/F 4/Rect[{rect}]{rest}/AP<</N {ap}>>>>";
+        string[] o = ["<</Type/Catalog/Pages 2 0 R/AcroForm<</Fields[5 0 R 6 0 R 7 0 R 8 0 R]>>>>", "<</Type/Pages/Kids[3 0 R 4 0 R]/Count 2>>",
+            $"<</Type/Page/Parent 2 0 R/Contents 9 0 R/Resources<<>>/Annots[5 0 R 6 0 R 7 0 R 8 0 R]{seite}>>", "<</Type/Page/Parent 2 0 R/MediaBox[0 0 300 400]/Resources<<>>>>",
+            F("150 300 170 380", "/T(a)/FT/Tx/V(Grün)", "10 0 R"), F("200 300 240 320", "/T(b)/FT/Btn/V/An/AS/An", "<</An 11 0 R/Off 12 0 R>>"), F("260 300 300 320", "/T(c)/FT/Btn/AS/Off", "<</An 12 0 R/Off 13 0 R>>"),
+            F("150 400 250 420", "/T(d)/FT/Tx/V(x)", "12 0 R").Replace("/F 4", "/F 2"), "<</Length 41>>\nstream\n2 0 0 2 0 0 cm 0 0 1 rg 75 225 20 10 re f \nendstream".Replace("<</Length 41>>", "<</Length 42>>"),
+            A("0 1 0", "/Matrix[0 1 -1 0 0 0]", "0 0 0 rg 2 2 8 6 re f"), A("0 1 0"), A("1 0 0"), A("0 0 1")];
+        var l = Encoding.Latin1; using var ms = new MemoryStream(); var lage = new List<long>(); void W(string s) => ms.Write(l.GetBytes(s));
+        W("%PDF-1.7\n"); for (var i = 0; i < o.Length; i++) { lage.Add(ms.Position); W($"{i + 1} 0 obj\n{o[i]}\nendobj\n"); }
+        var x = ms.Position; W($"xref\n0 {o.Length + 1}\n0000000000 65535 f \n"); foreach (var p in lage) W(p.ToString("0000000000", CultureInfo.InvariantCulture) + " 00000 n \n");
+        W($"trailer\n<</Size {o.Length + 1}/Root 1 0 R>>\nstartxref\n{x}\n%%EOF\n"); File.WriteAllBytes(ziel, ms.ToArray()); return ziel;
+    }
+
+    [Theory(DisplayName = "T-0832b: Nach dem Schwärzen sehen die Felder der übrigen Seiten aus wie vorher, Verstecktes bleibt unsichtbar, ausfüllbar ist nichts mehr")]
+    [InlineData("/MediaBox[0 0 400 500]")] [InlineData("/MediaBox[0 0 400 500]/Rotate 90")] [InlineData("/MediaBox[0 0 600 800]/CropBox[100 200 400 600]/Rotate 180")] [InlineData("/MediaBox[0 0 400 500]/UserUnit 2")]
+    public void Felder_als_fester_Inhalt(string seite)
+    {
+        var dir = Directory.CreateTempSubdirectory("trendo-t0832b-").FullName;
+        try
+        {
+            var a = Formular(Path.Combine(dir, "a.pdf"), seite); var b = Path.Combine(dir, "b.pdf"); var verlust = new List<string>();
+            PdfTools.Redact(a, b, [new RedactBox(1, 10, 10, 50, 20)], (p, dpi) => { using var m = PdfView.RenderSk(a, p, dpi); using var d = m.Encode(SKEncodedImageFormat.Png, 100); return d.ToArray(); }, verlust: verlust);
+            using var vor = PdfView.RenderSk(a, 0, 72); using var nach = PdfView.RenderSk(b, 0, 72); Assert.Equal((vor.Width, vor.Height), (nach.Width, nach.Height));
+            Assert.NotNull(Feld(vor, 72, Gruen)); Assert.NotNull(Feld(vor, 72, Blau)); Assert.NotNull(Feld(vor, 72, Schwarz)); Assert.Null(Feld(nach, 72, Rot)); Assert.Empty(verlust);
+            var anders = 0; for (var y = 0; y < vor.Height; y++) for (var x = 0; x < vor.Width; x++) { var p = vor.GetPixel(x, y); var q = nach.GetPixel(x, y); if (Math.Abs(p.Red - q.Red) + Math.Abs(p.Green - q.Green) + Math.Abs(p.Blue - q.Blue) > 120) anders++; }
+            Assert.True(anders < 20, $"{anders} Bildpunkte anders"); var roh = Encoding.Latin1.GetString(File.ReadAllBytes(b)); Assert.DoesNotContain("/AcroForm", roh); Assert.DoesNotContain("/Widget", roh);
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
     [AvaloniaFact(DisplayName = "B1 UI: In der Werkstatt den Rahmen über die Stelle ziehen (Zuschnitt + Drehung) und ausführen – genau diese Stelle ist schwarz")]
     public void Von_Hand()
     {
@@ -103,7 +136,9 @@ public class T0832PdfSchwaerzen_Ui
             var k = c.Width / bild.Width;
             var from = c.TranslatePoint(new Point((r.Left - 4) * k, (r.Top - 4) * k), w)!.Value; var to = c.TranslatePoint(new Point((r.Right + 4) * k, (r.Bottom + 4) * k), w)!.Value;
             w.MouseDown(from, MouseButton.Left); for (var i = 1; i <= 6; i++) { w.MouseMove(from + (to - from) * (i / 6.0)); Settle(); } w.MouseUp(to, MouseButton.Left); Settle();
+            Assert.Contains("nicht mehr ausfüllbar", V<TextBlock>(w, "pw-redact-hinweis").Text); // vorher gesagt
             Assert.Single(d.List("boxes")); PdfWerkstatt_Ui.Click(w, "pw-run-now");
+            var note = d.List("results").Select(x => x!["note"].AsText()!).Single(); Assert.Contains("Derselbe Text auf anderen Seiten bleibt stehen.", note); Assert.Contains("Lesezeichen und Anlagen sind entfernt.", note); // und nachher
             Geprueft(a, d.List("results").Select(x => x!["file"].AsText()!).Single());
         }
         finally { w.Close(); }
