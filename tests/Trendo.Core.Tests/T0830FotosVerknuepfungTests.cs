@@ -73,4 +73,37 @@ public class T0830FotosVerknuepfungTests : IDisposable
         Datei("<1/>", "t", "x.jpg.xmp"); Datei("<2/>", "t", "y.jpg.xmp"); Foto("t", "x.jpg"); Foto("t", "y.jpg"); Renamer.Apply(Principal.LocalOwner, _audit, [new(P("t", "x.jpg"), P("t", "y.jpg")), new(P("t", "y.jpg"), P("t", "x.jpg"))], P("undo"));
         Assert.Equal("<1/>", File.ReadAllText(P("t", "y.jpg.xmp"))); Assert.Equal("<2/>", File.ReadAllText(P("t", "x.jpg.xmp")));
     }
+
+    // ---------- 7 ----------
+
+    static Func<string, string?> Tabelle(params (string Von, string Nach)[] l) => p => l.FirstOrDefault(x => x.Von.Equals(p, StringComparison.OrdinalIgnoreCase)).Nach;
+
+    [Theory(DisplayName = "T-0830 (7) Zielpfad löst wie Linux auf: Ordner, Datei, Kette, relativ, ins Leere, neue Datei; ein Kreis ist nicht feststellbar")]
+    [InlineData("/home/kind/Bilder/a.png", "/home/kind/Bilder/a.png")]
+    [InlineData("/home/kind/Bilder/link/neu.txt", "/etc/trendo/neu.txt")]
+    [InlineData("/home/kind/Bilder/datei.txt", "/home/eltern/geheim.txt")]
+    [InlineData("/home/kind/Bilder/kette/x", "/etc/trendo/x")]
+    [InlineData("/home/kind/Bilder/hoch/x", "/home/eltern/x")]
+    [InlineData("/home/kind/Bilder/kreis/x", null)]
+    public void Zielpfad(string pfad, string? ziel) => Assert.Equal(ziel, Verknuepfung.Zielpfad(pfad, Tabelle(("/home/kind/Bilder/link", "/etc/trendo"), ("/home/kind/Bilder/datei.txt", "/home/eltern/geheim.txt"), ("/home/kind/Bilder/kette", "link"), ("/home/kind/Bilder/hoch", "../../eltern"), ("/home/kind/Bilder/kreis", "kreis"))));
+
+    [Fact(DisplayName = "T-0830 (7) Kinderprofil auf dem Linux-Weg: über eine Verknüpfung kommt nichts in den geschützten Bereich; gewöhnliche Ordner und Verknüpfungen innerhalb der Freigabe gehen; ein Kreis ist gesperrt")]
+    public void Kind_linux()
+    {
+        var frei = P("kind"); var geheim = P("geheim"); Directory.CreateDirectory(frei); Directory.CreateDirectory(geheim); ProtectedFolders.Protect(geheim);
+        using var ziele = Verknuepfung.ZieleTestweise(Tabelle((P("kind", "link"), geheim), (P("kind", "datei.txt"), P("geheim", "profile.json")), (P("kind", "ok"), P("kind", "echt")), (P("kind", "kreis"), P("kind", "kreis")))); using var f = ChildWrite.TestScope(frei);
+        string? Kind(params string[] rel) => ChildWrite.Problem(Principal.ChildProfile, P(["kind", .. rel]));
+        Assert.Null(Kind("neu.txt")); Assert.Null(Kind("unter", "neu.txt")); Assert.Null(Kind("ok", "neu.txt"));
+        Assert.Equal(Rbac.NurErwachseneOrt, Kind("link", "neu.txt")); Assert.Equal(Rbac.NurErwachseneOrt, Kind("datei.txt")); Assert.Equal(Rbac.NurErwachseneOrt, Kind("kreis", "neu.txt"));
+        Assert.True(ProtectedFolders.IsProtected(P("kind", "link", "neu.txt"))); Assert.True(ProtectedFolders.IsProtected(P("kind", "datei.txt"))); Assert.True(ProtectedFolders.IsProtected(P("kind", "kreis", "x"))); Assert.False(ProtectedFolders.IsProtected(P("kind", "ok", "x")));
+        Assert.Null(ChildWrite.Problem(Principal.LocalOwner, P("kind", "link", "neu.txt")));
+    }
+
+    [Fact(DisplayName = "T-0830 (7) Doppelte-Suche der Speicherkarte: folgt keiner Verknüpfung, findet echte Kopien weiter")]
+    public void Doppelte()
+    {
+        var inhalt = new string('x', 100); Datei(inhalt, "d", "a.bin"); Datei(inhalt, "d", "u", "b.bin"); Datei(inhalt, "d", "netz", "c.bin"); Datei(inhalt, "d", "link.bin");
+        using (Verknuepfung.Testweise(p => p == P("d", "netz") || p == P("d", "link.bin") ? 0xA000000C : null)) Assert.Equal([P("d", "a.bin"), P("d", "u", "b.bin")], Assert.Single(FileAnalysis.Duplicates(P("d"))));
+        Assert.Equal(4, Assert.Single(FileAnalysis.Duplicates(P("d"))).Count);
+    }
 }

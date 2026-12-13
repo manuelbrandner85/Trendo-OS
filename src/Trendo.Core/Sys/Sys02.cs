@@ -239,8 +239,7 @@ public static class FileAnalysis
 {
     public static List<List<string>> Duplicates(string folder, long minBytes = 1)
     {
-        var opt = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true };
-        return Directory.EnumerateFiles(folder, "*", opt).Select(f => new FileInfo(f)).Where(f => f.Length >= minBytes)
+        return Verknuepfung.Dateien(folder).Where(f => f.Length >= minBytes) // T-0830: keiner Verknüpfung folgen – sie ist keine zweite Kopie und kann auf einen anderen Rechner zeigen
             .GroupBy(f => f.Length).Where(g => g.Count() > 1)
             .SelectMany(g => g.GroupBy(f => J.Sha(f.FullName))).Where(g => g.Count() > 1)
             .Select(g => g.Select(f => f.FullName).OrderBy(x => x).ToList()).OrderByDescending(g => new FileInfo(g[0]).Length).ToList();

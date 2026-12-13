@@ -163,9 +163,10 @@ public partial class MainWindow
         if (!KreativSafe.LocalDir(dir)) { _progMsg[VisionKey] = "Wähle einen Bildordner auf diesem Rechner."; Show(VisionKey); return 0; }
         if (_viBusy) return 0;
         d.Set("folder", dir, "Ordner");
-        var files = Directory.EnumerateFiles(dir, "*", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true })
+        var links = 0; // T-0830: Verknüpfungen auslassen und nennen
+        var files = Trendo.Core.Verknuepfung.Dateien(dir, _ => links++).Select(f => f.FullName)
             .Where(f => VisionExt.Contains(Path.GetExtension(f).ToLowerInvariant())).Order(StringComparer.OrdinalIgnoreCase).Take(VisionMaxBatch).ToList();
-        if (files.Count == 0) { _progMsg[VisionKey] = "In diesem Ordner liegen keine Bilder."; Show(VisionKey); return 0; }
+        if (files.Count == 0) { _progMsg[VisionKey] = "In diesem Ordner liegen keine Bilder." + (links > 0 ? " Verknüpfungen folgt Trendo nicht." : ""); Show(VisionKey); return 0; }
         var known = VisionResults(d).ToDictionary(r => r.File, r => r.Sha256, StringComparer.OrdinalIgnoreCase);
         _viBusy = true; _viSideKept = 0; _viCancel = new CancellationTokenSource(); var done = 0; var same = 0; var bad = 0; var none = false;
         try
@@ -186,7 +187,7 @@ public partial class MainWindow
             }
             var stopped = _viCancel.IsCancellationRequested;
             _progMsg[VisionKey] = none ? "⚠ " + ViNothingReady()
-                : $"{(stopped ? "Angehalten: " : "✓ ")}{done} Bilder erkannt" + (same > 0 ? $", {same} unverändert übernommen" : "") + (bad > 0 ? $", {bad} nicht lesbar" : "") + ". Suche oben, z. B. „zeig alle Fotos mit Hund“." + ViSideNote();
+                : $"{(stopped ? "Angehalten: " : "✓ ")}{done} Bilder erkannt" + (same > 0 ? $", {same} unverändert übernommen" : "") + (bad > 0 ? $", {bad} nicht lesbar" : "") + (links > 0 ? $", {links} {(links == 1 ? "Verknüpfung" : "Verknüpfungen")} ausgelassen" : "") + ". Suche oben, z. B. „zeig alle Fotos mit Hund“." + ViSideNote();
             if (done > 0) _core.Audit.Append(Principal.LocalOwner.Name, "vision.ordner", $"{done} Bilder");
             return done;
         }

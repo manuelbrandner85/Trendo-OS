@@ -46,4 +46,17 @@ public class T0830Rest_Ui
         }
         finally { w.TrashOverride = null; w.Close(); }
     }
+
+    [AvaloniaFact(DisplayName = "T-0830 (7) Bilder erkennen: der Ordner-Stapel folgt keiner Verknüpfung und sagt es")]
+    public void Erkennen()
+    {
+        var (w, _, root) = Ui.Open(); w.ProgramSetLevel(UserLevel.Profi); var dir = Path.Combine(root, "bilder"); Png(Path.Combine(dir, "netz", "fremd.png"), SKColors.Red); var link = Png(Path.Combine(dir, "link.png"), SKColors.Red);
+        try
+        {
+            const string key = "bilder-erkennen-programm"; var d = w.ProgramNew(key); w.Show(key); Settle();
+            using (Verknuepfung.Testweise(p => p == link || p == Path.Combine(dir, "netz") ? 0xA000000C : null)) { var t = w.VisionRecognizeFolder(d, dir); Warte(() => t.IsCompleted); Assert.Equal(0, t.Result); }
+            Assert.Contains("keine Bilder", w.ProgramMessage(key)); Assert.Contains("Verknüpfungen folgt Trendo nicht", w.ProgramMessage(key));
+        }
+        finally { w.Close(); }
+    }
 }

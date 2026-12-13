@@ -17,7 +17,8 @@ public static class ProtectedFolders
     {
         var full = Norm(p);
         yield return full;
-        if (OperatingSystem.IsWindows())
+        if (Trendo.Core.Verknuepfung.LinuxWeg) { if (Trendo.Core.Verknuepfung.Zielpfad(full) is { } z && Norm(z) is var ziel && !string.Equals(ziel, full, StringComparison.OrdinalIgnoreCase)) yield return ziel; } // T-0830
+        else
         {
             string? fin = null;
             try { fin = Norm(new Trendo.Core.WindowsDiskResolver().FinalPath(full)); } catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException) { }
@@ -37,6 +38,7 @@ public static class ProtectedFolders
     {
         IEnumerable<string> forms;
         try { forms = Forms(path).ToList(); } catch (Exception e) when (e is ArgumentException or NotSupportedException or PathTooLongException) { return true; } // unklarer Pfad: fail-closed
+        if (Trendo.Core.Verknuepfung.LinuxWeg && Trendo.Core.Verknuepfung.Zielpfad(Norm(path)) is null) return true; // Kreis oder kein Zugriff: fail-closed
         foreach (var f in forms)
         {
             if (TrendoTemp(f)) return true;
