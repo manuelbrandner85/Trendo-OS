@@ -45,7 +45,7 @@ public class NaturKernTests(ITestOutputHelper log)
     {
         Assert.Equal(91.222, Elemente.Symbol("Zr")!.Masse); Assert.Equal(157.25, Elemente.Symbol("Gd")!.Masse); Assert.Equal(174.97, Elemente.Symbol("Lu")!.Masse);
         Assert.Equal((8, 2), Elemente.Raster(Elemente.Symbol("La")!)); Assert.Equal((6, 2), Elemente.Raster(Elemente.Symbol("Lr")!)); // T-0781: Lr in Gruppe 3
-        Assert.True(Elemente.Symbol("Tc")!.MasseGeschaetzt); Assert.Equal("[98]", Elemente.Symbol("Tc")!.MasseText);
+        Assert.True(Elemente.Symbol("Tc")!.MasseGeschaetzt); Assert.Equal("[97]", Elemente.Symbol("Tc")!.MasseText); // T-0829c2: langlebigstes Isotop laut NUBASE2020 (Tc-97 4,21 Mio. Jahre, Tc-98 4,2), wie im IUPAC-Periodensystem
     }
 
     /// <summary>Abgleich mit der PubChem-Periodentabelle (nur als Prüfung, die Daten selbst sind eigene Tabellenwerte). Läuft mit TRENDO_PUBCHEM_CSV=&lt;Datei&gt;.</summary>
