@@ -210,10 +210,10 @@ public class BueroStudios_Ui
             var row = w.Find<StackPanel>("con-list").Children.OfType<Button>().First(b => Texts(b).Contains("Streaming-Abo"));
             row.BringIntoView(); Settle(); RealClick(w, row);
             Assert.Equal("v3", d.Text("sel"));
-            Assert.Equal("Spätestens kündigen bis 30.11.2026 (in 15 Tagen) – dann endet er am 30.11.2026", w.Find<TextBlock>("con-stand-text").Text);
+            Assert.Equal("Die Kündigung muss bis 30.11.2026 (in 15 Tagen) beim Anbieter sein – dann endet er am 30.11.2026", w.Find<TextBlock>("con-stand-text").Text);
             Type(w, "con-f-frist", "1", K); // 1 Tag … Einheit noch „Tage“
             Assert.Equal(1, MainWindow.ConOf(d).Vertraege.Single(v => v.Id == "v3").FristWert);
-            Assert.Equal("Spätestens kündigen bis 29.11.2026 (in 14 Tagen) – dann endet er am 30.11.2026", w.Find<TextBlock>("con-stand-text").Text);
+            Assert.Equal("Die Kündigung muss bis 29.11.2026 (in 14 Tagen) beim Anbieter sein – dann endet er am 30.11.2026", w.Find<TextBlock>("con-stand-text").Text);
             Assert.True(d.Undo());
 
             Cmd(w, "con-ics");

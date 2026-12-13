@@ -11,15 +11,22 @@ sealed partial class PdfUebernahme
 {
     int _ohneAussehen;
 
-    /// <summary>Ausgefüllte Formularfelder auf behaltenen Seiten, deren Inhalt fehlt, weil die Datei kein Aussehen dafür enthält.</summary>
-    public string? FehlendeFelder => _ohneAussehen switch { 0 => null, 1 => "Der Inhalt von 1 ausgefüllten Formularfeld fehlt im Ergebnis, weil die PDF kein Aussehen dafür enthält.", var n => $"Der Inhalt von {n} ausgefüllten Formularfeldern fehlt im Ergebnis, weil die PDF kein Aussehen dafür enthält." };
+    /// <summary>Die Datei, aus der geschwärzt wird – auch wenn keine ihrer Seiten unverändert bleibt.</summary>
+    public void Quelldatei(PdfDocument d) => _folge.Add((d, 0));
+    /// <summary>Geschwärzte Seite, die nur noch ein Bild ist: Links von anderen Seiten springen weiter dorthin.</summary>
+    public void Bildseite(PdfDocument d, int i, PdfPage neu) => _erste.TryAdd((d, i), neu);
+
     sealed partial class Quelle
     {
+        /// <summary>Gab es Filme, Töne oder 3D-Modelle auf einer Seite? Beim Schwärzen bleibt davon nur das Vorschaubild.</summary>
+        public bool Medien;
+
         /// <summary>Anmerkung auf das Sichtbare beschränken: von einem Feld bleibt nur Lage und gezeigtes Aussehen, Verstecktes und Dateianhänge werden zur leeren Hülle, Skripte entfallen.</summary>
         void Schlicht(PdfDictionary a)
         {
             var e = a.Elements; var art = e.GetName("/Subtype"); var feld = art == "/Widget" || e.ContainsKey("/FT"); var versteckt = (e.GetInteger("/F") & (2 | 32)) != 0 || EbeneAus(e["/OC"]); // Hidden, NoView, ausgeblendete Ebene
-            if (feld || art is "/FileAttachment" or "/Popup" || versteckt)
+            var medium = art is "/RichMedia" or "/Screen" or "/Movie" or "/Sound" or "/3D"; if (medium && !versteckt) Medien = true;
+            if (feld || medium || art is "/FileAttachment" or "/Popup" || versteckt)
             {
                 PdfItem? bild = null;
                 if (!versteckt && Wert((Wert(e["/AP"]) as PdfDictionary)?.Elements["/N"]) is PdfDictionary n) // bei Ankreuz- und Optionsfeldern gilt nur der gezeigte Zustand
@@ -38,7 +45,7 @@ sealed partial class PdfUebernahme
         static bool Ausgefuellt(PdfDictionary w)
         {
             var o = w; for (var t = 0; t < 64 && o is not null; t++, o = Wert(o.Elements["/Parent"]) as PdfDictionary)
-                if (Wert(o.Elements["/V"]) is { } v) return v switch { PdfName n => n.Value is not ("/Off" or "/"), PdfNull => false, PdfArray a => a.Elements.Count > 0, PdfDictionary => true, _ => Zeichen(v) is { Length: > 0 } };
+                if (Wert(o.Elements["/V"]) is { } v) return v switch { PdfName n => n.Value is not ("/Off" or "/"), PdfNull => false, PdfArray a => a.Elements.Count > 0, PdfDictionary => true, _ => Wort(v) is { Length: > 0 } };
             return false;
         }
 
@@ -100,7 +107,7 @@ sealed partial class PdfUebernahme
     {
         foreach (var k in d.Internals.Catalog.Elements.Keys) // /Metadata schreibt PDFsharp beim Speichern immer neu aus den Angaben, die gleich darunter geprüft werden
             if (k is not ("/Type" or "/Pages" or "/Version" or "/PageLayout" or "/PageMode" or "/ViewerPreferences" or "/OCProperties" or "/Metadata")) return k switch { "/AcroForm" => "ein Formular", "/Outlines" => "Lesezeichen", _ => "Angaben zum ganzen Dokument: " + k[1..] };
-        foreach (var k in new[] { "/Title", "/Author", "/Subject", "/Keywords" }) if (Zeichen(d.Info.Elements[k]) is { Length: > 0 }) return "Angaben zur Datei";
+        foreach (var k in new[] { "/Title", "/Author", "/Subject", "/Keywords" }) if (Wort(d.Info.Elements[k]) is { Length: > 0 }) return "Angaben zur Datei";
         var st = new Stack<PdfItem?>(d.Internals.GetAllObjects()); var gesehen = new HashSet<PdfObject>(ReferenceEqualityComparer.Instance);
         while (st.TryPop(out var x))
         {

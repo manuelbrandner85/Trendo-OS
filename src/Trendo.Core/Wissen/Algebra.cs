@@ -14,10 +14,10 @@ public static class Auswertung
         Var v => werte is not null && werte.TryGetValue(v.Name, out var d) ? d : throw new ArgumentException($"Für „{v.Name}“ fehlt ein Wert."),
         Summe s => s.Glieder.Sum(g => Wert(g, werte)),
         Produkt p => p.Faktoren.Aggregate(1.0, (a, f) => a * Wert(f, werte)),
-        Potenz w => Pow(Wert(w.Basis, werte), w.Exponent, werte),
+        Potenz w => Pow(Wert(w.Basis, werte), w, werte),
         Fkt f => f.Name switch
         {
-            "sin" => Math.Sin(Wert(f.Argument, werte)), "cos" => Math.Cos(Wert(f.Argument, werte)), "tan" => Math.Tan(Wert(f.Argument, werte)),
+            "sin" or "cos" or "tan" => Winkel(f.Name, f.Argument, Wert(f.Argument, werte)),
             "asin" => Math.Asin(Wert(f.Argument, werte)), "acos" => Math.Acos(Wert(f.Argument, werte)), "atan" => Math.Atan(Wert(f.Argument, werte)),
             "ln" => Ln(Wert(f.Argument, werte)), "log" => Log10(Wert(f.Argument, werte)), "abs" => Math.Abs(Wert(f.Argument, werte)),
             _ => double.NaN,
@@ -25,13 +25,17 @@ public static class Auswertung
         _ => double.NaN,
     };
 
+    /// <summary>T-0829c6: an Vielfachen von π exakt (tan(π/2) ist nicht definiert, cos(π/2) genau 0), sonst mit Gleitkomma.</summary>
+    static double Winkel(string name, Term argument, double v) => PiVielfache.Winkel(name, argument, v) is (true, var w) ? w?.AlsDouble() ?? double.NaN : name switch { "sin" => Math.Sin(v), "cos" => Math.Cos(v), _ => Math.Tan(v) };
+
     internal static double Ln(double v) => v > 0 ? Math.Log(v) : double.NaN;
     internal static double Log10(double v) => v > 0 ? Math.Log10(v) : double.NaN;
     /// <summary>b^e ohne versteckte Unendlichkeit: 0 hoch negativ ist nicht definiert; was nur zu klein für eine Gleitkommazahl ist, bleibt größer als 0.</summary>
     internal static double Hoch(double b, double e) => double.IsNaN(b) || double.IsNaN(e) || b == 0 && e < 0 ? double.NaN : Math.Pow(b, e) is var r && r == 0 && b != 0 ? Math.CopySign(Messung.Winzig, r) : r;
 
-    static double Pow(double b, Term e, IReadOnlyDictionary<string, double>? werte)
+    static double Pow(double b, Potenz w, IReadOnlyDictionary<string, double>? werte)
     {
+        var e = w.Exponent;
         // ungerade Wurzeln aus negativen Zahlen (∛(−8) = −2) wie in der Schule
         // T-0781: auch „1/3“ aus der Eingabe (Bruch-Gruppe, noch kein einzelner Zahl-Knoten)
         Bruch? ez = e is Zahl z0 ? z0.Wert : b < 0 && !e.Variablen().Any() ? Exakt(e) : null;
@@ -40,7 +44,8 @@ public static class Auswertung
             var r = Hoch(-b, zw.AlsDouble());
             return zw.Z % 2 == 0 ? r : -r;
         }
-        var ew = Wert(e, werte); return b == 0 && ew == 0 && e.Variablen().Any() ? double.NaN : Hoch(b, ew); // x^x bei 0: nicht festgelegt
+        var ew = Wert(e, werte); if (ew < 0 && b != 0 && Math.Abs(b) < 1e-9 && Exakt(w.Basis) is { IstNull: true }) return double.NaN; // T-0829c6: 0,1 + 0,2 − 0,3 ist genau 0
+        return b == 0 && ew == 0 && e.Variablen().Any() ? double.NaN : Hoch(b, ew); // x^x bei 0: nicht festgelegt
     }
 
     /// <summary>Exakter Wert als Bruch, wenn das ohne Näherung geht (sonst null) – z. B. für die Probe durch Einsetzen.</summary>
@@ -70,6 +75,7 @@ public static class Auswertung
                 }
             case Potenz w:
                 {
+                    if (w.Basis is Konst) return E(w.Exponent, werte) is { IstNull: true } ? Bruch.Eins : null; // e⁰ = 1
                     if (E(w.Basis, werte) is not { } bb || E(w.Exponent, werte) is not { } ee) return null;
                     if (ee.IstGanz) return bb.Hoch((int)ee.Z);
                     if (ee.N > 12 || BigInteger.Abs(ee.Z) > 64) return null;
@@ -77,15 +83,15 @@ public static class Auswertung
                     return root.Hoch((int)ee.Z);
                 }
             case Fkt f when f.Name == "abs": return E(f.Argument, werte) is { } a ? a.Betrag : null;
-            case Fkt f when f.Name is "sin" or "tan" or "asin" or "atan": return E(f.Argument, werte) is { IstNull: true } ? Bruch.Null : null;
-            case Fkt f when f.Name == "cos": return E(f.Argument, werte) is { IstNull: true } ? Bruch.Eins : null;
-            case Fkt f when f.Name is "ln" or "log": return E(f.Argument, werte) is { } eins && eins == Bruch.Eins ? Bruch.Null : f.Name == "log" && E(f.Argument, werte) is { } a10 && Zehnerpotenz(a10) is { } n ? new Bruch(n) : null;
+            case Fkt f when f.Name is "sin" or "cos" or "tan": return PiVielfache.Winkel(f.Name, f.Argument, werte).Wert;
+            case Fkt f when f.Name is "asin" or "atan": return E(f.Argument, werte) is { IstNull: true } ? Bruch.Null : null;
+            case Fkt f when f.Name is "ln" or "log": return E(f.Argument, werte) is not { } arg ? null : arg == Bruch.Eins ? Bruch.Null : f.Name == "log" && Zehnerpotenz(arg) is { } n ? new Bruch(n) : null;
             default: return null;
         }
     }
 
     /// <summary>T-0829c: lange Ketten großer Zahlen nicht ausufern lassen (<see cref="Exakt"/> liefert dann null).</summary>
-    static Bruch Begrenzt(Bruch b) { Rechenzeit.Pruefe(); return b.Bits <= Bruch.MaxBits ? b : throw new OverflowException("Die Zahl wird zu groß."); }
+    internal static Bruch Begrenzt(Bruch b) { Rechenzeit.Pruefe(); return b.Bits <= Bruch.MaxBits ? b : throw new OverflowException("Die Zahl wird zu groß."); }
 
     static int? Zehnerpotenz(Bruch a)
     {
@@ -134,14 +140,7 @@ public static class Vereinfacher
             if (z.Wert == Bruch.Eins && name is "ln" or "log") return Term.Null;
             if (name == "abs") return new Zahl(z.Wert.Betrag);
             // T-0781: Hauptwerte der Umkehrfunktionen an den bekannten Stellen exakt (für allgemeine Lösungen wie π/6 + 2kπ)
-            Bruch? pi = name switch
-            {
-                "asin" => z.Wert == Bruch.Eins ? new Bruch(1, 2) : z.Wert == Bruch.MinusEins ? new Bruch(-1, 2) : z.Wert == new Bruch(1, 2) ? new Bruch(1, 6) : z.Wert == new Bruch(-1, 2) ? new Bruch(-1, 6) : null,
-                "acos" => z.Wert == Bruch.Eins ? Bruch.Null : z.Wert == Bruch.MinusEins ? Bruch.Eins : z.Wert.IstNull ? new Bruch(1, 2) : z.Wert == new Bruch(1, 2) ? new Bruch(1, 3) : z.Wert == new Bruch(-1, 2) ? new Bruch(2, 3) : null,
-                "atan" => z.Wert == Bruch.Eins ? new Bruch(1, 4) : z.Wert == Bruch.MinusEins ? new Bruch(-1, 4) : null,
-                _ => null,
-            };
-            if (pi is { } p) return p.IstNull ? Term.Null : p == Bruch.Eins ? Konst.Pi : new Produkt([new Zahl(p), Konst.Pi]);
+            if (HauptwertPi(name, z.Wert) is { } p) return p.IstNull ? Term.Null : p == Bruch.Eins ? Konst.Pi : new Produkt([new Zahl(p), Konst.Pi]);
         }
         if (name is "sin" or "cos" && PiVielfaches(a) is { } k && (k * 2).IstGanz)
         {
@@ -149,11 +148,21 @@ public static class Vereinfacher
             var viertel = (int)(((k * 2).Z % 4 + 4) % 4);
             return new Zahl(name == "sin" ? viertel switch { 1 => 1, 3 => -1, _ => 0 } : viertel switch { 0 => 1, 2 => -1, _ => 0 });
         }
+        if (name == "tan" && PiVielfaches(a) is { IstGanz: true }) return Term.Null; // T-0829c6
         if (name == "ln" && a is Konst { Name: "e" }) return Term.Eins;
         if (name == "ln" && a is Potenz w && w.Basis is Konst { Name: "e" }) return w.Exponent;
         if (name == "abs" && a is Fkt { Name: "abs" }) return a;
         return new Fkt(name, a);
     }
+
+    /// <summary>Hauptwert von asin, acos und atan als Vielfaches von π, wo er eines ist.</summary>
+    internal static Bruch? HauptwertPi(string name, Bruch w) => name switch
+    {
+        "asin" => w.IstNull ? Bruch.Null : w == Bruch.Eins ? new Bruch(1, 2) : w == Bruch.MinusEins ? new Bruch(-1, 2) : w == new Bruch(1, 2) ? new Bruch(1, 6) : w == new Bruch(-1, 2) ? new Bruch(-1, 6) : null,
+        "acos" => w == Bruch.Eins ? Bruch.Null : w == Bruch.MinusEins ? Bruch.Eins : w.IstNull ? new Bruch(1, 2) : w == new Bruch(1, 2) ? new Bruch(1, 3) : w == new Bruch(-1, 2) ? new Bruch(2, 3) : null,
+        "atan" => w.IstNull ? Bruch.Null : w == Bruch.Eins ? new Bruch(1, 4) : w == Bruch.MinusEins ? new Bruch(-1, 4) : null,
+        _ => null,
+    };
 
     /// <summary>a = k·π? Dann k.</summary>
     static Bruch? PiVielfaches(Term a) => a switch

@@ -50,7 +50,7 @@ public static partial class PdfTools
     /// <summary>Teilen nach Bereichen wie PDFsam „Split by page ranges“: „1-3; 4-6; 7-z“ – jede Gruppe (durch Semikolon oder Zeilenumbruch getrennt)
     /// wird eine eigene Datei name-teil1.pdf, name-teil2.pdf … Innerhalb einer Gruppe gilt die Seitenangabe von <see cref="ParsePages"/>.</summary>
     /// <param name="created">T-0774: bekommt jede neue Datei vor dem Schreiben (KI-Lauf: bei einem Fehler wird genau diese zurückgenommen).</param>
-    public static List<string> SplitRanges(string input, string outDir, string ranges, AuditLog? audit = null, Action<string>? created = null)
+    public static List<string> SplitRanges(string input, string outDir, string ranges, AuditLog? audit = null, Action<string>? created = null, List<string>? verlust = null)
     {
         var groups = ranges.Split([';', '\n', '|'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         if (groups.Length == 0) throw new ArgumentException("Bitte Bereiche angeben, z. B. „1-3; 4-6; 7-z“.");
@@ -61,9 +61,8 @@ public static partial class PdfTools
         {
             using var t = new PdfDocument(); var um = new PdfUebernahme(t);
             foreach (var i in lists[k]) um.Seite(src, i);
-            um.Verknuepfen();
             var f = Free(Path.Combine(outDir, $"{stem}-teil{k + 1}.pdf"));
-            Guard(f, input); created?.Invoke(f); SchreibenGeprueft(t, f, [], null, um); files.Add(f);
+            Guard(f, input); created?.Invoke(f); Abschluss(um, t, f, verlust); files.Add(f);
         } });
         audit?.Append("app", "pdf.split.ranges", $"{Path.GetFileName(input)} → {files.Count} Dateien");
         return files;
@@ -114,26 +113,24 @@ public static partial class PdfTools
         return XColor.FromArgb((int)Math.Round(Math.Clamp(alpha, 0, 1) * 255), r, g, b);
     }
 
-    static void EachPage(PdfDocument d, string? spec, Action<PdfPage, XGraphics, int> draw)
+    static void EachPage(PdfDocument d, string? spec, Action<XGraphics, double, double> draw)
     {
         foreach (var i in ParsePages(spec ?? "", d.PageCount).Distinct())
         {
-            var p = d.Pages[i];
-            using var g = XGraphics.FromPdfPage(p, XGraphicsPdfPageOptions.Append);
-            draw(p, g, i);
+            AufSeite(d.Pages[i], draw);
         }
     }
 
     /// <summary>Wasserzeichen wie bei PDF24: Text schräg (<paramref name="angle"/> Grad) mittig über die Seite, halbdurchsichtig.
-    /// Schriftgröße 0 = passend zur Seitenbreite. Seiten nach <see cref="ParsePages"/> (leer = alle).</summary>
+    /// Schriftgröße 0 = passend zur Seite; auch eine gewählte Größe wird nie größer, als die Seite ganz zeigen kann. Seiten nach <see cref="ParsePages"/> (leer = alle).</summary>
     public static void Watermark(string input, string output, string text, double opacity = 0.18, double size = 0, double angle = -45, string color = "#C00000", string? spec = null, AuditLog? audit = null)
     {
         if (string.IsNullOrWhiteSpace(text)) throw new ArgumentException("Bitte einen Text für das Wasserzeichen eingeben.");
-        EditCopy(input, output, d => EachPage(d, spec, (p, g, _) =>
+        EditCopy(input, output, d => EachPage(d, spec, (g, w, h) =>
         {
-            var w = p.Width.Point; var h = p.Height.Point;
-            var diag = Math.Sqrt(w * w + h * h);
-            var fs = size > 0 ? size : Math.Clamp(diag * 0.75 / Math.Max(4, text.Length) * 1.7, 12, 160);
+            var probe = g.MeasureString(text, new XFont("Arial", 100, XFontStyleEx.Bold)); // Breite und Höhe wachsen mit der Schriftgröße
+            var passt = 100 * Passt(probe.Width, probe.Height, angle, w * 0.94, h * 0.94);
+            var fs = Math.Max(1, Math.Min(passt, size > 0 ? size : 160));
             var font = new XFont("Arial", fs, XFontStyleEx.Bold);
             g.TranslateTransform(w / 2, h / 2); g.RotateTransform(angle);
             var sz = g.MeasureString(text, font);
@@ -158,12 +155,14 @@ public static partial class PdfTools
     {
         if (string.IsNullOrWhiteSpace(text)) throw new ArgumentException("Bitte einen Text für den Stempel eingeben.");
         var day = (date ?? DateTime.Now).ToString("dd.MM.yyyy", CultureInfo.InvariantCulture);
-        EditCopy(input, output, d => EachPage(d, spec, (p, g, _) =>
+        EditCopy(input, output, d => EachPage(d, spec, (g, pw, ph) =>
         {
-            var font = new XFont("Arial", 18, XFontStyleEx.Bold); var small = new XFont("Arial", 9);
-            var t = g.MeasureString(text.ToUpperInvariant(), font); var sd = g.MeasureString(day, small);
+            var font = new XFont("Arial", 18, XFontStyleEx.Bold); var small = new XFont("Arial", 9); var rand = Math.Min(28, pw / 12);
+            var t = g.MeasureString(text.ToUpperInvariant(), font);
+            if (t.Width + 20 > pw - 2 * rand) { font = new XFont("Arial", Math.Max(1, 18 * (pw - 2 * rand - 20) / t.Width), XFontStyleEx.Bold); t = g.MeasureString(text.ToUpperInvariant(), font); } // langer Text: kleiner statt abgeschnitten
+            var sd = g.MeasureString(day, small);
             var w = Math.Max(t.Width, withDate ? sd.Width : 0) + 20; var h = t.Height + (withDate ? sd.Height + 2 : 0) + 12;
-            var (x, y) = At(position, p.Width.Point, p.Height.Point, w, h, 28);
+            var (x, y) = At(position, pw, ph, w, h, rand);
             var pen = new XPen(Rgb(color, 0.9), 2.2);
             g.DrawRoundedRectangle(pen, new XSolidBrush(XColor.FromArgb(30, 255, 255, 255)), x, y, w, h, 8, 8);
             var brush = new XSolidBrush(Rgb(color, 0.9));
@@ -186,13 +185,14 @@ public static partial class PdfTools
             var first = skipFirst ? 1 : 0; var total = d.PageCount - first + start - 1;
             for (var i = first; i < d.PageCount; i++)
             {
-                var p = d.Pages[i];
-                using var g = XGraphics.FromPdfPage(p, XGraphicsPdfPageOptions.Append);
-                var font = new XFont("Arial", Math.Clamp(size, 6, 36));
                 var label = PageLabel(format, i - first + start, total);
-                var sz = g.MeasureString(label, font);
-                var (x, y) = At(position, p.Width.Point, p.Height.Point, sz.Width, sz.Height, 24);
-                g.DrawString(label, font, XBrushes.Black, x, y + sz.Height * 0.8);
+                AufSeite(d.Pages[i], (g, pw, ph) =>
+                {
+                    var font = new XFont("Arial", Math.Clamp(size, 6, 36)); var rand = Math.Min(24, pw / 12); var sz = g.MeasureString(label, font);
+                    if (sz.Width > pw - 2 * rand) { font = new XFont("Arial", Math.Max(1, font.Size * (pw - 2 * rand) / sz.Width)); sz = g.MeasureString(label, font); }
+                    var (x, y) = At(position, pw, ph, sz.Width, sz.Height, rand);
+                    g.DrawString(label, font, XBrushes.Black, x, y + sz.Height * 0.8);
+                });
                 count++;
             }
         });
@@ -407,22 +407,27 @@ public static partial class PdfTools
     /// <see cref="SchreibenGeprueft"/>, dass wirklich nichts übrig ist; sonst gibt es keine Datei.
     /// Seiten ohne Balken bleiben unverändert (Text bleibt dort suchbar). <paramref name="render"/> liefert das PNG einer Seite (0-basiert, dpi).
     /// Gibt die Zahl der geschwärzten Seiten zurück.</summary>
-    public static int Redact(string input, string output, IReadOnlyList<RedactBox> boxes, Func<int, int, byte[]> render, int dpi = 150, string? password = null, AuditLog? audit = null, List<string>? verlust = null)
+    /// <remarks>Diese Fassung zeichnet immer aus der Originaldatei. Wer die PDF wirklich zeichnet, nimmt die andere: Sie nennt die Datei, aus der versteckte Anmerkungen schon entfernt sind.</remarks>
+    public static int Redact(string input, string output, IReadOnlyList<RedactBox> boxes, Func<int, int, byte[]> render, int dpi = 150, string? password = null, AuditLog? audit = null, List<string>? verlust = null) =>
+        Redact(input, output, boxes, (_, seite, d) => render(seite, d), dpi, password, audit, verlust);
+
+    /// <param name="render">Zeichnet aus der genannten Datei eine Seite (0-basiert) in der genannten Auflösung als PNG. Die Datei ist die Eingabe oder eine Zwischendatei ohne die Anmerkungen ausgeblendeter Ebenen.</param>
+    public static int Redact(string input, string output, IReadOnlyList<RedactBox> boxes, Func<string, int, int, byte[]> render, int dpi = 150, string? password = null, AuditLog? audit = null, List<string>? verlust = null)
     {
         if (boxes.Count == 0) throw new ArgumentException("Bitte zuerst Bereiche zum Schwärzen markieren.");
         if (boxes.Any(b => b.W <= 0 || b.H <= 0)) throw new ArgumentException("Ein Balken hat keine Fläche.");
         Guard(output, input);
         using var src = OpenImport(input, password);
         if (boxes.Any(b => b.Page < 0 || b.Page >= src.PageCount)) throw new ArgumentException("Ein Balken liegt auf einer Seite, die es nicht gibt.");
-        using var target = new PdfDocument(); var um = new PdfUebernahme(target, schwaerzen: true);
-        var pages = boxes.Select(b => b.Page).ToHashSet(); var tmp = new List<string>(); var alsBild = new HashSet<int>(pages); // dazu Seiten mit ausgeblendeten Ebenen
+        using var target = new PdfDocument(); var um = new PdfUebernahme(target, schwaerzen: true); um.Quelldatei(src);
+        var pages = boxes.Select(b => b.Page).ToHashSet(); var tmp = new List<string>(); string? zeichnen = null; var alsBild = new HashSet<int>(pages); // dazu Seiten mit ausgeblendeten Ebenen
         try
         {
             for (var i = 0; i < src.PageCount; i++)
             {
                 if (!pages.Contains(i)) { if (!um.Verstecktes(src, i)) { um.Seite(src, i); continue; } alsBild.Add(i); }
                 // Das Bild zeigt genau das, was die Person beim Ziehen gesehen hat – darum gilt seine Größe, nicht die der Seitenangaben
-                var px = PngCodec.Decode(render(i, dpi));
+                var px = PngCodec.Decode(render(zeichnen ??= Zeichenvorlage(input, password, tmp), i, dpi));
                 double s = dpi / 72.0, pw = px.W / s, ph = px.H / s;
                 foreach (var b in boxes.Where(b => b.Page == i))
                 {
@@ -435,23 +440,32 @@ public static partial class PdfTools
                 for (var k = 0; k < px.Px.Length; k += 4) if (px.Px[k + 3] < 255) { var a = px.Px[k + 3] / 255.0; px.Px[k] = (byte)(px.Px[k] * a + 255 * (1 - a)); px.Px[k + 1] = (byte)(px.Px[k + 1] * a + 255 * (1 - a)); px.Px[k + 2] = (byte)(px.Px[k + 2] * a + 255 * (1 - a)); px.Px[k + 3] = 255; }
                 var f = Path.Combine(Path.GetTempPath(), $"trendo-schwaerzen-{Guid.NewGuid():N}.png"); tmp.Add(f);
                 File.WriteAllBytes(f, PngCodec.Encode(px, fast: false));
-                var np = target.AddPage(); np.Width = XUnit.FromPoint(pw); np.Height = XUnit.FromPoint(ph);
+                var np = target.AddPage(); np.Width = XUnit.FromPoint(pw); np.Height = XUnit.FromPoint(ph); um.Bildseite(src, i, np);
                 using var g = XGraphics.FromPdfPage(np);
                 using var img = Sys.PdfOeffner.Bild(f);
                 g.DrawImage(img, 0, 0, pw, ph);
                 if (PdfUebernahme.Wert(src.Pages[i].Elements["/UserUnit"]) is PdfReal or PdfInteger) np.Elements["/UserUnit"] = PdfUebernahme.Wert(src.Pages[i].Elements["/UserUnit"])!.Clone();
             }
-            um.Verknuepfen();
-            SchreibenGeprueft(target, output, alsBild, PdfUebernahme.NurDort(src, alsBild), um); if (um.FehlendeFelder is { } fehlt) verlust?.Add(fehlt);
-            if (alsBild.Except(pages).Order().Select(i => i + 1).ToList() is { Count: > 0 } mit) verlust?.Add($"{(mit.Count == 1 ? "Seite" : "Seiten")} {string.Join(", ", mit)} {(mit.Count == 1 ? "ist" : "sind")} ebenfalls nur noch Bild, weil dort ausgeblendete Ebenen liegen; der versteckte Inhalt ist entfernt.");
+            Abschluss(um, target, output, verlust, alsBild, PdfUebernahme.NurDort(src, alsBild));
+            if (alsBild.Except(pages).Order().Select(i => i + 1).ToList() is { Count: > 0 } mit) verlust?.Add($"Text auf {(mit.Count == 1 ? "Seite" : "den Seiten")} {string.Join(", ", mit)}, weil dort ausgeblendete Ebenen liegen (die ganze Seite ist jetzt nur noch Bild, der versteckte Inhalt ist entfernt)");
         }
         finally { foreach (var f in tmp) try { File.Delete(f); } catch (IOException) { } }
         audit?.Append("app", "pdf.redact", $"{pages.Count} Seiten {Path.GetFileName(output)}");
         return pages.Count;
     }
 
+    /// <summary>Die Eingabe selbst oder, wenn darin Anmerkungen auf ausgeblendeten Ebenen liegen, eine Zwischendatei ohne sie (steht dann in <paramref name="tmp"/>).</summary>
+    static string Zeichenvorlage(string input, string? password, List<string> tmp)
+    {
+        using (var d = OpenImport(input, password)) if (!PdfUebernahme.OhneVersteckte(d)) return input;
+        using var n = OpenModify(input, password); PdfUebernahme.OhneVersteckte(n);
+        var f = Path.Combine(Path.GetTempPath(), $"trendo-schwaerzen-{Guid.NewGuid():N}.pdf"); tmp.Add(f); n.Save(f); return f;
+    }
+
     // ---------- Vergleichen ----------
 
+    /// <summary>Obergrenze der Vergleichstabelle: 64 Millionen Felder (256 MB), etwa 8.000 × 8.000 veränderte Zeilen.</summary>
+    public const long MaxVergleich = 64_000_000;
     static string Norm(string line) => Regex.Replace(line, @"\s+", " ").Trim();
 
     /// <summary>Zwei PDFs Zeile für Zeile vergleichen (Text je Seite). Leerzeilen und unterschiedliche Leerzeichen zählen nicht.
@@ -461,11 +475,16 @@ public static partial class PdfTools
         static List<(int Page, string Line)> Lines(IReadOnlyList<string> pages) =>
             [.. pages.SelectMany((t, i) => t.Replace("\r", "").Split('\n').Select(Norm).Where(l => l.Length > 0).Select(l => (i + 1, l)))];
         var a = Lines(pagesA); var b = Lines(pagesB);
-        var diff = Writing.Diff(string.Join('\n', a.Select(x => x.Line)), string.Join('\n', b.Select(x => x.Line)));
+        // T-0829e: gleichen Anfang und gleiches Ende abtrennen – nur der veränderte Teil braucht die Vergleichstabelle (Zeilen A × Zeilen B), und die ist begrenzt
+        int kopf = 0, fuss = 0; while (kopf < a.Count && kopf < b.Count && a[kopf].Line == b[kopf].Line) kopf++;
+        while (fuss < a.Count - kopf && fuss < b.Count - kopf && a[^(fuss + 1)].Line == b[^(fuss + 1)].Line) fuss++;
+        var ma = a.GetRange(kopf, a.Count - kopf - fuss).Select(x => x.Line).ToList(); var mb = b.GetRange(kopf, b.Count - kopf - fuss).Select(x => x.Line).ToList();
+        if ((long)ma.Count * mb.Count > MaxVergleich) throw new InvalidOperationException($"Die beiden Dateien unterscheiden sich in zu vielen Zeilen ({ma.Count} und {mb.Count}) – bitte kleinere Teile vergleichen (vorher mit „Teilen“).");
+        var diff = a.Take(kopf).Select(x => (Op: ' ', x.Line)).Concat(ma.Count == 0 ? mb.Select(l => (Op: '+', Line: l)) : mb.Count == 0 ? ma.Select(l => (Op: '−', Line: l)) : Writing.Diff(string.Join('\n', ma), string.Join('\n', mb)))
+            .Concat(a.Skip(a.Count - fuss).Select(x => (Op: ' ', x.Line)));
         var res = new List<PdfDiffLine>(); int ia = 0, ib = 0, add = 0, rem = 0, same = 0;
         foreach (var (op, line) in diff)
         {
-            if (a.Count == 0 && op != '+' || b.Count == 0 && op != '−') continue; // leere Seite liefert eine leere Zeile
             int pa = ia < a.Count ? a[ia].Page : a.Count > 0 ? a[^1].Page : 0, pb = ib < b.Count ? b[ib].Page : b.Count > 0 ? b[^1].Page : 0;
             switch (op)
             {

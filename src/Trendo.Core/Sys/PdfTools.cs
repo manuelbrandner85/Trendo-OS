@@ -91,7 +91,8 @@ public static partial class PdfTools
     }
 
     /// <summary>Dateien in Reihenfolge zusammenfügen (qpdf --empty --pages a.pdf b.pdf --).</summary>
-    public static int Merge(IReadOnlyList<string> inputs, string output, AuditLog? audit = null)
+    /// <param name="verlust">T-0829e2: bekommt in Worten, was nicht erhalten blieb (siehe <see cref="PdfBestand"/>); ebenso bei den anderen Werkzeugen.</param>
+    public static int Merge(IReadOnlyList<string> inputs, string output, AuditLog? audit = null, List<string>? verlust = null)
     {
         if (inputs.Count < 2) throw new ArgumentException("Bitte mindestens zwei PDF-Dateien wählen.");
         Guard(output, [.. inputs]);
@@ -99,8 +100,7 @@ public static partial class PdfTools
         try
         {
             foreach (var f in inputs) { var src = OpenImport(f); offen.Add(src); for (var i = 0; i < src.PageCount; i++) um.Seite(src, i); }
-            um.Verknuepfen(); count = target.PageCount;
-            SchreibenGeprueft(target, output, [], null, um);
+            count = target.PageCount; Abschluss(um, target, output, verlust);
         }
         finally { foreach (var d in offen) d.Dispose(); }
         audit?.Append("app", "pdf.merge", $"{inputs.Count} Dateien → {Path.GetFileName(output)} ({count} Seiten)");
@@ -108,16 +108,14 @@ public static partial class PdfTools
     }
 
     /// <summary>Nur bestimmte Seiten in eine neue Datei (qpdf in.pdf --pages . 1-3,5 -- out.pdf).</summary>
-    public static int SelectPages(string input, string spec, string output, AuditLog? audit = null)
+    public static int SelectPages(string input, string spec, string output, AuditLog? audit = null, List<string>? verlust = null)
     {
         Guard(output, input);
         using var src = OpenImport(input);
         var pages = ParsePages(spec, src.PageCount);
         using var target = new PdfDocument(); var um = new PdfUebernahme(target);
         foreach (var i in pages) um.Seite(src, i);
-        um.Verknuepfen();
-        var count = target.PageCount;
-        SchreibenGeprueft(target, output, [], null, um);
+        var count = target.PageCount; Abschluss(um, target, output, verlust);
         audit?.Append("app", "pdf.pages", $"{Path.GetFileName(input)} [{spec}] → {Path.GetFileName(output)}");
         return count;
     }
@@ -137,7 +135,7 @@ public static partial class PdfTools
 
     /// <summary>In Dateien zu je <paramref name="every"/> Seiten teilen (qpdf --split-pages=n). Ergebnis: name-01.pdf, name-02.pdf …</summary>
     /// <param name="created">T-0774: bekommt jede neue Datei vor dem Schreiben.</param>
-    public static List<string> Split(string input, string outDir, int every = 1, AuditLog? audit = null, Action<string>? created = null)
+    public static List<string> Split(string input, string outDir, int every = 1, AuditLog? audit = null, Action<string>? created = null, List<string>? verlust = null)
     {
         if (every < 1) throw new ArgumentException("Mindestens eine Seite je Datei.");
         using var src = OpenImport(input);
@@ -149,10 +147,9 @@ public static partial class PdfTools
         {
             using var t = new PdfDocument(); var um = new PdfUebernahme(t);
             for (var i = k * every; i < Math.Min(src.PageCount, (k + 1) * every); i++) um.Seite(src, i);
-            um.Verknuepfen();
             // T-0774 (PW-12): freier Name wie bei SplitRanges – ein zweites Teilen überschreibt nie die Teile eines früheren Laufs
             var f = Free(Path.Combine(outDir, $"{stem}-{(k + 1).ToString(CultureInfo.InvariantCulture).PadLeft(digits, '0')}.pdf"));
-            Guard(f, input); created?.Invoke(f); SchreibenGeprueft(t, f, [], null, um); files.Add(f);
+            Guard(f, input); created?.Invoke(f); Abschluss(um, t, f, verlust); files.Add(f);
         } });
         audit?.Append("app", "pdf.split", $"{Path.GetFileName(input)} → {files.Count} Dateien");
         return files;
@@ -211,7 +208,7 @@ public static partial class PdfTools
 
     static PdfArray Nums(PdfDocument d, params double[] v) { var a = new PdfArray(d); foreach (var x in v) a.Elements.Add(new PdfReal(x)); return a; }
 
-    /// <summary>Text markieren, unterstreichen, durchstreichen oder wellig unterstreichen. Rechteck in PDF-Punkten (Ursprung unten links).</summary>
+    /// <summary>Text markieren, unterstreichen, durchstreichen oder wellig unterstreichen. Rechteck in Punkten der angezeigten Seite (Ursprung unten links); Drehung und Zuschnitt sind eingerechnet.</summary>
     public static void AddMark(string input, string output, int pageIndex, Mark kind, double x, double y, double w, double h, string? note = null, AuditLog? audit = null)
     {
         EditCopy(input, output, d =>
@@ -220,8 +217,9 @@ public static partial class PdfTools
             var a = new PdfDictionary(d);
             a.Elements["/Type"] = new PdfName("/Annot");
             a.Elements["/Subtype"] = new PdfName("/" + kind);
-            a.Elements["/Rect"] = Nums(d, x, y, x + w, y + h);
-            a.Elements["/QuadPoints"] = Nums(d, x, y + h, x + w, y + h, x, y, x + w, y);
+            var ecken = new[] { (x, y + h), (x + w, y + h), (x, y), (x + w, y) }.Select(e => Punkt(page, e.Item1, e.Item2)).ToList();
+            a.Elements["/Rect"] = Nums(d, ecken.Min(e => e.X), ecken.Min(e => e.Y), ecken.Max(e => e.X), ecken.Max(e => e.Y));
+            a.Elements["/QuadPoints"] = Nums(d, [.. ecken.SelectMany(e => new[] { e.X, e.Y })]);
             a.Elements["/C"] = kind == Mark.Highlight ? Nums(d, 1, 0.92, 0.23) : Nums(d, 0.86, 0.15, 0.15);
             a.Elements["/CA"] = new PdfReal(kind == Mark.Highlight ? 0.5 : 1);
             a.Elements["/F"] = new PdfInteger(4); // drucken
@@ -245,7 +243,9 @@ public static partial class PdfTools
             var a = new PdfDictionary(d);
             a.Elements["/Type"] = new PdfName("/Annot");
             a.Elements["/Subtype"] = new PdfName("/FreeText");
-            a.Elements["/Rect"] = Nums(d, x, y - lines * 14 - 6, x + width, y);
+            var (ax, ay) = Punkt(page, x, y - lines * 14 - 6); var (bx, by) = Punkt(page, x + width, y);
+            a.Elements["/Rect"] = Nums(d, Math.Min(ax, bx), Math.Min(ay, by), Math.Max(ax, bx), Math.Max(ay, by));
+            if (Drehung(page) is > 0 and var grad) a.Elements["/Rotate"] = new PdfInteger(grad); // Schrift steht auf der gedrehten Seite aufrecht
             a.Elements["/Contents"] = new PdfString(text, PdfStringEncoding.Unicode);
             a.Elements["/DA"] = new PdfString("/Helv 11 Tf 0 0 0.55 rg");
             a.Elements["/C"] = Nums(d, 1, 0.98, 0.8);

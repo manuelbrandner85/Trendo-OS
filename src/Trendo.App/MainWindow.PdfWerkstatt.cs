@@ -18,7 +18,7 @@ using Path = System.IO.Path;
 namespace Trendo.App;
 
 /// <summary>STUDIO-PDFTOOLS-01 PDF-Werkstatt (T-0672, Freigabe 09.11./15.11.2026): Stapel-Arbeit an PDF-Dateien wie in PDF24 oder PDFsam – links das Werkzeug,
-/// in der Mitte Dateien, Seiten mit Vorschaubildern und Ergebnisse. Nutzt den Kern von „Trendo PDF“ (PdfTools) und dessen Seitenbilder (PdfView, PDFium).
+/// in der Mitte das Seitenraster (MainWindow.PdfWerkstattFlaeche.cs), hier Daten und Ablauf. Nutzt den Kern von „Trendo PDF“ (PdfTools) und dessen Seitenbilder (PdfView, PDFium).
 /// Jede Aktion schreibt neue Dateien in „Ergebnisse“ – das Original bleibt. Anforderungen: docs/nachbau/pdf-werkstatt/anforderungen.md.</summary>
 public partial class MainWindow
 {
@@ -45,11 +45,20 @@ public partial class MainWindow
     /// <summary>Werkzeuge, die je Datei der Liste laufen (Stapel).</summary>
     static readonly string[] PwPerFile = ["teilen", "komprimieren", "wasserzeichen", "stempel", "seitenzahlen", "metadaten", "passwort"];
 
-    readonly HashSet<int> _pwSel = [];
-    /// <summary>Passwort für „Passwort“ – nur im Speicher, nie im Dokument oder Protokoll.</summary>
-    public string PwPassword { get; set; } = "";
-    public PdfCompare? PwLastCompare { get; private set; }
-    public IReadOnlyCollection<int> PwSelection => _pwSel;
+    /// <summary>Was nur im Speicher steht und fest zu einem Dokument gehört: Auswahl, Passwort, letzter Vergleich, gezeigte Seite, laufende Arbeit.</summary>
+    sealed class PwStand
+    {
+        /// <summary>Gewählte Seiten als (Datei, Seite) – nicht als Stelle, damit Rückgängig nie eine andere Seite auswählt. <see cref="SelDateien"/>: Dateiliste, für die das gilt.</summary>
+        public readonly HashSet<(int F, int P)> Sel = []; public string SelDateien = "";
+        public (int F, int P)? Zeigt, Anker; public bool Gross, Tastatur; public string Ansicht = "seiten"; public int Zoom = 1;
+        public string Passwort = ""; public PdfCompare? Vergleich; public PwLauf? Lauf;
+    }
+    readonly System.Runtime.CompilerServices.ConditionalWeakTable<ProgramDocument, PwStand> _pwStand = [];
+    PwStand PwSt(ProgramDocument d) => _pwStand.GetValue(d, _ => new());
+    /// <summary>Passwort für „Passwort“ am offenen Dokument – nur im Speicher, nie im Dokument oder Protokoll.</summary>
+    public string PwPassword { get => ProgramActive(PwKey) is { } d ? PwSt(d).Passwort : ""; set { if (ProgramActive(PwKey) is { } d) PwSt(d).Passwort = value; } }
+    public PdfCompare? PwLastCompare => ProgramActive(PwKey) is { } d ? PwSt(d).Vergleich : null;
+    public IReadOnlyCollection<int> PwSelection => ProgramActive(PwKey) is { } d ? PwGewaehlt(d) : [];
 
     static JsonObject PwNew(string tool) => new()
     {
@@ -63,7 +72,7 @@ public partial class MainWindow
     {
         Sentence = "Stapel-Arbeit an PDFs: zusammenfügen, teilen, ordnen, verkleinern, stempeln, schwärzen und vergleichen – jede Aktion ergibt eine neue Datei.",
         Folder = "PDF-Werkstatt",
-        ScrollWorkspace = true,
+        FillHeight = true, BandAnteil = 0.14,
         GroupLevels = new() { ["Dateien"] = 0, ["Seiten"] = 0, ["Ergebnis"] = 0 },
         Templates =
         [
@@ -79,7 +88,7 @@ public partial class MainWindow
         [
             ("Dateien", [
                 new ProgramCmd("pw-add", "Dateien hinzufügen …", d => _ = PwPick(d), Primary: true, Tip: "PDFs (bei „Bilder zu PDF“ auch PNG und JPG) zur Liste hinzufügen."),
-                new ProgramCmd("pw-run", "Ausführen", d => PwRun(d), Primary: true, Tip: "Das gewählte Werkzeug auf die Liste anwenden – das Ergebnis ist eine neue Datei."),
+                new ProgramCmd("pw-run", "Ausführen", d => PwStart(d), Primary: true, Tip: "Das gewählte Werkzeug auf die Liste anwenden – das Ergebnis ist eine neue Datei."),
                 new ProgramCmd("pw-clear", "Liste leeren", d => PwSetFiles(d, [], "Liste leeren")),
             ]),
             ("Seiten", [
@@ -91,17 +100,17 @@ public partial class MainWindow
                 new ProgramCmd("pw-reset", "Alle Seiten zurück", d => PwResetPages(d), Level: 1),
             ]),
             ("Ergebnis", [
-                new ProgramCmd("pw-folder", "Ergebnis-Ordner öffnen", d => { var dir = PwOutDir(); var last = d.List("results").OfType<JsonObject>().LastOrDefault()?["file"].AsText(); if (last is not null && File.Exists(last)) RevealInFolder(last); else Launch(dir); }),
+                new ProgramCmd("pw-folder", "Ergebnis-Ordner öffnen", d => { var dir = PwOutDir(); var last = d.List("results").OfType<JsonObject>().LastOrDefault()?["file"].AsText(); if (last is not null && PwErgebnisDa(last)) RevealInFolder(last); else Launch(dir); }),
                 new ProgramCmd("pw-results-clear", "Ergebnisliste leeren", d => d.Set("results", new JsonArray(), "Ergebnisliste leeren"), Level: 1),
             ]),
         ],
         Exports =
         [
-            new("pdf", "Ergebnis als PDF", ".pdf", (d, f) => PwRunTo(d, f)),
-            new("vergleich", "Vergleich als Text (.txt)", ".txt", (d, f) => { var c = PwCompare(d); File.WriteAllText(f, PdfTools.CompareText(c.Result, c.A, c.B)); return f; }),
+            new("pdf", "Ergebnis als PDF", ".pdf", (d, f) => PwRunTo(d, f)) { WriteAsync = PwExportAsync },
+            new("vergleich", "Vergleich als Text (.txt)", ".txt", (d, f) => { foreach (var x in PwFiles(d)) PfadPruefen(x); return PwVergleichTo(f, PwVergleichen(PwFiles(d), default)); }) { WriteAsync = PwVergleichAsync },
         ],
         // T-0774 (Q1): die KI arbeitet mit denselben Fachaktionen wie die Knöpfe – „Seiten 1–3 heraus“ ergibt eine neue PDF im offenen Programm, ein Rückgängig-Schritt
-        KiActions = [PwKiPages, PwKiRun],
+        KiActions = [PwKiPages, PwKiRun], KiCheck = PwKiCheck,
         KiHint = "Eine neue PDF entsteht nur mit „pdf.seiten_heraus“ (Seiten wie „1-3“ oder „2,5-z“) oder „pdf.ausfuehren“ (Werkzeug auf die Dateiliste anwenden); "
                + "„dokument.setzen“ ändert nur Einstellungen wie Wasserzeichen-Text oder Stempel und erzeugt keine Datei. Die Originale bleiben immer unverändert.",
         Tools = [.. PwTools.Select(t => new ProgramTool("pw-tool-" + t.Id, t.Icon, t.Name, t.What, d => PwSetTool(d, t.Id), () => ProgramActive(PwKey)?.Text("tool") == t.Id))],
@@ -109,10 +118,10 @@ public partial class MainWindow
         FirstStepStreifen = true, FirstStep = new("Dateien hinzufügen …", "Wähl die PDFs (oder Bilder) oder zieh sie aus dem Explorer hierher – die Originale bleiben unverändert, jedes Ergebnis wird eine neue Datei.",
             d => _ = PwPick(d), d => PwFiles(d).Count == 0 && d.List("results").Count == 0),
         Workspace = PwWorkspace,
-        Properties = PwProperties,
         Status = d => { var files = PwFiles(d); var pages = d.List("pages").Count; return $"{PwToolName(d)} · {files.Count} Datei(en)" + (pages > 0 ? $" · {pages} Seiten" : "") + $" · {d.List("results").Count} Ergebnis(se)"; },
-        Help = "Links das Werkzeug wählen, oben „Dateien hinzufügen“, Einstellungen im Kasten „Werkzeug“, dann „Ausführen“. Alles landet als neue Datei unter „Ergebnisse“ – "
-             + "die Originale bleiben unverändert. Seiten ordnen: Seiten anklicken (Strg für mehrere), dann drehen, löschen oder verschieben. Schwärzen: Balken mit der Maus über die Stelle ziehen.",
+        Help = "PDFs in das Fenster ziehen oder „Dateien hinzufügen“, Werkzeug wählen, einstellen, dann „Ausführen“. Alles landet als neue Datei unter „Ergebnisse“ – die Originale bleiben unverändert. "
+             + "Seiten anklicken (Strg für mehrere, Umschalt für einen Bereich), dann drehen, löschen oder an eine andere Stelle ziehen. Gedrehte, gelöschte und umgestellte Seiten gelten für jedes Werkzeug außer „Vergleichen“. "
+             + "Tasten im Seitenraster: Pfeile bewegen, Leertaste wählt, Entf löscht, Strg+A wählt alle.",
     }, "pdf-werkstatt", "pdf zusammenfügen", "pdf teilen", "pdf komprimieren", "pdf verkleinern", "schwärzen", "wasserzeichen", "seitenzahlen", "pdf vergleichen", "bilder zu pdf", "pdf24", "pdfsam", "metadaten");
 
     // ---------- T-0774: Fachaktionen für die KI ----------
@@ -125,7 +134,7 @@ public partial class MainWindow
             var spec = PwPageSpec(a.GetValueOrDefault("seiten") ?? "");
             var pdfs = PwFiles(d).Where(f => !PwIsImage(f)).ToList();
             if (pdfs.Count == 0) throw new InvalidOperationException("Es ist noch keine PDF in der Liste – erst „Dateien hinzufügen …“.");
-            foreach (var f in pdfs) { if (!File.Exists(f)) throw new FileNotFoundException("Datei nicht gefunden: " + Path.GetFileName(f)); PdfTools.ParsePages(spec, PdfView.PageCount(f)); } // prüft schon in der Vorschau
+            foreach (var f in pdfs) { PfadPruefen(f); if (!File.Exists(f)) throw new FileNotFoundException("Datei nicht gefunden: " + Path.GetFileName(f)); PdfTools.ParsePages(spec, PdfView.PageCount(f)); } // prüft schon in der Vorschau
             d.Edit("Seiten herausziehen", x => { x["tool"] = "teilen"; x["splitMode"] = "bereiche"; x["ranges"] = spec; });
         },
         PwKiProduce);
@@ -149,9 +158,6 @@ public partial class MainWindow
 
     /// <summary>Erzeugen bei „Ja, behalten“: dieselbe Prüfung noch einmal am echten Dokument, dann dieselbe Funktion wie der Knopf „Ausführen“.</summary>
     List<string> PwKiProduce(ProgramDocument d, Action<string> created) { PwKiAllowed(d); return PwRun(d, created); }
-
-    /// <summary>T-0774 (2. Gegenprüfung M1): während eines KI-Laufs bekommt jede Ausgabedatei, die die Werkstatt selbst anlegt, hier Bescheid (vor dem Schreiben).</summary>
-    Action<string>? _pwCreated;
 
     /// <summary>Füllwörter rund um eine Seitenangabe („Seiten 1 bis 3 als neue PDF heraus“) – alles andere ist eine unbekannte Angabe und wird gemeldet.</summary>
     static readonly HashSet<string> PwSpecFill = ["seite", "seiten", "s", "und", "als", "neue", "neuen", "pdf", "datei", "heraus", "herausziehen", "herausnehmen", "raus", "aus", "der", "die", "das", "dem", "den", "von",
@@ -181,11 +187,10 @@ public partial class MainWindow
 
     static List<string> PwFiles(ProgramDocument d) => [.. d.List("files").Select(n => n.AsText()).OfType<string>()];
     static string PwToolName(ProgramDocument d) => PwTools.FirstOrDefault(t => t.Id == d.Text("tool")).Name ?? "Zusammenfügen";
-    static bool PwIsImage(string f) => Path.GetExtension(f).ToLowerInvariant() is ".png" or ".jpg" or ".jpeg";
+    static bool PwIsImage(string f) => PwInfo.IstBild(f);
     string PwOutDir() => PwNewDir(Path.Combine(WorkFolder("PDF-Werkstatt"), "Ergebnisse"));
-    /// <summary>Ordner anlegen; legt ihn dieser KI-Lauf neu an, bekommt <see cref="_pwCreated"/> Bescheid (leer gebliebene Ordner werden bei einem Fehler wieder entfernt).</summary>
-    string PwNewDir(string d) { var isNew = !Directory.Exists(d); Directory.CreateDirectory(d); if (isNew) _pwCreated?.Invoke(d); return d; }
-    string PwOut(string stem, string suffix, string ext = ".pdf") { var p = PdfTools.Free(Path.Combine(PwOutDir(), DevStudio.SafeName(stem) + suffix + ext)); _pwCreated?.Invoke(p); return p; }
+    /// <summary>Ordner anlegen; legt ihn dieser Lauf neu an, bekommt <paramref name="created"/> Bescheid (leer gebliebene Ordner werden bei einem Fehler wieder entfernt).</summary>
+    static string PwNewDir(string d, Action<string>? created = null) { var isNew = !Directory.Exists(d); Directory.CreateDirectory(d); if (isNew) created?.Invoke(d); return d; }
 
     void PwSetTool(ProgramDocument d, string id)
     {
@@ -194,34 +199,127 @@ public partial class MainWindow
         _progMsg[PwKey] = PwTools.First(t => t.Id == id).What;
     }
 
-    /// <summary>Dateiliste setzen; die Seitenübersicht beginnt wieder mit allen Seiten aller PDFs.</summary>
-    void PwSetFiles(ProgramDocument d, List<string> files, string label)
+    // ---------- Dateien ----------
+
+    readonly Dictionary<string, PwInfo> _pwInfo = new(StringComparer.OrdinalIgnoreCase); readonly HashSet<string> _pwLiest = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>So lange wartet die Oberfläche höchstens, bevor eine Arbeit sichtbar im Hintergrund weiterläuft (kurze Arbeit ist ohne Flackern sofort fertig).</summary>
+    public TimeSpan PwGeduld { get; set; } = PwGeduldStandard;
+    public static TimeSpan PwGeduldStandard { get; set; } = TimeSpan.FromMilliseconds(120);
+
+    /// <summary>Angaben zur Datei; noch unbekannt (oder Datei geändert): null, sie werden im Hintergrund gelesen und danach wird neu gezeichnet.</summary>
+    PwInfo? PwInfoVon(string f)
     {
-        var pages = new JsonArray();
+        if (!PfadFrei(f)) return new("netz", PfadGrund(f));
+        try
+        {
+            var i = new FileInfo(f); if (!i.Exists) return new("fehlt", "Datei nicht gefunden – verschoben oder gelöscht?");
+            if (_pwInfo.TryGetValue(f, out var da) && da.Stand == i.LastWriteTimeUtc.Ticks && da.Laenge == i.Length) return da;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { return new("abgelehnt", "Nicht lesbar"); }
+        if (_pwLiest.Add(f)) _ = Task.Run(() => { var neu = PwInfo.Lesen(f); _ui.Post(() => { _pwLiest.Remove(f); _pwInfo[f] = neu; PwNeu(); }); });
+        return null;
+    }
+
+    readonly Dictionary<(string, long), PdfBestand?> _pwBestand = []; readonly HashSet<(string, long)> _pwBestandLiest = [];
+    /// <summary>T-0829e2 (B3): Was beim Ausführen nicht erhalten bleibt oder trotz fehlender Seiten bleibt – als Satz vor dem Knopf „Ausführen“. Gelesen wird im Hintergrund, eine Datei nach der anderen.</summary>
+    string PwVorherSatz(ProgramDocument d)
+    {
+        var files = PwFiles(d); var verlust = new List<string>(); var anlagen = new List<string>(); var fehlt = new List<(string, long)>(); var nurErste = d.Text("tool") == "schwaerzen";
         for (var i = 0; i < files.Count; i++)
         {
             if (PwIsImage(files[i])) continue;
-            int n; try { n = PdfView.PageCount(files[i]); } catch (Exception) { n = 0; } // geschützt oder beschädigt: keine Seiten in der Übersicht
-            for (var p = 0; p < n; p++) pages.Add(new JsonObject { ["f"] = i, ["p"] = p, ["r"] = 0 });
+            if (PwInfoVon(files[i]) is { Zustand: "ok" } info && PwEingriff(d, i, info.Seiten) is { } e)
+            {
+                var k = (files[i], info.Stand);
+                if (!_pwBestand.TryGetValue(k, out var b)) { if (_pwBestandLiest.Add(k)) fehlt.Add(k); }
+                else if (b is not null) { foreach (var v in b.Verlust(e)) if (!verlust.Contains(v)) verlust.Add(v); if (b.AnlagenHinweis(e) is { } h && !anlagen.Contains(h)) anlagen.Add(h); }
+            }
+            if (nurErste) break;
         }
-        d.Edit(label, x => { x["files"] = new JsonArray([.. files.Select(f => (JsonNode)f)]); x["pages"] = pages; x["boxes"] = new JsonArray(); x["redactPage"] = 0; });
-        _pwSel.Clear();
+        if (fehlt.Count > 0) _ = Task.Run(() =>
+        {
+            var neu = new List<((string, long) K, PdfBestand? B)>();
+            foreach (var k in fehlt) { PdfBestand? b = null; try { b = PdfBestand.Lesen(k.Item1); } catch (Exception x) when (x is not OutOfMemoryException) { } neu.Add((k, b)); } // unlesbar: das meldet die Dateiliste bzw. der Lauf
+            _ui.Post(() => { foreach (var (k, b) in neu) { _pwBestand[k] = b; _pwBestandLiest.Remove(k); } if (_pwDoc is { } o && CurrentView == PwKey && ProgramActive(PwKey) == o) PwVerlustZeigen(o); });
+        });
+        return PwVerlustSatz("Das geht dabei verloren", verlust, anlagen);
     }
 
-    /// <summary>Dateien hinzufügen (öffentlich für Tests und die KI). Unbekannte Arten werden abgelehnt.</summary>
-    public void PwAddFiles(ProgramDocument d, IEnumerable<string> add)
+    void PwPruefeArt(IEnumerable<string> add)
     {
-        var list = PwFiles(d); var n = 0;
         foreach (var f in add)
         {
-            if (!File.Exists(f)) throw new ArgumentException("Datei nicht gefunden: " + Path.GetFileName(f));
-            var ext = Path.GetExtension(f).ToLowerInvariant();
-            if (ext != ".pdf" && !PwIsImage(f)) throw new ArgumentException($"„{Path.GetFileName(f)}“ ist keine PDF und kein Bild (PNG, JPG).");
-            list.Add(Path.GetFullPath(f)); n++;
+            PfadPruefen(f); if (!File.Exists(f)) throw new ArgumentException("Datei nicht gefunden: " + Path.GetFileName(f));
+            if (!Path.GetExtension(f).Equals(".pdf", StringComparison.OrdinalIgnoreCase) && !PwIsImage(f)) throw new ArgumentException($"„{Path.GetFileName(f)}“ ist keine PDF und kein Bild (PNG, JPG).");
         }
-        PwSetFiles(d, list, "Dateien hinzufügen");
-        _progMsg[PwKey] = $"{n} Datei(en) hinzugefügt – jetzt „Ausführen“.";
-        _core.Audit.Append(Principal.LocalOwner.Name, "pdfw.add", $"{n} Dateien");
+    }
+
+    /// <summary>Dateien hinzufügen und dabei warten (Übergabe aus anderen Programmen, Tests). Unbekannte Arten werden abgelehnt.</summary>
+    public void PwAddFiles(ProgramDocument d, IEnumerable<string> add)
+    {
+        var l = add.ToList(); PwPruefeArt(l); PwAufnehmen(d, [.. l.Select(f => (Path.GetFullPath(f), PwInfo.Lesen(f)))]);
+    }
+
+    /// <summary>Dateien über die Oberfläche hinzufügen: gelesen wird im Hintergrund. Schließt die Person das Dokument vorher, geschieht nichts mehr.</summary>
+    void PwHinzu(ProgramDocument d, IReadOnlyList<string> add)
+    {
+        PwPruefeArt(add);
+        PwArbeit(d, "Dateien werden gelesen", (ct, stand) =>
+        {
+            var l = new List<(string, PwInfo)>();
+            foreach (var f in add) { ct.ThrowIfCancellationRequested(); stand($"Datei {l.Count + 1} von {add.Count} wird gelesen"); l.Add((Path.GetFullPath(f), PwInfo.Lesen(f))); }
+            return () => PwAufnehmen(d, l);
+        });
+    }
+
+    void PwAufnehmen(ProgramDocument d, List<(string Datei, PwInfo Info)> neu)
+    {
+        foreach (var (f, i) in neu) _pwInfo[f] = i;
+        var weg = neu.Where(x => x.Info.Zustand is "abgelehnt" or "fehlt").ToList(); var rein = neu.Except(weg).ToList();
+        static string Namen(IEnumerable<(string Datei, PwInfo Info)> l) { var n = l.Select(x => $"„{Path.GetFileName(x.Datei)}“").ToList(); return string.Join(", ", n.Take(3)) + (n.Count > 3 ? $" und {n.Count - 3} weitere" : ""); }
+        if (rein.Count == 0) throw new InvalidOperationException(weg.Count == 1 ? $"„{Path.GetFileName(weg[0].Datei)}“ wurde nicht hinzugefügt: {weg[0].Info.Text}" : $"{weg.Count} Dateien wurden nicht hinzugefügt ({Namen(weg)}): {weg[0].Info.Text}");
+        var alt = PwFiles(d); PwDateien(d, [.. alt, .. rein.Select(x => x.Datei)], [.. Enumerable.Range(0, alt.Count)], false, "Dateien hinzufügen");
+        var m = $"{rein.Count} {(rein.Count == 1 ? "Datei" : "Dateien")} hinzugefügt – jetzt „Ausführen“.";
+        if (weg.Count > 0) m += $" {weg.Count} übersprungen ({Namen(weg)}): {weg[0].Info.Text}";
+        if (rein.Where(x => x.Info.Zustand == "geschuetzt").ToList() is { Count: > 0 } g) m += $" Mit Passwort geschützt: {Namen(g)} – erst mit „Passwort“ entsperren.";
+        if (rein.Where(x => x.Info.Zustand == "kaputt").ToList() is { Count: > 0 } k) m += $" Nicht lesbar (beschädigt): {Namen(k)}.";
+        _progMsg[PwKey] = m; _core.Audit.Append(Principal.LocalOwner.Name, "pdfw.add", $"{rein.Count} Dateien");
+    }
+
+    /// <summary>Dateiliste ersetzen (Übergabe aus dem Großprojekt): alle Seiten aller PDFs von vorn.</summary>
+    void PwSetFiles(ProgramDocument d, List<string> files, string label) => PwDateien(d, files, [.. PwFiles(d).Select(_ => -1)], false, label);
+
+    /// <summary>Wie <see cref="PwSetFiles"/>; noch unbekannte oder geänderte Dateien werden vorher im Hintergrund gelesen, nie im Oberflächenfaden.</summary>
+    void PwSetFilesGelesen(ProgramDocument d, List<string> files, string label, string? meldung)
+    {
+        foreach (var f in files) PfadPruefen(f);
+        void Setzen() { PwSetFiles(d, files, label); if (meldung is not null) _progMsg[PwKey] = meldung; }
+        var fehlt = files.Where(f => !PwIsImage(f) && !(_pwInfo.TryGetValue(f, out var da) && File.Exists(f) && da.Stand == File.GetLastWriteTimeUtc(f).Ticks && da.Laenge == new FileInfo(f).Length)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        if (fehlt.Count == 0) { Setzen(); return; }
+        PwArbeit(d, "Dateien werden gelesen", (ct, _) =>
+        {
+            var l = new List<(string F, PwInfo I)>(); foreach (var f in fehlt) { ct.ThrowIfCancellationRequested(); l.Add((f, PwInfo.Lesen(f))); }
+            return () => { foreach (var (f, i) in l) _pwInfo[f] = i; Setzen(); };
+        });
+    }
+
+    /// <summary>Neue Dateiliste. <paramref name="neu"/>[alter Index] = neuer Index oder −1; Drehungen, Löschungen und die Folge der bleibenden Dateien gehen nicht verloren, neue Dateien kommen hinten dran.</summary>
+    void PwDateien(ProgramDocument d, List<string> files, IReadOnlyList<int> neu, bool gruppieren, string label)
+    {
+        var erste = PwFiles(d).FirstOrDefault(f => !PwIsImage(f)); var st = PwSt(d); var gewaehlt = PwSelKeys(d).ToList();
+        var pages = PdfRaster.DateienNeu(PwPages(d), neu, gruppieren); var da = neu.ToHashSet();
+        for (var i = 0; i < files.Count; i++)
+        {
+            if (da.Contains(i) || PwIsImage(files[i])) continue;
+            PfadPruefen(files[i]); if (!_pwInfo.TryGetValue(files[i], out var info)) _pwInfo[files[i]] = info = PwInfo.Lesen(files[i]); // gelesen wird vorher (PwHinzu, PwSetFilesGelesen); hier nur noch der Notfall
+            if (pages.Count + info.Seiten > PdfRaster.MaxSeiten) throw new InvalidOperationException($"Das wären mehr als {PdfRaster.MaxSeiten:#,##0} Seiten in einer Liste – bitte in mehreren Durchgängen arbeiten.");
+            for (var p = 0; p < info.Seiten; p++) pages.Add(new(i, p, 0));
+        }
+        var bleibt = files.FirstOrDefault(f => !PwIsImage(f)) == erste; // Schwärz-Balken gehören zur ersten PDF
+        d.Edit(label, x => { x["files"] = new JsonArray([.. files.Select(f => (JsonNode)f)]); x["pages"] = PdfRaster.Json(pages); if (!bleibt) { x["boxes"] = new JsonArray(); x["redactPage"] = 0; } });
+        st.Sel.Clear(); foreach (var (f, p) in gewaehlt) if (f < neu.Count && neu[f] >= 0) st.Sel.Add((neu[f], p));
+        st.SelDateien = string.Join('|', files); st.Vergleich = null; st.Zeigt = st.Zeigt is { } z && z.F < neu.Count && neu[z.F] >= 0 ? (neu[z.F], z.P) : null; st.Anker = null;
     }
 
     async Task PwPick(ProgramDocument d)
@@ -233,53 +331,59 @@ public partial class MainWindow
         else got = (await PickOpenFiles(new Avalonia.Platform.Storage.FilePickerOpenOptions { Title = img ? "Bilder wählen" : "PDF-Dateien wählen", AllowMultiple = true,
             FileTypeFilter = [img ? new Avalonia.Platform.Storage.FilePickerFileType("Bilder") { Patterns = ["*.png", "*.jpg", "*.jpeg"] } : new Avalonia.Platform.Storage.FilePickerFileType("PDF") { Patterns = ["*.pdf"] }] }))
             .Select(f => f.TryGetLocalPath()).OfType<string>().ToArray();
-        if (got is { Length: > 0 }) ProgramRun(PwKey, () => PwAddFiles(d, got));
+        if (got is { Length: > 0 }) { PfadErlauben(got); if (ProgramDocs(PwKey).Contains(d)) ProgramRun(PwKey, () => PwHinzu(d, got)); }
     }
 
-    public void PwMoveFile(ProgramDocument d, int index, int by)
+    public void PwMoveFile(ProgramDocument d, int index, int by) => PwDateiNach(d, index, index + by);
+    void PwDateiNach(ProgramDocument d, int von, int nach)
     {
-        var l = PwFiles(d); var j = index + by; if (index < 0 || index >= l.Count || j < 0 || j >= l.Count) return;
-        (l[index], l[j]) = (l[j], l[index]); PwSetFiles(d, l, "Reihenfolge der Dateien");
+        var l = PwFiles(d); if (von < 0 || von >= l.Count || nach < 0 || nach >= l.Count || von == nach) return;
+        var folge = Enumerable.Range(0, l.Count).ToList(); folge.RemoveAt(von); folge.Insert(nach, von);
+        var neu = new int[l.Count]; for (var i = 0; i < folge.Count; i++) neu[folge[i]] = i;
+        PwDateien(d, [.. folge.Select(i => l[i])], neu, true, "Reihenfolge der Dateien");
     }
+    void PwDateiWeg(ProgramDocument d, int index) => PwDateien(d, [.. PwFiles(d).Where((_, k) => k != index)], [.. PwFiles(d).Select((_, k) => k == index ? -1 : k > index ? k - 1 : k)], false, "Datei entfernen");
 
-    record struct PwPage(int F, int P, int R);
-    static List<PwPage> PwPages(ProgramDocument d) => [.. d.List("pages").OfType<JsonObject>().Select(o => new PwPage((int)ProgramDocument.ToNumber(o["f"]), (int)ProgramDocument.ToNumber(o["p"]), (int)ProgramDocument.ToNumber(o["r"])))];
-    static void PwSavePages(ProgramDocument d, IEnumerable<PwPage> pages, string label) =>
-        d.Edit(label, x => x["pages"] = new JsonArray([.. pages.Select(p => (JsonNode)new JsonObject { ["f"] = p.F, ["p"] = p.P, ["r"] = p.R })]));
+    // ---------- Seiten ----------
 
-    public void PwSelect(params int[] pages) { _pwSel.Clear(); foreach (var p in pages) _pwSel.Add(p); }
-    void PwNeedSel() { if (_pwSel.Count == 0) throw new InvalidOperationException("Bitte zuerst Seiten in der Übersicht anklicken."); }
-    public void PwRotate(ProgramDocument d, int deg) { PwNeedSel(); PwSavePages(d, PwPages(d).Select((p, i) => _pwSel.Contains(i) ? p with { R = (((p.R + deg) % 360) + 360) % 360 } : p), "Seiten drehen"); }
+    static List<RasterSeite> PwPages(ProgramDocument d) => PdfRaster.Lesen(d.Data["pages"], d.List("files").Count);
+    static void PwSavePages(ProgramDocument d, IEnumerable<RasterSeite> pages, string label) => d.Edit(label, x => x["pages"] = PdfRaster.Json(pages));
+
+    HashSet<(int F, int P)> PwSelKeys(ProgramDocument d)
+    {
+        var st = PwSt(d); var jetzt = string.Join('|', PwFiles(d)); if (st.SelDateien != jetzt) { st.Sel.Clear(); st.SelDateien = jetzt; } return st.Sel; // andere Dateiliste (z. B. nach Rückgängig): nichts bleibt gewählt
+    }
+    /// <summary>Stellen der gewählten Seiten im Raster, aufsteigend.</summary>
+    List<int> PwGewaehlt(ProgramDocument d) { var k = PwSelKeys(d); if (k.Count == 0) return []; var l = PwPages(d); return [.. Enumerable.Range(0, l.Count).Where(i => k.Contains((l[i].Datei, l[i].Seite)))]; }
+    void PwWaehle(ProgramDocument d, IEnumerable<int> stellen) { var k = PwSelKeys(d); var l = PwPages(d); var neu = stellen.ToList(); k.Clear(); foreach (var i in neu) if (i >= 0 && i < l.Count) k.Add((l[i].Datei, l[i].Seite)); }
+    public void PwSelect(params int[] pages) { if (ProgramActive(PwKey) is { } d) PwWaehle(d, pages); }
+    List<int> PwNeedSel(ProgramDocument d) { var s = PwGewaehlt(d); return s.Count > 0 ? s : throw new InvalidOperationException("Bitte zuerst Seiten in der Übersicht anklicken."); }
+
+    public void PwRotate(ProgramDocument d, int deg) { var s = PwNeedSel(d).ToHashSet(); PwSavePages(d, PwPages(d).Select((p, i) => s.Contains(i) ? p with { Dreh = PdfRaster.Viertel(p.Dreh + deg) } : p), "Seiten drehen"); }
     public void PwDeletePages(ProgramDocument d)
     {
-        PwNeedSel(); var rest = PwPages(d).Where((_, i) => !_pwSel.Contains(i)).ToList();
+        var s = PwNeedSel(d).ToHashSet(); var rest = PwPages(d).Where((_, i) => !s.Contains(i)).ToList();
         if (rest.Count == 0) throw new InvalidOperationException("Es muss mindestens eine Seite übrig bleiben.");
-        PwSavePages(d, rest, "Seiten löschen"); _pwSel.Clear();
+        var st = PwSt(d); var z = Math.Min(s.Min(), rest.Count - 1); PwSavePages(d, rest, "Seiten löschen"); st.Sel.Clear(); st.Zeigt = (rest[z].Datei, rest[z].Seite);
+        _progMsg[PwKey] = (s.Count == 1 ? "Seite" : $"{s.Count} Seiten") + " aus der Liste genommen – die Originaldatei bleibt, Strg+Z holt sie zurück.";
     }
     public void PwMove(ProgramDocument d, int by)
     {
-        PwNeedSel(); var l = PwPages(d); var sel = _pwSel.Order().ToList();
+        var sel = PwNeedSel(d); var l = PwPages(d);
         if (by < 0 && sel[0] == 0 || by > 0 && sel[^1] == l.Count - 1) return;
-        var moving = sel.Select(i => l[i]).ToList(); var rest = l.Where((_, i) => !_pwSel.Contains(i)).ToList();
+        var weg = sel.ToHashSet(); var moving = sel.Select(i => l[i]).ToList(); var rest = l.Where((_, i) => !weg.Contains(i)).ToList();
         var at = Math.Clamp(sel[0] + by, 0, rest.Count); rest.InsertRange(at, moving);
         PwSavePages(d, rest, by < 0 ? "Nach vorn" : "Nach hinten");
-        _pwSel.Clear(); for (var k = 0; k < moving.Count; k++) _pwSel.Add(at + k);
     }
-    void PwResetPages(ProgramDocument d) => PwSetFiles(d, PwFiles(d), "Alle Seiten zurück");
+    void PwResetPages(ProgramDocument d) => PwSetFilesGelesen(d, PwFiles(d), "Alle Seiten zurück", "Alle Seiten stehen wieder ungedreht in der ursprünglichen Reihenfolge.");
 
     /// <summary>T-0705: Seite <paramref name="from"/> an die Stelle von Seite <paramref name="to"/> ziehen (wie in PDF24/PDFsam). Ist die gezogene Seite gewählt,
     /// wandern alle gewählten Seiten gemeinsam. Nach hinten gezogen landet sie hinter dem Ziel, nach vorn davor. Rückgängig machbar.</summary>
     public void PwMoveTo(ProgramDocument d, int from, int to)
     {
-        var l = PwPages(d);
-        if (from < 0 || from >= l.Count || to < 0 || to >= l.Count || from == to) return;
-        var moving = (_pwSel.Contains(from) ? [.. _pwSel.Order()] : new List<int> { from }).Where(i => i < l.Count).ToList();
-        if (moving.Contains(to)) return;
-        var rest = Enumerable.Range(0, l.Count).Where(i => !moving.Contains(i)).ToList();
-        var at = rest.IndexOf(to) + (to > from ? 1 : 0);
-        rest.InsertRange(at, moving);
-        PwSavePages(d, rest.Select(i => l[i]), moving.Count > 1 ? $"{moving.Count} Seiten verschieben" : "Seite verschieben");
-        _pwSel.Clear(); for (var k = 0; k < moving.Count; k++) _pwSel.Add(at + k);
+        var l = PwPages(d); if (from < 0 || from >= l.Count || to < 0 || to >= l.Count || from == to) return;
+        var sel = PwGewaehlt(d); var moving = sel.Contains(from) ? sel : [from]; var (folge, at) = PdfRaster.Verschieben(l.Count, moving, from, to); if (at < 0) return;
+        PwSavePages(d, folge.Select(i => l[i]), moving.Count > 1 ? $"{moving.Count} Seiten verschieben" : "Seite verschieben"); PwWaehle(d, Enumerable.Range(at, moving.Count));
         _progMsg[PwKey] = (moving.Count > 1 ? $"{moving.Count} Seiten" : "Seite") + $" jetzt an Stelle {at + 1} – „Ausführen“ speichert die neue Reihenfolge als neue Datei.";
     }
 
@@ -289,6 +393,12 @@ public partial class MainWindow
         if (w < 2 || h < 2) return;
         d.Edit("Balken setzen", j => { if (j["boxes"] is not JsonArray a) j["boxes"] = a = []; a.Add(new JsonObject { ["p"] = page, ["x"] = Math.Round(x, 1), ["y"] = Math.Round(y, 1), ["w"] = Math.Round(w, 1), ["h"] = Math.Round(h, 1) }); });
         _progMsg[PwKey] = $"{d.List("boxes").Count} Balken gesetzt – „Ausführen“ entfernt den Inhalt darunter.";
+    }
+    /// <summary>T-0829e2 (B4): Dateipfade trägt nur die Person ein – die KI darf vorhandene umordnen oder aus der Liste nehmen. Ergebnisse kommen nur aus einem echten Lauf.</summary>
+    string? PwKiCheck(JsonObject vorher, JsonObject nachher)
+    {
+        static List<string> L(JsonObject o, string k) => o[k] is JsonArray a ? [.. a.Select(x => (x is JsonObject j ? j["file"] : x).AsText() ?? "")] : [];
+        return PfadKiCheck(L(vorher, "files"), L(nachher, "files")) ?? PfadKiCheck(L(vorher, "results"), L(nachher, "results"));
     }
     static List<RedactBox> PwBoxes(ProgramDocument d) => [.. d.List("boxes").OfType<JsonObject>().Select(o => new RedactBox((int)ProgramDocument.ToNumber(o["p"]), ProgramDocument.ToNumber(o["x"]), ProgramDocument.ToNumber(o["y"]), ProgramDocument.ToNumber(o["w"]), ProgramDocument.ToNumber(o["h"])))];
 
@@ -301,139 +411,296 @@ public partial class MainWindow
     void PwResult(ProgramDocument d, IEnumerable<(string File, string Note)> items)
     {
         var list = items.ToList();
-        d.Edit("Ergebnis", x => { if (x["results"] is not JsonArray a) x["results"] = a = []; foreach (var (f, n) in list) a.Add(new JsonObject { ["file"] = f, ["note"] = n, ["tool"] = x["tool"]?.DeepClone() }); });
+        d.Edit("Ergebnis", x => { if (x["results"] is not JsonArray a) x["results"] = a = []; foreach (var (f, n) in list) { _pfadTrendo.Add(f); a.Add(new JsonObject { ["file"] = f, ["note"] = n, ["tool"] = x["tool"]?.DeepClone() }); } });
     }
 
-    static string Kb(long b) => b >= 1 << 20 ? $"{b / 1048576.0:0.0} MB" : $"{Math.Max(1, b / 1024)} KB";
+    static string Kb(long b) => PwInfo.Groesse(b);
 
-    /// <summary>Werkzeug auf die Liste anwenden. Ergebnis: neue Dateien (auch im Dokument unter „results“).</summary>
+    /// <summary>Eine laufende Arbeit. Sie gehört genau einem Dokument; beim Schließen wird sie abgebrochen und meldet nichts mehr.</summary>
+    sealed class PwLauf(string was) { public string Was => was; public string Stand = was; public readonly CancellationTokenSource Cts = new(); }
+    readonly List<PwLauf> _pwLaeufe = []; internal static readonly SemaphoreSlim PwNacheinander = new(1, 1);
+
+    /// <summary>Läuft am offenen Dokument gerade etwas im Hintergrund?</summary>
+    public bool PwArbeitet => ProgramActive(PwKey) is { } d && PwSt(d).Lauf is not null;
+
+    PwLauf PwBeginn(ProgramDocument d, string was)
+    {
+        var st = PwSt(d); if (st.Lauf is { } da) throw new InvalidOperationException($"{da.Was} noch. Warte kurz oder brich es ab.");
+        var l = new PwLauf(was); st.Lauf = l; _pwLaeufe.Add(l); return l;
+    }
+    void PwEnde(ProgramDocument d, PwLauf l) { _pwLaeufe.Remove(l); var st = PwSt(d); if (st.Lauf == l) st.Lauf = null; }
+
+    /// <summary>Arbeit im Hintergrund, fest an <paramref name="d"/> gebunden. <paramref name="tun"/> läuft ohne Oberfläche und liefert, was danach im Oberflächenfaden zu übernehmen ist.
+    /// Ist sie schon nach <see cref="PwGeduld"/> fertig, wird sofort übernommen (Fehler gehen dann an <see cref="ProgramRun"/>).</summary>
+    void PwArbeit(ProgramDocument d, string was, Func<CancellationToken, Action<string>, Action> tun)
+    {
+        var l = PwBeginn(d, was); var ct = l.Cts.Token;
+        var arbeit = Task.Run(async () =>
+        {
+            // Hält eine kaputte Datei einen früheren (auch abgebrochenen) Lauf fest, wartet niemand endlos dahinter
+            while (!await PwNacheinander.WaitAsync(500, ct).ConfigureAwait(false)) if (PdfView.Haengt) throw new PdfBesetztException(PdfView.HaengtText);
+            try { return tun(ct, t => { l.Stand = t; _ui.Post(() => { if (_pwStandText is { } b && b.Tag == l) b.Text = t + " …"; }); }); } finally { PwNacheinander.Release(); }
+        }, CancellationToken.None);
+        bool fertig; try { fertig = arbeit.Wait(PwGeduld); } catch (AggregateException) { fertig = true; }
+        if (fertig) { PwEnde(d, l); arbeit.GetAwaiter().GetResult()(); return; }
+        _ = arbeit.ContinueWith(_ => _ui.Post(Spaet), TaskScheduler.Default);
+
+        void Spaet()
+        {
+            PwEnde(d, l);
+            if (l.Cts.IsCancellationRequested || _ddZu || !ProgramDocs(PwKey).Contains(d)) { _ = arbeit.Exception; return; } // abgebrochen oder Dokument zu: nichts übernehmen, nichts melden
+            var offen = ProgramActive(PwKey) == d; var vorher = _progMsg.GetValueOrDefault(PwKey);
+            try { arbeit.GetAwaiter().GetResult()(); if (offen) _progErr.Remove(PwKey); }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { var fe = FriendlyError.From(ex); _progMsg[PwKey] = fe.Sentence; if (offen) _progErr[PwKey] = (fe, null); }
+            if (offen && CurrentView == PwKey) { PwNeu(); return; }
+            // anderes Dokument oder andere Seite offen: als Hinweis mit dem Namen des Dokuments, nie als Meldung im falschen Reiter
+            Toast($"PDF-Werkstatt, „{d.Title}“: {_progMsg.GetValueOrDefault(PwKey)}");
+            if (!offen) { if (vorher is null) _progMsg.Remove(PwKey); else _progMsg[PwKey] = vorher; }
+        }
+    }
+    /// <summary>Abbrechen: wirkt sofort; was gerade noch gerechnet wird, wird verworfen.</summary>
+    void PwAbbrechen(ProgramDocument d)
+    {
+        if (PwSt(d).Lauf is not { } l) return; l.Cts.Cancel(); PwEnde(d, l); _progMsg[PwKey] = $"Abgebrochen: {l.Was}. Es wurde nichts gespeichert.";
+    }
+    /// <summary>Dokument wird geschlossen: seine Arbeit endet.</summary>
+    void PwDokumentZu(ProgramDocument d) { if (_pwStand.TryGetValue(d, out var st) && st.Lauf is { } l) { l.Cts.Cancel(); PwEnde(d, l); } }
+    void PwAllesZu() { foreach (var l in _pwLaeufe) l.Cts.Cancel(); _pwLaeufe.Clear(); }
+
+    /// <summary>Was ein Lauf braucht, abgelesen im Oberflächenfaden: Änderungen danach gelten erst für den nächsten Lauf.</summary>
+    sealed record PwAuftrag(ProgramDocument D, string Passwort, string Ziel, Action<string>? Created);
+    sealed record PwErgebnis(List<(string File, string Note)> Dateien, PdfCompare? Vergleich, string Hinweis);
+    PwAuftrag PwNeuerAuftrag(ProgramDocument d, Action<string>? created)
+    {
+        foreach (var f in PwFiles(d)) PfadPruefen(f); // vor dem ersten Zugriff
+        return new(new ProgramDocument(PwStudio, d.Title, (JsonObject)d.Data.DeepClone()), PwSt(d).Passwort, Path.Combine(WorkFolder("PDF-Werkstatt"), "Ergebnisse"), created);
+    }
+    /// <summary>Gibt es die Ergebnisdatei noch? Pfade außerhalb des eigenen Ordners werden vorher geprüft (die Liste steht im Dokument).</summary>
+    bool PwErgebnisDa(string f)
+    {
+        try { f = Path.GetFullPath(f); return (PfadFrei(f) || f.StartsWith(Path.GetFullPath(WorkFolder("PDF-Werkstatt")) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) && File.Exists(f); } catch (Exception e) when (e is ArgumentException or NotSupportedException or IOException) { return false; }
+    }
+
+    /// <summary>„Ausführen“ in der Oberfläche: im Hintergrund, mit Abbrechen. Im Vorschau-Lauf des Assistenten ohne Hintergrund.</summary>
+    void PwStart(ProgramDocument d)
+    {
+        if (AssistQuiet > 0) { PwRun(d); return; }
+        PwVorab(d); var a = PwNeuerAuftrag(d, null); var name = PwToolName(d);
+        PwArbeit(d, $"„{name}“ läuft", (ct, stand) => { var e = PwArbeiten(a, ct, stand); return () => PwUebernehmen(d, e); });
+    }
+
+    /// <summary>Werkzeug auf die Liste anwenden und warten. Ergebnis: neue Dateien (auch im Dokument unter „results“).</summary>
     public List<string> PwRun(ProgramDocument d, Action<string>? created = null)
     {
-        _pwCreated = created;
-        try { return PwRunCore(d); }
-        catch (PdfSharp.Pdf.IO.PdfReaderException e) when (e.Message.Contains("password", StringComparison.OrdinalIgnoreCase))
-        { throw new InvalidOperationException(PwPassword.Length > 0 ? "Das Passwort stimmt nicht – bitte noch einmal eingeben." : "Diese PDF ist mit Passwort geschützt – erst mit „Passwort“ entsperren.", e); }
-        catch (PdfSharp.Pdf.IO.PdfReaderException e) { throw new InvalidDataException("Die PDF lässt sich nicht lesen – ist sie beschädigt?", e); }
-        finally { _pwCreated = null; }
+        PwVorab(d); var e = PwArbeiten(PwNeuerAuftrag(d, created), default, _ => { }); PwUebernehmen(d, e); return [.. e.Dateien.Select(o => o.File)];
     }
 
-    List<string> PwRunCore(ProgramDocument d)
+    void PwUebernehmen(ProgramDocument d, PwErgebnis e)
     {
-        var tool = d.Text("tool", "zusammenfuegen"); var files = PwFiles(d);
-        var pdfs = files.Where(f => !PwIsImage(f)).ToList(); var images = files.Where(PwIsImage).ToList();
-        var outs = new List<(string File, string Note)>();
-        if (tool == "bilder") { if (images.Count == 0) throw new InvalidOperationException("Bitte erst Bilder (PNG oder JPG) hinzufügen."); }
-        else if (pdfs.Count == 0) throw new InvalidOperationException("Bitte erst PDF-Dateien hinzufügen.");
-        var stem = Path.GetFileNameWithoutExtension(pdfs.FirstOrDefault() ?? images[0]);
-        switch (tool)
-        {
-            case "zusammenfuegen":
-                if (pdfs.Count < 2) throw new InvalidOperationException("Zum Zusammenfügen bitte mindestens zwei PDFs hinzufügen.");
-                { var o = PwOut(stem, "-zusammengefuegt"); var n = PdfTools.Merge(pdfs, o, _core.Audit); outs.Add((o, $"{pdfs.Count} Dateien, {n} Seiten")); }
-                break;
-            case "ordnen":
-                {
-                    var ops = PwPages(d).Select(p => new PageOp(files[p.F], p.P, p.R)).ToList();
-                    var o = PwOut(stem, "-geordnet"); var n = PdfTools.Rearrange(ops, o, audit: _core.Audit); outs.Add((o, $"{n} Seiten in neuer Reihenfolge"));
-                }
-                break;
-            case "bilder":
-                { var o = PwOut(Path.GetFileNameWithoutExtension(images[0]), "-bilder"); var n = PdfTools.ImagesToPdf(images, o, d.Text("imgSize", "a4"), audit: _core.Audit); outs.Add((o, $"{n} Seiten aus Bildern")); }
-                break;
-            case "schwaerzen":
-                {
-                    var boxes = PwBoxes(d); var src = pdfs[0]; var fehlt = new List<string>();
-                    var o = PwOut(Path.GetFileNameWithoutExtension(src), "-geschwaerzt");
-                    var n = PdfTools.Redact(src, o, boxes, (page, dpi) => { using var bmp = PdfView.RenderSk(src, page, dpi); using var data = bmp.Encode(SKEncodedImageFormat.Png, 100); return data.ToArray(); }, 150, audit: _core.Audit, verlust: fehlt);
-                    outs.Add((o, $"{n} Seite(n) geschwärzt – dort ist der Inhalt jetzt nur noch Bild, der Text darunter ist entfernt (im Ergebnis nachgeprüft). Derselbe Text auf anderen Seiten bleibt stehen. Formularfelder sind nicht mehr ausfüllbar, Lesezeichen und Anlagen sind entfernt." + string.Concat(fehlt.Select(f => " " + f))));
-                }
-                break;
-            case "vergleichen":
-                {
-                    var c = PwCompare(d); var o = PwOut(Path.GetFileNameWithoutExtension(c.A), "-vergleich", ".txt");
-                    File.WriteAllText(o, PdfTools.CompareText(c.Result, c.A, c.B));
-                    outs.Add((o, c.Result.Identical ? "Der Text ist gleich." : $"{c.Result.Removed} Zeilen nur in A, {c.Result.Added} nur in B"));
-                }
-                break;
-            default:
-                foreach (var f in pdfs) { var r = PwOne(d, tool, f); foreach (var (file, _) in r) _pwCreated?.Invoke(file); outs.AddRange(r); } // Teilen: Namen vergibt PdfTools
-                break;
-        }
-        PwResult(d, outs);
-        _progMsg[PwKey] = outs.Count == 1 ? $"Fertig: {Path.GetFileName(outs[0].File)} – {outs[0].Note}." : $"Fertig: {outs.Count} neue Dateien unter „Ergebnisse“. Die Originale sind unverändert.";
+        PwResult(d, e.Dateien); if (e.Vergleich is { } v) PwSt(d).Vergleich = v;
+        _progMsg[PwKey] = (e.Dateien.Count == 1 ? $"Fertig: {Path.GetFileName(e.Dateien[0].File)} – {SatzEnde(e.Dateien[0].Note)}" : $"Fertig: {e.Dateien.Count} neue Dateien unter „Ergebnisse“. Die Originale sind unverändert.") + e.Hinweis;
         NotifyFileResult(_progMsg[PwKey]);
-        return [.. outs.Select(o => o.File)];
     }
 
-    /// <summary>Ein Werkzeug, das je Datei läuft.</summary>
-    List<(string, string)> PwOne(ProgramDocument d, string tool, string f)
+    static string SatzEnde(string t) => t.TrimEnd() is var s && s.Length > 0 && s[^1] is '.' or '!' or '?' ? s : s + ".";
+
+    /// <summary>Wie das Werkzeug in eine PDF der Liste eingreift (für den Hinweis davor und danach); null = diese PDF wird nicht verändert.</summary>
+    static PdfEingriff? PwEingriff(ProgramDocument d, int datei, int seiten)
     {
-        var stem = Path.GetFileNameWithoutExtension(f); var res = new List<(string, string)>();
+        var tool = d.Text("tool", "zusammenfuegen"); if (tool is "bilder" or "vergleichen") return null;
+        var pages = PwPages(d); var eigene = pages.Where(p => p.Datei == datei).ToList(); if (pages.Count > 0 && eigene.Count == 0) return null;
+        var gleich = pages.Count == 0 || PdfRaster.Unveraendert(eigene, seiten); var alle = pages.Count == 0 || eigene.Select(p => p.Seite).Distinct().Count() >= seiten;
+        var folge = pages.Count == 0 || eigene.Select(p => p.Seite).SequenceEqual(Enumerable.Range(0, seiten));
+        return tool switch
+        {
+            "zusammenfuegen" => new(true, alle, false), "ordnen" => new(true, alle, folge && pages.All(p => p.Datei == datei)), "schwaerzen" => new(true, alle, folge, Schwaerzen: true),
+            "teilen" => d.Text("splitMode") == "alle" ? new(true, alle && PwInt(d, "every", 1, 1, 10000) >= seiten, folge) : new(true, alle && d.Text("ranges", "1-z").Trim() is "1-z", folge),
+            _ => new(!gleich, alle, folge, Metadaten: tool == "metadaten"),
+        };
+    }
+    static string PwVerlustSatz(string anfang, IReadOnlyCollection<string> verlust, IReadOnlyCollection<string> anlagen) => string.Join(" ", new[] { verlust.Count > 0 ? $"{anfang}: {string.Join("; ", verlust)}." : "" }.Concat(anlagen).Where(x => x.Length > 0));
+
+    /// <summary>Fehlt etwas Offensichtliches, sofort sagen – ohne erst zu rechnen.</summary>
+    void PwVorab(ProgramDocument d)
+    {
+        var tool = d.Text("tool", "zusammenfuegen"); var files = PwFiles(d); var pdfs = files.Count(f => !PwIsImage(f));
+        if (tool == "bilder") { if (pdfs == files.Count) throw new InvalidOperationException("Bitte erst Bilder (PNG oder JPG) hinzufügen."); return; }
+        if (pdfs == 0) throw new InvalidOperationException("Bitte erst PDF-Dateien hinzufügen.");
+        if (tool == "zusammenfuegen" && pdfs < 2) throw new InvalidOperationException("Zum Zusammenfügen bitte mindestens zwei PDFs hinzufügen.");
+        if (tool == "vergleichen" && pdfs < 2) throw new InvalidOperationException("Zum Vergleichen bitte zwei PDFs hinzufügen (A zuerst, dann B).");
+        if (tool == "passwort" && string.IsNullOrEmpty(PwSt(d).Passwort)) throw new InvalidOperationException("Bitte bei den Einstellungen ein Passwort eingeben.");
+        if (tool == "schwaerzen" && PwBoxes(d).Count == 0) throw new InvalidOperationException("Bitte zuerst Bereiche zum Schwärzen markieren: mit der Maus einen Rahmen über die Stelle ziehen.");
+    }
+
+    /// <summary>Die eigentliche Arbeit – ohne Oberfläche, in jedem Faden. Jede Datei entsteht erst in einem eigenen Zwischenordner und erscheint dann fertig unter „Ergebnisse“ (nie halb, nie über eine vorhandene).
+    /// Bei Abbruch oder Fehler verschwinden die Dateien dieses Laufs wieder; räumt ein KI-Lauf selbst auf (<c>Created</c>), bleiben sie dafür liegen.</summary>
+    PwErgebnis PwArbeiten(PwAuftrag a, CancellationToken ct, Action<string> stand)
+    {
+        var d = a.D; var tool = d.Text("tool", "zusammenfuegen"); var files = PwFiles(d); var pages = PwPages(d); var pdfs = Enumerable.Range(0, files.Count).Where(i => !PwIsImage(files[i])).ToList();
+        var outs = new List<(string File, string Note)>(); PdfCompare? vergleich = null; var leer = 0; List<string> verlust = [], anlagen = []; var arbeit = Directory.CreateTempSubdirectory("trendo-pdfw-").FullName; var aktuell = "";
+        string Stamm(int i) => Path.GetFileNameWithoutExtension(files[i]);
+        string Neu(string stem, string suffix, string ext) => Path.Combine(arbeit, DevStudio.SafeName(stem) + suffix + ext);
+        void Fertig(string datei, string note, string unter)
+        {
+            ct.ThrowIfCancellationRequested(); var dir = PwNewDir(a.Ziel, a.Created); if (unter.Length > 0) dir = PwNewDir(Path.Combine(dir, unter), a.Created);
+            using var z = AtomicFile.Zwischen(Path.Combine(dir, Path.GetFileName(datei))); File.Copy(datei, z.Path);
+            for (var versuch = 0; ; versuch++)
+            {
+                var ziel = PdfTools.Free(Path.Combine(dir, Path.GetFileName(datei))); a.Created?.Invoke(ziel);
+                try { File.Move(z.Path, ziel); outs.Add((ziel, note)); File.Delete(datei); return; } catch (IOException) when (versuch < 5 && File.Exists(ziel) && File.Exists(z.Path)) { } // Name inzwischen vergeben: nächster
+            }
+        }
+        // Eingabe eines Werkzeugs: die Originaldatei oder – wenn im Raster gedreht, gelöscht oder umgestellt – eine Zwischendatei mit genau diesen Seiten. null: alle Seiten gelöscht.
+        string? Quelle(int i, string? statt = null)
+        {
+            var f = statt ?? files[i]; if (pages.Count == 0) return f;
+            var eigene = pages.Where(p => p.Datei == i).ToList(); var info = PwInfo.Lesen(files[i]); if (info.Zustand != "ok") return f; // das Werkzeug meldet selbst, was fehlt („Passwort“ braucht die geschützte Datei)
+            if (eigene.Count == 0) return null; if (PdfRaster.Unveraendert(eigene, info.Seiten)) return f;
+            var q = Path.Combine(Directory.CreateDirectory(Path.Combine(arbeit, $"ein-{i}")).FullName, Stamm(i) + ".pdf"); PdfTools.Rearrange([.. eigene.Select(p => new PageOp(f, p.Seite, p.Dreh))], q, verlust: verlust); return q;
+        }
+        // was die Werkzeuge selbst nicht melden: Unterschrift und PDF/A bei Änderungen an Ort und Stelle, weiter enthaltene Anlagen
+        void Merken(int i, bool geaendert = true)
+        {
+            if (PwInfo.Lesen(files[i]) is not { Zustand: "ok" } info || PwEingriff(d, i, info.Seiten) is not { } e) return;
+            var b = PdfBestand.Lesen(files[i]); if (geaendert && !e.Neu) foreach (var v in b.Verlust(e)) if (!verlust.Contains(v)) verlust.Add(v); if (b.AnlagenHinweis(e) is { } h && !anlagen.Contains(h)) anlagen.Add(h);
+        }
+        // Werkzeuge über mehrere Dateien: jede muss lesbar sein, sonst fehlten still Seiten
+        void AlleLesbar() { foreach (var i in pdfs) if (PwInfo.Lesen(files[i]) is { Zustand: not "ok" } x) throw new InvalidOperationException($"„{Path.GetFileName(files[i])}“ geht nicht: {x.Text}." + (x.Zustand == "geschuetzt" ? " Erst mit „Passwort“ entsperren oder aus der Liste nehmen." : " Bitte aus der Liste nehmen.")); }
+        try
+        {
+            switch (tool)
+            {
+                case "zusammenfuegen" or "ordnen":
+                    {
+                        AlleLesbar(); ct.ThrowIfCancellationRequested(); var zus = tool == "zusammenfuegen"; var o = Neu(Stamm(pdfs[0]), zus ? "-zusammengefuegt" : "-geordnet", ".pdf");
+                        if (!zus && pages.Count == 0) throw new InvalidOperationException("In der Übersicht steht keine Seite.");
+                        var n = pages.Count == 0 ? PdfTools.Merge([.. pdfs.Select(i => files[i])], o, _core.Audit, verlust) : PdfTools.Rearrange([.. pages.Select(p => new PageOp(files[p.Datei], p.Seite, p.Dreh))], o, audit: _core.Audit, verlust: verlust); foreach (var i in pdfs) Merken(i);
+                        Fertig(o, zus ? $"{(pages.Count == 0 ? pdfs.Count : pages.Select(p => p.Datei).Distinct().Count())} Dateien, {n} Seiten" : $"{n} Seiten in neuer Reihenfolge", "");
+                    }
+                    break;
+                case "bilder":
+                    { var images = files.Where(PwIsImage).ToList(); var o = Neu(Path.GetFileNameWithoutExtension(images[0]), "-bilder", ".pdf"); foreach (var b in images) PdfRaster.Pruefen(b); var n = PdfTools.ImagesToPdf(images, o, d.Text("imgSize", "a4"), audit: _core.Audit); Fertig(o, $"{n} Seiten aus Bildern", ""); }
+                    break;
+                case "schwaerzen":
+                    {
+                        var i = pdfs[0]; var src = files[i]; aktuell = src; var o = Neu(Stamm(i), "-geschwaerzt", ".pdf"); PdfRaster.Pruefen(src);
+                        var n = PdfTools.Redact(src, o, PwBoxes(d), (vorlage, page, dpi) => { ct.ThrowIfCancellationRequested(); stand($"Seite {page + 1} wird geschwärzt"); using var bmp = PdfView.RenderSk(vorlage, page, dpi); using var data = bmp.Encode(SKEncodedImageFormat.Png, 100); return data.ToArray(); }, 150, audit: _core.Audit, verlust: verlust);
+                        var q = Quelle(i, o) ?? throw new InvalidOperationException("Alle Seiten dieser PDF sind aus der Liste genommen."); if (q != o) { File.Delete(o); File.Move(q, o); }
+                        Fertig(o, $"{n} Seite(n) geschwärzt – dort ist der Inhalt jetzt nur noch Bild, der Text darunter ist entfernt (im Ergebnis nachgeprüft). Derselbe Text auf anderen Seiten bleibt stehen. Formularfelder sind nicht mehr ausfüllbar, Lesezeichen und Anlagen sind entfernt.", "");
+                    }
+                    break;
+                case "vergleichen":
+                    {
+                        stand("Text wird verglichen"); var (c, na, nb) = PwVergleichen(files, ct); vergleich = c; var o = Neu(Path.GetFileNameWithoutExtension(na), "-vergleich", ".txt");
+                        File.WriteAllText(o, PdfTools.CompareText(c, na, nb)); Fertig(o, c.Identical ? "Der Text ist gleich." : $"{c.Removed} Zeilen nur in A, {c.Added} nur in B", "");
+                    }
+                    break;
+                default:
+                    foreach (var i in pdfs)
+                    {
+                        ct.ThrowIfCancellationRequested(); aktuell = files[i]; if (pdfs.Count > 1) stand($"Datei {pdfs.IndexOf(i) + 1} von {pdfs.Count}");
+                        PdfRaster.Pruefen(files[i]); if (Quelle(i) is not { } f) { leer++; continue; }
+                        var gleich = PwOne(d, a.Passwort, tool, f, Stamm(i), arbeit, Neu, Fertig, verlust, ct); Merken(i, !gleich);
+                    }
+                    if (outs.Count == 0) throw new InvalidOperationException("Alle Seiten sind aus der Liste genommen – es gibt nichts zu tun.");
+                    break;
+            }
+            var satz = PwVerlustSatz("Nicht übernommen", verlust, anlagen);
+            return new(outs, vergleich, (satz.Length > 0 ? " " + satz : "") + (leer > 0 ? $" {leer} Datei(en) übersprungen, weil alle ihre Seiten gelöscht sind." : ""));
+        }
+        catch (Exception e)
+        {
+            if (a.Created is null) foreach (var (f, _) in outs) try { File.Delete(f); } catch (Exception x) when (x is IOException or UnauthorizedAccessException) { } // nur die eben selbst angelegten
+            // T-0829e2 (W5): was nicht schon ein eigener Satz ist, kommt vom Lesen der Datei – nie als allgemeiner Programmfehler weiterreichen
+            var eigen = e is PdfNichtLesbarException or OperationCanceledException or OutOfMemoryException or IOException or InvalidDataException or UnauthorizedAccessException or InvalidOperationException or ArgumentException;
+            var lesen = !eigen || e is PdfSharp.Pdf.IO.PdfReaderException or PDFtoImage.Exceptions.PdfException || e is not PdfNichtLesbarException && e.InnerException is PdfSharp.Pdf.IO.PdfReaderException;
+            if (!lesen) throw;
+            var name = aktuell.Length > 0 ? $"„{Path.GetFileName(aktuell)}“" : "Diese PDF";
+            if (e.Message.Contains("password", StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException(tool == "passwort" && d.Text("pwMode") == "entfernen" ? $"{name}: Das Passwort stimmt nicht – bitte noch einmal eingeben." : $"{name} ist mit Passwort geschützt – erst mit „Passwort“ entsperren.", e);
+            throw new InvalidDataException($"{name} lässt sich nicht lesen – ist sie beschädigt?", e);
+        }
+        finally { DdWeg(arbeit); }
+    }
+
+    /// <summary>Ein Werkzeug, das je Datei läuft. <paramref name="f"/> ist die Eingabe, <paramref name="stem"/> der Name der Originaldatei.</summary>
+    /// <returns>true: die Datei ließ sich nicht verkleinern und blieb, wie sie war.</returns>
+    bool PwOne(ProgramDocument d, string passwort, string tool, string f, string stem, string arbeit, Func<string, string, string, string> neu, Action<string, string, string> fertig, List<string> verlust, CancellationToken ct)
+    {
+        var gleich = false;
         switch (tool)
         {
             case "teilen":
-                var parts = d.Text("splitMode") == "alle" ? PdfTools.Split(f, PwSplitDir(stem), PwInt(d, "every", 1, 1, 10000), _core.Audit, _pwCreated) : PdfTools.SplitRanges(f, PwSplitDir(stem), d.Text("ranges", "1-z"), _core.Audit, _pwCreated);
-                res.AddRange(parts.Select(p => (p, $"Teil von {Path.GetFileName(f)}")));
+                var dir = Directory.CreateDirectory(Path.Combine(arbeit, "teile-" + Guid.NewGuid().ToString("N")[..6])).FullName;
+                var parts = d.Text("splitMode") == "alle" ? PdfTools.Split(f, dir, PwInt(d, "every", 1, 1, 10000), _core.Audit, _ => ct.ThrowIfCancellationRequested(), verlust) : PdfTools.SplitRanges(f, dir, d.Text("ranges", "1-z"), _core.Audit, _ => ct.ThrowIfCancellationRequested(), verlust);
+                foreach (var p in parts) fertig(p, $"Teil von {stem}.pdf", DevStudio.SafeName(stem) + "-teile");
                 break;
             case "komprimieren":
                 {
-                    var o = PwOut(stem, "-klein"); var lv = CompressLevel.Get(d.Text("level", "mittel"));
-                    var r = PdfTools.Compress(f, o, lv, PwJpeg, PwJpegDecode, _core.Audit);
-                    res.Add((o, r.KeptOriginal ? r.Note : $"{Kb(r.Before)} → {Kb(r.After)} ({r.Saved:P0} kleiner) · {r.Note}"));
+                    var o = neu(stem, "-klein", ".pdf"); var lv = CompressLevel.Get(d.Text("level", "mittel"));
+                    var r = PdfTools.Compress(f, o, lv, PwJpeg, PwJpegDecode, _core.Audit); gleich = r.KeptOriginal;
+                    fertig(o, r.KeptOriginal ? r.Note : $"{Kb(r.Before)} → {Kb(r.After)} ({r.Saved:P0} kleiner) · {r.Note}", "");
                 }
                 break;
             case "wasserzeichen":
-                { var o = PwOut(stem, "-wasserzeichen"); PdfTools.Watermark(f, o, d.Text("wmText", "VERTRAULICH"), PwInt(d, "wmOpacity", 18, 3, 100) / 100.0, spec: d.Text("wmPages").Trim().Length > 0 ? d.Text("wmPages") : null, audit: _core.Audit); res.Add((o, "Wasserzeichen „" + d.Text("wmText") + "“")); }
+                { var o = neu(stem, "-wasserzeichen", ".pdf"); PdfTools.Watermark(f, o, d.Text("wmText", "VERTRAULICH"), PwInt(d, "wmOpacity", 18, 3, 100) / 100.0, spec: d.Text("wmPages").Trim().Length > 0 ? d.Text("wmPages") : null, audit: _core.Audit); fertig(o, "Wasserzeichen „" + d.Text("wmText") + "“", ""); }
                 break;
             case "stempel":
-                { var o = PwOut(stem, "-stempel"); PdfTools.Stamp(f, o, d.Text("stampText", "GEPRÜFT"), d.Text("stampPos", "oben-rechts"), withDate: PwBool(d, "stampDate"), spec: "1", audit: _core.Audit); res.Add((o, "Stempel auf Seite 1")); }
+                { var o = neu(stem, "-stempel", ".pdf"); PdfTools.Stamp(f, o, d.Text("stampText", "GEPRÜFT"), d.Text("stampPos", "oben-rechts"), withDate: PwBool(d, "stampDate"), spec: "1", audit: _core.Audit); fertig(o, "Stempel auf Seite 1", ""); }
                 break;
             case "seitenzahlen":
-                { var o = PwOut(stem, "-seitenzahlen"); var n = PdfTools.PageNumbers(f, o, d.Text("numFormat", "Seite {n} von {N}"), d.Text("numPos", "unten-mitte"), PwInt(d, "numStart", 1, 0, 100000), PwBool(d, "numSkipFirst"), audit: _core.Audit); res.Add((o, $"{n} Seiten nummeriert")); }
+                { var o = neu(stem, "-seitenzahlen", ".pdf"); var n = PdfTools.PageNumbers(f, o, d.Text("numFormat", "Seite {n} von {N}"), d.Text("numPos", "unten-mitte"), PwInt(d, "numStart", 1, 0, 100000), PwBool(d, "numSkipFirst"), audit: _core.Audit); fertig(o, $"{n} Seiten nummeriert", ""); }
                 break;
             case "metadaten":
                 {
-                    var o = PwOut(stem, d.Text("metaMode") == "entfernen" ? "-ohne-metadaten" : "-metadaten");
-                    if (d.Text("metaMode") == "entfernen") { PdfTools.RemoveMeta(f, o, _core.Audit); res.Add((o, "Alle Metadaten entfernt")); }
+                    var o = neu(stem, d.Text("metaMode") == "entfernen" ? "-ohne-metadaten" : "-metadaten", ".pdf");
+                    if (d.Text("metaMode") == "entfernen") { PdfTools.RemoveMeta(f, o, _core.Audit); fertig(o, "Alle Metadaten entfernt", ""); }
                     else
                     {
                         var vals = new Dictionary<string, string>();
                         foreach (var (k, _) in PdfTools.MetaNames.Where(m => m.Key is "Title" or "Author" or "Subject" or "Keywords")) if (d.Data["meta" + k] is not null) vals[k] = d.Text("meta" + k);
-                        PdfTools.WriteMeta(f, o, vals, _core.Audit); res.Add((o, "Metadaten gesetzt"));
+                        PdfTools.WriteMeta(f, o, vals, _core.Audit); fertig(o, "Metadaten gesetzt", "");
                     }
                 }
                 break;
             case "passwort":
-                {
-                    if (string.IsNullOrEmpty(PwPassword)) throw new InvalidOperationException("Bitte im Kasten „Werkzeug“ ein Passwort eingeben.");
-                    if (d.Text("pwMode") == "entfernen") { var o = PwOut(stem, "-entsperrt"); PdfTools.Decrypt(f, o, PwPassword, _core.Audit); res.Add((o, "Passwortschutz entfernt")); }
-                    else { var o = PwOut(stem, "-geschuetzt"); PdfTools.Encrypt(f, o, PwPassword, audit: _core.Audit); res.Add((o, "Mit Passwort geschützt (AES-256)")); }
-                }
+                if (d.Text("pwMode") == "entfernen") { var o = neu(stem, "-entsperrt", ".pdf"); PdfTools.Decrypt(f, o, passwort, _core.Audit); fertig(o, "Passwortschutz entfernt", ""); }
+                else { var o = neu(stem, "-geschuetzt", ".pdf"); PdfTools.Encrypt(f, o, passwort, audit: _core.Audit); fertig(o, "Mit Passwort geschützt (AES-256)", ""); }
                 break;
             default: throw new InvalidOperationException("Unbekanntes Werkzeug.");
         }
-        return res;
+        return gleich;
     }
 
-    string PwSplitDir(string stem) => PwNewDir(Path.Combine(PwOutDir(), DevStudio.SafeName(stem) + "-teile"));
-
-    /// <summary>Export „Ergebnis als PDF“: Werkzeug ausführen und das (eine) Ergebnis an den gewählten Ort kopieren.</summary>
-    string PwRunTo(ProgramDocument d, string target)
+    /// <summary>Export „Ergebnis als PDF“ (Claude, Export-Wächter): Werkzeug ausführen und das (eine) Ergebnis an den gewählten Ort kopieren.</summary>
+    string PwRunTo(ProgramDocument d, string target) => PwKopie(PwRun(d), target);
+    /// <summary>Derselbe Export über den Knopf: gerechnet wird im Hintergrund, am Dokument sichtbar und abbrechbar.</summary>
+    async Task<string> PwExportAsync(ProgramDocument d, string target)
     {
-        var outs = PwRun(d).Where(f => f.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase)).ToList();
+        PwVorab(d); var a = PwNeuerAuftrag(d, null); var l = PwBeginn(d, "Export läuft");
+        try
+        {
+            var t = Task.Run(() => PwArbeiten(a, l.Cts.Token, _ => { }), CancellationToken.None); bool fertig; try { fertig = t.Wait(PwGeduld); } catch (AggregateException) { fertig = true; }
+            if (!fertig) PwNeu(); var e = await t; l.Cts.Token.ThrowIfCancellationRequested(); PwUebernehmen(d, e); return PwKopie([.. e.Dateien.Select(o => o.File)], target);
+        }
+        finally { PwEnde(d, l); }
+    }
+    static string PwKopie(List<string> alle, string target)
+    {
+        var outs = alle.Where(f => f.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase)).ToList();
         if (outs.Count != 1) throw new InvalidOperationException(outs.Count == 0 ? "Dieses Werkzeug ergibt keine PDF." : "Dieses Werkzeug ergibt mehrere Dateien – sie liegen unter „Ergebnisse“.");
-        File.Copy(outs[0], target, true); return target;
+        using var z = AtomicFile.Zwischen(target); File.Copy(outs[0], z.Path); SafeFile.Move(z.Path, target); return target;
     }
 
-    (PdfCompare Result, string A, string B) PwCompare(ProgramDocument d)
+    /// <summary>Text der ersten zwei PDFs vergleichen – immer die Originaldateien, ohne Änderungen im Raster.</summary>
+    static (PdfCompare Result, string A, string B) PwVergleichen(List<string> files, CancellationToken ct)
     {
-        var pdfs = PwFiles(d).Where(f => !PwIsImage(f)).ToList();
+        var pdfs = files.Where(f => !PwIsImage(f)).ToList();
         if (pdfs.Count < 2) throw new InvalidOperationException("Zum Vergleichen bitte zwei PDFs hinzufügen (A zuerst, dann B).");
-        static List<string> Texts(string f) { var n = PdfView.PageCount(f); return [.. Enumerable.Range(0, n).Select(i => PdfView.Text(f, i))]; }
-        var c = PdfTools.Compare(Texts(pdfs[0]), Texts(pdfs[1]));
-        PwLastCompare = c;
-        return (c, Path.GetFileName(pdfs[0]), Path.GetFileName(pdfs[1]));
+        foreach (var f in pdfs.Take(2)) if (PwInfo.Lesen(f) is { Zustand: not "ok" } x) throw new InvalidOperationException($"„{Path.GetFileName(f)}“ geht nicht: {x.Text}.");
+        return (PdfTools.Compare(PdfView.Texts(pdfs[0], PdfRaster.MaxSeiten, ct), PdfView.Texts(pdfs[1], PdfRaster.MaxSeiten, ct)), Path.GetFileName(pdfs[0]), Path.GetFileName(pdfs[1]));
     }
+    static string PwVergleichTo(string f, (PdfCompare Result, string A, string B) c) { AtomicFile.WriteAllText(f, PdfTools.CompareText(c.Result, c.A, c.B)); return f; }
+    async Task<string> PwVergleichAsync(ProgramDocument d, string f) { var l = PwFiles(d); foreach (var x in l) PfadPruefen(x); return PwVergleichTo(f, await Task.Run(() => PwVergleichen(l, default))); }
 
     /// <summary>JPEG kodieren mit SkiaSharp (für „Komprimieren“).</summary>
     static byte[]? PwJpeg(byte[] px, int w, int h, int c, int q)
@@ -463,280 +730,5 @@ public partial class MainWindow
         var rgb = new byte[rgba.Width * rgba.Height * 3];
         for (var y = 0; y < rgba.Height; y++) for (var x = 0; x < rgba.Width; x++) { var s = y * rgba.RowBytes + x * 4; var t = (y * rgba.Width + x) * 3; rgb[t] = all[s]; rgb[t + 1] = all[s + 1]; rgb[t + 2] = all[s + 2]; }
         return (rgb, rgba.Width, rgba.Height, 3);
-    }
-
-    // ---------- Oberfläche ----------
-
-    ComboBox PwCombo(ProgramDocument d, string key, string name, IReadOnlyList<(string Id, string Name)> items, string label)
-    {
-        var cur = d.Text(key); var idx = Math.Max(0, items.ToList().FindIndex(i => i.Id == cur));
-        var c = new ComboBox { Name = name, ItemsSource = items.Select(i => i.Name).ToList(), SelectedIndex = idx, MinWidth = 180, FontSize = 12 };
-        c.SelectionChanged += (_, _) => { if (c.SelectedIndex >= 0 && items[c.SelectedIndex].Id != d.Text(key)) ProgramRun(PwKey, () => d.Set(key, items[c.SelectedIndex].Id, label)); };
-        return c;
-    }
-    CheckBox PwCheck(ProgramDocument d, string key, string name, string label)
-    {
-        var c = new CheckBox { Name = name, Content = label, IsChecked = PwBool(d, key), FontSize = 12 };
-        c.IsCheckedChanged += (_, _) => { if ((c.IsChecked == true) != PwBool(d, key)) ProgramRun(PwKey, () => d.Set(key, c.IsChecked == true, label)); };
-        return c;
-    }
-    static Control PwRow(string label, Control c) => new StackPanel { Spacing = 3, Margin = new Thickness(0, 0, 14, 6), Children = { P(label, null, 11), c } };
-
-    /// <summary>Einstellungen des gewählten Werkzeugs (stehen in der Arbeitsfläche, damit sie auch in „Einfach“ sichtbar sind).</summary>
-    Control PwOptions(ProgramDocument d)
-    {
-        var w = new WrapPanel { Name = "pw-options" };
-        switch (d.Text("tool"))
-        {
-            case "teilen":
-                w.Children.Add(PwRow("Teilen", PwCombo(d, "splitMode", "pw-split-mode", [("bereiche", "Nach Bereichen"), ("alle", "Alle n Seiten")], "Teilen")));
-                w.Children.Add(d.Text("splitMode") == "alle" ? PwRow("Seiten je Datei", KrBox(d, "every", "pw-every", "1")) : PwRow("Bereiche (je Datei durch ; getrennt)", KrBox(d, "ranges", "pw-ranges", "1-3; 4-z")));
-                break;
-            case "komprimieren":
-                w.Children.Add(PwRow("Stufe", PwCombo(d, "level", "pw-level", [.. CompressLevel.All.Select(l => (l.Id, l.Name))], "Stufe")));
-                break;
-            case "wasserzeichen":
-                w.Children.Add(PwRow("Text", KrBox(d, "wmText", "pw-wm-text", "VERTRAULICH")));
-                w.Children.Add(PwRow("Deckkraft in %", KrBox(d, "wmOpacity", "pw-wm-opacity", "18")));
-                w.Children.Add(PwRow("Seiten (leer = alle)", KrBox(d, "wmPages", "pw-wm-pages", "z. B. 1-3,5")));
-                break;
-            case "stempel":
-                w.Children.Add(PwRow("Stempeltext", KrBox(d, "stampText", "pw-stamp-text", "GEPRÜFT")));
-                w.Children.Add(PwRow("Ecke", PwCombo(d, "stampPos", "pw-stamp-pos", PdfTools.Positions, "Ecke")));
-                w.Children.Add(PwRow(" ", PwCheck(d, "stampDate", "pw-stamp-date", "Mit Datum")));
-                break;
-            case "seitenzahlen":
-                w.Children.Add(PwRow("Format ({n} = Seite, {N} = alle)", KrBox(d, "numFormat", "pw-num-format", "Seite {n} von {N}")));
-                w.Children.Add(PwRow("Lage", PwCombo(d, "numPos", "pw-num-pos", PdfTools.Positions, "Lage")));
-                w.Children.Add(PwRow("Erste Zahl", KrBox(d, "numStart", "pw-num-start", "1")));
-                w.Children.Add(PwRow(" ", PwCheck(d, "numSkipFirst", "pw-num-skip", "Deckblatt ohne Zahl")));
-                break;
-            case "metadaten":
-                w.Children.Add(PwRow("Was tun?", PwCombo(d, "metaMode", "pw-meta-mode", [("setzen", "Angaben setzen"), ("entfernen", "Alle Angaben entfernen")], "Metadaten")));
-                if (d.Text("metaMode") != "entfernen")
-                    foreach (var (k, n) in PdfTools.MetaNames.Where(m => m.Key is "Title" or "Author" or "Subject" or "Keywords")) w.Children.Add(PwRow(n, KrBox(d, "meta" + k, "pw-meta-" + k.ToLowerInvariant(), n)));
-                break;
-            case "passwort":
-                w.Children.Add(PwRow("Was tun?", PwCombo(d, "pwMode", "pw-pw-mode", [("setzen", "Passwort setzen"), ("entfernen", "Passwort entfernen (bekanntes Passwort)")], "Passwort")));
-                var pw = new TextBox { Name = "pw-password", PasswordChar = '•', Text = PwPassword, Width = 220, PlaceholderText = "Passwort" };
-                pw.TextChanged += (_, _) => PwPassword = pw.Text ?? ""; // nur im Speicher
-                w.Children.Add(PwRow("Passwort (wird nicht gespeichert)", pw));
-                break;
-            case "bilder":
-                w.Children.Add(PwRow("Seitengröße", PwCombo(d, "imgSize", "pw-img-size", [("a4", "A4 (Bild eingepasst)"), ("bild", "So groß wie das Bild")], "Seitengröße")));
-                break;
-        }
-        return w;
-    }
-
-    Control PwWorkspace(ProgramDocument d)
-    {
-        var tool = d.Text("tool", "zusammenfuegen"); var t = PwTools.FirstOrDefault(x => x.Id == tool); var files = PwFiles(d);
-        var root = new StackPanel { Spacing = 12, Margin = new Thickness(4, 0, 10, 4) };
-
-        // Werkzeug: Name, was es tut, Einstellungen, Ausführen
-        var run = new Button { Name = "pw-run-now", Content = "Ausführen", Padding = new Thickness(18, 7), FontWeight = FontWeight.SemiBold }; run.Classes.Add("accent");
-        run.Click += (_, _) => ProgramRun(PwKey, () => PwRun(d));
-        var add = new Button { Name = "pw-add-now", Content = tool == "bilder" ? "Bilder hinzufügen …" : "Dateien hinzufügen …", Padding = new Thickness(12, 7) };
-        add.Click += (_, _) => _ = PwPick(d);
-        root.Children.Add(KrCard(new StackPanel { Spacing = 6, Children =
-        {
-            new TextBlock { Name = "pw-tool-title", Text = $"{t.Icon}  {t.Name}", FontSize = 17, FontWeight = FontWeight.SemiBold, Foreground = Text },
-            P(t.What, Muted, 12), PwOptions(d),
-            new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { add, run } },
-        } }, "pw-tool-card"));
-
-        // Dateien
-        var fl = new StackPanel { Name = "pw-files", Spacing = 4 };
-        fl.Children.Add(H($"Dateien ({files.Count})", 14));
-        if (files.Count == 0) fl.Children.Add(P(tool == "bilder" ? "Noch keine Bilder – oben „Bilder hinzufügen“." : "Noch keine Dateien – oben „Dateien hinzufügen“. Die Reihenfolge der Liste gilt beim Zusammenfügen.", Muted, 12));
-        for (var i = 0; i < files.Count; i++)
-        {
-            var idx = i; var f = files[i]; string info;
-            try
-            {
-                if (PwIsImage(f)) { var (iw, ih) = XrPlus.ImageSize(File.ReadAllBytes(f)); info = $"Bild {iw} × {ih} px"; }
-                else { var r = PdfTools.Read(f); info = r.NeedsPassword ? "geschützt (Passwort nötig)" : $"{r.Pages} Seiten"; }
-                info += " · " + Kb(new FileInfo(f).Length);
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or PdfSharp.Pdf.IO.PdfReaderException or InvalidOperationException) { info = ex is PdfNichtLesbarException ? "beschädigt – wird nicht verarbeitet" : "nicht lesbar"; }
-            Button Mini(string name, string label, string tip, Action a) { var b = new Button { Name = name, Content = label, Padding = new Thickness(7, 1), FontSize = 11 }; ToolTip.SetTip(b, tip); b.Click += (_, _) => ProgramRun(PwKey, a); return b; }
-            var letter = tool == "vergleichen" && i < 2 ? (i == 0 ? "A  " : "B  ") : $"{i + 1}.  ";
-            fl.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = {
-                new StackPanel { Children = { new TextBlock { Text = letter + Path.GetFileName(f), Foreground = Text, FontSize = 13, TextTrimming = TextTrimming.CharacterEllipsis }, new TextBlock { Text = info, Foreground = Muted, FontSize = 11 } } },
-                Pos(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3, Children = {
-                    Mini($"pw-file-up-{i}", "▲", "Nach oben", () => PwMoveFile(d, idx, -1)), Mini($"pw-file-down-{i}", "▼", "Nach unten", () => PwMoveFile(d, idx, 1)),
-                    Mini($"pw-file-del-{i}", "✕", "Aus der Liste nehmen (die Datei bleibt)", () => PwSetFiles(d, [.. PwFiles(d).Where((_, k) => k != idx)], "Datei entfernen")) } }, 1) } });
-        }
-        root.Children.Add(KrCard(fl, "pw-files-card"));
-
-        // Seiten / Schwärzen / Vergleich
-        if (tool == "schwaerzen" && files.Any(f => !PwIsImage(f))) root.Children.Add(KrCard(PwRedactView(d, files.First(f => !PwIsImage(f))), "pw-redact-card"));
-        else if (tool == "vergleichen" && PwLastCompare is { } cmp) root.Children.Add(KrCard(PwCompareView(cmp), "pw-compare-card"));
-        else if (tool is "ordnen" or "zusammenfuegen" && d.List("pages").Count > 0) root.Children.Add(KrCard(PwPageGrid(d, files), "pw-pages-card"));
-
-        // Ergebnisse
-        var results = d.List("results").OfType<JsonObject>().ToList();
-        var rl = new StackPanel { Name = "pw-results", Spacing = 4 };
-        rl.Children.Add(H($"Ergebnisse ({results.Count})", 14));
-        if (results.Count == 0) rl.Children.Add(P("Hier erscheinen die neuen Dateien. Die Originale bleiben unverändert.", Muted, 12));
-        var ri = 0;
-        foreach (var r in Enumerable.Reverse(results).Take(30))
-        {
-            var f = r["file"].AsText() ?? ""; var exists = File.Exists(f); var n = ri++;
-            var open = new Button { Name = $"pw-res-open-{n}", Content = f.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase) ? "In Trendo PDF öffnen" : "Öffnen", Padding = new Thickness(8, 2), FontSize = 11, IsEnabled = exists };
-            open.Click += (_, _) => { if (f.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase)) { OpenPdf(f); Show("pdf"); } else Launch(f); };
-            var folder = new Button { Name = $"pw-res-folder-{n}", Content = "Ordner", Padding = new Thickness(8, 2), FontSize = 11, IsEnabled = exists };
-            folder.Click += (_, _) => RevealInFolder(f);
-            rl.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = {
-                new StackPanel { Children = { new TextBlock { Text = "✓ " + Path.GetFileName(f), Foreground = exists ? Text : Muted, FontSize = 13, TextTrimming = TextTrimming.CharacterEllipsis }, new TextBlock { Text = r["note"].AsText() ?? "", Foreground = Muted, FontSize = 11, TextWrapping = TextWrapping.Wrap } } },
-                Pos(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { open, folder } }, 1) } });
-        }
-        root.Children.Add(KrCard(rl, "pw-results-card"));
-        // T-0705: PDFs und Bilder aus dem Explorer auf die Arbeitsfläche ziehen
-        BueroFileDrop(root, PwKey, f => Path.GetExtension(f).Equals(".pdf", StringComparison.OrdinalIgnoreCase) || PwIsImage(f), "PDFs oder Bilder (PNG, JPG)", (dd, add) => PwAddFiles(dd, add));
-        return root;
-    }
-
-    /// <summary>Seitenübersicht mit Vorschaubildern: Klick wählt (Strg: mehrere, Umschalt: Bereich).</summary>
-    Control PwPageGrid(ProgramDocument d, List<string> files)
-    {
-        var pages = PwPages(d);
-        var sp = new StackPanel { Spacing = 6 };
-        sp.Children.Add(H($"Seiten ({pages.Count})" + (_pwSel.Count > 0 ? $" · {_pwSel.Count} gewählt" : ""), 14));
-        sp.Children.Add(P("Anklicken wählt eine Seite (Strg: mehrere, Umschalt: Bereich). Seite mit der Maus an eine andere Stelle ziehen, Rechtsklick oder oben „Seiten“: drehen, löschen, verschieben. „Ausführen“ speichert die neue Reihenfolge.", Muted, 11));
-        var wrap = new WrapPanel { Name = "pw-page-grid", [WorkSurface.KindProperty] = "Seitenübersicht mit Vorschaubildern zum Ordnen, Drehen und Löschen (wie PDF24)" }; // T-0828a
-        for (var i = 0; i < Math.Min(pages.Count, 400); i++)
-        {
-            var idx = i; var pg = pages[i]; var on = _pwSel.Contains(i);
-            if (pg.F >= files.Count) continue;
-            var img = new Image { Width = 92, Height = 120, Stretch = Stretch.Uniform };
-            PdfThumb(img, files[pg.F], pg.P, pg.R, 16);
-            var b = new Button { Name = $"pw-page-{i}", Padding = new Thickness(4), Margin = new Thickness(0, 0, 6, 6), CornerRadius = new CornerRadius(6),
-                Background = on ? Brush.Parse("#33C9A227") : Brushes.Transparent, BorderBrush = Brush.Parse(on ? "#D4A84B" : "#22FFFFFF"), BorderThickness = new Thickness(on ? 2 : 1),
-                Content = new StackPanel { Spacing = 2, Children = { new Border { Background = Brushes.White, Child = img },
-                    new TextBlock { Text = (files.Count > 1 ? $"{pg.F + 1}·" : "") + (pg.P + 1) + (pg.R != 0 ? $" ⟳{pg.R}°" : ""), Foreground = on ? GoldText() : Muted, FontSize = 11, HorizontalAlignment = HorizontalAlignment.Center } } } };
-            ToolTip.SetTip(b, $"{Path.GetFileName(files[pg.F])}, Seite {pg.P + 1}");
-            b.Click += (_, _) =>
-            {
-                var mods = _pwLastMods; _pwLastMods = KeyModifiers.None;
-                if (mods.HasFlag(KeyModifiers.Control)) { if (!_pwSel.Remove(idx)) _pwSel.Add(idx); }
-                else if (mods.HasFlag(KeyModifiers.Shift) && _pwSel.Count > 0) { var a = _pwSel.Min(); for (var k = Math.Min(a, idx); k <= Math.Max(a, idx); k++) _pwSel.Add(k); }
-                else { var only = _pwSel.Count == 1 && _pwSel.Contains(idx); _pwSel.Clear(); if (!only) _pwSel.Add(idx); }
-                Show(PwKey);
-            };
-            b.AddHandler(PointerPressedEvent, (_, e) => _pwLastMods = e.KeyModifiers, Avalonia.Interactivity.RoutingStrategies.Tunnel);
-            // T-0705: Seite mit der Maus an eine andere Stelle ziehen (gewählte Seiten wandern gemeinsam); Rechtsklick für Drehen, Löschen, Anfang/Ende
-            BueroReorder(wrap, b, i, PwKey, (from, to) => PwMoveTo(d, from, to));
-            var last = pages.Count - 1;
-            b.ContextMenu = BueroMenu(PwKey, "pw-page-menu-" + i, () => { if (!_pwSel.Contains(idx)) PwSelect(idx); },
-                ("pw-ctx-rot-left", "⟲ Nach links drehen", () => PwRotate(d, -90), true),
-                ("pw-ctx-rot-right", "⟳ Nach rechts drehen", () => PwRotate(d, 90), true),
-                ("-", "", () => { }, true),
-                ("pw-ctx-first", "An den Anfang", () => PwMoveTo(d, idx, 0), idx > 0),
-                ("pw-ctx-last", "Ans Ende", () => PwMoveTo(d, idx, last), idx < last),
-                ("-", "", () => { }, true),
-                ("pw-ctx-del", "Seite löschen", () => PwDeletePages(d), pages.Count > 1));
-            wrap.Children.Add(b);
-        }
-        sp.Children.Add(wrap);
-        return sp;
-    }
-    KeyModifiers _pwLastMods;
-
-    /// <summary>Schwärzen: Seite groß, Balken mit der Maus ziehen; gesetzte Balken schwarz, mit ✕ entfernbar.</summary>
-    Control PwRedactView(ProgramDocument d, string file)
-    {
-        int count; try { count = PdfView.PageCount(file); } catch (Exception) { return P("Diese PDF lässt sich nicht anzeigen (geschützt?). Erst mit „Passwort“ entsperren.", Muted, 12); }
-        var page = Math.Clamp((int)d.Number("redactPage"), 0, Math.Max(0, count - 1));
-        var sizes = PdfView.Sizes(file); var (pw, ph) = sizes[page];
-        const double scale = 1.1; // Bildschirm-Pixel je Punkt
-        var sp = new StackPanel { Spacing = 6 };
-        var prev = new Button { Name = "pw-redact-prev", Content = "◀", IsEnabled = page > 0, Padding = new Thickness(8, 2) }; prev.Click += (_, _) => ProgramRun(PwKey, () => d.Set("redactPage", page - 1, "Seite"));
-        var next = new Button { Name = "pw-redact-next", Content = "▶", IsEnabled = page < count - 1, Padding = new Thickness(8, 2) }; next.Click += (_, _) => ProgramRun(PwKey, () => d.Set("redactPage", page + 1, "Seite"));
-        var boxes = PwBoxes(d);
-        sp.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { H("Schwärzen", 14), prev, new TextBlock { Text = $"Seite {page + 1} von {count}", Foreground = Muted, VerticalAlignment = VerticalAlignment.Center }, next,
-            new TextBlock { Text = $"{boxes.Count} Balken", Foreground = GoldText(), VerticalAlignment = VerticalAlignment.Center } } });
-        sp.Children.Add(P("Mit gedrückter Maustaste einen Rahmen über die Stelle ziehen. Beim Ausführen wird jede Seite mit Balken zum Bild – der Text darunter ist danach wirklich entfernt (nicht nur überdeckt). Derselbe Text auf anderen Seiten bleibt stehen.", Muted, 11));
-        sp.Children.Add(P("Formularfelder sind danach nicht mehr ausfüllbar, Lesezeichen und Anlagen werden entfernt. Ausgefüllte Felder bleiben als fester Inhalt sichtbar, wenn die PDF ihr Aussehen enthält, sonst fehlen sie im Ergebnis.", null, 12).Also(t => t.Name = "pw-redact-hinweis"));
-        Bitmap? bmp = null; try { bmp = PdfView.Render(file, page, (int)(72 * scale * 1.5)); } catch (Exception) { }
-        var canvas = new Canvas { Name = "pw-redact-canvas", Width = pw * scale, Height = ph * scale, Background = Brushes.White, Cursor = new Cursor(StandardCursorType.Cross), ClipToBounds = true };
-        if (bmp is not null) canvas.Children.Add(new Image { Source = bmp, Width = pw * scale, Height = ph * scale, IsHitTestVisible = false });
-        var bi = 0;
-        foreach (var b in boxes)
-        {
-            if (b.Page != page) { bi++; continue; }
-            var r = new Border { Name = $"pw-box-{bi}", Width = b.W * scale, Height = b.H * scale, Background = Brush.Parse("#E6000000"), BorderBrush = Brush.Parse("#D4A84B"), BorderThickness = new Thickness(1) };
-            var k = bi; var del = new Button { Name = $"pw-box-del-{bi}", Content = "✕", FontSize = 10, Padding = new Thickness(4, 0), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top };
-            del.Click += (_, _) => ProgramRun(PwKey, () => d.Edit("Balken entfernen", x => { if (x["boxes"] is JsonArray a && k < a.Count) a.RemoveAt(k); }));
-            r.Child = del; Canvas.SetLeft(r, b.X * scale); Canvas.SetTop(r, b.YTop * scale); canvas.Children.Add(r); bi++;
-        }
-        Point? start = null; Rectangle? rubber = null;
-        canvas.PointerPressed += (_, e) =>
-        {
-            if (e.Source is Button) return;
-            start = e.GetPosition(canvas); rubber = new Rectangle { Stroke = Brush.Parse("#D4A84B"), StrokeThickness = 1.5, Fill = Brush.Parse("#66000000"), IsHitTestVisible = false };
-            Canvas.SetLeft(rubber, start.Value.X); Canvas.SetTop(rubber, start.Value.Y); canvas.Children.Add(rubber); e.Pointer.Capture(canvas); e.Handled = true;
-        };
-        canvas.PointerMoved += (_, e) =>
-        {
-            if (start is not { } s || rubber is null) return;
-            var p = e.GetPosition(canvas);
-            Canvas.SetLeft(rubber, Math.Min(s.X, p.X)); Canvas.SetTop(rubber, Math.Min(s.Y, p.Y)); rubber.Width = Math.Abs(p.X - s.X); rubber.Height = Math.Abs(p.Y - s.Y);
-        };
-        canvas.PointerReleased += (_, e) =>
-        {
-            if (start is not { } s) return;
-            var p = e.GetPosition(canvas); start = null; rubber = null; e.Pointer.Capture(null);
-            double x0 = Math.Clamp(Math.Min(s.X, p.X), 0, canvas.Width), y0 = Math.Clamp(Math.Min(s.Y, p.Y), 0, canvas.Height), x1 = Math.Clamp(Math.Max(s.X, p.X), 0, canvas.Width), y1 = Math.Clamp(Math.Max(s.Y, p.Y), 0, canvas.Height);
-            ProgramRun(PwKey, () => PwAddBox(d, page, x0 / scale, y0 / scale, (x1 - x0) / scale, (y1 - y0) / scale));
-        };
-        sp.Children.Add(new Border { BoxShadow = BoxShadows.Parse("0 4 14 0 #66000000"), HorizontalAlignment = HorizontalAlignment.Left, Child = canvas });
-        return sp;
-    }
-
-    Control PwCompareView(PdfCompare c)
-    {
-        var sp = new StackPanel { Name = "pw-compare", Spacing = 2 };
-        sp.Children.Add(H(c.Identical ? "Vergleich: Der Text ist gleich" : $"Vergleich: {c.Removed} Zeilen nur in A, {c.Added} nur in B, {c.Same} gleich", 14));
-        foreach (var l in c.Lines.Take(600))
-        {
-            var (bg, fg, mark) = l.Op switch { '+' => ("#2216A34A", "#86EFAC", $"+ B S.{l.PageB}"), '−' => ("#22DC2626", "#FCA5A5", $"− A S.{l.PageA}"), _ => ("#00000000", "#9AA6B2", $"  S.{l.PageA}/{l.PageB}") };
-            sp.Children.Add(new Border { Background = Brush.Parse(bg), Padding = new Thickness(6, 1), Child = new Grid { ColumnDefinitions = new ColumnDefinitions("90,*"), Children = {
-                new TextBlock { Text = mark, Foreground = Brush.Parse(fg), FontSize = 11, FontFamily = new FontFamily("Cascadia Code, Consolas, monospace") },
-                Pos(new TextBlock { Text = l.Text, Foreground = l.Op == ' ' ? Muted : Brush.Parse(fg), FontSize = 12, TextWrapping = TextWrapping.Wrap }, 1) } } });
-        }
-        return sp;
-    }
-
-    Control PwProperties(ProgramDocument d)
-    {
-        var sp = new StackPanel { Name = "pw-props", Spacing = 6 };
-        var files = PwFiles(d).Where(f => !PwIsImage(f)).ToList();
-        sp.Children.Add(H("Datei", 13));
-        if (files.Count == 0) { sp.Children.Add(P("Noch keine PDF in der Liste.", Muted, 11)); }
-        else
-        {
-            var f = files[0];
-            try
-            {
-                var info = PdfTools.Read(f);
-                sp.Children.Add(P($"{Path.GetFileName(f)}\n{(info.NeedsPassword ? "Geschützt – Passwort nötig" : $"{info.Pages} Seiten")} · {Kb(new FileInfo(f).Length)}" + (info.Encrypted && !info.NeedsPassword ? " · verschlüsselt" : ""), null, 11));
-                if (!info.NeedsPassword)
-                {
-                    var (meta, xmp) = PdfTools.ReadMeta(f);
-                    sp.Children.Add(H("Metadaten", 12));
-                    if (meta.Count == 0 && !xmp) sp.Children.Add(P("Keine Angaben.", Muted, 11));
-                    foreach (var (k, n) in PdfTools.MetaNames) if (meta.TryGetValue(k, out var v)) sp.Children.Add(P($"{n}: {v}", null, 11));
-                    if (xmp) sp.Children.Add(P("Dazu XMP-Angaben (unsichtbar im Dokument).", Muted, 11));
-                }
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or PdfSharp.Pdf.IO.PdfReaderException or InvalidOperationException) { sp.Children.Add(P("Die Datei lässt sich nicht lesen: " + FriendlyError.Say(ex), Muted, 11)); }
-        }
-        sp.Children.Add(H("Gut zu wissen", 13));
-        sp.Children.Add(P("• Jede Aktion schreibt eine neue Datei – das Original bleibt.\n• Schwärzen entfernt den Inhalt wirklich: die Seite wird dabei zum Bild (nicht mehr durchsuchbar).\n• Komprimieren misst ehrlich: wird es nicht kleiner, bekommst du eine Kopie und einen Hinweis.\n• Passwörter werden nirgends gespeichert.", Muted, 11));
-        sp.Children.Add(H("Ergebnis-Ordner", 13));
-        sp.Children.Add(P(PwOutDir(), Muted, 11));
-        return sp;
     }
 }

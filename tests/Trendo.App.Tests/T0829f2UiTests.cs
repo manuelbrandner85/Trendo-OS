@@ -238,7 +238,7 @@ public class T0829f2_Ui
         finally { w.Close(); }
     }
 
-    [AvaloniaTheory(DisplayName = "T-0829f2 Kopfzeile: mit zwei und drei offenen Dokumenten ist jeder Knopf ganz zu sehen, in jedem Stil bei 1600 und 1180 Punkten (Bilder zum Ansehen)")]
+    [AvaloniaTheory(DisplayName = "T-0829f2 Kopfzeile: mit zwei und drei offenen Dokumenten ist jeder Knopf ganz zu sehen, in jedem Stil bei 1600, 1180 und 900 Punkten (Bilder zum Ansehen)")]
     [InlineData("style-trendo")] [InlineData("style-windows")] [InlineData("style-mac")] [InlineData("style-linux")]
     public void Kopfzeile(string stil)
     {
@@ -247,7 +247,7 @@ public class T0829f2_Ui
         {
             w = Look(w0, stil); w.ProgramBand = false; w.ProgramSetLevel(UserLevel.Profi); var fehler = new List<string>(); if (Find<Border>(w, "splash") is { } start) { start.Transitions = null; start.IsVisible = false; }
             // ohne echten Zeichner sind Buchstaben fast doppelt so breit: dann gilt dieselbe Prüfung bei entsprechend breiterem Fenster
-            var m = new TextBlock { Text = "Professionell", FontSize = 100 }; m.Measure(Avalonia.Size.Infinity); var faktor = Math.Max(1, m.DesiredSize.Width / 590); int[] breiten = [(int)(1600 * faktor), (int)(1180 * faktor)]; var mitZeile = 0;
+            var m = new TextBlock { Text = "Professionell", FontSize = 100 }; m.Measure(Avalonia.Size.Infinity); var faktor = Math.Max(1, m.DesiredSize.Width / 590); int[] breiten = [(int)(1600 * faktor), (int)(1180 * faktor), (int)(900 * faktor)]; var mitZeile = 0;
             foreach (var key in new[] { K, B })
                 for (var n = 1; n <= 4; n++)
                 {
@@ -258,7 +258,7 @@ public class T0829f2_Ui
                         foreach (var b in kopf.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible && b.Name is { } x && (x.StartsWith("prog-", StringComparison.Ordinal) || x == "btn-help")))
                             if (b.Bounds.Width < b.DesiredSize.Width - b.Margin.Left - b.Margin.Right - 1 || At(w, b, 1, 0).X > rechts + 1 || At(w, b, 0, 0).X < links - 1 || Verdeckt(w, b)) fehler.Add($"{stil[6..]} {breite} {key} {n} Dokumente: {b.Name} {At(w, b, 0, 0).X:0}–{At(w, b, 1, 0).X:0} von {rechts:0}");
                         if (kopf.GetVisualDescendants().OfType<Control>().FirstOrDefault(x => x.Name == "prog-tabs") is not { } reiter) mitZeile++; // Windows, Mac und GNOME: Reiter stehen im Kopf des Stils
-                        else if (n is 2 or 3 && Grid.GetRow(reiter) > 0) mitZeile++;
+                        else if (n is 2 or 3 && (Grid.GetRow(reiter) > 0 || kopf.GetVisualDescendants().OfType<TextBox>().Any(x => x.Parent is Grid g && g.Children.Any(c => c is Panel && Grid.GetRow(c) > 0 && c != reiter)))) mitZeile++; // T-0829e3: erst wird der Name kürzer, dann rutscht der Hauptschritt oder die Reiter in eine eigene Zeile
                         if (n is 2 or 3 && faktor == 1) Bild(w, $"kopf-{stil[6..]}-{breite}-{(key == K ? "quellen" : "bilder")}-{n}");
                     }
                 }

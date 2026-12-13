@@ -24,13 +24,13 @@ public sealed class MatheLoesungAdapter : IStudioActionAdapter
     {
         if (!FieldKit.Has(parameters, "aufgabe")) return [];
         try { MatheKern.Rechne(Auftrag(parameters)); return []; }
-        catch (Exception e) when (e is FormatException or ArgumentException or DivideByZeroException or OverflowException) { return [new("aufgabe", e.Message, true)]; }
+        catch (Exception e) when (e is FormatException or ArgumentException or DivideByZeroException or OverflowException or OperationCanceledException) { return [new("aufgabe", e.Message, true)]; }
     }
     public AdapterOutcome Produce(AdapterCall call)
     {
         var l = MatheKern.Rechne(Auftrag(call.Parameters));
         var md = Rechenblatt.Markdown("Lösungsweg", [BlattEintrag.Aus(l)]);
-        var qa = new QaResult(ActionId, l.ProbeOk, l.ProbeOk ? "Probe bestanden." : "Probe NICHT bestanden.", null, l.Eingabe, "MatheKern");
+        var qa = new QaResult(ActionId, l.ProbeOk, l.ProbeOk ? "Probe bestanden." : l.OhneWert ? "Keine Probe möglich: " + l.Ergebnis + "." : "Probe NICHT bestanden.", null, l.Eingabe, "MatheKern");
         return FieldKit.Save(call, FieldKit.Slot("mathe", call.Version, "loesungsweg.md"), md, l.Ergebnis, qa);
     }
     public AdapterOutcome SideEffect(AdapterCall call) => FieldKit.Blocked("Es gibt hier keine Wirkung nach außen.");
@@ -73,7 +73,7 @@ public sealed class NaturRechnungAdapter : IStudioActionAdapter
         if (!FieldKit.Has(parameters, "art") || !FieldKit.Has(parameters, "eingabe")) return [];
         if (!Arten.Contains(FieldKit.Text(parameters, "art").ToLowerInvariant())) return [new("art", "Art: molmasse, reaktion oder einheiten.", true)];
         try { Rechne(parameters); return []; }
-        catch (Exception e) when (e is FormatException or ArgumentException or DivideByZeroException or OverflowException) { return [new("eingabe", e.Message, true)]; }
+        catch (Exception e) when (e is FormatException or ArgumentException or DivideByZeroException or OverflowException or OperationCanceledException) { return [new("eingabe", e.Message, true)]; }
     }
     public AdapterOutcome Produce(AdapterCall call)
     {

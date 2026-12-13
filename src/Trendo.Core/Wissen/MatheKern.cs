@@ -27,6 +27,8 @@ public sealed record Loesung(MatheArt Art, string Eingabe, string Aufgabe, IRead
     public bool ProbeOk => Proben.Count > 0 && Proben.All(p => p.Ok && !p.Unsicher);
     /// <summary>Mindestens eine Probe ist unsicher (gelb) und keine ist fehlgeschlagen.</summary>
     public bool Unsicher => Proben.Any(p => p.Unsicher) && !Proben.Any(p => !p.Ok && !p.Unsicher);
+    /// <summary>T-0829c5: Die Aufgabe hat keinen Zahlenwert, den eine Probe vergleichen könnte – ln(0) ist nicht definiert, e^1000 zu groß für eine Dezimalzahl.</summary>
+    public bool OhneWert { get; init; }
 }
 
 /// <summary>Eigener, geprüfter Rechenkern des Mathe-Helfers: Terme vereinfachen, ausmultiplizieren und faktorisieren, lineare und quadratische Gleichungen
@@ -63,7 +65,7 @@ public static partial class MatheKern
         if (teile.Count > 1) return MatheArt.Gleichungssystem;
         if (s.Contains('=')) return MatheArt.Gleichung;
         var t = TermLeser.Lies(s);
-        if (!t.Variablen().Any()) return MatheArt.Bruchrechnen;
+        if (!t.Variablen().Any()) return Hat(t, x => x is Konst or Fkt) ? MatheArt.Vereinfachen : MatheArt.Bruchrechnen; // sinh(1), sin(1), π: kein Bruch
         return HatKlammerProdukt(t) ? MatheArt.Ausmultiplizieren : MatheArt.Vereinfachen;
     }
 
@@ -212,6 +214,9 @@ public static partial class MatheKern
         var t = TermLeser.Lies(eingabe);
         var art = ausmultiplizieren ? MatheArt.Ausmultiplizieren : MatheArt.Vereinfachen;
         var schritte = new List<Schritt>();
+        // T-0829c6: tan(π/2), cot(0), 1/sinh(0) – auch als Teil von x + tan(π/2): erst prüfen, dann umformen (sonst „Teilen durch 0“ oder 0·tan(π/2) = 0)
+        if (UndefinierterTeil(t) is { } loch) return Ohne(OhneZahlenwert(loch, loch)!.Value);
+        Loesung Ohne((string Ergebnis, string Latex, string Grund, string Formel, string Probe) o) => new(art, eingabe, (ausmultiplizieren ? "Multipliziere aus: " : "Vereinfache: ") + A(t), [.. schritte, new Schritt(o.Grund, o.Formel)], o.Ergebnis, o.Latex, [Probe.Gelb(o.Probe)], "", "x") { OhneWert = true };
         var poly = Polynom.Aus(t);
         Term ergebnis;
         if (poly is not null)
@@ -241,7 +246,8 @@ public static partial class MatheKern
                 if (ausdruecklich) throw new ArgumentException(warum + " " + wasTun);
                 schritte.Add(new Schritt("Hinweis: " + warum + " " + wasTun, A(t)));
             }
-            ergebnis = V(t);
+            try { ergebnis = V(t); }
+            catch (DivideByZeroException) when (!t.Variablen().Any() && Hat(t, x => x is Konst or Fkt)) { return Ohne(("nicht definiert", "\\text{nicht definiert}", "Beim Ausrechnen wird ein Nenner 0 – durch 0 kann man nicht teilen.", A(t) + " ist nicht definiert", $"Keine Probe möglich: {A(t)} ist nicht definiert.")); } // 1/(e² − e²)
             if (ergebnis.Schluessel != t.Schluessel) schritte.Add(new Schritt("Zahlen ausrechnen, gleiche Glieder und gleiche Basen zusammenfassen (Potenzgesetze)", A(t) + " = " + A(ergebnis)));
             // T-0803: eine Klammer hoch mehr als 64 (z. B. (x + 1)^100) blieb beim Ausmultiplizieren ebenso still stehen
             else if (ausmultiplizieren && Polynom.Grund(t) is { } g2 && g2.StartsWith("Exponent", StringComparison.Ordinal))
@@ -252,15 +258,50 @@ public static partial class MatheKern
                 schritte.Add(new Schritt("Hinweis: " + text, A(t)));
             }
         }
+        if (poly is null && !t.Variablen().Any() && OhneZahlenwert(t, ergebnis) is { } ohne)
+            return Ohne(ohne);
         if (schritte.Count == 0) schritte.Add(new Schritt("Der Term lässt sich nicht weiter vereinfachen.", A(t)));
         // T-0781 (Gegenprüfung): Wer kürzt, verliert Definitionslücken – x/x = 1 gilt nur für x ≠ 0
         var luecken = NennerNull(t).Where(l => !NennerNull(ergebnis).Contains(l)).ToList();
         if (luecken.Count > 0) schritte.Add(new Schritt("Definitionsbereich: Der Ausgangsterm ist an diesen Stellen nicht definiert – die Vereinfachung gilt nur dort, wo der Nenner nicht 0 ist", string.Join(", ", luecken)));
         var proben = new List<Probe> { ProbeGleichwertig(t, ergebnis) };
         var vars = ergebnis.Variablen().ToList();
-        return new Loesung(art, eingabe, (ausmultiplizieren ? "Multipliziere aus: " : "Vereinfache: ") + A(t), schritte, A(ergebnis), TermText.Latex(ergebnis), proben,
+        return new Loesung(art, eingabe, (ausmultiplizieren ? "Multipliziere aus: " : "Vereinfache: ") + A(t), schritte, A(ergebnis) + Naeherung(ergebnis), TermText.Latex(ergebnis), proben,
             vars.Count == 1 ? TermText.Eingabe(t) + ";" + TermText.Eingabe(ergebnis) : "", vars.FirstOrDefault() ?? "x");
     }
+
+    static bool Undefiniert(Term x) => double.IsNaN(Auswertung.Wert(x)) && Messung.Uebersetze(x)(0).Art == Wertart.Undefiniert;
+
+    /// <summary>T-0829c6: größter Teil mit Funktionen oder π und ohne Variable, der nicht definiert ist (tan(π/2) in x + tan(π/2)).</summary>
+    static Term? UndefinierterTeil(Term t)
+    {
+        if (t is Zahl or Konst or Var) return null; if (!t.Variablen().Any()) return Hat(t, x => x is Konst or Fkt) && Undefiniert(t) ? t : null;
+        return (t switch { Summe s => s.Glieder, Produkt p => p.Faktoren, Potenz w => [w.Basis, w.Exponent], Fkt f => (IReadOnlyList<Term>)[f.Argument], _ => [] }).Select(UndefinierterTeil).FirstOrDefault(x => x is not null);
+    }
+
+    /// <summary>T-0829c5: ln(0), ln(−1) und asin(2) sind nicht definiert, e^1000 ist zu groß für eine Dezimalzahl – beides ist keine durchgefallene Probe. null = es gibt einen Wert (oder es bleibt offen).</summary>
+    static (string Ergebnis, string Latex, string Grund, string Formel, string Probe)? OhneZahlenwert(Term t, Term ergebnis)
+    {
+        if ((Undefiniert(t) ? t : Undefiniert(ergebnis) ? ergebnis : null) is { } kern) // ln(1 − 1) steht erst ausgerechnet sicher als ln(0) da
+        {
+            // die innerste Stelle, an der es keinen Wert gibt
+            while ((kern switch { Summe s => s.Glieder, Produkt p => p.Faktoren, Potenz w => [w.Basis, w.Exponent], Fkt f => (IReadOnlyList<Term>)[f.Argument], _ => [] }).FirstOrDefault(Undefiniert) is { } k) kern = k;
+            var grund = kern switch
+            {
+                Fkt { Name: "ln" or "log" } => "Den Logarithmus gibt es nur von Zahlen größer als 0.",
+                Fkt { Name: "asin" or "acos" } => "Arkussinus und Arkuskosinus gibt es nur von Zahlen zwischen −1 und 1.",
+                Fkt { Name: "tan" } => "Den Tangens gibt es nicht bei π/2 (90°) und jedem weiteren halben Umlauf: Dort ist der Kosinus 0, und tan = sin/cos hieße durch 0 teilen.",
+                Potenz w when Auswertung.Wert(w.Exponent) < 0 => $"Der Nenner {A(w.Basis)} ist 0 – durch 0 kann man nicht teilen.",
+                _ => "Dafür gibt es keinen reellen Wert.",
+            };
+            return ("nicht definiert", "\\text{nicht definiert}", grund, A(kern) + " ist nicht definiert", $"Keine Probe möglich: {A(kern)} ist nicht definiert.");
+        }
+        if (!double.IsInfinity(Auswertung.Wert(ergebnis)) || Messung.Uebersetze(ergebnis)(0).Art != Wertart.Gross) return null;
+        return (A(ergebnis) + " (zu groß für eine Dezimalzahl)", TermText.Latex(ergebnis), "Der Betrag ist größer als jede Zahl, die der Mathe-Helfer als Dezimalzahl darstellen kann (etwa 1,8·10³⁰⁸). Der Term selbst ist genau.", A(ergebnis), "Keine Probe möglich: Der Wert ist zu groß für eine Dezimalzahl.");
+    }
+
+    /// <summary>T-0829c4: ohne Variable ist der Zahlenwert gefragt – sinh(1) = e/2 − 1/(2·e) ≈ 1,175201.</summary>
+    static string Naeherung(Term t) => !t.Variablen().Any() && Hat(t, x => x is Konst or Fkt) && Auswertung.Wert(t) is var w && double.IsFinite(w) ? " ≈ " + Zahlwort(w) : "";
 
     /// <summary>Ein Glied in einzelne Monome zerlegen (ohne Zusammenfassen), Regeln merken (binomische Formeln, Distributivgesetz).</summary>
     static List<Term> Aufloesen(Term g, List<string> regeln)
