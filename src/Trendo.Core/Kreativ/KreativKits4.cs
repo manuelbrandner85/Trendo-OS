@@ -579,7 +579,7 @@ public static partial class CiteKit
     public sealed record Source
     {
         public string Id { get; init; } = "";
-        /// <summary>buch, artikel oder webseite.</summary>
+        /// <summary>buch, beitrag (Kapitel in einem Sammelband), artikel oder webseite.</summary>
         public string Kind { get; init; } = "buch";
         /// <summary>Personen mit Semikolon getrennt, je „Nachname, Vorname“; eine Einrichtung ohne Komma.</summary>
         public string Authors { get; init; } = "";
@@ -599,12 +599,20 @@ public static partial class CiteKit
         public string Accessed { get; init; } = "";
         /// <summary>T-0735: Herkunft der Angaben (z. B. „Crossref · Adresse · abgerufen … · SHA-256 …“); leer bei eigener Eingabe.</summary>
         public string Origin { get; init; } = "";
+        /// <summary>T-0829f: Herausgeberinnen und Herausgeber, gleiche Schreibweise wie <see cref="Authors"/>.</summary>
+        public string Editors { get; init; } = "";
+        /// <summary>T-0829f: eigene Notizen zur Quelle.</summary>
+        public string Notes { get; init; } = "";
+        /// <summary>T-0829f: Schlagwörter, Sammlungen und Anhänge (vollständige Pfade) – je Zeile ein Eintrag (<see cref="Lines"/>).</summary>
+        public string Tags { get; init; } = "";
+        public string Collections { get; init; } = "";
+        public string Files { get; init; } = "";
     }
 
     public sealed record Quote(string Id, string SourceId, string Text, string Page, string Note = "");
     public sealed record Person(string Last, string First);
 
-    public static readonly IReadOnlyList<(string Id, string Label)> Kinds = [("buch", "Buch"), ("artikel", "Artikel"), ("webseite", "Webseite")];
+    public static readonly IReadOnlyList<(string Id, string Label)> Kinds = [("buch", "Buch"), ("artikel", "Artikel"), ("webseite", "Webseite"), ("beitrag", "Buchbeitrag")];
     public static readonly IReadOnlyList<(string Id, string Label)> Styles = [("apa", "APA 7"), ("harvard", "Harvard"), ("din", "DIN ISO 690 (nah)")];
     static readonly CultureInfo De = CultureInfo.GetCultureInfo("de-DE");
     static readonly HashSet<string> Particles = new(StringComparer.OrdinalIgnoreCase) { "von", "van", "de", "der", "den", "da", "di", "du", "le", "la", "zu", "vom", "zum", "ten", "ter" };
@@ -661,8 +669,13 @@ public static partial class CiteKit
     static string DinFirst(Person p) => p.First.Length == 0 ? p.Last : $"{p.Last.ToUpper(De)}, {p.First}";
     static string DinOther(Person p) => p.First.Length == 0 ? p.Last : $"{p.First} {p.Last.ToUpper(De)}";
 
+    /// <summary>T-0829f: „and others“, „et al.“ und „u. a.“ am Ende einer Liste sind keine Person – die Liste ist nur gekürzt.</summary>
+    static bool IsMore(Person p) => p.First.Length == 0 && p.Last.Trim().ToLowerInvariant() is "et al." or "et al" or "u. a." or "u.a." or "others";
+    static bool More(IReadOnlyList<Person> ps) => ps.Count > 1 && IsMore(ps[^1]);
+
     static string AuthorsApa(IReadOnlyList<Person> ps)
     {
+        if (More(ps)) return string.Join(", ", ps.Take(ps.Count - 1).Select(ApaName)) + ", et al.";
         var n = ps.Select(ApaName).ToList();
         return n.Count switch
         {
@@ -677,10 +690,11 @@ public static partial class CiteKit
     static string AuthorsHarvard(IReadOnlyList<Person> ps)
     {
         var n = ps.Select(ApaName).ToList();
+        if (More(ps)) return n[0] + " et al.";
         return n.Count switch { 0 => "", 1 => n[0], 2 => $"{n[0]} und {n[1]}", 3 => $"{n[0]}, {n[1]} und {n[2]}", _ => $"{n[0]} et al." };
     }
 
-    static string AuthorsDin(IReadOnlyList<Person> ps) => ps.Count switch
+    static string AuthorsDin(IReadOnlyList<Person> ps) => More(ps) ? $"{DinFirst(ps[0])}, u. a." : ps.Count switch
     {
         0 => "",
         1 => DinFirst(ps[0]),
@@ -720,7 +734,10 @@ public static partial class CiteKit
     /// <summary>Eintrag fürs Literaturverzeichnis als Markdown (kursiv mit *…*).</summary>
     public static string Format(Source s, string style)
     {
-        var ps = People(s.Authors); var y = YearOf(s); var t = s.Title.Trim();
+        s = Masked(s);
+        var ps = Lead(s); var y = YearOf(s); var t = s.Title.Trim();
+        var hrsg = s.Authors.Trim().Length == 0 && ps.Count > 0; // ein Buch ohne Autor steht unter den Herausgebern
+        var eds = People(s.Editors); var inBook = s.Journal.Trim();
         var doi = s.Doi.Trim().Length > 0 ? NormDoi(s.Doi) : "";
         var acc = Date(s.Accessed);
         var parts = new List<string>();
@@ -728,7 +745,7 @@ public static partial class CiteKit
         {
             case "harvard":
                 {
-                    var head = ps.Count > 0 ? $"{AuthorsHarvard(ps)} ({y})" : "";
+                    var head = ps.Count > 0 ? $"{AuthorsHarvard(ps)}{(hrsg ? " (Hrsg.)" : "")} ({y})" : "";
                     if (s.Kind == "artikel")
                     {
                         var title = $"„{t}“";
@@ -743,6 +760,15 @@ public static partial class CiteKit
                         parts.Add(head.Length > 0 ? $"{head} {EndIt(t)}" : $"{EndIt(t).TrimEnd('.')} ({y}).");
                         if (s.Url.Trim().Length > 0) parts.Add($"Verfügbar unter: {s.Url.Trim()}" + (acc is { } a ? $" (Zugriff: {Long(a)})." : "."));
                     }
+                    else if (s.Kind == "beitrag")
+                    {
+                        parts.Add(head.Length > 0 ? $"{head} „{t}“," : $"„{t}“ ({y}),");
+                        parts.Add("in" + (eds.Count > 0 ? $" {AuthorsHarvard(eds)} (Hrsg.)" : "") + (inBook.Length > 0 ? $" {EndIt(inBook)}" : ""));
+                        if (Edition(s.Edition) is { Length: > 0 } ed) parts.Add(ed);
+                        var tail = string.Join(", ", new[] { PlacePublisher(s), s.Pages.Trim().Length > 0 ? "S. " + PageRange(s.Pages) : "" }.Where(x => x.Length > 0));
+                        if (tail.Length > 0) parts.Add(End(tail));
+                        if (doi.Length > 0) parts.Add($"doi: {doi}.");
+                    }
                     else
                     {
                         parts.Add(head.Length > 0 ? $"{head} {EndIt(t)}" : $"{EndIt(t).TrimEnd('.')} ({y}).");
@@ -755,7 +781,7 @@ public static partial class CiteKit
                 }
             case "din":
                 {
-                    var head = ps.Count > 0 ? $"{AuthorsDin(ps)}, {y}." : "";
+                    var head = ps.Count > 0 ? $"{AuthorsDin(ps)}{(hrsg ? ", Hrsg." : "")}, {y}." : "";
                     if (s.Kind == "artikel")
                     {
                         parts.Add(head.Length > 0 ? $"{head} {End(t)}" : $"{End(t).TrimEnd('.')}, {y}.");
@@ -772,6 +798,15 @@ public static partial class CiteKit
                         if (acc is { } a) parts.Add($"[Zugriff am: {Long(a)}].");
                         if (s.Url.Trim().Length > 0) parts.Add($"Verfügbar unter: {s.Url.Trim()}");
                     }
+                    else if (s.Kind == "beitrag")
+                    {
+                        parts.Add(head.Length > 0 ? $"{head} {End(t)}" : $"{End(t).TrimEnd('.')}, {y}.");
+                        parts.Add("In:" + (eds.Count > 0 ? $" {EditorsDin(eds)}, Hrsg." : "") + (inBook.Length > 0 ? $" {EndIt(inBook)}" : ""));
+                        if (Edition(s.Edition) is { Length: > 0 } ed) parts.Add(ed);
+                        var tail = string.Join(", ", new[] { PlacePublisher(s), s.Pages.Trim().Length > 0 ? "S. " + PageRange(s.Pages) : "" }.Where(x => x.Length > 0));
+                        if (tail.Length > 0) parts.Add(End(tail));
+                        if (doi.Length > 0) parts.Add($"DOI: {doi}.");
+                    }
                     else
                     {
                         parts.Add(head.Length > 0 ? $"{head} {EndIt(t)}" : $"{EndIt(t).TrimEnd('.')}, {y}.");
@@ -784,7 +819,7 @@ public static partial class CiteKit
                 }
             default: // APA 7
                 {
-                    var head = ps.Count > 0 ? $"{AuthorsApa(ps)} ({y})." : "";
+                    var head = ps.Count > 0 ? $"{AuthorsApa(ps)}{(hrsg ? " (Hrsg.)." : "")} ({y})." : "";
                     if (s.Kind == "artikel")
                     {
                         parts.Add(head.Length > 0 ? $"{head} {End(t)}" : $"{End(t)} ({y}).");
@@ -799,6 +834,14 @@ public static partial class CiteKit
                         if (s.Journal.Trim().Length > 0) parts.Add(End(s.Journal.Trim()));
                         if (s.Url.Trim().Length > 0) parts.Add(acc is { } a ? $"Abgerufen am {Long(a)}, von {s.Url.Trim()}" : s.Url.Trim());
                     }
+                    else if (s.Kind == "beitrag")
+                    {
+                        parts.Add(head.Length > 0 ? $"{head} {End(t)}" : $"{End(t)} ({y}).");
+                        var extra = string.Join(", ", new[] { Edition(s.Edition), s.Pages.Trim().Length > 0 ? "S. " + PageRange(s.Pages) : "" }.Where(x => x.Length > 0));
+                        parts.Add(End("In" + (eds.Count > 0 ? $" {EditorsApa(eds)} (Hrsg.)," : "") + (inBook.Length > 0 ? $" *{inBook}*" : "") + (extra.Length > 0 ? $" ({extra})" : "")));
+                        if (s.Publisher.Trim().Length > 0) parts.Add(End(s.Publisher.Trim()));
+                        if (doi.Length > 0) parts.Add(DoiUrl(doi));
+                    }
                     else
                     {
                         var ed = Edition(s.Edition);
@@ -810,18 +853,19 @@ public static partial class CiteKit
                     break;
                 }
         }
-        return string.Join(" ", parts.Where(p => p.Length > 0)).Replace("**", "").Replace("o. J..", "o. J."); // T-0780: kein doppelter Punkt nach „o. J.“
+        return string.Join(" ", parts.Where(p => p.Length > 0)).Replace("**", "").Replace("o. J..", "o. J.").Replace(Star, "\\*"); // T-0780: kein doppelter Punkt nach „o. J.“; T-0829f: Sternchen aus Titeln bleiben Sternchen
     }
 
     /// <summary>Ohne Markdown-Sternchen (für Text und Zwischenablage).</summary>
-    public static string Plain(string md) => (md ?? "").Replace("*", "");
+    public static string Plain(string md) => (md ?? "").Replace("\\*", Star).Replace("*", "").Replace(Star, "*");
 
     /// <summary>Kurzbeleg im Text, z. B. (Muster &amp; Beispiel, 2024, S. 12).</summary>
     public static string InText(Source s, string style, string page = "")
     {
-        var ps = People(s.Authors); var y = YearOf(s);
+        var ps = Lead(s); var y = YearOf(s);
         var pg = page.Trim().Length > 0 ? ", S. " + PageRange(page) : "";
-        var shortTitle = KreativSafe.Cut(s.Title.Trim(), 40);
+        var shortTitle = Short(s.Title); if (s.Kind is "artikel" or "beitrag") shortTitle = $"„{shortTitle}“";
+        if (More(ps)) ps = [ps[0], ps[0], ps[0], ps[0]]; // gekürzte Liste: wie viele Personen, immer „et al.“ bzw. „u. a.“
         string names = style switch
         {
             "din" => ps.Count switch { 0 => shortTitle, 1 => ps[0].Last.ToUpper(De), 2 => $"{ps[0].Last.ToUpper(De)} und {ps[1].Last.ToUpper(De)}", _ => $"{ps[0].Last.ToUpper(De)} u. a." },
@@ -833,7 +877,7 @@ public static partial class CiteKit
 
     public static string QuoteLine(Quote q, Source s, string style) => $"„{q.Text.Trim()}“ {InText(s, style, q.Page)}";
 
-    static string SortKey(Source s) { var ps = People(s.Authors); return (ps.Count > 0 ? ps[0].Last + " " + ps[0].First : s.Title).Trim(); }
+    static string SortKey(Source s) { var ps = Lead(s); return (ps.Count > 0 ? ps[0].Last + " " + ps[0].First : s.Title).Trim(); }
 
     /// <summary>Literaturverzeichnis: nach erster Person (sonst Titel), dann Jahr und Titel – deutsche Sortierung ohne Groß/Klein.</summary>
     public static List<Source> Sorted(IEnumerable<Source> sources)
@@ -877,12 +921,16 @@ public static partial class CiteKit
                 Need(Has(s.Authors), "Autorin oder Autor"); Need(Has(s.Year), "Jahr"); Need(Has(s.Journal), "Zeitschrift"); Need(Has(s.Pages), "Seiten");
                 if (style == "apa") Need(Has(s.Volume), "Jahrgang (Band)");
                 break;
+            case "beitrag":
+                Need(Has(s.Authors), "Autorin oder Autor"); Need(Has(s.Year), "Jahr"); Need(Has(s.Journal), "Titel des Sammelbands"); Need(Has(s.Editors), "Herausgeber"); Need(Has(s.Pages), "Seiten"); Need(Has(s.Publisher), "Verlag");
+                if (style != "apa") Need(Has(s.Place), "Ort");
+                break;
             case "webseite":
                 Need(Has(s.Url), "Adresse (URL)");
                 if (style != "apa") Need(Has(s.Accessed), "Abrufdatum");
                 break;
             default:
-                Need(Has(s.Authors) || style == "apa", "Autorin oder Autor"); Need(Has(s.Year), "Jahr"); Need(Has(s.Publisher), "Verlag");
+                Need(Has(s.Authors) || Has(s.Editors) || style == "apa", "Autorin oder Autor"); Need(Has(s.Year), "Jahr"); Need(Has(s.Publisher), "Verlag");
                 if (style != "apa") Need(Has(s.Place), "Ort");
                 break;
         }
@@ -931,13 +979,10 @@ public static partial class CiteKit
         foreach (var g in Enumerable.Range(0, sources.Count).Where(i => url[i].Length > 0).GroupBy(i => url[i])) foreach (var i in g.Skip(1)) Join(g.First(), i);
         foreach (var g in Enumerable.Range(0, sources.Count).Where(i => title[i].Length > 3).GroupBy(i => title[i]))
         {
-            var idx = g.ToList();
-            for (var x = 0; x < idx.Count; x++)
-                for (var y = x + 1; y < idx.Count; y++)
-                {
-                    string ya = sources[idx[x]].Year.Trim(), yb = sources[idx[y]].Year.Trim();
-                    if (ya.Length == 0 || yb.Length == 0 || ya == yb) Join(idx[x], idx[y]);
-                }
+            // ein Eintrag ohne Jahr passt zu jedem Jahr; sonst nur gleiche Jahre (T-0829f: ohne Paarvergleich, auch bei tausenden gleichen Titeln schnell)
+            var years = g.ToLookup(i => sources[i].Year.Trim());
+            if (years.Contains("")) { var first = g.First(); foreach (var i in g) Join(first, i); }
+            else foreach (var y in years) { var first = y.First(); foreach (var i in y) Join(first, i); }
         }
         return Enumerable.Range(0, sources.Count).GroupBy(Find).Where(g => g.Count() > 1).Select(g => g.Select(i => sources[i]).ToList()).ToList();
     }
@@ -951,9 +996,10 @@ public static partial class CiteKit
             sb.Append(c switch
             {
                 '\\' => "\\textbackslash{}", '{' => "\\{", '}' => "\\}", '&' => "\\&", '%' => "\\%", '$' => "\\$", '#' => "\\#", '_' => "\\_",
+                '~' => "\\textasciitilde{}", '^' => "\\textasciicircum{}", // T-0829f: „~“ wäre beim Einlesen ein Leerzeichen
                 '\r' => "", '\n' => " ", _ => c.ToString(),
             });
-        return sb.ToString();
+        return sb.ToString().Replace("--", "-{}-").Replace("--", "-{}-"); // sonst würde aus zwei Strichen ein Gedankenstrich
     }
 
     static string Ascii(string s)
@@ -964,7 +1010,7 @@ public static partial class CiteKit
 
     static string KeyFor(Source s, HashSet<string> used)
     {
-        var ps = People(s.Authors);
+        var ps = Lead(s);
         var who = Ascii(ps.Count > 0 ? ps[0].Last : "").ToLowerInvariant();
         var word = Ascii(s.Title.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault(w => w.Length > 3) ?? s.Title).ToLowerInvariant();
         var year = new string(s.Year.Where(char.IsDigit).ToArray());
@@ -975,23 +1021,26 @@ public static partial class CiteKit
     }
 
     static string BibAuthors(string authors) =>
-        string.Join(" and ", People(authors).Select(p => p.First.Length == 0 ? "{" + BibEsc(p.Last) + "}" : BibEsc(p.Last) + ", " + BibEsc(p.First)));
+        string.Join(" and ", People(authors).Select((p, i) => i > 0 && IsMore(p) ? "others" : p.First.Length == 0 ? "{" + BibEsc(p.Last) + "}" : BibEsc(p.Last) + ", " + BibEsc(p.First)));
 
     public static string BibTex(IEnumerable<Source> sources)
     {
         var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase); var sb = new StringBuilder();
         foreach (var s in sources)
         {
-            var type = s.Kind switch { "artikel" => "article", "webseite" => "online", _ => "book" };
+            var type = s.Kind switch { "artikel" => "article", "webseite" => "online", "beitrag" => "incollection", _ => "book" };
             sb.Append('@').Append(type).Append('{').Append(KeyFor(s, used)).Append(",\n");
             void F(string name, string value, bool raw = false) { if (value.Trim().Length > 0) sb.Append("  ").Append(name).Append(" = {").Append(raw ? value.Trim() : BibEsc(value.Trim())).Append("},\n"); }
-            F("author", BibAuthors(s.Authors), raw: true);
+            F("author", BibAuthors(s.Authors), raw: true); F("editor", BibAuthors(s.Editors), raw: true);
             F("title", s.Title); F("year", s.Year); F("publisher", s.Publisher); F("address", s.Place); F("edition", s.Edition);
-            F(s.Kind == "webseite" ? "organization" : "journal", s.Journal); F("volume", s.Volume); F("number", s.Issue);
+            F(s.Kind == "webseite" ? "organization" : s.Kind == "beitrag" ? "booktitle" : "journal", s.Journal); F("volume", s.Volume); F("number", s.Issue);
             // DOI und Adresse sind in BibLaTeX wörtliche Felder: nicht maskieren, nur Klammern und Umbrüche entfernen
             static string Verbatim(string v) => new((v ?? "").Where(c => c is not ('{' or '}' or '\r' or '\n')).ToArray());
-            F("pages", PageRange(s.Pages).Replace("–", "--")); F("doi", s.Doi.Trim().Length > 0 ? Verbatim(NormDoi(s.Doi)) : "", raw: true);
+            F("pages", string.Join("--", PageRange(s.Pages).Split('–').Select(BibEsc)), raw: true); F("doi", s.Doi.Trim().Length > 0 ? Verbatim(NormDoi(s.Doi)) : "", raw: true);
             F("url", Verbatim(s.Url), raw: true); F("urldate", Date(s.Accessed) is { } d ? d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : s.Accessed);
+            F("keywords", string.Join(", ", Lines(s.Tags).Select(t => t.Replace(',', ' '))));
+            F("annotation", string.Join(" \\par ", s.Notes.Split('\n').Select(l => BibEsc(l.Trim())).Where(l => l.Length > 0)), raw: true);
+            F("trendoherkunft", s.Origin); // unbekannte Felder übergehen LaTeX und Literaturprogramme
             sb.Append("}\n\n");
         }
         return sb.ToString();
@@ -1001,6 +1050,9 @@ public static partial class CiteKit
     /// <summary>T-0620: Höchstlänge, die eine einzelne Klammer oder ein Anführungszeichen umfassen darf – kein echter Eintrag ist so lang.
     /// Verhindert, dass viele offene Klammern jede Suche bis zum Dateiende laufen lassen (sonst quadratische Laufzeit).</summary>
     public const int MaxBibSpan = 100_000;
+    /// <summary>T-0829f: So viel Text dürfen alle Kürzel (@string) zusammen einsetzen – sonst ließe eine kleine Datei mit verschachtelten Kürzeln den Speicher volllaufen.</summary>
+    public const int MaxBibExpansion = 10_000_000;
+    sealed class BibMacros() : Dictionary<string, string>(Months, StringComparer.OrdinalIgnoreCase) { public long Left = MaxBibExpansion; }
     static readonly Dictionary<string, string> Months = new(StringComparer.OrdinalIgnoreCase) { ["jan"] = "1", ["feb"] = "2", ["mar"] = "3", ["apr"] = "4", ["may"] = "5", ["jun"] = "6", ["jul"] = "7", ["aug"] = "8", ["sep"] = "9", ["oct"] = "10", ["nov"] = "11", ["dec"] = "12" };
 
     /// <summary>Liest BibTeX/BibLaTeX robust: Werte in {…}, "…", Zahlen und @string-Kürzel mit #, LaTeX-Akzente werden zu Umlauten.
@@ -1010,7 +1062,7 @@ public static partial class CiteKit
         var res = new List<Source>(); var warn = new List<string>();
         text ??= "";
         if (text.Length > MaxBibChars) { warn.Add("Die Datei ist zu groß (höchstens 5 MB)."); return (res, warn); }
-        var macros = new Dictionary<string, string>(Months, StringComparer.OrdinalIgnoreCase);
+        var macros = new BibMacros();
         var pos = 0; var n = 0;
         while (res.Count < 5000)
         {
@@ -1034,7 +1086,7 @@ public static partial class CiteKit
             try
             {
                 pos = bodyStart;
-                var keyEnd = text.IndexOfAny([',', close], pos);
+                var keyEnd = text.IndexOfAny([',', close], pos, Math.Min(2000, text.Length - pos)); // begrenzt: sonst sucht jeder kaputte Eintrag bis zum Dateiende
                 if (keyEnd < 0) throw new FormatException("Eintrag endet nicht.");
                 var key = text[pos..keyEnd].Trim();
                 pos = keyEnd;
@@ -1089,7 +1141,7 @@ public static partial class CiteKit
     }
 
     /// <summary>name = wert [# wert …]; gibt den rohen Wert (Klammern noch drin) zurück.</summary>
-    static (string Name, string Value, int After) ReadField(string t, int pos, Dictionary<string, string> macros)
+    static (string Name, string Value, int After) ReadField(string t, int pos, BibMacros macros)
     {
         var ns = pos; while (pos < t.Length && (char.IsLetterOrDigit(t[pos]) || t[pos] is '_' or '-' or ':' or '.')) pos++;
         var name = t[ns..pos].Trim().ToLowerInvariant();
@@ -1125,8 +1177,9 @@ public static partial class CiteKit
                 var s = pos; while (pos < t.Length && (char.IsLetterOrDigit(t[pos]) || t[pos] is '_' or '-' or ':' or '.')) pos++;
                 if (pos == s) throw new FormatException($"Wert von „{name}“ unlesbar.");
                 var word = t[s..pos];
-                value.Append(macros.TryGetValue(word, out var mv) ? mv : word);
+                if (macros.TryGetValue(word, out var mv)) { if ((macros.Left -= mv.Length) < 0) throw new FormatException("Die Kürzel (@string) ergeben zu viel Text."); value.Append(mv); } else value.Append(word);
             }
+            if (value.Length > MaxBibSpan) throw new FormatException($"Wert von „{name}“ ist zu lang.");
             while (pos < t.Length && char.IsWhiteSpace(t[pos])) pos++;
             if (pos < t.Length && t[pos] == '#') { pos++; continue; }
             return (name, value.ToString(), pos);
@@ -1154,6 +1207,7 @@ public static partial class CiteKit
     {
         var s = v ?? "";
         s = s.Replace("\\textbackslash{}", "\u0001").Replace("\\textbackslash", "\u0001");
+        foreach (var (tex, sign) in TexWords) if (s.Contains(tex, StringComparison.Ordinal)) s = s.Replace(tex + "{}", sign).Replace(tex, sign);
         for (var i = 0; i < 3; i++) s = CommandRx().Replace(s, "$1");
         s = SymAccentRx().Replace(s, m => { var l = m.Groups[2].Success ? m.Groups[2].Value : m.Groups[3].Value; l = l switch { "\\i" => "i", "\\j" => "j", _ => l }; return (l + Accents[m.Groups[1].Value[0]]).Normalize(NormalizationForm.FormC); });
         s = LetterAccentRx().Replace(s, m => ((m.Groups[2].Success ? m.Groups[2].Value : m.Groups[3].Value) + Accents[m.Groups[1].Value[0]]).Normalize(NormalizationForm.FormC));
@@ -1161,7 +1215,7 @@ public static partial class CiteKit
         s = s.Replace("\\{", "\u0002").Replace("\\}", "\u0003");
         s = Regex.Replace(s, @"\\([&%$#_])", "$1");
         s = s.Replace("---", "—").Replace("--", "–").Replace("~", " ").Replace("{", "").Replace("}", "");
-        s = s.Replace("\u0001", "\\").Replace("\u0002", "{").Replace("\u0003", "}");
+        s = s.Replace("\u0001", "\\").Replace("\u0002", "{").Replace("\u0003", "}").Replace("\u0004", "~");
         return Regex.Replace(s, @"\s+", " ").Trim();
     }
 
@@ -1173,7 +1227,9 @@ public static partial class CiteKit
         string.Join("; ", SplitTop(raw, BibAndRx()).Select(x => x.Trim()).Where(x => x.Length > 0).Select(x =>
         {
             if (x.StartsWith('{') && SkipBalanced(x, 0) == x.Length) return "{" + Unlatex(x) + "}"; // Einrichtung
+            if (x.Equals("others", StringComparison.OrdinalIgnoreCase)) return "{et al.}"; // BibTeX: die Liste ist gekürzt
             var u = Unlatex(x);
+            var jr = u.Split(','); if (jr.Length == 3) return $"{jr[0].Trim()} {jr[1].Trim()}, {jr[2].Trim()}"; // „King, Jr., Martin Luther“
             if (u.Contains(',')) return u;
             var p = People(u); return p.Count == 1 && p[0].First.Length > 0 ? $"{p[0].Last}, {p[0].First}" : u;
         }));
@@ -1187,19 +1243,22 @@ public static partial class CiteKit
         var kind = type switch
         {
             "article" or "inproceedings" or "conference" => "artikel",
+            "incollection" or "inbook" when G("booktitle").Length > 0 => "beitrag",
             "online" or "www" or "webpage" or "electronic" => "webseite",
             "misc" => url.Length > 0 ? "webseite" : "buch",
             _ => "buch",
         };
         var year = G("year"); if (year.Length == 0 && Regex.Match(G("date"), @"\d{4}") is { Success: true } ym) year = ym.Value;
-        var authors = f.TryGetValue("author", out var a) && a.Trim().Length > 0 ? AuthorsFromBib(a) : f.TryGetValue("editor", out var e) ? AuthorsFromBib(e) : "";
+        string Who(string name) => f.TryGetValue(name, out var v) && v.Trim().Length > 0 ? AuthorsFromBib(v) : "";
+        var notes = new[] { "annotation", "annote", "abstract" }.Where(f.ContainsKey).SelectMany(n => f[n].Split("\\par").Select(Unlatex).Where(x => x.Length > 0).Select(x => n == "abstract" ? "Zusammenfassung: " + x : x));
         return new Source
         {
             Id = "q" + (index + 1).ToString(CultureInfo.InvariantCulture) + "-" + Ascii(key).ToLowerInvariant(),
-            Kind = kind, Authors = authors, Title = G("title"), Year = year,
+            Kind = kind, Authors = Who("author"), Editors = Who("editor"), Title = G("subtitle") is { Length: > 0 } sub ? G("title").TrimEnd(':') + ": " + sub : G("title"), Year = year,
+            Tags = OneEach(G("keywords", "keyword").Split([',', ';'])), Notes = string.Join('\n', notes), Origin = G("trendoherkunft"),
             Publisher = kind == "webseite" ? G("publisher") : G("publisher", "institution", "school", "organization"),
             Place = G("address", "location"), Edition = G("edition"),
-            Journal = kind == "webseite" ? G("organization", "journaltitle", "journal") : G("journal", "journaltitle", "booktitle"),
+            Journal = kind == "webseite" ? G("organization", "journaltitle", "journal") : kind == "beitrag" ? G("booktitle") : G("journal", "journaltitle", "booktitle"),
             Volume = G("volume"), Issue = G("number", "issue"), Pages = PageRange(G("pages")),
             Url = url, Doi = Raw("doi").Length > 0 ? NormDoi(Raw("doi")) : "", Accessed = Raw("urldate"),
         };
