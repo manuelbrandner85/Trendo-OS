@@ -87,7 +87,7 @@ public class T0829a3Eingaben_Ui
         {
             w.AutoSaveDocs = true; d.Set("notiz", "übriger Stand"); Tippe(w, "bk-f-email", "abc"); Taste(w, PhysicalKey.W, RawInputModifiers.Control);
             Assert.Contains(d, w.ProgramDocs(Bk)); Steht(w, "bk-f-email", "abc"); var karte = w.Find<Border>("prog-eingabe"); Assert.Contains("keine E-Mail-Adresse", string.Join(" ", karte.GetLogicalDescendants().OfType<TextBlock>().Select(x => x.Text)));
-            if (knopf) RealClick(w, w.Find<Button>("prog-eingabe-zu")); else Taste(w, PhysicalKey.W, RawInputModifiers.Control); Settle();
+            T0829b.Weile(); if (knopf) RealClick(w, w.Find<Button>("prog-eingabe-zu")); else Taste(w, PhysicalKey.W, RawInputModifiers.Control); Settle();
             Assert.DoesNotContain(d, w.ProgramDocs(Bk)); var datei = ProgramDocument.Load(d.Path!); Assert.Equal("übriger Stand", datei.Text("notiz")); Assert.DoesNotContain("\"abc\"", datei.Data.ToJsonString()); Assert.Null(w.TryFind<Border>("prog-eingabe"));
         }
         finally { w.AutoSaveDocs = false; w.Close(); }
@@ -114,7 +114,7 @@ public class T0829a3Eingaben_Ui
             Assert.False(w.EingabeVorSchliessen(WindowCloseReason.WindowClosing, false)); w.AutoSaveDocs = true; d.Set("notiz", "übriger Stand"); Tippe(w, "bk-f-email", "abc");
             Assert.False(w.EingabeVorSchliessen(WindowCloseReason.OSShutdown, false)); Assert.False(w.EingabeVorSchliessen(WindowCloseReason.WindowClosing, true));
             Assert.True(KreuzHaeltAn(w)); Assert.True(w.IsVisible); Steht(w, "bk-f-email", "abc"); Assert.NotNull(w.TryFind<Border>("prog-eingabe")); Assert.Equal("übriger Stand", ProgramDocument.Load(d.Path!).Text("notiz"));
-            Assert.False(KreuzHaeltAn(w));
+            T0829b.Weile(); Assert.False(KreuzHaeltAn(w));
         }
         finally { w.AutoSaveDocs = false; w.Close(); }
     }

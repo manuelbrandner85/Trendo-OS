@@ -187,7 +187,7 @@ public class T0829fQuellenBilderTests
         HashSet<string> none = []; CiteKit.Source neu = new() { Id = "n", Title = "Neu", Authors = "X, Y" }, netz = Band with { Origin = "Crossref · api.crossref.org", Notes = "Meine Notiz" };
         string? Neu(string origin, string notes = "") => CiteKit.KiProblem([netz], [], [netz, neu with { Origin = origin, Notes = notes }], [], none);
         string? Anders(string origin, string? notes = null) => CiteKit.KiProblem([netz], [], [netz with { Year = "1999", Origin = origin, Notes = notes ?? netz.Notes }], [], none);
-        Assert.Null(Neu("KI")); Assert.Null(Neu("KI · Vorschlag", "KI: aus dem Gespräch")); Assert.Null(Anders(netz.Origin + " + KI · Jahr ergänzt")); Assert.Null(Anders("KI · neu angelegt"));
+        Assert.Null(Neu("KI")); Assert.Null(Neu("KI · Vorschlag", "KI: aus dem Gespräch")); Assert.Null(Anders(netz.Origin + " + KI · Jahr ergänzt")); Assert.NotNull(Anders("KI · neu angelegt")); /* T-0829f6: eine vorhandene Herkunft bleibt stehen */
         foreach (var falsch in new[] { "", "Crossref · abgerufen + KI", "KI + Crossref · abgerufen", "Datei „x.bib“ · eingelesen + KI", "KI · von dir geprüft am 01.01.2026 + KI", "KIosk", "KI · danach von Hand geändert" }) { Assert.NotNull(Neu(falsch)); Assert.NotNull(Anders(falsch)); }
         Assert.NotNull(Anders(netz.Origin)); Assert.NotNull(Neu("KI", "Steht so im Buch"));
         string? Notiz(string n) => CiteKit.KiProblem([netz], [], [netz with { Notes = n }], [], none);

@@ -40,7 +40,7 @@ public class T0829f3_Ui
     static Button FensterZu(MainWindow w) => w.GetVisualDescendants().OfType<Button>().First(b => b.Name == "win-close-" + w.Windows.Active!.Id);
     static void Geh(MainWindow w, string weg)
     {
-        switch (weg)
+        Weile(); switch (weg)
         {
             case "reiter": Click(w, Get<Button>(w, "cite-tab-angaben") is not null && Find<TextBox>(w, "cite-f-title") is not null ? "cite-tab-notizen" : "cite-tab-angaben"); break;
             case "quelle": { var l = Get<ListBox>(w, "cite-list"); l.SelectedIndex = l.SelectedIndex == 0 ? 1 : 0; Pump(); break; }
@@ -128,7 +128,7 @@ public class T0829f3_Ui
         {
             Click(w, reiter); var vorher = Daten(w); Setze(w, feld, Fuer(feld)); if (hinten) { w.Show("start"); Pump(); }
             Assert.False(w.EingabeVorSchliessen(WindowCloseReason.OSShutdown, false)); Assert.True(Schliesst(w)); Pump(); Assert.Equal(K, w.CurrentView); Assert.Equal(n, Get<TextBox>(w, feld).Text!.Length); Assert.Contains("zu lang", Get<TextBlock>(w, "prog-eingabe-text").Text);
-            Assert.False(Schliesst(w)); Assert.Equal(vorher, Daten(w));
+            Weile(); Assert.False(Schliesst(w)); Assert.Equal(vorher, Daten(w));
         }
         finally { w.Close(); }
     }
@@ -157,7 +157,7 @@ public class T0829f3_Ui
             Click(w, "cite-tab-notizen"); Setze(w, "cite-notes", Lang(200_300)); var ziel = "prog-tab-" + (1 - w.ProgramDocs(K).IndexOf(d));
             for (var i = 0; i < 2; i++) { var grund = await w.KiSchrittAusfuehren(K, () => Get<Button>(w, ziel).RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent))); Pump(); Assert.Contains("zu lang", grund); Assert.Equal(d, w.ProgramActive(K)); Assert.Equal(200_300, Get<TextBox>(w, "cite-notes").Text!.Length); }
             Geh(w, "dokument"); Assert.Equal(d, w.ProgramActive(K)); // jetzt fragt Trendo die Person; Claude darf nicht für sie antworten
-            var g = await w.KiSchrittAusfuehren(K, () => Get<Button>(w, "eingabe-frage-weiter").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent))); Pump(); Assert.NotNull(g); Assert.Equal(200_300, Get<TextBox>(w, "cite-notes").Text!.Length);
+            Weile(); var g = await w.KiSchrittAusfuehren(K, () => Get<Button>(w, "eingabe-frage-weiter").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent))); Pump(); Assert.NotNull(g); Assert.Equal(200_300, Get<TextBox>(w, "cite-notes").Text!.Length);
         }
         finally { w.Close(); }
     }
@@ -190,7 +190,7 @@ public class T0829f3_Ui
 
     public static TheoryData<string, string> Stile() { var d = new TheoryData<string, string>(); foreach (var s in new[] { "trendo", "windows", "mac", "linux" }) foreach (var t in new[] { "dunkel", "hell" }) d.Add(s, t); return d; }
 
-    static List<string> UnterDerMaus(MainWindow w, Func<Button, bool> welche)
+    internal static List<string> UnterDerMaus(MainWindow w, Func<Button, bool> welche)
     {
         var r = new List<string>(); var namen = w.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible && b.IsEffectivelyEnabled && b.Name is { Length: > 0 } && welche(b)).Select(b => b.Name!).ToList(); Assert.NotEmpty(namen);
         foreach (var n in namen)

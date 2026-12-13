@@ -290,7 +290,7 @@ public partial class MainWindow
             Act("sm-settings", "Einstellungen", Mdi.Cog, () => Show("settings")),
             Act("sm-desktop", "Startbildschirm", Mdi.Monitor, () => Show("start")),
             Act("sm-help", "Hilfe", Mdi.HelpCircle, () => { Show("start"); ShowHelp("start", force: true); }),
-            Act("sm-restart", "Neu starten", Mdi.Restart, () => Reopen("start")),
+            Act("sm-restart", "Neu starten", Mdi.Restart, () => Umbau("start")),
             Act("sm-exit", "Trendo beenden", Mdi.Power, () => Close(), "#F07178") } };
         return new Border { Name = "sm-footer", Background = Brush.Parse(C("#1F000000", "#0A000000")), BorderBrush = Edge, BorderThickness = new Thickness(0, 1, 0, 0), Padding = new Thickness(Raster.A16, Raster.A12),
             Child = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Children = { profile, Pos(acts, 2) } } };

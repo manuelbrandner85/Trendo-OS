@@ -35,19 +35,28 @@ public static partial class CiteKit
     {
         const string nichts = " Nichts wurde übernommen.";
         if (Neu(before.Select(s => s.Id), after.Select(s => s.Id)) || Neu(quotesBefore.Select(q => q.Id), quotesAfter.Select(q => q.Id))) return "Jede Quelle und jedes Zitat braucht eine eigene Kennung (id)." + nichts;
+        if (KrummeKennung(before.Select(s => s.Id), after.Select(s => s.Id)) || KrummeKennung(quotesBefore.Select(q => q.Id), quotesAfter.Select(q => q.Id))) return "Kennungen (id) dürfen keine Leerzeichen und keine unsichtbaren Zeichen enthalten." + nichts;
         var had = Erste(before, s => s.Id); var empty = Facts(new Source()); var da = after.Select(s => s.Id).ToHashSet(StringComparer.Ordinal);
 
-        foreach (var s in before.Where(s => !da.Contains(s.Id)))
-            if (s.Files.Length > 0 || NotizDerPerson(s.Notes)) return $"„{Short(s.Title)}“ enthält Notizen oder Anhänge von dir. Solche Quellen entfernst nur du selbst." + nichts;
+        // T-0829f6: Gleich, welche Herkunft dasteht – sonst hätte die KI sie im ersten Schritt auf „KI“ umgeschrieben und im zweiten die Quelle entfernt
+        var zitiert = quotesBefore.Select(q => q.SourceId).ToHashSet(StringComparer.Ordinal); var mehrfach = before.CountBy(s => s.Id).Where(x => x.Value > 1).Select(x => x.Key).ToHashSet(StringComparer.Ordinal);
+        foreach (var s in before.Where(s => !da.Contains(s.Id) || mehrfach.Contains(s.Id) && !after.Contains(s)))
+            if (s.Files.Trim().Length > 0 || s.Notes.Trim().Length > 0) return $"Zu „{Short(s.Title)}“ gibt es Notizen oder Anhänge. Solche Quellen entfernst nur du selbst." + nichts;
+            else if ((s.Tags + s.Collections).Trim().Length > 0) return $"„{Short(s.Title)}“ ist einsortiert (Schlagwörter oder Sammlungen). Solche Quellen entfernst nur du selbst." + nichts;
+            else if (zitiert.Contains(s.Id)) return $"Zu „{Short(s.Title)}“ gibt es Zitate. Solche Quellen entfernst nur du selbst." + nichts;
         foreach (var s in after)
         {
             var old = had.GetValueOrDefault(s.Id);
+            if (old is not null && (Fehlt(old.Tags, s.Tags) || Fehlt(old.Collections, s.Collections))) return OrdnenNein;
             if (old is null ? own.Contains(OwnKey(s)) : own.Contains(OwnKey(old, s))) continue;
             if (s.Files != (old?.Files ?? "")) return "Anhänge legst nur du selbst an.";
             if (s.Notes != (old?.Notes ?? "") && s.Notes.StartsWith(old?.Notes ?? "", StringComparison.Ordinal) && BehauptetPruefung(s.Notes[(old?.Notes ?? "").Length..])) return "Dass du etwas geprüft hast, trägst nur du selbst ein." + nichts;
             if (s.Notes != (old?.Notes ?? "") && !KiNotiz(s.Notes, old?.Notes ?? "")) return "Deine Notizen bleiben: Die KI darf nur etwas anhängen, und ihr Zusatz muss mit „KI:“ beginnen." + nichts;
             if (s.Url != (old?.Url ?? "") && s.Url.Trim().Length > 0 && !Regex.IsMatch(s.Url.Trim(), @"^https?://\S+$", RegexOptions.IgnoreCase)) return "Eine Adresse von der KI muss mit http:// oder https:// beginnen." + nichts;
             if (old is null ? Facts(s with { Kind = "buch", Accessed = "" }) == empty && s.Origin.Length == 0 : Facts(s) == Facts(old) && s.Origin == old.Origin) continue;
+            if (old is not null && Facts(s) == Facts(old)) return $"Die Herkunft von „{Short(s.Title)}“ ändert sich nur zusammen mit einer neuen Angabe." + nichts;
+            if (old is not null && Geleert(old, s) && (!NurKi(old.Origin) || zitiert.Contains(s.Id) || (old.Tags + old.Collections + old.Notes + old.Files).Trim().Length > 0)) return $"Bei „{Short(old.Title)}“ darf die KI ausgefüllte Angaben berichtigen, aber nicht leeren." + nichts;
+            if (old is { Origin.Length: > 0 } && !NurKi(old.Origin) && !s.Origin.StartsWith(old.Origin + " + ", StringComparison.Ordinal)) return $"Die Herkunft von „{Short(s.Title)}“ bleibt stehen. Die KI hängt ihren Teil mit „ + KI · …“ an." + nichts;
             if (!KiHerkunft(s.Origin, old?.Origin ?? "")) return $"Die Angaben zu „{Short(s.Title)}“ kommen von der KI und müssen so gekennzeichnet sein (Herkunft beginnt mit „KI ·“, ohne einen Abruf oder eine Prüfung zu behaupten)." + nichts;
         }
 
@@ -66,12 +75,22 @@ public static partial class CiteKit
         return null;
 
         static Dictionary<string, T> Erste<T>(IEnumerable<T> l, Func<T, string> id) { var d = new Dictionary<string, T>(StringComparer.Ordinal); foreach (var x in l) d.TryAdd(id(x), x); return d; }
+        // T-0829f5: „q-buch “ sähe aus wie „q-buch“. Nur neue Kennungen: alte Dateien bleiben bearbeitbar
+        static bool KrummeKennung(IEnumerable<string> a, IEnumerable<string> b) => b.Except(a, StringComparer.Ordinal).Any(id => id.Any(char.IsWhiteSpace) || Versteckt(id));
         // eine Kennung, die nachher öfter vorkommt als vorher und mehr als einmal
         static bool Neu(IEnumerable<string> a, IEnumerable<string> b) { var alt = a.CountBy(x => x).ToDictionary(); return b.CountBy(x => x).Any(g => g.Value > 1 && g.Value > alt.GetValueOrDefault(g.Key)); }
     }
 
-    /// <summary>Steht in dieser Notiz etwas, das nicht als Zeile der KI gekennzeichnet ist?</summary>
-    static bool NotizDerPerson(string notes) => Lines(notes).Any(l => !KiMarke(l));
+    const string OrdnenNein = "Schlagwörter und Sammlungen bleiben: Die KI darf welche ergänzen, aber keine entfernen oder umbenennen. Nichts wurde übernommen.";
+    static bool Fehlt(string vorher, string nachher) { var da = Lines(nachher).ToHashSet(StringComparer.Ordinal); return Lines(vorher).Any(x => !da.Contains(x)); }
+    /// <summary>T-0829f5: Die Liste der Sammlungen im Dokument nach einer KI-Änderung. <paramref name="nachher"/> null = die Liste fehlt oder ist keine Liste aus Text.</summary>
+    /// <returns>null = in Ordnung, sonst ein Satz für die Person.</returns>
+    public static string? KiSammlungen(IReadOnlyList<string> vorher, IReadOnlyList<string>? nachher) => vorher.Count > 0 && (nachher is null || vorher.Except(nachher, StringComparer.Ordinal).Any()) ? OrdnenNein : null;
+
+    /// <summary>T-0829f6: Stammt diese Herkunft ganz von der KI – ungeprüft und von der Person nicht angefasst? Nur die darf die KI ersetzen.</summary>
+    static bool NurKi(string origin) => origin.Length > 0 && !origin.Contains(ByHand, StringComparison.Ordinal) && origin.Split(" + ").All(t => KiMarke(t) && UngeprueftRx().IsMatch(t));
+    /// <summary>Steht in einer Angabe, die ausgefüllt war, nichts mehr?</summary>
+    static bool Geleert(Source alt, Source neu) => Facts(alt).Split('\u001F').Zip(Facts(neu).Split('\u001F')).Any(x => x.First.Trim().Length > 0 && x.Second.Trim().Length == 0);
 
     /// <summary>Unsichtbare Zeichen (weiches Trennzeichen, Nullbreite, Schreibrichtung, Steuerzeichen) – damit ließe sich ein Wort an der Prüfung vorbeischmuggeln oder anders anzeigen. Der Verbinder ist nur in zusammengesetzten Emojis erlaubt.</summary>
     static bool Versteckt(string t)

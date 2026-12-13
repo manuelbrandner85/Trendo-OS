@@ -62,7 +62,7 @@ public partial class MainWindow
             var hu = h.Url;
             var b = new Button { Name = $"rs-hit-{i++}", HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, Background = Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(8, 6),
                 Content = new StackPanel { Spacing = 2, Children = {
-                    new TextBlock { Text = h.Title, Foreground = Brush.Parse("#E8C766"), FontSize = 15, TextWrapping = TextWrapping.Wrap },
+                    new TextBlock { Text = h.Title, Foreground = Brush.Parse(C("#E8C766", "#7A5A00")), FontSize = 15, TextWrapping = TextWrapping.Wrap },
                     new TextBlock { Text = hu, Foreground = Muted, FontSize = 11, TextTrimming = TextTrimming.CharacterEllipsis },
                     new TextBlock { Text = h.Snippet, Foreground = Text, FontSize = 12.5, TextWrapping = TextWrapping.Wrap, IsVisible = h.Snippet.Length > 0 },
                     new TextBlock { Text = "Quelle: " + h.Engine, Foreground = Muted, FontSize = 10.5 } } } };

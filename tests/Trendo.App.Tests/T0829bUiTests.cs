@@ -28,6 +28,11 @@ namespace Trendo.App.Tests;
 static class T0829b
 {
     public static void Pump() => Dispatcher.UIThread.RunJobs();
+    /// <summary>Die Person lässt sich Zeit: Erst danach zählt dieselbe Handlung als Antwort auf eine Frage (T-0829f6).</summary>
+    public static void Weile() => Uhr.Vor(TimeSpan.FromSeconds(2));
+    static readonly TestUhr Uhr = new(); static T0829b() => MainWindow.FrageUhr = Uhr;
+    /// <summary>Steht still, bis ein Test sie vorstellt: Ein langsamer Rechner macht aus einem Doppelklick keine zwei Klicks.</summary>
+    sealed class TestUhr : TimeProvider { long _jetzt = 1L << 40; public void Vor(TimeSpan t) => Interlocked.Add(ref _jetzt, (long)(t.TotalSeconds * TimestampFrequency)); public override long GetTimestamp() => Interlocked.Read(ref _jetzt); }
     public static void Until(Func<bool> ok, string what, int ms = 15000)
     {
         for (var t = System.Diagnostics.Stopwatch.StartNew(); t.ElapsedMilliseconds < ms;) { Pump(); if (ok()) return; Thread.Sleep(5); }
@@ -39,9 +44,9 @@ static class T0829b
     public static void Takt(MainWindow w) { Pump(); w.UpdateLayout(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); Pump(); }
     public static Point At(MainWindow w, Control c, double fx = 0.5, double fy = 0.5) { Takt(w); return c.TranslatePoint(new Point(c.Bounds.Width * fx, c.Bounds.Height * fy), w)!.Value; }
     public static void Click(MainWindow w, string name) { var c = Get<Control>(w, name); Assert.True(c.IsEffectivelyEnabled, name + " ist gesperrt"); c.BringIntoView(); Pump(); ClickAt(w, At(w, c)); }
-    public static void ClickAt(MainWindow w, Point p, RawInputModifiers m = RawInputModifiers.None) { w.MouseMove(p, m); w.MouseDown(p, MouseButton.Left, m); w.MouseUp(p, MouseButton.Left, m); Pump(); }
+    public static void ClickAt(MainWindow w, Point p, RawInputModifiers m = RawInputModifiers.None) { Weile(); w.MouseMove(p, m); w.MouseDown(p, MouseButton.Left, m); w.MouseUp(p, MouseButton.Left, m); Pump(); }
     public static void Type(MainWindow w, string box, string text) { var b = Get<TextBox>(w, box); b.BringIntoView(); b.Focus(); b.SelectAll(); Pump(); w.KeyTextInput(text); Pump(); }
-    public static void Press(MainWindow w, PhysicalKey k, RawInputModifiers m = RawInputModifiers.None) { w.KeyPressQwerty(k, m); w.KeyReleaseQwerty(k, m); Pump(); }
+    public static void Press(MainWindow w, PhysicalKey k, RawInputModifiers m = RawInputModifiers.None) { Weile(); w.KeyPressQwerty(k, m); w.KeyReleaseQwerty(k, m); Pump(); }
     public static MainWindow Look(MainWindow w, string name) { w.Show("settings"); Pump(); w.Find<Button>(name).Press(); Pump(); var n = w.ReopenedAs ?? w; Pump(); return n; }
     /// <summary>Mit TRENDO_TEST_BILDER=1 und TRENDO_BILD_ORDNER werden Bilder zum Ansehen abgelegt (nie im Repo).</summary>
     public static void Bild(MainWindow w, string name)

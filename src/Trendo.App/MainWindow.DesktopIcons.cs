@@ -132,10 +132,10 @@ public partial class MainWindow
             add.Padding = new Thickness(4, 2); add.Click += (_, _) => Show("desktop-symbole");
             const string how = "Symbole legst du dir selbst hierher – mit Rechtsklick auf den Desktop oder im Startmenü „Auf den Desktop“.";
             ToolTip.SetTip(add, how);
-            var empty = new Border { Name = "desk-empty", Margin = new Thickness(0, 2, 0, 8), HorizontalAlignment = HorizontalAlignment.Center, Opacity = 0.8,
-                Child = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = {
+            var empty = new Border { Name = "desk-empty", Margin = new Thickness(0, 2, 0, 8), HorizontalAlignment = HorizontalAlignment.Center, Opacity = ThemeIsLight ? 1 : 0.8,
+                Child = AufBild("desk-empty-grund", new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = {
                     new TextBlock { Text = "Noch keine Symbole auf dem Desktop.", Foreground = Muted, FontSize = 12, VerticalAlignment = VerticalAlignment.Center },
-                    add } } };
+                    add } }, default) };
             ToolTip.SetTip(empty, how);
             return empty;
         }

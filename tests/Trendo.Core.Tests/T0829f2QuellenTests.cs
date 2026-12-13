@@ -54,11 +54,11 @@ public class T0829f2QuellenTests
         Assert.NotNull(Ki([Buch], [Meins], [Buch], [Meins, new("n", "gibtesnicht", "Neu", "", "KI")]));
     }
 
-    [Fact(DisplayName = "T-0829f2 KI: Quellen mit Notizen, Anhängen oder Zitaten der Person löscht sie nicht; leere eigene und KI-Einträge schon")]
+    [Fact(DisplayName = "T-0829f2 KI: Quellen mit Notizen, Anhängen oder Zitaten der Person löscht sie nicht; Einträge ohne all das schon")]
     public void Loeschen()
     {
         foreach (var s in new[] { Buch with { Notes = "Meine Notiz" }, Buch with { Files = @"C:\a.pdf" }, Buch with { Notes = "KI: x\nvon mir" } }) Assert.NotNull(Ki([s], [], [], []));
-        Assert.NotNull(Ki([Buch], [Meins], [], [])); Assert.Null(Ki([Buch], [], [], [])); Assert.Null(Ki([Buch with { Notes = "KI: x" }], [], [], []));
+        Assert.NotNull(Ki([Buch], [Meins], [], [])); Assert.Null(Ki([Buch], [], [], [])); Assert.NotNull(Ki([Buch with { Notes = "KI: x" }], [], [], [])); // T-0829f6: Quellen mit Notiz nie
     }
 
     [Fact(DisplayName = "T-0829f2 KI: Kein Importstand ohne Kennzeichen zurück; doppelte Kennungen und unsichere Adressen werden abgelehnt")]
