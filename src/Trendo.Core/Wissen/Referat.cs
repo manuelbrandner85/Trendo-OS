@@ -47,7 +47,7 @@ public static partial class ReferatKit
     {
         Id = Str(o["id"]), Kind = CiteKit.Kinds.Any(k => k.Id == Str(o["kind"])) ? Str(o["kind"]) : "buch", Authors = Str(o["authors"]), Title = Str(o["title"]), Year = Str(o["year"]),
         Publisher = Str(o["publisher"]), Place = Str(o["place"]), Edition = Str(o["edition"]), Journal = Str(o["journal"]), Volume = Str(o["volume"]), Issue = Str(o["issue"]),
-        Pages = Str(o["pages"]), Url = Str(o["url"]), Doi = Str(o["doi"]), Accessed = Str(o["accessed"]), Origin = Str(o["origin"]),
+        Pages = Str(o["pages"]), Url = Str(o["url"]), Doi = Str(o["doi"]), Accessed = Str(o["accessed"]), Origin = Str(o["origin"]), Editors = Str(o["editors"]),
     };
 
     public static JsonObject SourceJson(CiteKit.Source s)
@@ -58,6 +58,7 @@ public static partial class ReferatKit
             ["journal"] = s.Journal, ["volume"] = s.Volume, ["issue"] = s.Issue, ["pages"] = s.Pages, ["url"] = s.Url, ["doi"] = s.Doi, ["accessed"] = s.Accessed,
         };
         if (s.Origin.Length > 0) o["origin"] = s.Origin;
+        if (s.Editors.Length > 0) o["editors"] = s.Editors; // T-0829f: Herausgeber (ältere Dokumente bleiben unverändert)
         return o;
     }
 
@@ -208,7 +209,7 @@ public static partial class ReferatKit
     /// <summary>Name ohne Namenszusatz („von“, „van“ …) und Schlusspunkt – verglichen wird der ganze Nachname.</summary>
     static string Bare(string name) => Regex.Replace(name.Trim().TrimEnd('.').Trim(), @"^(?:(?:van|von|de|der|den|du|la|le|zu|ten|ter|da|di)\s+)+", "", RegexOptions.IgnoreCase);
     /// <summary>Nachnamen einer Quelle („Muster, Erika; Beispiel, Max“ → Muster, Beispiel; eine Einrichtung ohne Komma ganz).</summary>
-    static IEnumerable<string> Surnames(CiteKit.Source s) => (s.Authors ?? "").Split(';').Select(a => Bare(a.Split(',')[0])).Where(a => a.Length > 0);
+    static IEnumerable<string> Surnames(CiteKit.Source s) => (string.IsNullOrWhiteSpace(s.Authors) ? s.Editors ?? "" : s.Authors).Split(';').Select(a => Bare(a.Split(',')[0])).Where(a => a.Length > 0);
 
     /// <summary>Eindeutige Belegformen (für KI-Texte gesperrt); mit <paramref name="sources"/> zusätzlich „(Name Jahr)“ ohne passende Quelle.</summary>
     public static List<string> FreeCitations(string text, IReadOnlyList<CiteKit.Source>? sources = null) => [.. CitationHits(text, sources).Where(h => h.Blocks).Select(h => h.Text).Distinct()];
@@ -291,7 +292,7 @@ public static partial class ReferatKit
     // ---------- T-0780 (Gegenprüfung M4): 2020a/2020b und „*“ im Titel ----------
 
     /// <summary>T-0780 (2. Gegenprüfung M3): die ganze Personenliste (Nachnamen in Reihenfolge) – „Muster“ und „Muster; Beispiel“ sind verschiedene Urheber.</summary>
-    static string AuthorKey(CiteKit.Source s) => string.Join("|", s.Authors.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+    static string AuthorKey(CiteKit.Source s) => string.Join("|", (s.Authors.Trim().Length > 0 ? s.Authors : s.Editors).Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
         .Select(p => { var x = p.Trim('{', '}').Trim(); var c = x.IndexOf(','); return (c > 0 ? x[..c] : x.Split(' ').LastOrDefault() ?? "").Trim().ToLowerInvariant(); }));
 
     /// <summary>Quellen für die Ausgabe: gleiche Personen (ganze Liste) im gleichen Jahr bekommt „2020a“, „2020b“ (nach Titel sortiert), „*“ im Titel wird nicht zur Kursivmarke.</summary>

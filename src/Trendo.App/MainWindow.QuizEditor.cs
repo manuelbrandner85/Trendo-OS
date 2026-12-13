@@ -481,7 +481,7 @@ public partial class MainWindow
                 {
                     var ok = wahr == val;
                     var b = new Button { Name = $"{n}-{id}", Margin = new Thickness(5), Padding = new Thickness(16, 20), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch, Background = Brush.Parse(QuizFormen.Zu(k).Farbe), Foreground = Brushes.White, BorderBrush = ok ? Text : Brushes.Transparent, BorderThickness = new Thickness(2),
-                        Content = new DockPanel { Children = { QuizForm(k, 22).Also(x => x.Margin = new Thickness(0, 0, 12, 0)), QuizHaken(ok).Also(x => DockPanel.SetDock(x, Avalonia.Controls.Dock.Right)), new TextBlock { Text = label, FontSize = 18, FontWeight = FontWeight.SemiBold, Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center } } } };
+                        Content = new DockPanel { Children = { QuizForm(k, 22).Also(x => x.Margin = new Thickness(0, 0, 12, 0)), QuizHaken(ok).Also(x => DockPanel.SetDock(x, Avalonia.Controls.Dock.Right)), new TextBlock { Text = label, FontSize = 18, FontWeight = FontWeight.SemiBold, Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center } } } }.BehaeltFarbe();
                     AutomationProperties.SetName(b, label + (ok ? ", richtige Antwort" : ", als richtig markieren")); ToolTip.SetTip(b, ok ? "Das ist die richtige Antwort" : "Als richtig markieren");
                     b.Click += (_, _) => ProgramRun(QuizKey, () => Set("Wahr/Falsch", x => x.Antworten = QuizKit.WahrFalsch(val))); row.Children.Add(b);
                 }
@@ -542,8 +542,7 @@ public partial class MainWindow
                 : QuizForm(k, 22).Also(x => x.Margin = new Thickness(4, 0, 8, 0)));
             Button Auf(string name, string zeichen, string tip, Action go, bool an = true)
             {
-                var b = new Button { Name = name, Content = zeichen, Width = 28, Height = 28, Padding = new Thickness(0), FontSize = 13, HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center, Background = Brushes.Transparent, Foreground = Brushes.White, BorderThickness = new Thickness(0), IsEnabled = an, VerticalAlignment = VerticalAlignment.Center };
-                foreach (var r in new[] { "ButtonForegroundPointerOver", "ButtonForegroundPressed" }) b.Resources[r] = Brushes.White;
+                var b = new Button { Name = name, Content = zeichen, Width = 28, Height = 28, Padding = new Thickness(0), FontSize = 13, HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center, Background = Brushes.Transparent, Foreground = Brushes.White, BorderThickness = new Thickness(0), IsEnabled = an, VerticalAlignment = VerticalAlignment.Center }.BehaeltFarbe();
                 ToolTip.SetTip(b, tip); AutomationProperties.SetName(b, $"{tip}, Antwort {kk + 1}"); b.Click += (_, _) => go(); DockPanel.SetDock(b, Avalonia.Controls.Dock.Right); return b;
             }
             if (wahl)

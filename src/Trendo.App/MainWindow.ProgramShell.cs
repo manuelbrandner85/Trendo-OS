@@ -714,7 +714,7 @@ public partial class MainWindow
         {
             schlecht = _eingabeSchlecht; _eingabeFrisch = null;
             // E7: Alltagssatz statt Systemtext, dazu ein Knopf (Nochmal, Einrichten, anderen Ort wählen, Claude fragen); der technische Text bleibt aufklappbar
-            var fe = FriendlyError.From(ex); _progMsg[key] = fe.Sentence; _progErr[key] = (fe, () => ProgramRun(key, a));
+            var fe = FriendlyError.From(ex); if (_abloesen && _abloesenDok is { } dok) fe = FehlerIn(fe, dok); _progMsg[key] = fe.Sentence; _progErr[key] = (fe, _abloesenDok is null ? () => ProgramRun(key, a) : null);
             if (!_abloesen) _eingabeFrage.Remove(key); if (schlecht is not null && schliessen is { } s) _eingabeFrage[key] = (s.Was, fe.Sentence, s.Trotzdem, schlecht);
             if (_abloesen) { _eingabeSchlechtAbgeloest = true; return; } // die Seite wird gerade neu gebaut
         }
@@ -745,8 +745,10 @@ public partial class MainWindow
     {
         var key = spec.Key;
         var docs = ProgramDocs(key); var d = ProgramActive(key);
+        FremdeMeldungWeg(key, d); // T-0829f: eine Meldung zu einem anderen Reiter steht hier nicht
         var msg = _progMsg.GetValueOrDefault(key) is { Length: > 0 } m0 ? m0 : null;
         if (_eingabeFrage.TryGetValue(key, out var ef) && ef.Satz == msg) msg = null; // T-0829a2: steht schon in der Rückfrage
+        var wechsel = WechselKarte(key); if (msg is not null && _wechselFrage.TryGetValue(key, out var wf) && wf.Satz.Contains(msg, StringComparison.Ordinal)) msg = null; // T-0829f3: ebenso
         var isErr = msg is not null && _progErr.TryGetValue(key, out var pe) && pe.Error.Sentence == msg;
         var errCard = isErr && _progErr[key].Error.Fix != ErrorFix.None ? ProgramErrorCard(key, _progErr[key].Error, _progErr[key].Retry) : null; // E7: Fehler mit „Was tun?“
         // Karten über der Arbeit – nur wenn es etwas zu entscheiden gibt (sonst beginnt die Arbeitsfläche direkt unter den Werkzeugen)
@@ -757,6 +759,7 @@ public partial class MainWindow
         if (ClaudeChangeBanner(key, d) is { } cb) cards.Add(cb); // Claude hat geändert: vergleichen, behalten, verwerfen
         cards.AddRange(ProgramSafetyCards(key, d)); // T-0680: Sicherung gefunden, anderes Fenster, von außen geändert, beschädigt
         if (ProgramIntro(key) is { } pi) cards.Add(pi); // E8: kurze Einführung beim ersten Öffnen
+        if (wechsel is not null) cards.Insert(0, wechsel); // T-0829f3: die Frage steht zuoberst
         Panel root;
         List<MenuTop> menus;
         if (d is null)
@@ -873,6 +876,7 @@ public partial class MainWindow
             if (docs.Count > 3) { grid.RowDefinitions = new RowDefinitions("Auto,Auto"); Grid.SetRow(tabs, 1); Grid.SetColumnSpan(tabs, 7); tabs.Margin = new Thickness(0, 6, 0, 0); grid.Children.Add(tabs); }
             else grid.Children.Add(Pos(tabs, 3));
         }
+        if (tabs is not null && docs.Count is 2 or 3) HeadTabsFit(grid, tabs);
         // „Neues Dokument.“ / „Vorlage … geöffnet.“ sagt nur, was gerade geschah: nach ein paar Sekunden verschwindet es wieder (die Meldung selbst bleibt abrufbar)
         var passing = msg is not null && !msgIsError && (msg == "Neues Dokument." || msg.StartsWith("Vorlage „", StringComparison.Ordinal));
         if (passing && _progNoteGone.GetValueOrDefault(key) == d.Id + msg) msg = null;
@@ -918,6 +922,21 @@ public partial class MainWindow
         }
         if (menuBar is Menu mb) MenuBarFitIn(grid, mb, stopp);
         return new Border { Name = "prog-band", BorderBrush = Edge, BorderThickness = new Thickness(0, 0, 0, 1), Padding = new Thickness(2, 0, 2, 6), Child = grid };
+    }
+
+    /// <summary>T-0829f2: Mit zwei oder drei Dokumenten ragten Stufenwahl und „?“ rechts aus dem Fenster, sobald Name, Reiter und Hauptschritt zusammen zu breit waren.
+    /// Dann stehen die Reiter – wie ab vier Dokumenten immer – in einer eigenen Zeile darunter; ist wieder Platz, kommen sie zurück.</summary>
+    static void HeadTabsFit(Grid grid, Panel tabs)
+    {
+        var zeile = -1; var breit = 0.0; // Breite der Reiter nebeneinander, gemessen solange sie in der Kopfzeile stehen
+        grid.SizeChanged += (_, e) =>
+        {
+            if (Grid.GetRow(tabs) == 0) breit = tabs.DesiredSize.Width; var andere = grid.Children.Where(c => c != tabs && Grid.GetRow(c) == 0 && c.IsVisible && Grid.GetColumn(c) != 4).ToList();
+            var voll = andere.Sum(c => c is Menu ? 44 : c.DesiredSize.Width) + breit + grid.ColumnSpacing * (grid.ColumnDefinitions.Count - 1) > e.NewSize.Width + 0.5; // die Menüleiste selbst schrumpft bis auf „…“ (MenuBarFit)
+            if (voll == Grid.GetRow(tabs) > 0) return;
+            if (voll && zeile < 0) { zeile = grid.RowDefinitions.Count; grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto)); }
+            Grid.SetRow(tabs, voll ? zeile : 0); Grid.SetColumn(tabs, voll ? 0 : 3); Grid.SetColumnSpan(tabs, voll ? 7 : 1); tabs.Margin = voll ? new Thickness(0, 6, 0, 0) : default;
+        };
     }
 
     /// <summary>T-0710: Menüleiste und Kopfzeile bleiben eine Zeile (die Arbeitsfläche bleibt im oberen Drittel). Reicht die Breite nicht (schmales Fenster, viele Fachmenüs),
@@ -1400,7 +1419,7 @@ public partial class MainWindow
             var idx = k; var doc = docs[k]; var on = ReferenceEquals(doc, d);
             var t = new Button { Name = $"prog-tab-{k}", Content = doc.Title + (doc.Dirty ? " •" : ""), FontSize = 12.5, Padding = new Thickness(12, 5), Margin = new Thickness(0, 0, 2, 0), CornerRadius = new CornerRadius(10, 10, 0, 0),
                 Background = on ? TileBg : Brushes.Transparent, Foreground = on ? Text : Muted, BorderBrush = on ? EdgeLit : Edge, BorderThickness = new Thickness(1, 1, 1, 0) };
-            t.Click += (_, _) => { EingabenFuersSichern(); _progActive[key] = idx; Show(key); };
+            t.Click += (_, _) => ReiterWechsel(key, idx);
             var x = new Button { Name = $"prog-tab-close-{k}", Content = "×", Padding = new Thickness(6, 1), Margin = new Thickness(0, 0, 8, 0), Background = Brushes.Transparent, FontSize = 12 };
             ToolTip.SetTip(x, doc.Dirty ? (AutoSaveDocs ? "Schließen (Änderungen werden gespeichert)" : "Schließen (Änderungen sind automatisch gesichert)") : "Schließen");
             x.Click += (_, _) => ProgramZu(key, doc);
