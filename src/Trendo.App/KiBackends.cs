@@ -16,7 +16,16 @@ public static class LocalOnly
     }
 }
 
-public sealed class OllamaBackend(string baseUrl = "http://127.0.0.1:11434", HttpMessageHandler? handler = null) : IStreamingKiBackend
+/// <summary>T-0829b: Quelle, die sagen kann, welche Modelle im Grafikspeicher liegen, und sie wieder herausnimmt.</summary>
+public interface IModelMemoryBackend
+{
+    Task<IReadOnlyList<(string Name, long Bytes)>> LoadedAsync(CancellationToken ct = default);
+    /// <summary>Größe der Modelldatei in Byte (0 = unbekannt).</summary>
+    Task<long> SizeAsync(string model, CancellationToken ct = default);
+    Task UnloadAsync(string model, CancellationToken ct = default);
+}
+
+public sealed class OllamaBackend(string baseUrl = "http://127.0.0.1:11434", HttpMessageHandler? handler = null) : IStreamingKiBackend, IModelMemoryBackend
 {
     private readonly HttpClient _http = new(handler ?? new HttpClientHandler()) { BaseAddress = LocalOnly.Require(baseUrl), Timeout = TimeSpan.FromMinutes(30) };
     public string Name => "Ollama";
@@ -50,6 +59,31 @@ public sealed class OllamaBackend(string baseUrl = "http://127.0.0.1:11434", Htt
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException or OperationCanceledException) { return null; }
     }
+
+    /// <summary>T-0829b: Modelle, die gerade im Speicher liegen (GET /api/ps). Leer, wenn Ollama nicht antwortet.</summary>
+    public async Task<IReadOnlyList<(string Name, long Bytes)>> LoadedAsync(CancellationToken ct = default)
+    {
+        try
+        {
+            using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct); cts.CancelAfter(2000);
+            var doc = await _http.GetFromJsonAsync<JsonElement>("/api/ps", cts.Token);
+            return doc.GetProperty("models").EnumerateArray().Select(m => (m.GetProperty("name").GetString() ?? "", m.TryGetProperty("size", out var s) && s.TryGetInt64(out var n) ? n : 0L)).ToList();
+        }
+        catch (Exception e) when (e is HttpRequestException or JsonException or KeyNotFoundException or InvalidOperationException || (e is OperationCanceledException && !ct.IsCancellationRequested)) { return []; }
+    }
+
+    /// <summary>T-0829b: Modell sofort aus dem Speicher nehmen (keep_alive 0) – die Dateien auf der Platte bleiben.</summary>
+    public async Task UnloadAsync(string model, CancellationToken ct = default)
+    {
+        try
+        {
+            using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct); cts.CancelAfter(10_000);
+            using var r = await _http.PostAsJsonAsync("/api/generate", new { model, keep_alive = 0 }, cts.Token);
+        }
+        catch (Exception e) when (e is HttpRequestException || (e is OperationCanceledException && !ct.IsCancellationRequested)) { } // Ollama entlädt sonst von selbst nach Ablauf der Haltezeit
+    }
+
+    async Task<long> IModelMemoryBackend.SizeAsync(string model, CancellationToken ct) => (await InstalledAsync(ct))?.FirstOrDefault(m => m.Tag == model)?.Bytes ?? 0;
 
     /// <summary>Modell aus Ollama entfernen (DELETE /api/delete) – gibt den Speicherplatz frei.</summary>
     public async Task<bool> DeleteAsync(string model, CancellationToken ct = default)
@@ -100,7 +134,7 @@ public sealed class OllamaBackend(string baseUrl = "http://127.0.0.1:11434", Htt
 
     public async Task<string> ChatAsync(string model, IReadOnlyList<KiMessage> messages, CancellationToken ct = default)
     {
-        var body = new { model, stream = false, keep_alive = KiBackendsShared.OllamaKeepAlive, options = new { num_ctx = KiBackendsShared.OllamaContext(messages) }, messages = KiBackendsShared.OllamaMessages(messages) };
+        var body = new { model, stream = false, keep_alive = KiBackendsShared.OllamaKeepAlive, options = KiBackendsShared.OllamaOptions(messages), messages = KiBackendsShared.OllamaMessages(messages) };
         using var r = await _http.PostAsJsonAsync("/api/chat", body, ct);
         r.EnsureSuccessStatusCode();
         var doc = await r.Content.ReadFromJsonAsync<JsonElement>(ct);
@@ -110,7 +144,7 @@ public sealed class OllamaBackend(string baseUrl = "http://127.0.0.1:11434", Htt
     /// <summary>Antwort Stück für Stück (NDJSON von /api/chat mit stream=true) – für die Fortschrittsanzeige.</summary>
     public async Task<string> ChatStreamAsync(string model, IReadOnlyList<KiMessage> messages, Action<string> onDelta, CancellationToken ct = default)
     {
-        var body = new { model, stream = true, keep_alive = KiBackendsShared.OllamaKeepAlive, options = new { num_ctx = KiBackendsShared.OllamaContext(messages) }, messages = KiBackendsShared.OllamaMessages(messages) };
+        var body = new { model, stream = true, keep_alive = KiBackendsShared.OllamaKeepAlive, options = KiBackendsShared.OllamaOptions(messages), messages = KiBackendsShared.OllamaMessages(messages) };
         using var req = new HttpRequestMessage(HttpMethod.Post, "/api/chat") { Content = JsonContent.Create(body) };
         using var r = await _http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct);
         r.EnsureSuccessStatusCode();
@@ -172,7 +206,7 @@ public sealed class OpenAiCompatBackend(string name, string baseUrl, HttpMessage
 
     public async Task<string> ChatAsync(string model, IReadOnlyList<KiMessage> messages, CancellationToken ct = default)
     {
-        var body = new { model, stream = false, messages = KiBackendsShared.OpenAiMessages(messages) };
+        var body = KiBackendsShared.OpenAiBody(model, false, messages);
         using var r = await _http.PostAsJsonAsync("/v1/chat/completions", body, ct);
         r.EnsureSuccessStatusCode();
         var doc = await r.Content.ReadFromJsonAsync<JsonElement>(ct);
@@ -182,7 +216,7 @@ public sealed class OpenAiCompatBackend(string name, string baseUrl, HttpMessage
     /// <summary>Antwort Stück für Stück (Server-Sent Events) – für die Fortschrittsanzeige.</summary>
     public async Task<string> ChatStreamAsync(string model, IReadOnlyList<KiMessage> messages, Action<string> onDelta, CancellationToken ct = default)
     {
-        var body = new { model, stream = true, messages = KiBackendsShared.OpenAiMessages(messages) };
+        var body = KiBackendsShared.OpenAiBody(model, true, messages);
         using var req = new HttpRequestMessage(HttpMethod.Post, "/v1/chat/completions") { Content = JsonContent.Create(body) };
         using var r = await _http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct);
         r.EnsureSuccessStatusCode();
@@ -295,6 +329,27 @@ public static class KiBackendsShared
     /// lassen dann kaum Platz für die Antwort, sie bricht mitten im JSON ab. Zwei feste Stufen, damit das Modell nicht bei jeder Anfrage neu lädt;
     /// geschätzt mit drei Zeichen je Token und 4096 Token Platz für Antwort und Überlegung.</summary>
     public static int OllamaContext(IEnumerable<KiMessage> messages) => messages.Sum(m => m.Content.Length + (m.Images?.Count ?? 0) * 4500) / 3 + 4096 <= 8192 ? 8192 : 16384; // T-0734: ein Bild belegt grob 1500 Token
+
+    /// <summary>T-0829b: Temperatur und Antwortlänge für die laufende Frage (KI-Modelle vergleichen). Gilt nur im Ablauf, der es setzt – alle anderen Fragen bleiben bei den Vorgaben des Modells.</summary>
+    public sealed record Tuning(double? Temperature, int? MaxTokens);
+    static readonly AsyncLocal<Tuning?> CurrentTuning = new();
+    public static Tuning? Tune { get => CurrentTuning.Value; set => CurrentTuning.Value = value; }
+
+    public static Dictionary<string, object> OllamaOptions(IReadOnlyList<KiMessage> messages)
+    {
+        var o = new Dictionary<string, object> { ["num_ctx"] = OllamaContext(messages) };
+        if (Tune?.Temperature is { } t) o["temperature"] = t;
+        if (Tune?.MaxTokens is { } n) o["num_predict"] = n;
+        return o;
+    }
+
+    public static Dictionary<string, object> OpenAiBody(string model, bool stream, IReadOnlyList<KiMessage> messages)
+    {
+        var o = new Dictionary<string, object> { ["model"] = model, ["stream"] = stream, ["messages"] = OpenAiMessages(messages) };
+        if (Tune?.Temperature is { } t) o["temperature"] = t;
+        if (Tune?.MaxTokens is { } n) o["max_tokens"] = n;
+        return o;
+    }
 
     /// <summary>T-0734: Nachrichten im Ollama-Format; Bilder als „images“ (Base64) an der Nachricht.</summary>
     public static object[] OllamaMessages(IEnumerable<KiMessage> messages) => [.. messages.Select(m => m.Images is { Count: > 0 } img

@@ -1,4 +1,6 @@
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.LogicalTree;
 using Trendo.App;
@@ -73,7 +75,7 @@ public class BueroStudios_Ui
             Assert.Contains(Texts(w.Find<StackPanel>("cv-findings")), t => t.Contains("keine Bezeichnung"));
             Assert.True(d.Undo());
 
-            w.Find<ComboBox>("cv-layout").SelectedIndex = 1; Settle();
+            Tap(w, "cv-layout-modern"); // T-0829a: Vorlagen als Seitenbilder statt Auswahlliste
             Assert.Equal("modern", MainWindow.CvOf(d).Cv.Layout);
             Tap(w, "cv-accent-1"); Assert.Equal("#0F766E", MainWindow.CvOf(d).Cv.Akzent);
             Assert.Contains("Modern", w.Find<TextBlock>("cv-preview-pages").Text);
@@ -99,7 +101,9 @@ public class BueroStudios_Ui
             Assert.Contains(Texts(w.Find<WrapPanel>("cv-keywords")), t => t == "✓ DATEV");
             Cmd(w, "cv-letter-draft");
             Assert.Contains("Musterwerke AG", MainWindow.CvOf(d).Anschreiben);
-            Assert.Contains(Texts(w.Find<StackPanel>("cv-letter-preview")), t => t == "Bewerbung als Sachbearbeiterin Finanzbuchhaltung (m/w/d)");
+            // T-0829a: der Brief ist die gesetzte Seite (wie das PDF) – der Betreff ist dort eine anklickbare Angabe
+            Assert.NotNull(w.Find<StackPanel>("cv-letter-preview"));
+            Assert.Contains(w.CvBlaetter[0].Seite.Teile, t => t.Text == "Bewerbung als Sachbearbeiterin Finanzbuchhaltung (m/w/d)");
 
             string? asked = null;
             MainWindow.CvAiOverride = p => { asked = p; return Task.FromResult<string?>("Ich bringe fünf Jahre Erfahrung in der Buchhaltung mit.\n\nMit freundlichen Grüßen\nErika Muster"); };
@@ -149,7 +153,9 @@ public class BueroStudios_Ui
             var d = Open(w, K, "einladung");
             Tap(w, "cards-page-innen-rechts");
             Assert.Equal("innen-rechts", MainWindow.CardPage(d));
-            var t1 = w.Find<Border>("cards-canvas-text-1"); t1.BringIntoView(); Settle(); RealClick(w, t1);
+            // T-0829a: die Texte liegen als freie Elemente im gemeinsamen Vektor-Editor – Klick auf ihre Mitte
+            var ed = w.VecEditors[K]; var t1 = ed.Doc.Shapes[1]; var p1 = ed.Surface.TranslatePoint(new Avalonia.Point(t1.Cx, t1.Cy), w)!.Value;
+            w.MouseDown(p1, Avalonia.Input.MouseButton.Left); w.MouseUp(p1, Avalonia.Input.MouseButton.Left); Settle();
             Assert.Equal(1, MainWindow.CardSel(d));
             Assert.Equal("wann: {Datum}\nwo: {Ort}", w.Find<TextBox>("cards-t-text").Text);
             Assert.Contains(Texts(w.Find<Border>("cards-canvas")), t => t.Contains("Gemeindesaal Musterstadt")); // Platzhalter in der Vorschau eingesetzt
@@ -161,6 +167,7 @@ public class BueroStudios_Ui
             Type(w, "cards-t-text", "Wir freuen uns auf dich, {Name}!", K);
             Assert.Equal("Wir freuen uns auf dich, {Name}!", MainWindow.CardOf(d).InnenRechts.Texte[3].Text);
 
+            Tap(w, "cards-view-gaeste"); // T-0829a: Gästeliste hat eine eigene Ansicht neben der Karte
             w.Find<TextBox>("cards-guest-quick").Text = "Familie Muster, 4, ja\nOnkel Kurt, nein\nTante Ilse"; Tap(w, "cards-guest-add");
             Assert.Equal("3 Gäste eingetragen.", w.ProgramMessage(K));
             Assert.Contains(Texts(w.Find<WrapPanel>("cards-rsvp")), t => t == "Zusagen: 1 (4 Personen)");
@@ -178,6 +185,7 @@ public class BueroStudios_Ui
 
             w.Find<ComboBox>("cards-format").SelectedIndex = 2; Settle(); // Postkarte
             Assert.Equal("postkarte", MainWindow.CardOf(d).Format);
+            Tap(w, "cards-view-karte");
             Assert.Null(w.GetLogicalDescendants().OfType<Button>().FirstOrDefault(b => b.Name == "cards-page-innen-rechts"));
             Assert.Contains(Texts(w.Find<StackPanel>("cards-findings")), t => t.Contains("keine Innenseiten"));
             Assert.True(d.Undo()); Assert.Equal("a6", MainWindow.CardOf(d).Format);

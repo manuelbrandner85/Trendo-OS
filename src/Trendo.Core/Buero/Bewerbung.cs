@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 using PdfSharp.Drawing;
 using PdfSharp.Pdf;
@@ -76,6 +77,22 @@ public sealed class Lebenslauf
     public string Akzent { get; set; } = "#1F5FA8";
     /// <summary>Ort und Datum unter dem Lebenslauf (wie in Deutschland üblich), leer = ohne.</summary>
     public string Unterschrift { get; set; } = "";
+
+    // T-0829a – alles freiwillig; alte Dateien haben diese Angaben nicht und sehen unverändert aus
+    /// <summary>Abschnitte in eigener Reihenfolge, ausgeblendet oder selbst angelegt; null = wie immer.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public List<CvAbschnitt>? Abschnitte { get; set; }
+    /// <summary>Schriftfamilie, leer = Arial.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? SchriftWahl { get; set; }
+    [JsonIgnore] public string Schrift { get => SchriftWahl ?? ""; set => SchriftWahl = string.IsNullOrWhiteSpace(value) || value == "Arial" ? null : value; }
+    /// <summary>Schriftgröße in Punkt mehr oder weniger als die Vorlage.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public double Groesse { get; set; }
+    /// <summary>Faktor für Zeilen- und Absatzabstände, 0 = wie die Vorlage.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public double Abstand { get; set; }
+    /// <summary>„en“ = englische Überschriften, Sprachstufen und Datumsangaben; sonst Deutsch. Eigene Texte übersetzt Trendo nicht.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? Sprache { get; set; }
+    /// <summary>Stationen bzw. Ausbildung stehen in der von Hand gezogenen Reihenfolge statt „neueste zuerst“.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool StationenVonHand { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool AusbildungVonHand { get; set; }
 }
 
 /// <summary>Die Stelle, auf die man sich bewirbt.</summary>
@@ -163,7 +180,13 @@ public static partial class CvDate
 }
 
 /// <summary>Ein Prüfhinweis. <see cref="Fehler"/> = muss vor dem Versand behoben werden.</summary>
-public sealed record CvFinding(bool Fehler, string Feld, string Text);
+public sealed record CvFinding(bool Fehler, string Feld, string Text)
+{
+    /// <summary>T-0829a2: Im PDF würde etwas fehlen oder als leeres Kästchen stehen – so wird nicht ausgegeben (<see cref="NurDruckbar"/>).</summary>
+    public bool Luecke { get; init; }
+    /// <summary>Vor dem Export: bei einer Lücke abbrechen und sagen, was zu tun ist.</summary>
+    public static void NurDruckbar(IEnumerable<CvFinding> befunde) { if (befunde.FirstOrDefault(f => f.Luecke) is { } l) throw new InvalidDataException("Noch nicht ausgegeben: " + l.Text); }
+}
 
 public static partial class CvCheck
 {
@@ -204,15 +227,19 @@ public static partial class CvCheck
         return res;
     }
 
-    /// <summary>Geschätzte Seitenzahl A4 (Zeilen grob wie im klassischen Layout gezählt).</summary>
-    public static double Pages(Lebenslauf cv)
+    /// <summary>Seitenzahl, wie sie das PDF hat (T-0829a: gesetzt statt geschätzt).</summary>
+    public static int Seiten(Lebenslauf cv) => CvSatz.Lebenslauf(cv).Seiten.Count;
+
+    /// <summary>T-0829a2: Zeichen ohne Schrift sind im PDF leere Kästchen – das muss vor dem Export auffallen.</summary>
+    internal static void Zeichen(List<CvFinding> f, IReadOnlyCollection<string> texte, string schrift, string feld)
     {
-        static int Lines(string t, int perLine = 80) => (t ?? "").Replace("\r", "").Split('\n').Sum(l => Math.Max(1, (int)Math.Ceiling(l.Length / (double)perLine)));
-        var lines = 8 + Lines(cv.Person.Profil, 95) + 3;
-        lines += cv.Stationen.Sum(s => 2 + (s.Text.Trim().Length == 0 ? 0 : Lines(s.Text, 70))) + 3;
-        lines += cv.Ausbildung.Sum(a => 2 + (a.Text.Trim().Length == 0 ? 0 : Lines(a.Text, 70))) + 3;
-        lines += (int)Math.Ceiling(cv.Kenntnisse.Count / 3.0) + cv.Sprachen.Count + (cv.Interessen.Count > 0 ? 3 : 0) + 6;
-        return Math.Round(lines / 52.0, 1);
+        if (Sys.Schriftsatz.Fehlend(texte, schrift) is { Count: > 0 } l) f.Add(new(true, feld, $"Für {(l.Count == 1 ? "dieses Zeichen" : "diese Zeichen")} gibt es auf diesem Gerät keine druckbare Schrift: {string.Join(" ", l.Take(8))} – im PDF {(l.Count == 1 ? "stünde" : "stünden")} dort leere Kästchen. Bitte ersetzen.") { Luecke = true });
+    }
+
+    /// <summary>T-0829a2: Lässt sich das Anschreiben vollständig drucken?</summary>
+    public static List<CvFinding> Brief(BewerbungsAkte a)
+    {
+        var f = new List<CvFinding>(); Zeichen(f, [.. CvSatz.Brief(a.Cv, a.Stelle, a.Anschreiben.Trim().Length > 0 ? a.Anschreiben : Anschreiben.Entwurf(a.Cv, a.Stelle), DateTime.Today).Seiten.SelectMany(x => x.Teile).Select(t => t.Text)], "Arial", "Anschreiben"); return f;
     }
 
     /// <summary>Prüft den Lebenslauf: Kontaktdaten, Datumsformat, Reihenfolge, Lücken, Länge, Sprachen nach GER.</summary>
@@ -224,6 +251,8 @@ public static partial class CvCheck
         else if (!Mail().IsMatch(p.Email.Trim())) f.Add(new(true, "E-Mail", $"„{p.Email}“ sieht nicht wie eine E-Mail-Adresse aus."));
         if (p.Telefon.Trim().Length == 0) f.Add(new(true, "Telefon", "Die Telefonnummer fehlt."));
         else if (Digit().Matches(p.Telefon).Count < 6) f.Add(new(true, "Telefon", $"„{p.Telefon}“ hat zu wenige Ziffern für eine Telefonnummer."));
+        if (p.Foto.Length > 0 && CvSatz.BildMass(p.Foto).W == 0) f.Add(new(true, "Foto", File.Exists(p.Foto) ? $"Das Foto „{Path.GetFileName(p.Foto)}“ lässt sich nicht lesen und fehlt auf der Seite – bitte ein anderes JPG oder PNG wählen." : $"Das Foto „{Path.GetFileName(p.Foto)}“ gibt es nicht mehr – bitte neu einfügen oder entfernen.") { Luecke = true });
+        Zeichen(f, [.. CvSatz.Lebenslauf(cv).Seiten.SelectMany(x => x.Teile).Select(t => t.Text)], cv.Schrift.Trim().Length > 0 ? cv.Schrift.Trim() : "Arial", "Schrift");
         if (p.Ort.Trim().Length == 0) f.Add(new(false, "Wohnort", "Der Wohnort fehlt – für viele Stellen wichtig (Anfahrt)."));
         if (cv.Stationen.Count == 0 && cv.Ausbildung.Count == 0) f.Add(new(true, "Lebenslauf", "Noch keine Station und keine Ausbildung eingetragen."));
         var now = CvDate.Of(today);
@@ -252,8 +281,8 @@ public static partial class CvCheck
             f.Add(new(false, "Lücke", $"Lücke von {n} Monaten ({CvDate.Text(von)} – {CvDate.Text(bis)}) – kurz erklären, z. B. Weiterbildung, Elternzeit, Reise oder Jobsuche."));
         var open = cv.Stationen.Count(s => CvDate.IsOpen(s.Bis));
         if (open > 2) f.Add(new(false, "Station", $"{open} Stationen laufen „bis heute“ – stimmt das?"));
-        var pages = Pages(cv);
-        if (pages > 2.2) f.Add(new(false, "Länge", $"Etwa {pages:0.#} Seiten – üblich sind höchstens zwei. Ältere Stationen kürzen."));
+        var pages = Seiten(cv);
+        if (pages > 2) f.Add(new(false, "Länge", $"{pages} Seiten – üblich sind höchstens zwei. Ältere Stationen kürzen."));
         if (p.Profil.Trim().Length > 600) f.Add(new(false, "Profil", "Das Kurzprofil ist länger als 600 Zeichen – zwei bis vier Sätze reichen."));
         foreach (var s in cv.Sprachen)
         {
@@ -275,48 +304,51 @@ public static partial class CvCheck
 /// <summary>Textfassungen: ATS-freundlich (für Bewerbungsportale, die Lebensläufe automatisch einlesen) und Stichwort-Abgleich mit der Anzeige.</summary>
 public static partial class CvText
 {
-    static IEnumerable<CvStation> Stationen(Lebenslauf cv) => cv.Stationen.OrderByDescending(s => CvDate.SortKey(s.Von, s.Bis));
-    static IEnumerable<CvAusbildung> Ausbildung(Lebenslauf cv) => cv.Ausbildung.OrderByDescending(a => CvDate.SortKey(a.Von, a.Bis));
-    static IEnumerable<string> Lines(string t) => (t ?? "").Replace("\r", "").Split('\n').Select(l => l.Trim().TrimStart('-', '•', '*').Trim()).Where(l => l.Length > 0);
+    static string[] Kontakt(CvPerson p) => [.. new[] { p.Strasse, p.Ort, p.Telefon, p.Email, p.Web }.Select(s => s.Trim()).Where(s => s.Length > 0)];
+    static string Mit(params string[] t) => string.Join(", ", t.Select(x => x.Trim()).Where(x => x.Length > 0));
 
-    /// <summary>Reiner Text ohne Spalten, Tabellen und Bilder: Standard-Überschriften in Großbuchstaben, Daten als MM/JJJJ, Aufzählungen mit „- “.</summary>
+    /// <summary>Reiner Text ohne Spalten, Tabellen und Bilder: Überschriften in Großbuchstaben, Daten als MM/JJJJ, Aufzählungen mit „- “. Reihenfolge und ausgeblendete Abschnitte wie auf der Seite.</summary>
     public static string Ats(Lebenslauf cv)
     {
         var p = cv.Person; var sb = new StringBuilder();
         sb.Append(p.Name.Trim()).Append('\n');
         if (p.Titel.Trim().Length > 0) sb.Append(p.Titel.Trim()).Append('\n');
-        foreach (var x in new[] { p.Strasse, p.Ort, p.Telefon, p.Email, p.Web }.Select(s => s.Trim()).Where(s => s.Length > 0)) sb.Append(x).Append('\n');
-        string R(string von, string bis) => CvDate.Range(von, bis).Replace('.', '/').Replace(" – ", " - ");
-        if (p.Profil.Trim().Length > 0) sb.Append("\nPROFIL\n").Append(p.Profil.Trim()).Append('\n');
-        if (cv.Stationen.Count > 0)
+        foreach (var x in Kontakt(p)) sb.Append(x).Append('\n');
+        string R(string von, string bis) { var (v, b) = CvTeile.Zeitraum(cv, von, bis); return (v.Length == 0 ? b : $"{v} - {b}").Replace('.', '/'); }
+        foreach (var a in CvTeile.Sichtbar(cv))
         {
-            sb.Append("\nBERUFSERFAHRUNG\n");
-            foreach (var s in Stationen(cv))
+            sb.Append('\n').Append(CvTeile.Titel(cv, a).ToUpperInvariant()).Append('\n');
+            switch (a.Id)
             {
-                sb.Append(s.Titel.Trim());
-                if (s.Firma.Trim().Length > 0) sb.Append(", ").Append(s.Firma.Trim());
-                if (s.Ort.Trim().Length > 0) sb.Append(", ").Append(s.Ort.Trim());
-                sb.Append('\n').Append(R(s.Von, s.Bis)).Append('\n');
-                foreach (var l in Lines(s.Text)) sb.Append("- ").Append(l).Append('\n');
+                case "profil": sb.Append(p.Profil.Trim()).Append('\n'); break;
+                case "beruf":
+                    foreach (var s in CvTeile.Stationen(cv))
+                    {
+                        sb.Append(Mit(s.Titel, s.Firma, s.Ort)).Append('\n').Append(R(s.Von, s.Bis)).Append('\n');
+                        foreach (var (l, _) in CvTeile.Zeilen(s.Text)) sb.Append("- ").Append(l).Append('\n');
+                    }
+                    break;
+                case "ausbildung":
+                    foreach (var e in CvTeile.Ausbildung(cv))
+                    {
+                        sb.Append(Mit(e.Abschluss, e.Einrichtung, e.Ort)).Append('\n').Append(R(e.Von, e.Bis));
+                        if (e.Note.Trim().Length > 0) sb.Append($", {CvTeile.Wort(cv, "note")} ").Append(e.Note.Trim());
+                        sb.Append('\n');
+                        foreach (var (l, _) in CvTeile.Zeilen(e.Text)) sb.Append("- ").Append(l).Append('\n');
+                    }
+                    break;
+                case "kenntnisse": foreach (var k in cv.Kenntnisse.Where(k => k.Trim().Length > 0)) sb.Append("- ").Append(k.Trim()).Append('\n'); break;
+                case "sprachen":
+                    foreach (var s in cv.Sprachen)
+                    {
+                        var w = CvTeile.Wort(cv, s.Stufe.Trim().ToUpperInvariant());
+                        sb.Append("- ").Append(s.Name.Trim()).Append(": ").Append(s.Stufe.Trim().Equals("Muttersprache", StringComparison.OrdinalIgnoreCase) ? w : $"{s.Stufe.Trim()} ({w})").Append('\n');
+                    }
+                    break;
+                case "interessen": sb.Append(Mit([.. cv.Interessen])).Append('\n'); break;
+                default: foreach (var (l, punkt) in CvTeile.Zeilen(a.Text)) sb.Append(punkt ? "- " : "").Append(l).Append('\n'); break;
             }
         }
-        if (cv.Ausbildung.Count > 0)
-        {
-            sb.Append("\nAUSBILDUNG\n");
-            foreach (var a in Ausbildung(cv))
-            {
-                sb.Append(a.Abschluss.Trim());
-                if (a.Einrichtung.Trim().Length > 0) sb.Append(", ").Append(a.Einrichtung.Trim());
-                if (a.Ort.Trim().Length > 0) sb.Append(", ").Append(a.Ort.Trim());
-                sb.Append('\n').Append(R(a.Von, a.Bis));
-                if (a.Note.Trim().Length > 0) sb.Append(", Note ").Append(a.Note.Trim());
-                sb.Append('\n');
-                foreach (var l in Lines(a.Text)) sb.Append("- ").Append(l).Append('\n');
-            }
-        }
-        if (cv.Kenntnisse.Count > 0) { sb.Append("\nKENNTNISSE\n"); foreach (var k in cv.Kenntnisse.Where(k => k.Trim().Length > 0)) sb.Append("- ").Append(k.Trim()).Append('\n'); }
-        if (cv.Sprachen.Count > 0) { sb.Append("\nSPRACHEN\n"); foreach (var s in cv.Sprachen) sb.Append("- ").Append(s.Name.Trim()).Append(": ").Append(s.Stufe.Trim()).Append(s.Stufe.Trim().Equals("Muttersprache", StringComparison.OrdinalIgnoreCase) ? "" : $" ({CvCheck.StufeText(s.Stufe)})").Append('\n'); }
-        if (cv.Interessen.Count > 0) sb.Append("\nINTERESSEN\n").Append(string.Join(", ", cv.Interessen.Select(i => i.Trim()).Where(i => i.Length > 0))).Append('\n');
         return sb.ToString();
     }
 
@@ -339,32 +371,36 @@ public static partial class CvText
         return ([.. top.Where(w => text.Contains(w.ToLowerInvariant()))], [.. top.Where(w => !text.Contains(w.ToLowerInvariant()))]);
     }
 
-    /// <summary>Lebenslauf als Trendo-Text-Dokument (für DOCX/ODT über den vorhandenen Weg von „Trendo Text“).</summary>
+    /// <summary>Lebenslauf als Trendo-Text-Dokument (für DOCX/ODT über den vorhandenen Weg von „Trendo Text“) – Reihenfolge und ausgeblendete Abschnitte wie auf der Seite.</summary>
     public static TextDoc Doc(Lebenslauf cv)
     {
-        var d = new TextDoc { Title = "Lebenslauf " + cv.Person.Name.Trim() }; var p = cv.Person;
-        d.Blocks.Add(new Para(p.Name.Trim().Length > 0 ? p.Name.Trim() : "Lebenslauf", ParaStyle.Title));
+        var p = cv.Person; var titel = CvTeile.Wort(cv, "lebenslauf"); var d = new TextDoc { Title = titel + " " + p.Name.Trim() };
+        d.Blocks.Add(new Para(p.Name.Trim().Length > 0 ? p.Name.Trim() : titel, ParaStyle.Title));
         if (p.Titel.Trim().Length > 0) d.Blocks.Add(new Para(p.Titel.Trim(), ParaStyle.Subtitle));
-        d.Blocks.Add(new Para(string.Join(" · ", new[] { p.Strasse, p.Ort, p.Telefon, p.Email, p.Web }.Select(s => s.Trim()).Where(s => s.Length > 0))));
-        if (p.Profil.Trim().Length > 0) { d.Blocks.Add(new Para("Profil", ParaStyle.Heading1)); d.Blocks.Add(new Para(p.Profil.Trim())); }
-        void Section(string title, IEnumerable<(string Range, string Head, string Sub, string Text)> rows)
+        d.Blocks.Add(new Para(string.Join(" · ", Kontakt(p))));
+        string R(string von, string bis) { var (v, b) = CvTeile.Zeitraum(cv, von, bis); return v.Length == 0 ? b : $"{v} – {b}"; }
+        static string Punkte(string t) => string.Join("\n", CvTeile.Zeilen(t).Select(l => "• " + l.Text));
+        void Zeilen(IEnumerable<(string Zeit, string[] T)> rows) => d.Blocks.Add(new Table { Rows = [.. rows.Select(r => new List<string> { r.Zeit, string.Join("\n", r.T.Where(x => x.Length > 0)) })] });
+        foreach (var a in CvTeile.Sichtbar(cv))
         {
-            var list = rows.ToList(); if (list.Count == 0) return;
-            d.Blocks.Add(new Para(title, ParaStyle.Heading1));
-            var t = new Table { Rows = [.. list.Select(r => new List<string> { r.Range, (r.Head + (r.Sub.Length > 0 ? "\n" + r.Sub : "") + (r.Text.Length > 0 ? "\n" + r.Text : "")).Trim() })] };
-            d.Blocks.Add(t);
+            d.Blocks.Add(new Para(CvTeile.Titel(cv, a), ParaStyle.Heading1));
+            switch (a.Id)
+            {
+                case "profil": d.Blocks.Add(new Para(p.Profil.Trim())); break;
+                case "beruf": Zeilen(CvTeile.Stationen(cv).Select(s => (R(s.Von, s.Bis), new[] { s.Titel.Trim(), Mit(s.Firma, s.Ort), Punkte(s.Text) }))); break;
+                case "ausbildung": Zeilen(CvTeile.Ausbildung(cv).Select(e => (R(e.Von, e.Bis), new[] { e.Abschluss.Trim() + (e.Note.Trim().Length > 0 ? $" ({CvTeile.Wort(cv, "note")} {e.Note.Trim()})" : ""), Mit(e.Einrichtung, e.Ort), Punkte(e.Text) }))); break;
+                case "kenntnisse": foreach (var k in cv.Kenntnisse.Where(k => k.Trim().Length > 0)) d.Blocks.Add(new Para(k.Trim()) { List = ListKind.Bullet }); break;
+                case "sprachen": foreach (var s in cv.Sprachen) d.Blocks.Add(new Para($"{s.Name.Trim()}: {CvTeile.Stufe(cv, s.Stufe)}") { List = ListKind.Bullet }); break;
+                case "interessen": d.Blocks.Add(new Para(Mit([.. cv.Interessen]))); break;
+                default: foreach (var (l, punkt) in CvTeile.Zeilen(a.Text)) d.Blocks.Add(new Para(l) { List = punkt ? ListKind.Bullet : ListKind.None }); break;
+            }
         }
-        Section("Berufserfahrung", Stationen(cv).Select(s => (CvDate.Range(s.Von, s.Bis), s.Titel.Trim(), string.Join(", ", new[] { s.Firma, s.Ort }.Select(x => x.Trim()).Where(x => x.Length > 0)), string.Join("\n", Lines(s.Text).Select(l => "• " + l)))));
-        Section("Ausbildung", Ausbildung(cv).Select(a => (CvDate.Range(a.Von, a.Bis), a.Abschluss.Trim() + (a.Note.Trim().Length > 0 ? $" (Note {a.Note.Trim()})" : ""), string.Join(", ", new[] { a.Einrichtung, a.Ort }.Select(x => x.Trim()).Where(x => x.Length > 0)), string.Join("\n", Lines(a.Text).Select(l => "• " + l)))));
-        if (cv.Kenntnisse.Count > 0) { d.Blocks.Add(new Para("Kenntnisse", ParaStyle.Heading1)); foreach (var k in cv.Kenntnisse.Where(k => k.Trim().Length > 0)) d.Blocks.Add(new Para(k.Trim()) { List = ListKind.Bullet }); }
-        if (cv.Sprachen.Count > 0) { d.Blocks.Add(new Para("Sprachen", ParaStyle.Heading1)); foreach (var s in cv.Sprachen) d.Blocks.Add(new Para($"{s.Name.Trim()}: {CvCheck.StufeText(s.Stufe)}" + (s.Stufe.Trim().Equals("Muttersprache", StringComparison.OrdinalIgnoreCase) ? "" : $" ({s.Stufe.Trim()})")) { List = ListKind.Bullet }); }
-        if (cv.Interessen.Count > 0) { d.Blocks.Add(new Para("Interessen", ParaStyle.Heading1)); d.Blocks.Add(new Para(string.Join(", ", cv.Interessen.Select(i => i.Trim()).Where(i => i.Length > 0)))); }
         if (cv.Unterschrift.Trim().Length > 0) { d.Blocks.Add(new Para("")); d.Blocks.Add(new Para(cv.Unterschrift.Trim())); }
         return d;
     }
 }
 
-/// <summary>Lebenslauf als PDF in drei Layouts (klassisch mit Datumsspalte, modern mit farbiger Seitenleiste, kompakt) – gezeichnet mit PDFsharp (MIT), Maße in mm.</summary>
+/// <summary>Lebenslauf als PDF in drei Layouts (klassisch mit Datumsspalte, modern mit farbiger Seitenleiste, kompakt) – gesetzt von <see cref="CvSatz"/>, gezeichnet mit PDFsharp (MIT).</summary>
 public static class CvPdf
 {
     public static readonly (string Id, string Name, string Hint)[] Layouts =
@@ -373,182 +409,9 @@ public static class CvPdf
         ("modern", "Modern", "Farbige Seitenleiste mit Kontakt, Kenntnissen und Sprachen"),
         ("kompakt", "Kompakt", "Kleinere Schrift, alles auf möglichst einer Seite"),
     ];
-    const double Mm = 72 / 25.4;
 
-    sealed class Pen(PdfDocument doc, Lebenslauf cv, double left, double right, double top, double bottom, double size)
-    {
-        public readonly List<XGraphics> Gs = [];
-        public XGraphics G = null!;
-        public double Y, Left = left, Right = right, Top = top, Bottom = bottom, Size = size;
-        public Action<XGraphics>? OnPage;
-        public readonly XColor Accent = Hex(cv.Akzent);
-        readonly XGraphics _measure = XGraphics.CreateMeasureContext(new XSize(595, 842), XGraphicsUnit.Point, XPageDirection.Downwards);
-        public XFont F(double pt, bool bold = false, bool italic = false) => new("Arial", pt, (bold ? XFontStyleEx.Bold : 0) | (italic ? XFontStyleEx.Italic : 0));
-        public void Page()
-        {
-            var p = doc.AddPage(); p.Width = XUnit.FromMillimeter(210); p.Height = XUnit.FromMillimeter(297);
-            G = XGraphics.FromPdfPage(p); Gs.Add(G); OnPage?.Invoke(G); Y = Gs.Count == 1 ? Y : Top;
-        }
-        public void Need(double mm) { if (Y + mm > Bottom) Page(); }
-        public List<string> Wrap(string text, XFont f, double widthMm)
-        {
-            var res = new List<string>(); var max = widthMm * Mm;
-            foreach (var para in (text ?? "").Replace("\r", "").Split('\n'))
-            {
-                if (para.Length == 0) { res.Add(""); continue; }
-                var line = "";
-                foreach (var word in para.Split(' '))
-                {
-                    var test = line.Length == 0 ? word : line + " " + word;
-                    if (_measure.MeasureString(test, f).Width <= max || line.Length == 0) { line = test; continue; }
-                    res.Add(line); line = word;
-                }
-                res.Add(line);
-            }
-            return res;
-        }
-        public double LineH(double pt) => pt * 0.3528 * 1.3;
-        /// <summary>Text umbrechen und schreiben (mit Seitenumbruch), gibt die Höhe in mm zurück.</summary>
-        public void Write(string text, double x, double width, double pt, bool bold = false, XColor? color = null, bool italic = false)
-        {
-            var f = F(pt, bold, italic); var brush = new XSolidBrush(color ?? XColor.FromArgb(0x22, 0x22, 0x22));
-            foreach (var l in Wrap(text, f, width))
-            {
-                Need(LineH(pt));
-                G.DrawString(l, f, brush, new XRect(x * Mm, Y * Mm, width * Mm, LineH(pt) * Mm), XStringFormats.TopLeft);
-                Y += LineH(pt);
-            }
-        }
-        public double Height(string text, double width, double pt, bool bold = false) => Wrap(text, F(pt, bold), width).Count * LineH(pt);
-        public void Heading(string text, double x, double width)
-        {
-            Need(LineH(Size + 3) + 6); Y += 2.5;
-            G.DrawString(text.ToUpperInvariant(), F(Size + 1.5, true), new XSolidBrush(Accent), new XRect(x * Mm, Y * Mm, width * Mm, 8 * Mm), XStringFormats.TopLeft);
-            Y += LineH(Size + 1.5) + 0.6;
-            G.DrawLine(new XPen(Accent, 0.35 * Mm), x * Mm, Y * Mm, (x + width) * Mm, Y * Mm);
-            Y += 2;
-        }
-    }
-
-    static XColor Hex(string h)
-    {
-        h = (h ?? "").Trim().TrimStart('#');
-        return h.Length == 6 && int.TryParse(h, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var v) ? XColor.FromArgb((v >> 16) & 255, (v >> 8) & 255, v & 255) : XColor.FromArgb(0x1F, 0x5F, 0xA8);
-    }
-
-    static IEnumerable<string> Lines(string t) => (t ?? "").Replace("\r", "").Split('\n').Select(l => l.Trim().TrimStart('-', '•', '*').Trim()).Where(l => l.Length > 0);
-
-    /// <summary>Schreibt den Lebenslauf als PDF und gibt die Seitenzahl zurück.</summary>
-    public static int Write(Lebenslauf cv, string path)
-    {
-        Sys.PdfTools.EnsureFonts();
-        using var doc = new PdfDocument();
-        doc.Info.Title = "Lebenslauf " + cv.Person.Name.Trim(); doc.Info.Author = cv.Person.Name.Trim();
-        var layout = Layouts.Any(l => l.Id == cv.Layout) ? cv.Layout : "klassisch";
-        var compact = layout == "kompakt"; var size = compact ? 9.0 : 10.0;
-        var modern = layout == "modern";
-        var pen = modern ? new Pen(doc, cv, 78, 192, 16, 282, size) : new Pen(doc, cv, 20, 190, compact ? 14 : 18, compact ? 284 : 280, size);
-        var p = cv.Person; var grey = XColor.FromArgb(0x5C, 0x6B, 0x7A);
-        if (modern) pen.OnPage = g => g.DrawRectangle(new XSolidBrush(pen.Accent), 0, 0, 64 * Mm, 297 * Mm);
-        pen.Y = pen.Top; pen.Page();
-
-        // Kopf
-        double photoW = 0;
-        if (p.Foto.Length > 0 && File.Exists(p.Foto))
-        {
-            try
-            {
-                using var img = XImage.FromFile(p.Foto);
-                var w = 32.0; var h = w * img.PixelHeight / Math.Max(1, img.PixelWidth); h = Math.Min(h, 42);
-                if (modern) pen.G.DrawImage(img, 14 * Mm, 14 * Mm, 36 * Mm, Math.Min(46, 36.0 * img.PixelHeight / Math.Max(1, img.PixelWidth)) * Mm);
-                else { pen.G.DrawImage(img, (190 - w) * Mm, pen.Top * Mm, w * Mm, h * Mm); photoW = w + 4; }
-            }
-            catch (Exception e) when (e is IOException or InvalidOperationException or ArgumentException or NotSupportedException) { }
-        }
-        var headW = pen.Right - pen.Left - photoW;
-        pen.Write(p.Name.Trim().Length > 0 ? p.Name.Trim() : "Lebenslauf", pen.Left, headW, compact ? 20 : 24, true, modern ? XColor.FromArgb(0x1A, 0x1A, 0x1A) : pen.Accent);
-        if (p.Titel.Trim().Length > 0) pen.Write(p.Titel.Trim(), pen.Left, headW, size + 3, false, grey);
-        var contact = new[] { p.Strasse, p.Ort, p.Telefon, p.Email, p.Web }.Select(s => s.Trim()).Where(s => s.Length > 0).ToList();
-        if (!modern)
-        {
-            pen.Y += 1; pen.Write(string.Join("  ·  ", contact), pen.Left, headW, size - 0.5, false, grey);
-            if (p.Geburtsdatum.Trim().Length > 0) pen.Write("Geboren am " + p.Geburtsdatum.Trim(), pen.Left, headW, size - 0.5, false, grey);
-            if (photoW > 0) pen.Y = Math.Max(pen.Y, pen.Top + 44);
-        }
-        else
-        {
-            // Seitenleiste
-            var y = p.Foto.Length > 0 && File.Exists(p.Foto) ? 66.0 : 18.0; var white = XColors.White; var soft = XColor.FromArgb(230, 255, 255, 255);
-            void Side(string title, IEnumerable<string> rows)
-            {
-                var items = rows.Where(r => r.Trim().Length > 0).ToList(); if (items.Count == 0) return;
-                pen.G.DrawString(title.ToUpperInvariant(), pen.F(size + 0.5, true), new XSolidBrush(white), new XRect(12 * Mm, y * Mm, 44 * Mm, 6 * Mm), XStringFormats.TopLeft);
-                y += pen.LineH(size + 0.5) + 0.8; pen.G.DrawLine(new XPen(soft, 0.3 * Mm), 12 * Mm, y * Mm, 52 * Mm, y * Mm); y += 2;
-                foreach (var r in items)
-                    foreach (var l in pen.Wrap(r, pen.F(size - 1), 42))
-                    { if (y > 285) return; pen.G.DrawString(l, pen.F(size - 1), new XSolidBrush(soft), new XRect(12 * Mm, y * Mm, 44 * Mm, 5 * Mm), XStringFormats.TopLeft); y += pen.LineH(size - 1); }
-                y += 4;
-            }
-            Side("Kontakt", [.. contact, p.Geburtsdatum.Trim().Length > 0 ? "Geboren am " + p.Geburtsdatum.Trim() : ""]);
-            Side("Kenntnisse", cv.Kenntnisse);
-            Side("Sprachen", cv.Sprachen.Select(s => $"{s.Name.Trim()} – {CvCheck.StufeText(s.Stufe)}" + (s.Stufe.Trim().Equals("Muttersprache", StringComparison.OrdinalIgnoreCase) ? "" : $" ({s.Stufe.Trim()})")));
-            Side("Interessen", cv.Interessen);
-        }
-        pen.Y += compact ? 2 : 4;
-        var width = pen.Right - pen.Left;
-        if (p.Profil.Trim().Length > 0) { pen.Heading("Profil", pen.Left, width); pen.Write(p.Profil.Trim(), pen.Left, width, size); }
-
-        var dateCol = modern ? 0.0 : compact ? 30 : 36;
-        void Entry(string range, string head, string sub, string text)
-        {
-            var cx = pen.Left + dateCol; var cw = width - dateCol;
-            var h = pen.Height(head, cw, size, true) + (sub.Length > 0 ? pen.Height(sub, cw, size - 0.5) : 0) + (modern ? pen.LineH(size - 1) : 0);
-            pen.Need(h + 2);
-            var y0 = pen.Y;
-            if (modern) pen.Write(range, cx, cw, size - 1, false, grey);
-            else pen.G.DrawString(range, pen.F(size - 0.5), new XSolidBrush(grey), new XRect(pen.Left * Mm, y0 * Mm, dateCol * Mm, 5 * Mm), XStringFormats.TopLeft);
-            pen.Write(head, cx, cw, size, true);
-            if (sub.Length > 0) pen.Write(sub, cx, cw, size - 0.5, false, grey, true);
-            foreach (var l in Lines(text))
-            {
-                var yy = pen.Y; pen.Write(l, cx + 3.5, cw - 3.5, size - 0.5);
-                pen.G.DrawString("•", pen.F(size - 0.5), new XSolidBrush(pen.Accent), new XRect(cx * Mm, yy * Mm, 3 * Mm, 5 * Mm), XStringFormats.TopLeft);
-            }
-            pen.Y += compact ? 1.5 : 2.5;
-        }
-        if (cv.Stationen.Count > 0)
-        {
-            pen.Heading("Berufserfahrung", pen.Left, width);
-            foreach (var s in cv.Stationen.OrderByDescending(s => CvDate.SortKey(s.Von, s.Bis)))
-                Entry(CvDate.Range(s.Von, s.Bis), s.Titel.Trim(), string.Join(", ", new[] { s.Firma, s.Ort }.Select(x => x.Trim()).Where(x => x.Length > 0)), s.Text);
-        }
-        if (cv.Ausbildung.Count > 0)
-        {
-            pen.Heading("Ausbildung", pen.Left, width);
-            foreach (var a in cv.Ausbildung.OrderByDescending(a => CvDate.SortKey(a.Von, a.Bis)))
-                Entry(CvDate.Range(a.Von, a.Bis), a.Abschluss.Trim() + (a.Note.Trim().Length > 0 ? $" (Note {a.Note.Trim()})" : ""), string.Join(", ", new[] { a.Einrichtung, a.Ort }.Select(x => x.Trim()).Where(x => x.Length > 0)), a.Text);
-        }
-        if (!modern)
-        {
-            if (cv.Kenntnisse.Count > 0) { pen.Heading("Kenntnisse", pen.Left, width); pen.Write(string.Join("  ·  ", cv.Kenntnisse.Select(k => k.Trim()).Where(k => k.Length > 0)), pen.Left, width, size); }
-            if (cv.Sprachen.Count > 0)
-            {
-                pen.Heading("Sprachen", pen.Left, width);
-                foreach (var s in cv.Sprachen) Entry(s.Name.Trim(), CvCheck.StufeText(s.Stufe) + (s.Stufe.Trim().Equals("Muttersprache", StringComparison.OrdinalIgnoreCase) ? "" : $" ({s.Stufe.Trim()})"), "", "");
-            }
-            if (cv.Interessen.Count > 0) { pen.Heading("Interessen", pen.Left, width); pen.Write(string.Join(", ", cv.Interessen.Select(i => i.Trim()).Where(i => i.Length > 0)), pen.Left, width, size); }
-        }
-        if (cv.Unterschrift.Trim().Length > 0) { pen.Y += 8; pen.Need(12); pen.Write(cv.Unterschrift.Trim(), pen.Left, width, size); }
-        // Seitenzahlen ab zwei Seiten
-        if (pen.Gs.Count > 1)
-            for (var i = 0; i < pen.Gs.Count; i++)
-                pen.Gs[i].DrawString($"Seite {i + 1} von {pen.Gs.Count}", pen.F(8), new XSolidBrush(grey), new XRect(0, 289 * Mm, 200 * Mm, 5 * Mm), XStringFormats.TopRight);
-        var n = doc.PageCount;
-        foreach (var g in pen.Gs) g.Dispose();
-        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
-        doc.Save(path);
-        return n;
-    }
+    /// <summary>Schreibt den Lebenslauf als PDF und gibt die Seitenzahl zurück – derselbe Satz wie auf der Arbeitsfläche (T-0829a).</summary>
+    public static int Write(Lebenslauf cv, string path) => SatzPdf.Write(CvSatz.Lebenslauf(cv), path);
 }
 
 /// <summary>Anschreiben: Anweisung für die KI (vorhandener KI-Kern) und ein eigener Entwurf aus Stelle und Profil, wenn keine KI da ist. Nichts wird erfunden – fehlende Angaben bleiben als [Klammer] stehen.</summary>
@@ -615,7 +478,26 @@ public static class Anschreiben
         if (g >= 0 && g >= lines.Count - 3) lines = lines[..g];
         while (lines.Count > 0 && lines[^1].Trim().Length == 0) lines.RemoveAt(lines.Count - 1);
         var t = string.Join("\n", lines).Trim();
-        return t.StartsWith("Sehr geehrt", StringComparison.OrdinalIgnoreCase) || t.StartsWith("Guten Tag", StringComparison.OrdinalIgnoreCase) || t.StartsWith("Hallo", StringComparison.OrdinalIgnoreCase) ? t : Anrede(s) + "\n\n" + t;
+        return AnredeVon(t) is not null || BekannteAnrede(t) ? t : Anrede(s) + "\n\n" + t;
+    }
+
+    static readonly string[] Gruesse = ["Sehr geehrt", "Guten Tag", "Guten Morgen", "Guten Abend", "Hallo", "Liebe", "Moin", "Servus", "Grüß", "Grüezi", "Werte", "Hi ", "Dear "];
+    static bool BekannteAnrede(string t) => t.StartsWith("Sehr geehrt", StringComparison.OrdinalIgnoreCase) || t.StartsWith("Guten Tag", StringComparison.OrdinalIgnoreCase) || t.StartsWith("Hallo", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>T-0829a2: die Anrede am Anfang eines Brieftexts, sonst null. Anrede ist eine kurze erste Zeile mit Komma, auf die eine Leerzeile folgt („Liebes Team,“) –
+    /// mit Ausrufezeichen nur nach einem üblichen Gruß, und nach „Sehr geehrte …,“, „Guten Tag …,“, „Hallo …,“ auch ohne Leerzeile.</summary>
+    public static string? AnredeVon(string text)
+    {
+        var z = text.Split('\n', 3); var a = z[0].Trim(); if (a.Length is 0 or > 120) return null;
+        if (a.EndsWith(',') && BekannteAnrede(a)) return a;
+        return (z.Length < 2 || z[1].Trim().Length == 0) && a.Length <= 80 && (a.EndsWith(',') || a.EndsWith('!') && Gruesse.Any(g => a.StartsWith(g, StringComparison.OrdinalIgnoreCase))) ? a : null;
+    }
+
+    /// <summary>Getippte Anrede so abschließen, dass sie beim nächsten Lesen wieder als Anrede gilt (fehlendes Komma ergänzen).</summary>
+    public static string AlsAnrede(string wert)
+    {
+        var a = wert.Replace('\n', ' ').Trim(); if (a.Length > 80) a = a[..80].TrimEnd();
+        return a.Length == 0 || AnredeVon(a) is not null ? a : a.TrimEnd('.', '!', ':', ';', ' ') + ",";
     }
 
     /// <summary>Anschreiben als Brief nach DIN 5008 (vorhandener Brief-Kern): Absender aus dem Lebenslauf, Empfänger aus der Stelle. Die erste Zeile (Anrede) wird zur Anrede des Briefs.</summary>
@@ -623,9 +505,7 @@ public static class Anschreiben
     {
         var p = cv.Person; var body = (text ?? "").Replace("\r", "").Trim();
         var sal = Anrede(s);
-        var first = body.Split('\n')[0].Trim();
-        if (first.EndsWith(',') && (first.StartsWith("Sehr geehrt", StringComparison.OrdinalIgnoreCase) || first.StartsWith("Guten Tag", StringComparison.OrdinalIgnoreCase) || first.StartsWith("Hallo", StringComparison.OrdinalIgnoreCase)))
-        { sal = first; body = body[first.Length..].TrimStart('\n', ' '); }
+        if (AnredeVon(body) is { } eigene) { sal = eigene; body = body[eigene.Length..].TrimStart('\n', ' '); }
         var recipient = string.Join("\n", new[] { s.Firma.Trim(), s.Ansprechpartner.Trim(), s.Anschrift.Trim() }.Where(x => x.Length > 0));
         return new LetterDraft
         {
@@ -644,30 +524,7 @@ public static class Mappe
     public static readonly string[] AnlageEndungen = [".pdf", ".png", ".jpg", ".jpeg"];
 
     /// <summary>Deckblatt: „Bewerbung als …“, Firma, Name, Kontakt, Inhalt.</summary>
-    public static void Deckblatt(Lebenslauf cv, CvStelle s, IReadOnlyList<string> inhalt, string path)
-    {
-        Sys.PdfTools.EnsureFonts();
-        using var doc = new PdfDocument(); var page = doc.AddPage(); page.Width = XUnit.FromMillimeter(210); page.Height = XUnit.FromMillimeter(297);
-        using (var g = XGraphics.FromPdfPage(page))
-        {
-            var acc = cv.Akzent.Trim().TrimStart('#') is { Length: 6 } h && int.TryParse(h, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var v) ? XColor.FromArgb((v >> 16) & 255, (v >> 8) & 255, v & 255) : XColor.FromArgb(0x1F, 0x5F, 0xA8);
-            var dark = new XSolidBrush(XColor.FromArgb(0x22, 0x22, 0x22)); var grey = new XSolidBrush(XColor.FromArgb(0x5C, 0x6B, 0x7A));
-            g.DrawRectangle(new XSolidBrush(acc), 0, 0, 210 * Mm, 12 * Mm);
-            void T(string t, double pt, bool bold, XBrush b, double y) => g.DrawString(t, new XFont("Arial", pt, bold ? XFontStyleEx.Bold : XFontStyleEx.Regular), b, new XRect(25 * Mm, y * Mm, 160 * Mm, 14 * Mm), XStringFormats.TopLeft);
-            T("Bewerbung", 30, true, new XSolidBrush(acc), 70);
-            T("als " + (s.Position.Trim().Length > 0 ? s.Position.Trim() : "[Stelle]"), 18, false, dark, 86);
-            if (s.Firma.Trim().Length > 0) T("bei " + s.Firma.Trim(), 14, false, grey, 97);
-            if (cv.Person.Foto.Length > 0 && File.Exists(cv.Person.Foto))
-                try { using var img = XImage.FromFile(cv.Person.Foto); var w = 50.0; var hh = Math.Min(65, w * img.PixelHeight / Math.Max(1, img.PixelWidth)); g.DrawImage(img, 25 * Mm, 118 * Mm, w * Mm, hh * Mm); }
-                catch (Exception e) when (e is IOException or InvalidOperationException or ArgumentException or NotSupportedException) { }
-            var y = 200.0;
-            T(cv.Person.Name.Trim(), 14, true, dark, y); y += 7;
-            foreach (var l in new[] { cv.Person.Strasse, cv.Person.Ort, cv.Person.Telefon, cv.Person.Email }.Select(x => x.Trim()).Where(x => x.Length > 0)) { T(l, 10.5, false, grey, y); y += 5.2; }
-            y += 6; T("Inhalt", 11, true, dark, y); y += 6;
-            foreach (var l in inhalt) { T("– " + l, 10.5, false, grey, y); y += 5.2; }
-        }
-        doc.Save(path);
-    }
+    public static void Deckblatt(Lebenslauf cv, CvStelle s, IReadOnlyList<string> inhalt, string path) => SatzPdf.Write(CvSatz.Deckblatt(cv, s, inhalt), path);
 
     /// <summary>Bild als eigene A4-Seite (eingepasst, Rand 15 mm).</summary>
     public static void BildSeite(string image, string path)
@@ -682,6 +539,9 @@ public static class Mappe
         doc.Save(path);
     }
 
+    /// <summary>Inhaltsliste des Deckblatts.</summary>
+    public static List<string> Inhalt(BewerbungsAkte a) => ["Anschreiben", "Lebenslauf", .. a.Anlagen.Where(f => f.Trim().Length > 0).Select(f => Path.GetFileNameWithoutExtension(f))];
+
     /// <summary>Mappe zusammenstellen. <paramref name="anschreibenPdf"/> und <paramref name="lebenslaufPdf"/> sind fertige PDFs; Anlagen PDF oder Bild. Gibt die Seitenzahl zurück.</summary>
     public static int Erstellen(BewerbungsAkte a, string anschreibenPdf, string lebenslaufPdf, string output, string workDir)
     {
@@ -693,9 +553,7 @@ public static class Mappe
             if (!AnlageEndungen.Contains(Path.GetExtension(f).ToLowerInvariant())) throw new InvalidDataException($"„{Path.GetFileName(f)}“: Anlagen bitte als PDF, PNG oder JPG.");
         }
         var parts = new List<string>();
-        var inhalt = new List<string> { "Anschreiben", "Lebenslauf" };
-        inhalt.AddRange(anlagen.Select(f => Path.GetFileNameWithoutExtension(f)));
-        if (a.Deckblatt) { var cover = Path.Combine(workDir, "00-deckblatt.pdf"); Deckblatt(a.Cv, a.Stelle, inhalt, cover); parts.Add(cover); }
+        if (a.Deckblatt) { var cover = Path.Combine(workDir, "00-deckblatt.pdf"); Deckblatt(a.Cv, a.Stelle, Inhalt(a), cover); parts.Add(cover); }
         parts.Add(anschreibenPdf); parts.Add(lebenslaufPdf);
         var i = 0;
         foreach (var f in anlagen)

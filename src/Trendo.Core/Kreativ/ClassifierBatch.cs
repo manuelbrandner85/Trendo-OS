@@ -103,7 +103,7 @@ public static class ClassifierBatch
     }
 
     /// <summary>Anfang einer Textdatei lesen; Kodierung wie beim Öffnen im Editor erkennen (UTF-8 mit/ohne Kennung, UTF-16 mit Kennung, sonst Windows-1252).</summary>
-    static string ReadText(string f)
+    public static string ReadText(string f)
     {
         using var fs = new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
         var buf = new byte[(int)Math.Min(fs.Length, MaxCharsPerFile * 4L)];
