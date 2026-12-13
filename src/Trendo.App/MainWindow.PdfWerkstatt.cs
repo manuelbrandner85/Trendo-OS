@@ -265,6 +265,20 @@ public partial class MainWindow
     /// <summary>Dateiliste ersetzen (Übergabe aus dem Großprojekt): alle Seiten aller PDFs von vorn.</summary>
     void PwSetFiles(ProgramDocument d, List<string> files, string label) => PwDateien(d, files, [.. PwFiles(d).Select(_ => -1)], false, label);
 
+    /// <summary>Wie <see cref="PwSetFiles"/>; noch unbekannte oder geänderte Dateien werden vorher im Hintergrund gelesen, nie im Oberflächenfaden.</summary>
+    void PwSetFilesGelesen(ProgramDocument d, List<string> files, string label, string? meldung)
+    {
+        foreach (var f in files) PfadPruefen(f);
+        void Setzen() { PwSetFiles(d, files, label); if (meldung is not null) _progMsg[PwKey] = meldung; }
+        var fehlt = files.Where(f => !PwIsImage(f) && !(_pwInfo.TryGetValue(f, out var da) && File.Exists(f) && da.Stand == File.GetLastWriteTimeUtc(f).Ticks && da.Laenge == new FileInfo(f).Length)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        if (fehlt.Count == 0) { Setzen(); return; }
+        PwArbeit(d, "Dateien werden gelesen", (ct, _) =>
+        {
+            var l = new List<(string F, PwInfo I)>(); foreach (var f in fehlt) { ct.ThrowIfCancellationRequested(); l.Add((f, PwInfo.Lesen(f))); }
+            return () => { foreach (var (f, i) in l) _pwInfo[f] = i; Setzen(); };
+        });
+    }
+
     /// <summary>Neue Dateiliste. <paramref name="neu"/>[alter Index] = neuer Index oder −1; Drehungen, Löschungen und die Folge der bleibenden Dateien gehen nicht verloren, neue Dateien kommen hinten dran.</summary>
     void PwDateien(ProgramDocument d, List<string> files, IReadOnlyList<int> neu, bool gruppieren, string label)
     {
@@ -273,7 +287,7 @@ public partial class MainWindow
         for (var i = 0; i < files.Count; i++)
         {
             if (da.Contains(i) || PwIsImage(files[i])) continue;
-            PfadPruefen(files[i]); var info = _pwInfo.ContainsKey(files[i]) && PwInfoVon(files[i]) is { } frisch ? frisch : _pwInfo[files[i]] = PwInfo.Lesen(files[i]);
+            PfadPruefen(files[i]); if (!_pwInfo.TryGetValue(files[i], out var info)) _pwInfo[files[i]] = info = PwInfo.Lesen(files[i]); // gelesen wird vorher (PwHinzu, PwSetFilesGelesen); hier nur noch der Notfall
             if (pages.Count + info.Seiten > PdfRaster.MaxSeiten) throw new InvalidOperationException($"Das wären mehr als {PdfRaster.MaxSeiten:#,##0} Seiten in einer Liste – bitte in mehreren Durchgängen arbeiten.");
             for (var p = 0; p < info.Seiten; p++) pages.Add(new(i, p, 0));
         }
@@ -336,7 +350,7 @@ public partial class MainWindow
         var at = Math.Clamp(sel[0] + by, 0, rest.Count); rest.InsertRange(at, moving);
         PwSavePages(d, rest, by < 0 ? "Nach vorn" : "Nach hinten");
     }
-    void PwResetPages(ProgramDocument d) { PwSetFiles(d, PwFiles(d), "Alle Seiten zurück"); _progMsg[PwKey] = "Alle Seiten stehen wieder ungedreht in der ursprünglichen Reihenfolge."; }
+    void PwResetPages(ProgramDocument d) => PwSetFilesGelesen(d, PwFiles(d), "Alle Seiten zurück", "Alle Seiten stehen wieder ungedreht in der ursprünglichen Reihenfolge.");
 
     /// <summary>T-0705: Seite <paramref name="from"/> an die Stelle von Seite <paramref name="to"/> ziehen (wie in PDF24/PDFsam). Ist die gezogene Seite gewählt,
     /// wandern alle gewählten Seiten gemeinsam. Nach hinten gezogen landet sie hinter dem Ziel, nach vorn davor. Rückgängig machbar.</summary>
@@ -392,7 +406,8 @@ public partial class MainWindow
         var l = PwBeginn(d, was); var ct = l.Cts.Token;
         var arbeit = Task.Run(async () =>
         {
-            await PwNacheinander.WaitAsync(ct).ConfigureAwait(false);
+            // Hält eine kaputte Datei einen früheren (auch abgebrochenen) Lauf fest, wartet niemand endlos dahinter
+            while (!await PwNacheinander.WaitAsync(500, ct).ConfigureAwait(false)) if (PdfView.Haengt) throw new PdfBesetztException(PdfView.HaengtText);
             try { return tun(ct, t => { l.Stand = t; _ui.Post(() => { if (_pwStandText is { } b && b.Tag == l) b.Text = t + " …"; }); }); } finally { PwNacheinander.Release(); }
         }, CancellationToken.None);
         bool fertig; try { fertig = arbeit.Wait(PwGeduld); } catch (AggregateException) { fertig = true; }

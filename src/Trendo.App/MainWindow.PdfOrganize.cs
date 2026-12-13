@@ -152,7 +152,7 @@ public partial class MainWindow
         var fwd = B("pdf-org-fwd", "Nach hinten", () => PdfOrgMove(_pdfOrgSel, Math.Min(ops.Count, _pdfOrgSel.Max() + 2)));
         selDep.AddRange([left, right, del, back, fwd]);
         var insert = new Button { Name = "pdf-org-insert", Content = "PDF einfügen …", Margin = new Thickness(0, 0, 5, 5), Padding = new Thickness(10, 4) };
-        insert.Click += async (_, _) => { if (await PickPdf("pdf-org-insert", false) is [var f, ..]) { try { PdfOrgInsertFile(f); } catch (Exception ex) when (ex is IOException or InvalidOperationException) { PdfSay("Nicht lesbar: " + Trendo.Core.FriendlyError.Say(ex)); } } Show("pdf"); };
+        insert.Click += async (_, _) => { if (await PickPdf("pdf-org-insert", false) is [var f, ..]) { try { PdfOrgInsertFile(f); } catch (Exception ex) when (ex is IOException or InvalidOperationException or PDFtoImage.Exceptions.PdfException) { PdfSay("Nicht lesbar: " + Trendo.Core.FriendlyError.Say(ex)); } } Show("pdf"); };
         var link = PdfLink; LinkCommit(link);
         var (undo, redo) = LinkButtons(link, "pdf-org-undo", "pdf-org-redo"); // T-0711: Rückgängig · Wiederholen der Hülle (vorher eigener Stapel ohne Wiederholen)
         var bar = new WrapPanel { Children = { info, left, right, del, back, fwd, B("pdf-org-blank", "+ Leere Seite", PdfOrgBlank), insert, undo, redo,

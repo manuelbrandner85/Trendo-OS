@@ -10,7 +10,7 @@ namespace Trendo.Core.Sys;
 /// was über Verweise erreichbar ist – Formularfelder (/Parent → /Kids → andere Seiten), interne Links (/Dest) und gemeinsame Ressourcen ziehen so ganze
 /// Seiten samt Text, Feldwerten und Bildern mit. Hier werden diese Verweise vorher gelöst: Verweise auf Seiten, fremde Anmerkungen, Felder und die
 /// Dokumentstruktur entfallen, Ressourcen werden auf das beschränkt, was der Seiteninhalt nennt. Interne Links zeigen danach auf die neue Seite.</summary>
-sealed partial class PdfUebernahme(PdfDocument ziel)
+sealed partial class PdfUebernahme(PdfDocument ziel, bool schwaerzen = false)
 {
     readonly Dictionary<PdfDocument, Quelle> _quellen = new(ReferenceEqualityComparer.Instance);
     readonly Dictionary<(PdfDocument, int), PdfPage> _erste = [];
@@ -21,11 +21,12 @@ sealed partial class PdfUebernahme(PdfDocument ziel)
     /// <summary>Seite <paramref name="i"/> (0-basiert) anhängen.</summary>
     public PdfPage Seite(PdfDocument src, int i)
     {
-        if (!_quellen.TryGetValue(src, out var q)) _quellen[src] = q = new Quelle(src);
+        if (!_quellen.TryGetValue(src, out var q)) _quellen[src] = q = new Quelle(src, schwaerzen);
         var (links, felder) = q.Vorbereiten(i); var alt = src.Pages[i]; var neu = ziel.AddPage(alt);
         if (Wert(alt.Elements["/UserUnit"]) is PdfReal or PdfInteger) neu.Elements["/UserUnit"] = Wert(alt.Elements["/UserUnit"])!.Clone(); // PDFsharp übernimmt den Maßstab nicht
         _erste.TryAdd((src, i), neu); _links.AddRange(links.Select(l => (neu, src, l))); _formular.AddRange(felder.Select(f => (neu, src, f))); _folge.Add((src, i));
         if (src.Internals.Catalog.Elements.ContainsKey("/OCProperties")) EbenenPaaren(alt, neu);
+        if (schwaerzen) Festschreiben(neu);
         return neu;
     }
 
@@ -42,14 +43,14 @@ sealed partial class PdfUebernahme(PdfDocument ziel)
 
     internal static PdfItem? Wert(PdfItem? i) => i is PdfReference r ? r.Value : i;
 
-    sealed class Quelle
+    sealed partial class Quelle
     {
-        readonly PdfDocument _d; readonly Dictionary<PdfObjectID, int> _seiten = [], _annots = []; readonly HashSet<PdfObjectID> _felder = [];
+        readonly PdfDocument _d; readonly bool _schwaerzen; readonly Dictionary<PdfObjectID, int> _seiten = [], _annots = []; readonly HashSet<PdfObjectID> _felder = [];
         readonly Dictionary<string, PdfItem?> _namen = new(StringComparer.Ordinal); readonly Dictionary<int, (List<Verweis>, List<Feld>)> _fertig = []; readonly HashSet<PdfObject> _beschnitten = new(ReferenceEqualityComparer.Instance);
 
-        public Quelle(PdfDocument d)
+        public Quelle(PdfDocument d, bool schwaerzen)
         {
-            _d = d;
+            _d = d; _schwaerzen = schwaerzen;
             for (var i = 0; i < d.PageCount; i++)
             {
                 if (d.Pages[i].Reference is { } r) _seiten.TryAdd(r.ObjectID, i);
@@ -97,22 +98,16 @@ sealed partial class PdfUebernahme(PdfDocument ziel)
                 for (var k = 0; k < an.Elements.Count; k++)
                 {
                     if (Wert(an.Elements[k]) is not PdfDictionary a) continue;
-                    eigene.Add(a); var e = a.Elements;
+                    eigene.Add(a); var e = a.Elements; if (_schwaerzen) Schlicht(a);
                     if (e.ContainsKey("/Dest")) { if (Ziel(e["/Dest"]) is { } z) links.Add(new(k, z.Seite, z.Angaben)); e.Remove("/Dest"); }
                     if (Wert(e["/A"]) is PdfDictionary act && act.Elements.GetName("/S") == "/GoTo") { if (Ziel(act.Elements["/D"]) is { } z) links.Add(new(k, z.Seite, z.Angaben)); e.Remove("/A"); }
                     e.Remove("/P"); if (e.GetName("/Subtype") != "/Widget") continue;
-                    if (Pfad(a, an.Elements[k]) is { } pfad) { felder.Add(new(k, ReferenceEquals(pfad[0], a), pfad, Kette(a).Find(x => x.Elements.ContainsKey("/V")), a)); FeldLoesen(a); }
+                    if (Pfad(a, an.Elements[k]) is { } pfad) { felder.Add(new(k, ReferenceEquals(pfad[0], a), pfad, Kette(a).Find(x => x.Elements.ContainsKey("/V")), a)); FeldLoesen(a, pfad[0]); }
                     else e.Remove("/Parent"); // gehört zu keinem Formular: nichts erben
                 }
             if (Wert(seite.Elements["/Resources"]) is PdfDictionary res && Namen(Inhalt(seite), res) is { } namen) seite.Elements["/Resources"] = Nur(res, namen);
             foreach (var key in new[] { "/Resources", "/Contents", "/Annots" }) Loesen(seite.Elements[key], i, eigene);
             return _fertig[i] = (links, felder);
-        }
-
-        static PdfItem? Geerbt(PdfDictionary w, string k)
-        {
-            var o = w; for (var t = 0; t < 64; t++) { if (Wert(o.Elements[k]) is { } v) return v; if (Wert(o.Elements["/Parent"]) is not PdfDictionary p) break; o = p; }
-            return null;
         }
 
         /// <summary>Weg vom Feld (dem ersten mit eigenem Namen) bis zur Wurzel; null, wenn die Anmerkung zu keinem Formular gehört.</summary>
@@ -124,18 +119,20 @@ sealed partial class PdfUebernahme(PdfDocument ziel)
             return eintrag is PdfReference r && _felder.Contains(r.ObjectID) || l.Any(x => x.Reference is { } v && _felder.Contains(v.ObjectID)) ? l : null;
         }
 
-        /// <summary>Feld von seinem Baum trennen; was es von dort erbt (Art, Wert, Schrift …), steht danach am Feld selbst.</summary>
-        static void FeldLoesen(PdfDictionary w)
+        /// <summary>Feld von seinem Baum trennen; was es von dort erbt, steht danach am Feld selbst. Art und Schrift gelten von jedem Knoten darüber; Vorgabe, Auswahlliste und Formatierung
+        /// nur von dem Knoten, der den wirksamen Wert liefert (ohne Wert: vom Feld selbst) – sonst gehören sie womöglich zu einem Feld auf einer entfernten Seite.</summary>
+        static void FeldLoesen(PdfDictionary w, PdfDictionary feld)
         {
-            if (Geerbt(w, "/FT") is PdfName { Value: "/Sig" }) // eine Unterschrift gilt nur für die unveränderte Datei; das Bild davon bleibt
-            { foreach (var k in new[] { "/V", "/Lock", "/SV", "/Parent" }) w.Elements.Remove(k); w.Elements["/FT"] = new PdfName("/Sig"); return; }
-            var wert = w.Elements.ContainsKey("/V"); // Auswahl-Nummer und Formatierung gehören zum Wert und gelten nur mit ihm zusammen
-            var o = w; for (var t = 0; t < 64 && Wert(o.Elements["/Parent"]) is PdfDictionary p; t++, o = p)
+            var kette = Kette(w); var wert = kette.Find(x => x.Elements.ContainsKey("/V")); w.Elements.Remove("/Parent");
+            if (kette.Select(x => Wert(x.Elements["/FT"])).FirstOrDefault(x => x is not null) is PdfName { Value: "/Sig" }) // eine Unterschrift gilt nur für die unveränderte Datei; das Bild davon bleibt
+            { foreach (var k in new[] { "/V", "/Lock", "/SV" }) w.Elements.Remove(k); w.Elements["/FT"] = new PdfName("/Sig"); return; }
+            foreach (var o in kette.Skip(1))
             {
-                if (!wert && p.Elements.ContainsKey("/V")) { wert = true; foreach (var k in new[] { "/RV", "/I" }) if (!w.Elements.ContainsKey(k) && p.Elements[k] is { } v) w.Elements[k] = v; }
-                foreach (var k in new[] { "/FT", "/Ff", "/V", "/DV", "/DA", "/Q", "/MaxLen", "/Opt" }) if (!w.Elements.ContainsKey(k) && p.Elements[k] is { } v) w.Elements[k] = v;
+                foreach (var k in new[] { "/FT", "/Ff", "/DA", "/Q", "/MaxLen" }) Erben(o, k);
+                if (ReferenceEquals(o, wert ?? feld)) foreach (var k in new[] { "/V", "/DV", "/RV", "/Opt", "/I" }) Erben(o, k);
+                else if (ReferenceEquals(o, feld)) Erben(o, "/Opt"); // die eigene Auswahlliste gehört immer zum Feld
             }
-            w.Elements.Remove("/Parent");
+            void Erben(PdfDictionary o, string k) { if (!w.Elements.ContainsKey(k) && o.Elements[k] is { } v) w.Elements[k] = v; }
         }
 
         /// <summary>Gehört das Ziel des Verweises nicht zu Seite <paramref name="i"/> (andere Seite, deren Anmerkung, Formularfeld, Dokumentstruktur)?</summary>
@@ -267,14 +264,14 @@ sealed partial class PdfUebernahme(PdfDocument ziel)
     }
 }
 
-/// <summary>Zeichenketten, die nur zu entfernten oder geschwärzten Seiten gehören – nach Ort getrennt, denn derselbe Text darf an anderer Stelle stehen.</summary>
-public sealed record PdfWorte(IReadOnlySet<string> Felder, IReadOnlySet<string> Titel, IReadOnlySet<string> Anlagen);
+/// <summary>Zeichenketten, die nur zu entfernten Seiten gehören – nach Ort getrennt, denn derselbe Text darf an anderer Stelle stehen.</summary>
+public sealed record PdfWorte(IReadOnlySet<string> Felder, IReadOnlySet<string> Titel);
 
 public static partial class PdfTools
 {
     /// <summary>Zusammengestellte PDF schreiben und das Ergebnis selbst prüfen, bevor es unter seinem Namen erscheint: so viele Seitenobjekte wie sichtbare Seiten,
     /// keine Anmerkung oder Feld ohne Seite, keine ältere Fassung, kein Datenstrom aus <paramref name="verboten"/>, geschwärzte Seiten (<paramref name="nurBild"/>)
-    /// bestehen nur aus einem Bild. Schlägt eine Prüfung fehl, entsteht keine Datei.</summary>
+    /// bestehen nur aus einem Bild, und dann gibt es in der ganzen Datei weder Formular noch Lesezeichen, Anlagen, Skripte, benannte Ziele oder Angaben zur Datei. Schlägt eine Prüfung fehl, entsteht keine Datei.</summary>
     public static void SchreibenGeprueft(PdfDocument ziel, string output, IReadOnlyCollection<int> nurBild, IReadOnlySet<string>? verboten = null, PdfWorte? worte = null)
     {
         var seiten = ziel.PageCount;
@@ -289,7 +286,7 @@ public static partial class PdfTools
     static void Abschluss(PdfUebernahme um, PdfDocument ziel, string output, List<string>? verlust, IReadOnlyCollection<int>? nurBild = null, HashSet<string>? verboten = null)
     {
         um.Abschliessen(); if (verlust is not null) foreach (var v in um.Verlust) if (!verlust.Contains(v)) verlust.Add(v);
-        verboten?.ExceptWith(um.Schriften); SchreibenGeprueft(ziel, output, nurBild ?? [], verboten, um.Entfallen());
+        verboten?.ExceptWith(um.Schriften); SchreibenGeprueft(ziel, output, nurBild ?? [], verboten, nurBild is { Count: > 0 } ? null : um.Entfallen());
     }
 
     /// <summary>Was in der Datei noch steht, obwohl es nicht dürfte; null = sauber.</summary>
@@ -317,8 +314,8 @@ public static partial class PdfTools
         {
             foreach (var o in alle.OfType<PdfDictionary>()) if ((o.Elements.ContainsKey("/T") || o.Elements.ContainsKey("/FT") || o.Elements.GetName("/Subtype") == "/Widget") && PdfUebernahme.Feldworte(o).Any(worte.Felder.Contains)) return "Angaben eines entfernten Formularfelds";
             if (PdfUebernahme.TitelVon(d).Any(x => worte.Titel.Contains(x.Titel))) return "Titel eines entfernten Lesezeichens";
-            if (PdfUebernahme.AnlagenVon(d).Any(x => worte.Anlagen.Contains(x.Name))) return "eine entfernte Anlage";
         }
+        if (nurBild.Count > 0 && PdfUebernahme.NichtGeschwaerzt(d) is { } rest) return rest;
         foreach (var i in nurBild)
         {
             var p = d.Pages[i]; var res = PdfUebernahme.Wert(p.Elements["/Resources"]) as PdfDictionary;

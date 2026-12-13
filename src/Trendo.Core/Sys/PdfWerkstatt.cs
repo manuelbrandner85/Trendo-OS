@@ -415,7 +415,7 @@ public static partial class PdfTools
         Guard(output, input);
         using var src = OpenImport(input, password);
         if (boxes.Any(b => b.Page < 0 || b.Page >= src.PageCount)) throw new ArgumentException("Ein Balken liegt auf einer Seite, die es nicht gibt.");
-        using var target = new PdfDocument(); var um = new PdfUebernahme(target);
+        using var target = new PdfDocument(); var um = new PdfUebernahme(target, schwaerzen: true); um.Quelldatei(src);
         var pages = boxes.Select(b => b.Page).ToHashSet(); var tmp = new List<string>();
         try
         {
@@ -425,7 +425,6 @@ public static partial class PdfTools
                 // Das Bild zeigt genau das, was die Person beim Ziehen gesehen hat – darum gilt seine Größe, nicht die der Seitenangaben
                 var px = PngCodec.Decode(render(i, dpi));
                 double s = dpi / 72.0, pw = px.W / s, ph = px.H / s;
-                um.Geschwaerzt(src, i, (x0, y0, x1, y1) => Liegt(src.Pages[i], boxes.Where(b => b.Page == i), pw, ph, x0, y0, x1, y1));
                 foreach (var b in boxes.Where(b => b.Page == i))
                 {
                     int x0 = Math.Clamp((int)Math.Floor(b.X * s), 0, px.W), x1 = Math.Clamp((int)Math.Ceiling((b.X + b.W) * s), 0, px.W);
@@ -447,17 +446,6 @@ public static partial class PdfTools
         finally { foreach (var f in tmp) try { File.Delete(f); } catch (IOException) { } }
         audit?.Append("app", "pdf.redact", $"{pages.Count} Seiten {Path.GetFileName(output)}");
         return pages.Count;
-    }
-
-    /// <summary>Berührt ein Balken (Punkte der angezeigten Seite von links oben, Bildgröße <paramref name="pw"/> × <paramref name="ph"/>) das Rechteck in Seitenkoordinaten? Mit 1 Punkt Rand.</summary>
-    static bool Liegt(PdfPage p, IEnumerable<RedactBox> balken, double pw, double ph, double x0, double y0, double x1, double y1)
-    {
-        var (_, w, h) = Lage(p); double fx = w / pw, fy = h / ph;
-        return balken.Any(b =>
-        {
-            var a = Punkt(p, b.X * fx, h - b.YTop * fy); var e = Punkt(p, (b.X + b.W) * fx, h - (b.YTop + b.H) * fy);
-            return Math.Max(a.X, e.X) > x0 - 1 && Math.Min(a.X, e.X) < x1 + 1 && Math.Max(a.Y, e.Y) > y0 - 1 && Math.Min(a.Y, e.Y) < y1 + 1;
-        });
     }
 
     // ---------- Vergleichen ----------

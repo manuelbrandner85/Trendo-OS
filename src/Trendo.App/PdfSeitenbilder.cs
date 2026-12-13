@@ -32,6 +32,7 @@ public sealed record PwInfo(string Zustand, string Text, int Seiten = 0, long La
         catch (PDFtoImage.Exceptions.PdfPasswordProtectedException) { return new("geschuetzt", $"Mit Passwort geschützt · {Groesse(laenge)}", 0, laenge, stand); }
         catch (PDFtoImage.Exceptions.PdfUnsupportedSecuritySchemeException) { return new("geschuetzt", "Mit einem Schutz versehen, den Trendo nicht öffnen kann", 0, laenge, stand); }
         catch (FileNotFoundException) { return new("fehlt", "Datei nicht gefunden – verschoben oder gelöscht?"); }
+        catch (PdfBesetztException e) { return new("abgelehnt", e.Message, 0, laenge, 0); } // Stand 0: beim nächsten Mal neu lesen
         catch (InvalidDataException e) { return new("abgelehnt", e.Message, 0, laenge, stand); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return new("abgelehnt", "Nicht lesbar – wird die Datei gerade von einem anderen Programm benutzt?", 0, laenge, stand); }
         catch (Exception e) when (e is not OutOfMemoryException) { return new("kaputt", "Beschädigt – die Datei lässt sich nicht lesen", 0, laenge, stand); }
@@ -81,7 +82,7 @@ public sealed class PdfSeitenbilder(Action<Action> zurOberflaeche, long speicher
         while (true)
         {
             Wunsch w; lock (_sperre) { if (_offen.Count == 0) { _laeuft = false; return; } w = _offen[^1]; _offen.RemoveAt(_offen.Count - 1); }
-            Bitmap? bild = null; var bytes = 64L;
+            Bitmap? bild = null; var bytes = 64L; var besetzt = false;
             try
             {
                 var name = w.Schluessel[..w.Schluessel.IndexOf('|', w.Datei.Length + 1)];
@@ -92,10 +93,11 @@ public sealed class PdfSeitenbilder(Action<Action> zurOberflaeche, long speicher
                     using var sk = PdfView.RenderSk(inhalt!, w.Seite, w.B, w.H, w.Dreh); (bild, bytes) = Wandeln(sk);
                 }
             }
+            catch (PdfBesetztException) { besetzt = true; }
             catch (Exception) { bild = null; datei = null; inhalt = null; } // keine Vorschau: die Kachel sagt es; die Seite bleibt nutzbar
             zurOberflaeche(() =>
             {
-                Gezeichnet++; if (!_da.ContainsKey(w.Schluessel)) { _da[w.Schluessel] = _alter.AddFirst((w.Schluessel, bild, bytes)); _bytes += bytes; }
+                Gezeichnet++; if (!besetzt && !_da.ContainsKey(w.Schluessel)) { _da[w.Schluessel] = _alter.AddFirst((w.Schluessel, bild, bytes)); _bytes += bytes; }
                 while (_bytes > speicher && _alter.Last is { } alt && _alter.Count > 1) { _alter.RemoveLast(); _da.Remove(alt.Value.Schluessel); _bytes -= alt.Value.Bytes; }
                 foreach (var (ziel, fertig) in w.Ziele) if (Equals(ziel.Tag, w.Schluessel)) { ziel.Source = bild; fertig(bild is not null); }
             });

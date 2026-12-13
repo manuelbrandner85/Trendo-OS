@@ -5,58 +5,42 @@ using PdfSharp.Pdf.Advanced;
 namespace Trendo.Core.Sys;
 
 /// <summary>T-0829e2 (B3): was zum Dokument gehört und nicht zur einzelnen Seite – Formular, Lesezeichen, Anlagen, Ebenen, Titel. PDFsharp übernimmt davon nichts;
-/// es wird hier für die übernommenen Seiten neu aufgebaut. Nichts davon darf auf eine entfernte oder geschwärzte Seite zurückführen (T-0832).</summary>
+/// es wird hier für die übernommenen Seiten neu aufgebaut. Nichts davon darf auf eine entfernte Seite zurückführen (T-0832). Beim Schwärzen kommt davon gar nichts mit (PdfUebernahmeSchwaerzen.cs).</summary>
 sealed partial class PdfUebernahme
 {
     readonly List<(PdfPage Seite, PdfDocument Doc, Feld F)> _formular = [];
-    readonly HashSet<(PdfDocument Doc, int Nr)> _geschwaerzt = []; readonly List<(PdfDocument Doc, int Nr)> _folge = []; bool _leere;
+    readonly List<(PdfDocument Doc, int Nr)> _folge = []; bool _leere;
     readonly Dictionary<PdfObject, PdfObject> _kopien = new(ReferenceEqualityComparer.Instance), _ebenen = new(ReferenceEqualityComparer.Instance);
     readonly HashSet<PdfObject> _gepaart = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>Formularfeld zu einer Anmerkung: Stelle in /Annots, ob die Anmerkung selbst das Feld ist, und der Weg vom Feld bis zur Wurzel.</summary>
     /// <paramref name="Wertort"/>: der Knoten, an dem der wirksame Wert steht.
     sealed record Feld(int Annot, bool Selbst, List<PdfDictionary> Pfad, PdfDictionary? Wertort, PdfDictionary Anzeige);
-    /// <summary>Felder (und Elternknoten mit ihrem Wert), auf denen ein Balken liegt: sie verschwinden von allen Seiten.</summary>
-    readonly HashSet<PdfObject> _verdeckt = new(ReferenceEqualityComparer.Instance);
     readonly HashSet<string> _umbenannt = new(StringComparer.Ordinal);
 
-    bool Verdeckt(Feld f) => _verdeckt.Contains(f.Pfad[0]) || f.Wertort is { } w && _verdeckt.Contains(w);
 
     /// <summary>Fingerabdrücke der Schriften, die Formularfelder brauchen – sie dürfen auch auf entfernten Seiten vorkommen.</summary>
     public HashSet<string> Schriften { get; } = [];
     /// <summary>Was nicht übernommen werden konnte, in Worten.</summary>
     public List<string> Verlust { get; } = [];
 
-    /// <summary>Eine Seite, die es im Ergebnis nur noch als Bild gibt: Lesezeichen und Verweise dorthin entfallen, ihr Titel könnte den Inhalt verraten.
-    /// <paramref name="balken"/>: deckt ein Balken dieses Rechteck (Seitenkoordinaten) ab? Ein verdecktes Feld hat auf allen Seiten denselben Wert und fällt deshalb überall weg.</summary>
-    public void Geschwaerzt(PdfDocument src, int i, Func<double, double, double, double, bool> balken)
-    {
-        _geschwaerzt.Add((src, i)); _folge.Add((src, i)); if (Wert(src.Pages[i].Elements["/Annots"]) is not PdfArray a) return;
-        foreach (var e in a.Elements)
-        {
-            if (Wert(e) is not PdfDictionary w || w.Elements.GetName("/Subtype") != "/Widget") continue;
-            var r = (Wert(w.Elements["/Rect"]) as PdfArray)?.Elements.Select(x => Wert(x) switch { PdfInteger n => n.Value, PdfReal n => n.Value, PdfIntegerObject n => n.Value, PdfRealObject n => n.Value, _ => double.NaN }).ToList();
-            if (r is { Count: 4 } && r.All(double.IsFinite) && !balken(Math.Min(r[0], r[2]), Math.Min(r[1], r[3]), Math.Max(r[0], r[2]), Math.Max(r[1], r[3]))) continue; // ohne lesbares Rechteck gilt das Feld als verdeckt
-            var l = Kette(w); _verdeckt.Add(l.Find(x => x.Elements.ContainsKey("/T")) ?? w); if (l.Find(x => x.Elements.ContainsKey("/V")) is { } v) _verdeckt.Add(v);
-        }
-    }
-
     /// <summary>Anmerkung und alle Knoten darüber bis zur Wurzel.</summary>
     static List<PdfDictionary> Kette(PdfDictionary w) { var l = new List<PdfDictionary> { w }; while (l.Count < 64 && Wert(l[^1].Elements["/Parent"]) is PdfDictionary p) l.Add(p); return l; }
     public void LeereSeite() => _leere = true;
 
     bool Alle(PdfDocument d) => _folge.Where(x => x.Doc == d).Select(x => x.Nr).Distinct().Count() == d.PageCount;
-    bool Schwarz(PdfDocument d) => _geschwaerzt.Any(x => x.Doc == d);
 
     /// <summary>Nach der letzten Seite: Verweise, Formular, Lesezeichen, Anlagen, Ebenen und Angaben zur Datei in das Ergebnis übernehmen.</summary>
     public void Abschliessen()
     {
-        var quellen = _folge.Select(x => x.Doc).Distinct().ToList(); Verknuepfen(); Formular(); Lesezeichen(quellen); Anlagen(quellen); Ebenen(quellen);
+        var quellen = _folge.Select(x => x.Doc).Distinct().ToList(); Verknuepfen();
+        if (schwaerzen) { Ebenen(quellen); foreach (var d in quellen) Verlust.AddRange(PdfBestand.Von(d).Verlust(new(true, Schwaerzen: true))); if (_ohneAussehen > 0) Verlust.Add(_ohneAussehen == 1 ? "1 Formularfeld ohne gespeichertes Aussehen" : $"{_ohneAussehen} Formularfelder ohne gespeichertes Aussehen"); return; }
+        Formular(); Lesezeichen(quellen); Anlagen(quellen); Ebenen(quellen);
         foreach (var d in quellen)
         {
             var alle = Alle(d); var folge = quellen.Count == 1 && !_leere && _folge.Select(x => x.Nr).SequenceEqual(Enumerable.Range(0, d.PageCount));
-            foreach (var v in PdfBestand.Von(d).Verlust(new(true, alle, folge, Schwarz(d)))) if (!Verlust.Contains(v)) Verlust.Add(v);
-            if (quellen.Count > 1 || Schwarz(d) || !alle) continue; // Titel und Verfasser gelten nur, wenn es noch dasselbe Dokument ist
+            foreach (var v in PdfBestand.Von(d).Verlust(new(true, alle, folge))) if (!Verlust.Contains(v)) Verlust.Add(v);
+            if (quellen.Count > 1 || !alle) continue; // Titel und Verfasser gelten nur, wenn es noch dasselbe Dokument ist
             foreach (var k in new[] { "/Title", "/Author", "/Subject", "/Keywords" }) if (Einfach(Wert(d.Info.Elements[k])) is PdfString s) ziel.Info.Elements[k] = s;
             if (Einfach(Wert(d.Internals.Catalog.Elements["/Lang"])) is PdfString sprache) ziel.Internals.Catalog.Elements["/Lang"] = sprache;
             if (folge && d.Internals.Catalog.Elements["/PageLabels"] is { } z && Kopie(z) is { } neu) ziel.Internals.Catalog.Elements["/PageLabels"] = neu;
@@ -120,7 +104,6 @@ sealed partial class PdfUebernahme
         foreach (var gruppe in _formular.GroupBy(x => (object)x.F.Pfad[0], ReferenceEqualityComparer.Instance))
         {
             var (_, doc, feld) = gruppe.First(); var pfad = feld.Pfad;
-            if (Verdeckt(feld)) { foreach (var x in gruppe) if (Wert(x.Seite.Elements["/Annots"]) is PdfArray an) an.Elements[x.F.Annot] = PdfNull.Value; continue; }
             var sicht = new List<PdfDictionary>(); foreach (var x in gruppe) if (Eigenstaendig(x.Seite, x.F.Annot) is { } w && !sicht.Any(y => ReferenceEquals(y, w))) sicht.Add(w);
             if (sicht.Count == 0) continue;
             PdfDictionary unten;
@@ -217,10 +200,10 @@ sealed partial class PdfUebernahme
             {
                 var aktion = Wert(x.Elements["/A"]) as PdfDictionary; var was = aktion?.Elements.GetName("/S");
                 var zeigt = x.Elements.ContainsKey("/Dest") ? x.Elements["/Dest"] : was == "/GoTo" ? aktion!.Elements["/D"] : null; var wohin = zeigt is null ? null : q.Ziel(zeigt);
-                PdfPage? seite = null; if (wohin is { } z && !_geschwaerzt.Contains((d, z.Seite))) _erste.TryGetValue((d, z.Seite), out seite);
+                PdfPage? seite = null; if (wohin is { } z) _erste.TryGetValue((d, z.Seite), out seite);
                 var weg = zeigt is not null ? seite is null : obenWeg; var kinder = Lies(d, q, x.Elements["/First"], tiefe + 1, weg); // ohne eigenes Ziel (Webadresse, Überschrift) gehört es zum Punkt darüber
                 var adresse = was == "/URI" ? Einfach(Wert(aktion!.Elements["/URI"])) : null;
-                if (weg || seite is null && adresse is null && kinder.Count == 0) { l.AddRange(kinder); continue; } // Seite fehlt oder ist geschwärzt: auch der Titel entfällt, Unterpunkte rücken auf
+                if (weg || seite is null && adresse is null && kinder.Count == 0) { l.AddRange(kinder); continue; } // Seite fehlt: auch der Titel entfällt, Unterpunkte rücken auf
                 l.Add(new(Einfach(Wert(x.Elements["/Title"])), seite, seite is null ? [] : wohin!.Value.Angaben, adresse, Kopie(x.Elements["/C"]), Einfach(Wert(x.Elements["/F"])), x.Elements.GetInteger("/Count") > 0, kinder));
             }
             return l;
@@ -261,13 +244,12 @@ sealed partial class PdfUebernahme
         return l;
     }
 
-    /// <summary>Anlagen gehören zum ganzen Dokument: sie kommen nur mit, wenn keine Seite fehlt und nichts geschwärzt ist – sonst könnten sie Entferntes verraten.</summary>
+    /// <summary>Anlagen gehören zum ganzen Dokument und bleiben auch, wenn Seiten fehlen – das wird vorher und nachher gesagt (<see cref="PdfBestand.AnlagenHinweis"/>).</summary>
     void Anlagen(List<PdfDocument> quellen)
     {
         var alle = new SortedDictionary<string, PdfItem>(StringComparer.Ordinal); var zugehoerig = new PdfArray(ziel);
         foreach (var d in quellen)
         {
-            if (!Alle(d) || Schwarz(d)) continue;
             foreach (var (name, datei) in AnlagenVon(d))
             {
                 var n = name; for (var i = 2; alle.ContainsKey(n); i++) n = $"{Path.GetFileNameWithoutExtension(name)} ({i}){Path.GetExtension(name)}";
