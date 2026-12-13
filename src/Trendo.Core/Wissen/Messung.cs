@@ -91,9 +91,15 @@ public static class Messung
                         var ev = Auswertung.Wert(w.Exponent); if (double.IsNaN(ev)) return _ => Undef;
                         var q = Auswertung.Exakt(w.Exponent); var ganz = q is { IstGanz: true }; var ungeradeWurzel = q is { IstGanz: false } r && r.N % 2 == 1; var gerade = q is { } z && z.Z % 2 == 0;
                         var genau = ev is 2 or -1 ? 3 * U : ganz && Math.Abs(ev) <= 8 ? 12 * U : 80 * U;
+                        if (ev < 0 && !w.Basis.Enthaelt("x") && b(0).Definiert && Math.Abs(b(0).W) <= b(0).E && Auswertung.Exakt(w.Basis) is { IstNull: true }) return _ => Undef; // T-0829c6: genau 0, nicht nur „im Rahmen der Rundung“
                         return x => HochFest(b(x), ev, ganz, ungeradeWurzel, gerade, genau);
                     }
-                case Fkt f: { var a = M(f.Argument); var n = f.Name; return x => Funktion(n, a(x)); }
+                case Fkt f:
+                    {
+                        var a = M(f.Argument); var n = f.Name;
+                        if (n is "sin" or "cos" or "tan" && !f.Argument.Enthaelt("x") && PiVielfache.Winkel(n, f.Argument, a(0).W) is (true, var genau)) { var fest = genau is { } g ? new Messwert(g.AlsDouble(), 0, 0) : Undef; return _ => fest; } // T-0829c6
+                        return x => Funktion(n, a(x));
+                    }
                 default: return _ => Undef;
             }
         }
