@@ -180,7 +180,13 @@ public static partial class CvDate
 }
 
 /// <summary>Ein Prüfhinweis. <see cref="Fehler"/> = muss vor dem Versand behoben werden.</summary>
-public sealed record CvFinding(bool Fehler, string Feld, string Text);
+public sealed record CvFinding(bool Fehler, string Feld, string Text)
+{
+    /// <summary>T-0829a2: Im PDF würde etwas fehlen oder als leeres Kästchen stehen – so wird nicht ausgegeben (<see cref="NurDruckbar"/>).</summary>
+    public bool Luecke { get; init; }
+    /// <summary>Vor dem Export: bei einer Lücke abbrechen und sagen, was zu tun ist.</summary>
+    public static void NurDruckbar(IEnumerable<CvFinding> befunde) { if (befunde.FirstOrDefault(f => f.Luecke) is { } l) throw new InvalidDataException("Noch nicht ausgegeben: " + l.Text); }
+}
 
 public static partial class CvCheck
 {
@@ -224,6 +230,18 @@ public static partial class CvCheck
     /// <summary>Seitenzahl, wie sie das PDF hat (T-0829a: gesetzt statt geschätzt).</summary>
     public static int Seiten(Lebenslauf cv) => CvSatz.Lebenslauf(cv).Seiten.Count;
 
+    /// <summary>T-0829a2: Zeichen ohne Schrift sind im PDF leere Kästchen – das muss vor dem Export auffallen.</summary>
+    internal static void Zeichen(List<CvFinding> f, IReadOnlyCollection<string> texte, string schrift, string feld)
+    {
+        if (Sys.Schriftsatz.Fehlend(texte, schrift) is { Count: > 0 } l) f.Add(new(true, feld, $"Für {(l.Count == 1 ? "dieses Zeichen" : "diese Zeichen")} gibt es auf diesem Gerät keine druckbare Schrift: {string.Join(" ", l.Take(8))} – im PDF {(l.Count == 1 ? "stünde" : "stünden")} dort leere Kästchen. Bitte ersetzen.") { Luecke = true });
+    }
+
+    /// <summary>T-0829a2: Lässt sich das Anschreiben vollständig drucken?</summary>
+    public static List<CvFinding> Brief(BewerbungsAkte a)
+    {
+        var f = new List<CvFinding>(); Zeichen(f, [.. CvSatz.Brief(a.Cv, a.Stelle, a.Anschreiben.Trim().Length > 0 ? a.Anschreiben : Anschreiben.Entwurf(a.Cv, a.Stelle), DateTime.Today).Seiten.SelectMany(x => x.Teile).Select(t => t.Text)], "Arial", "Anschreiben"); return f;
+    }
+
     /// <summary>Prüft den Lebenslauf: Kontaktdaten, Datumsformat, Reihenfolge, Lücken, Länge, Sprachen nach GER.</summary>
     public static List<CvFinding> Run(Lebenslauf cv, DateTime today)
     {
@@ -233,6 +251,8 @@ public static partial class CvCheck
         else if (!Mail().IsMatch(p.Email.Trim())) f.Add(new(true, "E-Mail", $"„{p.Email}“ sieht nicht wie eine E-Mail-Adresse aus."));
         if (p.Telefon.Trim().Length == 0) f.Add(new(true, "Telefon", "Die Telefonnummer fehlt."));
         else if (Digit().Matches(p.Telefon).Count < 6) f.Add(new(true, "Telefon", $"„{p.Telefon}“ hat zu wenige Ziffern für eine Telefonnummer."));
+        if (p.Foto.Length > 0 && CvSatz.BildMass(p.Foto).W == 0) f.Add(new(true, "Foto", File.Exists(p.Foto) ? $"Das Foto „{Path.GetFileName(p.Foto)}“ lässt sich nicht lesen und fehlt auf der Seite – bitte ein anderes JPG oder PNG wählen." : $"Das Foto „{Path.GetFileName(p.Foto)}“ gibt es nicht mehr – bitte neu einfügen oder entfernen.") { Luecke = true });
+        Zeichen(f, [.. CvSatz.Lebenslauf(cv).Seiten.SelectMany(x => x.Teile).Select(t => t.Text)], cv.Schrift.Trim().Length > 0 ? cv.Schrift.Trim() : "Arial", "Schrift");
         if (p.Ort.Trim().Length == 0) f.Add(new(false, "Wohnort", "Der Wohnort fehlt – für viele Stellen wichtig (Anfahrt)."));
         if (cv.Stationen.Count == 0 && cv.Ausbildung.Count == 0) f.Add(new(true, "Lebenslauf", "Noch keine Station und keine Ausbildung eingetragen."));
         var now = CvDate.Of(today);
@@ -458,7 +478,26 @@ public static class Anschreiben
         if (g >= 0 && g >= lines.Count - 3) lines = lines[..g];
         while (lines.Count > 0 && lines[^1].Trim().Length == 0) lines.RemoveAt(lines.Count - 1);
         var t = string.Join("\n", lines).Trim();
-        return t.StartsWith("Sehr geehrt", StringComparison.OrdinalIgnoreCase) || t.StartsWith("Guten Tag", StringComparison.OrdinalIgnoreCase) || t.StartsWith("Hallo", StringComparison.OrdinalIgnoreCase) ? t : Anrede(s) + "\n\n" + t;
+        return AnredeVon(t) is not null || BekannteAnrede(t) ? t : Anrede(s) + "\n\n" + t;
+    }
+
+    static readonly string[] Gruesse = ["Sehr geehrt", "Guten Tag", "Guten Morgen", "Guten Abend", "Hallo", "Liebe", "Moin", "Servus", "Grüß", "Grüezi", "Werte", "Hi ", "Dear "];
+    static bool BekannteAnrede(string t) => t.StartsWith("Sehr geehrt", StringComparison.OrdinalIgnoreCase) || t.StartsWith("Guten Tag", StringComparison.OrdinalIgnoreCase) || t.StartsWith("Hallo", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>T-0829a2: die Anrede am Anfang eines Brieftexts, sonst null. Anrede ist eine kurze erste Zeile mit Komma, auf die eine Leerzeile folgt („Liebes Team,“) –
+    /// mit Ausrufezeichen nur nach einem üblichen Gruß, und nach „Sehr geehrte …,“, „Guten Tag …,“, „Hallo …,“ auch ohne Leerzeile.</summary>
+    public static string? AnredeVon(string text)
+    {
+        var z = text.Split('\n', 3); var a = z[0].Trim(); if (a.Length is 0 or > 120) return null;
+        if (a.EndsWith(',') && BekannteAnrede(a)) return a;
+        return (z.Length < 2 || z[1].Trim().Length == 0) && a.Length <= 80 && (a.EndsWith(',') || a.EndsWith('!') && Gruesse.Any(g => a.StartsWith(g, StringComparison.OrdinalIgnoreCase))) ? a : null;
+    }
+
+    /// <summary>Getippte Anrede so abschließen, dass sie beim nächsten Lesen wieder als Anrede gilt (fehlendes Komma ergänzen).</summary>
+    public static string AlsAnrede(string wert)
+    {
+        var a = wert.Replace('\n', ' ').Trim(); if (a.Length > 80) a = a[..80].TrimEnd();
+        return a.Length == 0 || AnredeVon(a) is not null ? a : a.TrimEnd('.', '!', ':', ';', ' ') + ",";
     }
 
     /// <summary>Anschreiben als Brief nach DIN 5008 (vorhandener Brief-Kern): Absender aus dem Lebenslauf, Empfänger aus der Stelle. Die erste Zeile (Anrede) wird zur Anrede des Briefs.</summary>
@@ -466,9 +505,7 @@ public static class Anschreiben
     {
         var p = cv.Person; var body = (text ?? "").Replace("\r", "").Trim();
         var sal = Anrede(s);
-        var first = body.Split('\n')[0].Trim();
-        if (first.EndsWith(',') && (first.StartsWith("Sehr geehrt", StringComparison.OrdinalIgnoreCase) || first.StartsWith("Guten Tag", StringComparison.OrdinalIgnoreCase) || first.StartsWith("Hallo", StringComparison.OrdinalIgnoreCase)))
-        { sal = first; body = body[first.Length..].TrimStart('\n', ' '); }
+        if (AnredeVon(body) is { } eigene) { sal = eigene; body = body[eigene.Length..].TrimStart('\n', ' '); }
         var recipient = string.Join("\n", new[] { s.Firma.Trim(), s.Ansprechpartner.Trim(), s.Anschrift.Trim() }.Where(x => x.Length > 0));
         return new LetterDraft
         {

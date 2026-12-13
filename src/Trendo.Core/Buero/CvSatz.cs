@@ -91,7 +91,7 @@ public static class SatzPdf
             foreach (var t in seite.Teile)
                 switch (t.Art)
                 {
-                    case "text" when t.Text.Length > 0: g.DrawString(t.Text, Font(t.Schrift, t.Pt, t.Fett, t.Kursiv), new XSolidBrush(Farbe(t.Farbe, t.Deckung)), t.X * Mm, t.Basis * Mm); break;
+                    case "text" when t.Text.Length > 0: Sys.Schriftsatz.Zeichne(g, t.Text, Font(t.Schrift, t.Pt, t.Fett, t.Kursiv), new XSolidBrush(Farbe(t.Farbe, t.Deckung)), t.X * Mm, t.Basis * Mm); break;
                     case "flaeche": g.DrawRectangle(new XSolidBrush(Farbe(t.Farbe, t.Deckung)), t.X * Mm, t.Y * Mm, t.W * Mm, t.H * Mm); break;
                     case "linie": g.DrawLine(new XPen(Farbe(t.Farbe, t.Deckung), t.Dicke * Mm), t.X * Mm, t.Y * Mm, (t.X + t.W) * Mm, (t.Y + t.H) * Mm); break;
                     case "bild":
@@ -212,7 +212,7 @@ public static class CvSatz
         readonly Dictionary<(double, bool, bool), XFont> _f = [];
         readonly XGraphics _m = XGraphics.CreateMeasureContext(new XSize(595, 842), XGraphicsUnit.Point, XPageDirection.Downwards);
         public XFont F(double pt, bool fett = false, bool kursiv = false) => _f.TryGetValue((pt, fett, kursiv), out var f) ? f : _f[(pt, fett, kursiv)] = SatzPdf.Font(Schrift, pt, fett, kursiv);
-        double Breite(string t, XFont f) => t.Length == 0 ? 0 : _m.MeasureString(t, f).Width / Mm;
+        double Breite(string t, XFont f) => Sys.Schriftsatz.Breite(_m, t, f) / Mm;
 
         public void Seite() { S = new SatzSeite(); satz.Seiten.Add(S); NeueSeite?.Invoke(S); if (satz.Seiten.Count > 1) Y = Oben; }
         public void Platz(double mm) { if (Y + mm > Unten) Seite(); }
@@ -233,11 +233,8 @@ public static class CvSatz
                     if (b > a && Breite(s[a..e], f) > breite) { zeilen.Add((a, b)); a = i; b = e; }
                     else { if (b == a) a = i; b = e; }
                     // ein einzelnes Wort, das breiter ist als die Spalte (lange Adresse), mitten im Wort trennen
-                    while (b - a > 1 && s.IndexOf(' ', a, b - a) < 0 && Breite(s[a..b], f) > breite)
-                    {
-                        var n = b - 1; while (n > a + 1 && Breite(s[a..n], f) > breite) n--;
-                        zeilen.Add((a, n)); a = n;
-                    }
+                    if (s.IndexOf(' ', a, b - a) < 0)
+                        while (b - a > 1 && Sys.Schriftsatz.Passt(s, a, b, breite, x => Breite(x, f)) is var n && n < b) { zeilen.Add((a, n)); a = n; }
                     i = e + 1;
                 }
                 zeilen.Add((a, b)); p0 = p1 + 1;
@@ -260,8 +257,15 @@ public static class CvSatz
         public void Zeichne(List<(string T, string Feld, double X, double W)> zeile, double x, double y, double breite, double pt, bool fett = false, string farbe = Dunkel, bool kursiv = false, double deckung = 1)
         {
             var basis = y + SatzPdf.Anstieg(F(pt, fett, kursiv));
-            foreach (var (t, feld, dx, w) in zeile)
-                S.Teile.Add(new SatzTeil("text", x + dx, y, w, ZH(pt)) { Text = t, Pt = pt, Fett = fett, Kursiv = kursiv, Farbe = farbe, Deckung = deckung, Schrift = Schrift, Basis = basis, Feld = feld, Rand = x + breite });
+            foreach (var (ganz, feld, dx0, w0) in zeile)
+            {
+                var dx = dx0; var stuecke = Sys.Schriftsatz.Stuecke(ganz, Schrift);
+                foreach (var (t, schrift) in stuecke)
+                {
+                    var w = stuecke.Count == 1 ? w0 : Breite(t, F(pt, fett, kursiv)); // je Stück eine Schrift: Bildschirm und PDF nehmen dieselbe Ersatzschrift
+                    S.Teile.Add(new SatzTeil("text", x + dx, y, w, ZH(pt)) { Text = t, Pt = pt, Fett = fett, Kursiv = kursiv, Farbe = farbe, Deckung = deckung, Schrift = schrift, Basis = basis, Feld = feld, Rand = x + breite }); dx += w;
+                }
+            }
         }
         /// <summary>Text umbrechen und mit Seitenumbruch schreiben.</summary>
         public void Schreibe(IReadOnlyList<(string, string)> t, double x, double breite, double pt, bool fett = false, string farbe = Dunkel, bool kursiv = false)
@@ -271,9 +275,10 @@ public static class CvSatz
 
         public void Ueberschrift(string t, string feld, double x, double breite)
         {
-            Platz(ZH(Groesse + 3) + 6); Y += 2.5 * Luft;
-            Zeichne(Brechen([(t.ToUpperInvariant(), feld)], F(Groesse + 1.5, true), 400)[0], x, Y, breite, Groesse + 1.5, true, Akzent);
-            Y += ZH(Groesse + 1.5) + 0.6; S.Teile.Add(new SatzTeil("linie", x, Y, breite, 0) { Farbe = Akzent, Dicke = 0.35 }); Y += 2;
+            var zeilen = Brechen([(t.ToUpperInvariant(), feld)], F(Groesse + 1.5, true), breite);
+            Platz(ZH(Groesse + 3) + 6 + (Math.Min(zeilen.Count, 8) - 1) * ZH(Groesse + 1.5)); Y += 2.5 * Luft;
+            foreach (var z in zeilen) { Platz(ZH(Groesse + 1.5)); Zeichne(z, x, Y, breite, Groesse + 1.5, true, Akzent); Y += ZH(Groesse + 1.5); }
+            Y += 0.6; S.Teile.Add(new SatzTeil("linie", x, Y, breite, 0) { Farbe = Akzent, Dicke = 0.35 }); Y += 2;
         }
     }
 
@@ -284,10 +289,22 @@ public static class CvSatz
         foreach (var (t, f) in teile) { if (t.Trim().Length == 0) continue; if (l.Count > 0) l.Add((trenner, "")); l.Add((t.Trim(), f)); }
         return l;
     }
-    static double Seitenverhaeltnis(string datei)
+    static double Seitenverhaeltnis(string datei) => BildMass(datei) is { W: > 0 } m ? m.H / (double)m.W : 0;
+
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (DateTime Zeit, int W, int H)> Masse = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>T-0829a2: Pixelmaße eines Bildes, wie das PDF es liest; (0, 0) = fehlt oder nicht lesbar. Je Datei und Änderungszeit gemerkt, sonst würde jedes Neuzeichnen das ganze Foto lesen.</summary>
+    public static (int W, int H) BildMass(string datei)
     {
-        try { using var img = XImage.FromFile(datei); return img.PixelHeight / (double)Math.Max(1, img.PixelWidth); }
-        catch (Exception e) when (e is IOException or InvalidOperationException or ArgumentException or NotSupportedException) { return 0; }
+        try
+        {
+            if (datei.Length == 0 || !File.Exists(datei)) return (0, 0);
+            var zeit = File.GetLastWriteTimeUtc(datei); if (Masse.TryGetValue(datei, out var m) && m.Zeit == zeit) return (m.W, m.H);
+            if (Masse.Count > 200) Masse.Clear();
+            try { using var img = XImage.FromFile(datei); m = (zeit, img.PixelWidth, img.PixelHeight); }
+            catch (Exception e) when (e is InvalidOperationException or ArgumentException or NotSupportedException or IndexOutOfRangeException) { m = (zeit, 0, 0); }
+            Masse[datei] = m; return (m.W, m.H);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return (0, 0); }
     }
 
     /// <summary>Der ganze Lebenslauf, Seite für Seite.</summary>
@@ -326,13 +343,16 @@ public static class CvSatz
         void Eintrag(IReadOnlyList<(string, string)> zeit, IReadOnlyList<(string, string)> kopf, List<(string, string)> unter, string text, string textFeld)
         {
             var cx = s.Links + datum; var cw = breite - datum;
-            var h = s.Hoehe(kopf, cw, gr, true) + (unter.Count > 0 ? s.Hoehe(unter, cw, gr - 0.5) : 0) + (modern && zeit.Count > 0 ? s.ZH(gr - 1) : 0);
-            s.Platz(h + 2);
+            var h = s.Hoehe(kopf, cw, gr, true) + (unter.Count > 0 ? s.Hoehe(unter, cw, gr - 0.5) : 0) + (modern && zeit.Count > 0 ? s.Hoehe(zeit, cw, gr - 1) : 0);
+            var daten = !modern && zeit.Count > 0 ? s.Brechen(zeit, s.F(gr - 0.5), datum - 1) : []; var datenH = daten.Count * s.ZH(gr - 0.5);
+            s.Platz(Math.Min(Math.Max(h, datenH) + 2, 200)); // höher als eine Seite: lieber hier anfangen als eine leere Seite lassen
+            var blatt = s.S; var oberkante = s.Y;
             if (modern) { if (zeit.Count > 0) s.Schreibe(zeit, cx, cw, gr - 1, false, Grau); }
-            else if (zeit.Count > 0) s.Zeichne(s.Brechen(zeit, s.F(gr - 0.5), 400)[0], s.Links, s.Y, datum, gr - 0.5, false, Grau);
+            else for (var i = 0; i < daten.Count && oberkante + (i + 1) * s.ZH(gr - 0.5) <= s.Unten; i++) s.Zeichne(daten[i], s.Links, oberkante + i * s.ZH(gr - 0.5), datum, gr - 0.5, false, Grau);
             s.Schreibe(kopf, cx, cw, gr, true);
             if (unter.Count > 0) s.Schreibe(unter, cx, cw, gr - 0.5, false, Grau, true);
             foreach (var (z, _) in CvTeile.Zeilen(text)) Punkt(z, textFeld, cx, cw);
+            if (s.S == blatt) s.Y = Math.Max(s.Y, oberkante + datenH);
             s.Y += (eng ? 1.5 : 2.5) * s.Luft;
         }
         void Punkt(string z, string feld, double x, double w)
@@ -392,8 +412,8 @@ public static class CvSatz
             {
                 var l = zeilen.Where(z => z.Any(t => t.Item1.Trim().Length > 0)).ToList(); if (l.Count == 0) return;
                 s.S = satz.Seiten[nr]; Weiter(s.ZH(gr + 0.5) + 3 + s.ZH(gr - 1));
-                s.Zeichne(s.Brechen([(titel.ToUpperInvariant(), feld)], s.F(gr + 0.5, true), 400)[0], 12, y, 44, gr + 0.5, true, Weiss);
-                y += s.ZH(gr + 0.5) + 0.8; s.S.Teile.Add(new SatzTeil("linie", 12, y, 40, 0) { Farbe = Weiss, Deckung = 0.9, Dicke = 0.3 }); y += 2;
+                foreach (var z in s.Brechen([(titel.ToUpperInvariant(), feld)], s.F(gr + 0.5, true), 44)) { Weiter(s.ZH(gr + 0.5)); s.Zeichne(z, 12, y, 44, gr + 0.5, true, Weiss); y += s.ZH(gr + 0.5); }
+                y += 0.8; s.S.Teile.Add(new SatzTeil("linie", 12, y, 40, 0) { Farbe = Weiss, Deckung = 0.9, Dicke = 0.3 }); y += 2;
                 foreach (var r in l) foreach (var z in s.Brechen(r, s.F(gr - 1), 42)) { Weiter(s.ZH(gr - 1)); s.Zeichne(z, 12, y, 46, gr - 1, false, Weiss, false, 0.94); y += s.ZH(gr - 1); }
                 y += 4 * s.Luft;
             }
@@ -474,7 +494,24 @@ public static class CvFeld
         ["position"] = ("Stelle", false, x => x.Position, (x, v) => x.Position = v), ["firma"] = ("Firma der Stelle", false, x => x.Firma, (x, v) => x.Firma = v), ["kontakt"] = ("Ansprechperson", false, x => x.Ansprechpartner, (x, v) => x.Ansprechpartner = v),
         ["anschrift"] = ("Anschrift der Firma", true, x => x.Anschrift, (x, v) => x.Anschrift = v),
     };
-    static string[] Liste(string v) => v.Split([',', ';', '\n', '·'], StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+    /// <summary>Aufzählung trennen an Komma, Strichpunkt, Punkt in der Mitte und Zeilenende – aber nicht innerhalb von Klammern („Excel (VBA, Power Query)“). Eine Klammer, die in ihrer Zeile nicht schließt, zählt nicht.</summary>
+    public static string[] Liste(string v)
+    {
+        var l = new List<string>(); var a = 0;
+        for (var i = 0; i <= v.Length; i++)
+        {
+            if (i < v.Length && v[i] is '(' or '[' && Zu(v, i) is var z && z > 0) { i = z; continue; }
+            if (i < v.Length && v[i] is not (',' or ';' or '\n' or '·')) continue;
+            if (v[a..i].Trim() is { Length: > 0 } t) l.Add(t); a = i + 1;
+        }
+        return [.. l];
+    }
+    static int Zu(string v, int i)
+    {
+        char auf = v[i], zu = auf == '(' ? ')' : ']'; var tiefe = 0;
+        for (; i < v.Length && v[i] != '\n'; i++) if (v[i] == auf) tiefe++; else if (v[i] == zu && --tiefe == 0) return i;
+        return -1;
+    }
 
     /// <summary>Anrede und Text des Anschreibens; steht noch keins da, gilt der Entwurf.</summary>
     public static (string Anrede, string Text) BriefTeile(BewerbungsAkte a)
@@ -517,7 +554,7 @@ public static class CvFeld
             case "unterschrift": a.Cv.Unterschrift = wert; break;
             case "abschnitt": CvTeile.Aendern(a.Cv, t[1], x => { x.Titel = ""; if (wert.Trim() != CvTeile.Titel(a.Cv, x)) x.Titel = wert.Trim(); }); break;
             case "frei": CvTeile.Aendern(a.Cv, t[1], x => x.Text = wert); break;
-            case "brief": var (an, tx) = BriefTeile(a); a.Anschreiben = t[1] == "anrede" ? wert.Trim() + "\n\n" + tx : an + "\n\n" + wert.Trim(); break;
+            case "brief": var (an, tx) = BriefTeile(a); a.Anschreiben = t[1] == "anrede" ? Anschreiben.AlsAnrede(wert) + "\n\n" + tx : an + "\n\n" + wert.Trim(); break;
         }
         return true;
     }
@@ -545,9 +582,25 @@ public static class JsonResume
         var x when x.Contains("beginner") || x.Contains("anfänger") => "A1", _ => "B1",
     };
 
+    /// <summary>Längste einzelne Angabe und längste Liste beim Einlesen – weit über jedem echten Lebenslauf, aber so, dass das Setzen der Seiten flüssig bleibt.</summary>
+    public const int MaxText = 20_000, MaxEintraege = 500;
+    static void Grenzen(JsonNode? n, string wo)
+    {
+        if (n is JsonArray a) { if (a.Count > MaxEintraege) throw new InvalidDataException($"„{wo}“ hat zu viele Einträge ({a.Count}, höchstens {MaxEintraege}) – das ist kein üblicher Lebenslauf. Es wurde nichts eingelesen."); foreach (var x in a) Grenzen(x, wo); }
+        else if (n is JsonObject o) foreach (var (k, v) in o) { if (k != "image") Grenzen(v, k); } // ein eingebettetes Foto wird nicht gelesen und darf lang sein
+        else if (n is JsonValue w && w.GetValueKind() == JsonValueKind.String && w.ToString().Length is > MaxText and var l) throw new InvalidDataException($"Der Text bei „{wo}“ ist zu lang ({l} Zeichen, höchstens {MaxText}). Es wurde nichts eingelesen.");
+    }
+
     public static Lebenslauf Lesen(string json)
     {
-        JsonNode? n; try { n = JsonNode.Parse(json); } catch (JsonException) { throw new InvalidDataException("Die Datei ist kein lesbares JSON. Erwartet wird ein Lebenslauf im Format „JSON Resume“."); }
+        JsonNode? n;
+        try { n = JsonNode.Parse(json, documentOptions: new JsonDocumentOptions { AllowDuplicateProperties = false }); }
+        catch (JsonException e)
+        {
+            var doppelt = false; try { using var _ = JsonDocument.Parse(json); doppelt = true; } catch (JsonException) { }
+            throw new InvalidDataException(doppelt ? "In der Datei steht dieselbe Angabe doppelt" + (e.LineNumber is { } z ? $" (Zeile {z + 1})" : "") + " – Trendo weiß nicht, welche gilt. Bitte eine davon löschen und neu einlesen." : "Die Datei ist kein lesbares JSON. Erwartet wird ein Lebenslauf im Format „JSON Resume“.", e);
+        }
+        Grenzen(n, "");
         if (n is not JsonObject o || !new[] { "basics", "work", "education", "skills" }.Any(o.ContainsKey)) throw new InvalidDataException("Das ist kein Lebenslauf im Format „JSON Resume“ – „basics“, „work“ oder „education“ fehlen.");
         var b = o["basics"]; var ort = (b as JsonObject)?["location"];
         var cv = new Lebenslauf

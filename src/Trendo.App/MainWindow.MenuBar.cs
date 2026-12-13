@@ -42,7 +42,7 @@ public partial class MainWindow
             var top = new MenuItem { Name = "menubar-" + m.Title, Header = ProgramMenu.WithAccess(m.Title, keys[i]), Tag = keys[i], FontSize = 13, Padding = new Thickness(8, 2), MinHeight = 0, Height = MenuBarHeight - 2,
                 Foreground = Text, Background = Brushes.Transparent };
             AddItems(top, m.Items, true);
-            top.SubmenuOpened += (_, _) => Refresh(top); // ausgegraut/Häkchen erst beim Aufklappen fragen – der Stand ist dann aktuell
+            top.SubmenuOpened += (_, _) => { EingabenFuersSichern(); Refresh(top); }; // ausgegraut/Häkchen erst beim Aufklappen fragen – der Stand ist dann aktuell
             bar.Items.Add(top);
         }
         // Reicht die Breite nicht (schmales Fenster, viele Fachmenüs), wandern die hinteren Menüs unter „…“ – wie die Menüleiste in VS Code; die Zeile bleibt eine Zeile
@@ -77,7 +77,7 @@ public partial class MainWindow
                 var i = tops.IndexOf(h);
                 var proxy = new MenuItem { Header = ProgramMenu.WithAccess(menus[i].Title, keys[i]), Tag = keys[i] };
                 AddItems(proxy, menus[i].Items, false);
-                proxy.SubmenuOpened += (_, _) => Refresh(proxy);
+                proxy.SubmenuOpened += (_, _) => { EingabenFuersSichern(); Refresh(proxy); };
                 more.Items.Add(proxy);
             }
             more.IsVisible = hidden.Count > 0;
@@ -142,6 +142,11 @@ public partial class MainWindow
     {
         mi.IsEnabled = c.Sub is { } s ? ProgramMenu.Flat(s).Any(x => x.Sub is null && x.CanRun) : c.CanRun;
         if (c.Checked is { } chk) mi.IsChecked = chk();
+        if (c.LabelNow is { } ln && mi.Tag is MenuTag { Key: var taste })
+        {
+            var text = ProgramMenu.WithAccess(ln(), taste);
+            if (mi.Header is Grid g && g.Children.OfType<AccessText>().FirstOrDefault() is { } at) at.Text = text; else mi.Header = text;
+        }
     }
 
     static void Refresh(MenuItem parent)
@@ -574,7 +579,7 @@ public partial class MainWindow
 
         var edit = new List<MenuCmd>
         {
-            new("prog-undo", d.UndoLabel is { } u ? "Rückgängig: " + u : "Rückgängig", a.Undo, ProgramMenu.Keys.Rueckgaengig, () => d.CanUndo),
+            new("prog-undo", d.UndoLabel is { } u ? "Rückgängig: " + u : "Rückgängig", a.Undo, ProgramMenu.Keys.Rueckgaengig, () => d.CanUndo, LabelNow: () => d.UndoLabel is { } jetzt ? "Rückgängig: " + jetzt : "Rückgängig"),
             new("prog-redo", "Wiederholen", a.Redo, ProgramMenu.Keys.Wiederholen, () => d.CanRedo),
             MenuCmd.Separator,
         };

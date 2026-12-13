@@ -101,6 +101,8 @@ public sealed class ProgramSpec(string key, string studio, string title)
     public Dictionary<string, int> CmdLevels { get; init; } = [];
     /// <summary>Arbeitsfläche aus Karten und Listen (statt einer Zeichenfläche): bei voller Fensterhöhe senkrecht scrollbar.</summary>
     public bool ScrollWorkspace { get; init; }
+    /// <summary>T-0829a2: höchster Anteil der eingeschalteten Knopfleiste an der Fensterhöhe (der Rest rollt) – für Programme, deren Fläche eine ganze Seite zeigen soll.</summary>
+    public double BandAnteil { get; init; } = 1;
     /// <summary>T-0686 (V-02): erster Schritt im leeren Dokument (Text + Aktion); fehlt = kein Knopf.</summary>
     public ProgramFirstStep? FirstStep { get; init; }
     /// <summary>T-0823k (S-W7): Auch das leere Dokument zeigt schon Bedienbares (z. B. die Woche der Terminbuchung). Dann liegt der erste Schritt als Streifen darüber statt als Karte davor.</summary>
@@ -448,7 +450,7 @@ public partial class MainWindow
         {
             _progAutosave = new DispatcherTimer { Interval = ProgramAutosaveEvery };
             _progAutosave.Tick += (_, _) => ProgramAutosaveAll();
-            _progAutosave.Start();
+            _progAutosave.Start(); InitEingaben();
             Closing += (_, e) =>
             {
                 // Gegenprüfung T-0732: laufende Aufnahme sauber beenden und ins Dokument übernehmen, laufenden Stapel abbrechen –
@@ -468,6 +470,7 @@ public partial class MainWindow
 
     public ProgramDocument ProgramNew(string key, string? templateId = null)
     {
+        EingabenUebernehmen(true); // T-0829a2: gehört noch zum bisherigen Dokument
         var spec = Programs[key];
         var t = spec.Templates.FirstOrDefault(x => x.Id == templateId) ?? spec.Templates.FirstOrDefault();
         var d = new ProgramDocument(spec.Studio, t is null || t.Id == "leer" ? "Unbenannt" : t.Name, t?.Create() ?? []);
@@ -478,6 +481,7 @@ public partial class MainWindow
 
     public ProgramDocument ProgramOpen(string key, string path)
     {
+        EingabenUebernehmen(true);
         var spec = Programs[key]; var l = ProgramDocs(key);
         var have = l.FindIndex(x => x.Path is not null && string.Equals(Path.GetFullPath(x.Path), Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase));
         if (have >= 0) { _progActive[key] = have; return l[have]; }
@@ -509,6 +513,7 @@ public partial class MainWindow
     /// <summary>Speichern; ohne Ort in den Studio-Ordner der Projekte (vorhandene Dateien werden nicht überschrieben).</summary>
     public string ProgramSave(string key, string? path = null)
     {
+        EingabenUebernehmen(false); // T-0829a2: „Gespeichert“ gilt auch für den Text im offenen Feld
         var spec = Programs[key]; var d = ProgramActive(key) ?? throw new InvalidOperationException("Es ist kein Dokument offen.");
         var target = path ?? d.Path;
         if (target is null) target = ProgramNewTarget(spec, d);
@@ -636,7 +641,7 @@ public partial class MainWindow
     /// <summary>E3: alle geänderten Dokumente jetzt speichern (sonst nach kurzer Pause von selbst). Gibt die Zahl der gespeicherten zurück.</summary>
     public int ProgramAutosaveNow()
     {
-        _progSaveSoon?.Stop();
+        EingabenFuersSichern(); _progSaveSoon?.Stop();
         var n = 0;
         foreach (var (key, l) in _progDocs) foreach (var d in l.ToList())
             if (ProgramAutoSave(key, d)) n++;
@@ -658,7 +663,7 @@ public partial class MainWindow
     /// <summary>Vor dem Schließen: speichern (automatisch) oder wenigstens sichern.</summary>
     void ProgramKeep(string key, ProgramDocument d)
     {
-        McSichern(d); DkSichern(d);
+        EingabenFuersSichern(); McSichern(d); DkSichern(d);
         if (!d.Dirty || ProgramAutoSave(key, d)) return;
         DocBackup(d);
     }
@@ -674,6 +679,7 @@ public partial class MainWindow
 
     public void ProgramAutosaveAll()
     {
+        EingabenFuersSichern();
         foreach (var (key, l) in _progDocs) foreach (var d in l.ToList()) try { McSichern(d); DkSichern(d); if (!ProgramAutoSave(key, d)) DocBackup(d); } catch (IOException) { } catch (UnauthorizedAccessException) { }
         LinksAutosave(); // T-0708: angeschlossene Programme außerhalb der Hülle (Briefe …); T-0714: auch Text, Tabelle, Präsentation, CAD, 3D – eine Notsicherung
     }
@@ -694,7 +700,7 @@ public partial class MainWindow
     internal void ProgramRun(string key, Action a)
     {
         if (AssistQuiet > 0) { a(); return; } // T-0315: Vorschau-Lauf des Assistenten – kein Neuzeichnen, Fehler gehen an den Assistenten
-        try { a(); _progErr.Remove(key); }
+        try { EingabenUebernehmen(true); a(); _progErr.Remove(key); } // T-0829a2: erst das offene Feld, dann der Befehl (Speichern, Export, Rückgängig, Strg+W …)
         catch (Exception ex) when (ex is IOException or ArgumentException or InvalidOperationException or UnauthorizedAccessException or InvalidDataException or FormatException or KeyNotFoundException
                                    or OverflowException or System.Text.Json.JsonException or System.Text.RegularExpressions.RegexMatchTimeoutException) // T-0820k (K6): zu große Zahl, kaputte JSON-Datei → Meldung statt Absturz
         {
@@ -770,7 +776,7 @@ public partial class MainWindow
                 DockPanel.SetDock(top, Avalonia.Controls.Dock.Top); DockPanel.SetDock(parts.Status, Avalonia.Controls.Dock.Bottom);
                 root = new DockPanel { Name = "prog-root", LastChildFill = true, Children = { top, parts.Status, parts.Grid } };
                 // T-0825k: Im kleinen Fenster rollt eine hohe Knopfleiste, sonst läge die Arbeitsfläche unter dem Fensterrand (Pixel-Spiele: 39 px hoch)
-                if (bandRolle is not null) root.SizeChanged += (_, e) => bandRolle.MaxHeight = Math.Max(96, e.NewSize.Height - (spec.ScrollWorkspace ? 400 : 260) - cards.Sum(c => c.Bounds.Height));
+                if (bandRolle is not null) root.SizeChanged += (_, e) => bandRolle.MaxHeight = Math.Max(96, Math.Min(spec.BandAnteil * e.NewSize.Height, e.NewSize.Height - (spec.ScrollWorkspace ? 400 : 260) - cards.Sum(c => c.Bounds.Height)));
             }
             else
             {
@@ -1379,7 +1385,7 @@ public partial class MainWindow
             var idx = k; var doc = docs[k]; var on = ReferenceEquals(doc, d);
             var t = new Button { Name = $"prog-tab-{k}", Content = doc.Title + (doc.Dirty ? " •" : ""), FontSize = 12.5, Padding = new Thickness(12, 5), Margin = new Thickness(0, 0, 2, 0), CornerRadius = new CornerRadius(10, 10, 0, 0),
                 Background = on ? TileBg : Brushes.Transparent, Foreground = on ? Text : Muted, BorderBrush = on ? EdgeLit : Edge, BorderThickness = new Thickness(1, 1, 1, 0) };
-            t.Click += (_, _) => { _progActive[key] = idx; Show(key); };
+            t.Click += (_, _) => { EingabenFuersSichern(); _progActive[key] = idx; Show(key); };
             var x = new Button { Name = $"prog-tab-close-{k}", Content = "×", Padding = new Thickness(6, 1), Margin = new Thickness(0, 0, 8, 0), Background = Brushes.Transparent, FontSize = 12 };
             ToolTip.SetTip(x, doc.Dirty ? (AutoSaveDocs ? "Schließen (Änderungen werden gespeichert)" : "Schließen (Änderungen sind automatisch gesichert)") : "Schließen");
             x.Click += (_, _) => ProgramRun(key, () => { ProgramKeep(key, doc); ProgramClose(key, idx); });

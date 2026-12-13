@@ -62,10 +62,13 @@ public partial class MainWindow
         {
             if (files is [var j] && j.EndsWith(".json", StringComparison.OrdinalIgnoreCase)) { CvImport(dd, j); return; }
             if (CvView(dd) == "lebenslauf" && files is [var one] && !one.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase))
-            { CvChange(dd, "Foto", x => x.Cv.Person.Foto = one); _progMsg[CvKey] = "Foto eingefügt: " + Path.GetFileName(one); return; }
+            { _ = CvFotoEinfuegen(dd, one); return; }
             var anlagen = files.Where(f => !f.EndsWith(".json", StringComparison.OrdinalIgnoreCase)).ToList();
-            foreach (var f in anlagen) CvAddAttachment(dd, f);
-            _progMsg[CvKey] = $"{anlagen.Count} Anlage(n) zur Mappe hinzugefügt – „Mappe als PDF“ fügt sie hinten an.";
+            _ = BilderEinfuegen(CvKey, dd, anlagen, BildEinsatz.Seite, g =>
+            {
+                foreach (var f in g) CvAddAttachment(dd, f);
+                _progMsg[CvKey] = $"{g.Count} Anlage(n) zur Mappe hinzugefügt – „Mappe als PDF“ fügt sie hinten an.";
+            });
         });
         return WorkSurface.Mark(root, "Lebenslauf-Seite zum Bearbeiten (wie Reactive Resume)");
     }
@@ -87,7 +90,13 @@ public partial class MainWindow
     /// <summary>Nach einer Änderung nur Seiten, Prüfung und Listentitel neu – das Eingabefeld links behält den Cursor.</summary>
     void CvTouch(ProgramDocument d, string label, Action<BewerbungsAkte> change)
     {
-        CvChange(d, label, change);
+        CvChange(d, label, change); CvZeigen(d);
+    }
+
+    /// <summary>Seiten, Prüfung und Listentitel nach dem Dokument – nur für das sichtbare (T-0829a2: ein Feld des geschlossenen Dokuments darf nie darüber zeichnen).</summary>
+    void CvZeigen(ProgramDocument d)
+    {
+        ProgramGeaendert(CvKey, d); if (ProgramActive(CvKey) != d) return;
         var a = CvOf(d);
         if (_cvBox is { } box) box.Child = CvSeiten(d, a);
         if (_cvFindingsHost is { } fh) fh.Child = CvPruefung(a);
@@ -125,7 +134,7 @@ public partial class MainWindow
         foreach (var (name, s) in teile)
             for (var i = 0; i < s.Seiten.Count; i++)
             {
-                var b = new SatzBlatt(s.Seiten[i], ++nr, f => CvFeld.Lies(CvOf(d), f)) { Angeklickt = (f, c) => CvAngeklickt(d, f, c), Uebernommen = (f, v, w) => CvUebernommen(d, f, v, w), Oeffnen = f => { CvOeffnen(d, f); } };
+                var b = new SatzBlatt(s.Seiten[i], ++nr, f => CvFeld.Lies(CvOf(d), f)) { Angeklickt = (f, c) => CvAngeklickt(d, f, c), Schreiben = (f, v) => CvSchreiben(d, f, v), Geschlossen = (f, w) => CvGeschlossen(d, f, w), VorDemKlick = () => EingabenUebernehmen(true), Oeffnen = f => { CvOeffnen(d, f); } };
                 AutomationProperties.SetName(b, $"{name}, Seite {i + 1} von {s.Seiten.Count}");
                 if (view == "lebenslauf" && a.Cv.Person.Titel.Length == 0 && CvTeile.Sichtbar(a.Cv).All(x => CvTeile.IstFrei(x.Id)))
                     b.Hinweis("Hier entsteht dein Lebenslauf.\nOben anklicken und deinen Namen schreiben, den Rest links eintragen – er erscheint sofort auf der Seite.\nDieser Hinweis wird nicht gedruckt.");
@@ -160,13 +169,24 @@ public partial class MainWindow
         return true;
     }
 
-    void CvUebernommen(ProgramDocument d, string feld, string wert, int weiter)
+    long _cvSchritt; bool _cvNeu;
+    /// <summary>Wert aus dem offenen Feld ins Dokument – alle Zwischenstände einer Eingabe sind ein Rückgängig-Schritt; die Seite setzt sich erst beim Schließen neu.</summary>
+    void CvSchreiben(ProgramDocument d, string feld, string wert)
     {
+        if (CvFeld.Lies(CvOf(d), feld) is not { } alt || alt.Wert == wert) return;
+        _cvSchritt = CvChangeWeiter(d, alt.Name.Split(',', '(')[0].Trim(), x => CvFeld.Setz(x, feld, wert), _cvSchritt); _cvNeu = true; ProgramGeaendert(CvKey, d);
+    }
+
+    readonly List<(TextBox T, string Feld)> _cvFelder = [];
+    void CvGeschlossen(ProgramDocument d, string feld, int weiter)
+    {
+        var neu = _cvNeu; _cvNeu = false; _cvSchritt = 0; if (ProgramActive(CvKey) != d) return;
         var alle = _cvBlaetter.SelectMany(b => b.Felder).Distinct().ToList(); var i = alle.IndexOf(feld);
-        if (CvFeld.Lies(CvOf(d), feld) is { } alt && alt.Wert != wert)
+        if (neu)
         {
-            CvTouch(d, alt.Name.Split(',', '(')[0].Trim(), x => CvFeld.Setz(x, feld, wert));
-            if (CvView(d) == "lebenslauf" && _cvLinksHost is { } l) l.Child = CvLinks(d, CvOf(d));
+            CvZeigen(d); var a = CvOf(d);
+            foreach (var (t, f) in _cvFelder) if (CvFeld.Lies(a, f) is { } w && w.Wert != t.Text) BueroSetzen(t, w.Wert); // gleich richtig, auch wenn der Klick gerade in eines dieser Felder geht
+            if (!_zeigerUnten && CvView(d) == "lebenslauf" && _cvLinksHost is { } l) l.Child = CvLinks(d, a);
         }
         if (weiter is 1 or -1) { for (i += weiter; i >= 0 && i < alle.Count; i += weiter) if (CvOeffnen(d, alle[i])) return; }
         if (weiter != 0) _cvBlaetter.Select(b => b.Stelle(feld)).FirstOrDefault(b => b is not null)?.Focus();
@@ -180,7 +200,7 @@ public partial class MainWindow
     }
 
     // ───────────── Links: Abschnitte, Angaben, Stelle, Mappe ─────────────
-    Control CvLinks(ProgramDocument d, BewerbungsAkte a) { _cvZeilen.Clear(); return CvView(d) switch { "anschreiben" => CvLetterView(d, a), "mappe" => CvMappeView(d, a), _ => CvAbschnitte(d, a) }; }
+    Control CvLinks(ProgramDocument d, BewerbungsAkte a) { _cvZeilen.Clear(); _cvFelder.Clear(); return CvView(d) switch { "anschreiben" => CvLetterView(d, a), "mappe" => CvMappeView(d, a), _ => CvAbschnitte(d, a) }; }
 
     const string CvAuge = "M12,5C7,5 3,8 1.5,12C3,16 7,19 12,19C17,19 21,16 22.5,12C21,8 17,5 12,5ZM12,8A4,4 0 1,1 12,16A4,4 0 1,1 12,8Z", CvKreuz = "M5,6.4L6.4,5L12,10.6L17.6,5L19,6.4L13.4,12L19,17.6L17.6,19L12,13.4L6.4,19L5,17.6L10.6,12Z";
 
@@ -240,7 +260,7 @@ public partial class MainWindow
         var sp = new StackPanel { Name = "cv-angaben", Spacing = 7 }; var cv = a.Cv;
         Control Feld(string name, string feld, string label, string hint, bool multi = false)
         {
-            var t = BueroBox(name, CvFeld.Lies(a, feld)?.Wert ?? "", hint, v => CvTouch(d, label, x => CvFeld.Setz(x, feld, v)), multi); AutomationProperties.SetName(t, label);
+            var t = BueroBox(name, CvFeld.Lies(a, feld)?.Wert ?? "", hint, v => CvTouch(d, label, x => CvFeld.Setz(x, feld, v)), multi); AutomationProperties.SetName(t, label); _cvFelder.Add((t, feld));
             return BueroLabeled(label, t);
         }
         if (teil != "person") sp.Children.Add(Feld("cv-abs-titel", "abschnitt." + teil, "Überschrift auf der Seite", "Überschrift"));

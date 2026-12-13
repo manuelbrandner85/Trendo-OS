@@ -158,7 +158,7 @@ public static class VectorKit
             foreach (var word in para.Split(' '))
             {
                 var test = line.Length == 0 ? word : line + " " + word;
-                if (line.Length == 0 || m.MeasureString(test, font).Width <= max) { line = test; continue; }
+                if (line.Length == 0 || Schriftsatz.Breite(m, test, font) <= max) { line = test; continue; }
                 res.Add(line); line = word;
             }
             res.Add(line);
@@ -877,11 +877,16 @@ public static class VectorKit
                 {
                     var font = FontOf(s);
                     var lines = Lines(s);
-                    for (var i = 0; i < lines.Length; i++) g.DrawString(lines[i], font, brush ?? XBrushes.Black, s.Anchor == "middle" ? s.W / 2 : s.Anchor == "end" ? s.W : 0, s.FontSize * (TextBase + i * LineOf(s)), s.Anchor == "middle" ? XStringFormats.BaseLineCenter : s.Anchor == "end" ? XStringFormats.BaseLineRight : XStringFormats.BaseLineLeft);
+                    for (var i = 0; i < lines.Length; i++)
+                        if (Schriftsatz.Stuecke(lines[i], font.FontFamily.Name).Any(t => t.Familie != font.FontFamily.Name)) // T-0829a2: Emoji, Japanisch … mit Ersatzschrift
+                            Schriftsatz.Zeichne(g, lines[i], font, brush ?? XBrushes.Black, s.Anchor == "middle" ? s.W / 2 : s.Anchor == "end" ? s.W : 0, s.FontSize * (TextBase + i * LineOf(s)), s.Anchor == "middle" ? 0.5 : s.Anchor == "end" ? 1 : 0);
+                        else g.DrawString(lines[i], font, brush ?? XBrushes.Black, s.Anchor == "middle" ? s.W / 2 : s.Anchor == "end" ? s.W : 0, s.FontSize * (TextBase + i * LineOf(s)), s.Anchor == "middle" ? XStringFormats.BaseLineCenter : s.Anchor == "end" ? XStringFormats.BaseLineRight : XStringFormats.BaseLineLeft);
                     break;
                 }
                 case "image":
-                    if (DataUri(s.Image) is { } bytes) { using var ms = new MemoryStream(bytes); using var im = XImage.FromStream(ms); g.DrawImage(im, 0, 0, s.W, s.H); }
+                    if (DataUri(s.Image) is { } bytes)
+                        try { using var ms = new MemoryStream(bytes); using var im = XImage.FromStream(ms); g.DrawImage(im, 0, 0, s.W, s.H); }
+                        catch (Exception e) when (e is InvalidOperationException or ArgumentException or NotSupportedException) { throw new InvalidDataException($"Das Bild{(s.Name.Length > 0 ? $" „{s.Name}“" : "")} lässt sich nicht drucken (kaputt oder kein JPG/PNG). Bitte löschen und neu einsetzen.", e); }
                     break;
                 default:
                 {

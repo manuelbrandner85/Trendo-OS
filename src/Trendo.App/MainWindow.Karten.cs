@@ -38,7 +38,7 @@ public partial class MainWindow
     {
         Sentence = "Klappkarten und Postkarten für jeden Anlass gestalten – mit Gästeliste, Zu- und Absagen, Serienkarten mit Namen und Druck-PDF mit Beschnitt.",
         Folder = "Karten",
-        FillHeight = true,
+        FillHeight = true, BandAnteil = 0.14,
         GroupLevels = new() { ["Karte"] = 0, ["Gäste"] = 0, ["Druck"] = 0 },
         Templates =
         [
@@ -63,8 +63,8 @@ public partial class MainWindow
         ],
         Exports =
         [
-            new("pdf", "Druck-PDF mit Beschnitt", ".pdf", (d, f) => { KartenPdf.Write(CardOf(d), f); return f; }),
-            new("serie", "Serienkarten mit Namen (PDF)", ".pdf", (d, f) => { KartenPdf.WriteSerie(CardOf(d), f); return f; }),
+            new("pdf", "Druck-PDF mit Beschnitt", ".pdf", (d, f) => { CvFinding.NurDruckbar(KartenKit.Pruefen(CardOf(d))); KartenPdf.Write(CardOf(d), f); return f; }),
+            new("serie", "Serienkarten mit Namen (PDF)", ".pdf", (d, f) => { CvFinding.NurDruckbar(KartenKit.Pruefen(CardOf(d))); KartenPdf.WriteSerie(CardOf(d), f); return f; }),
             new("umschlaege", "Umschläge mit Anschrift (PDF)", ".pdf", (d, f) => { KartenPdf.WriteUmschlaege(CardOf(d), f); return f; }),
             new("csv", "Gästeliste (CSV)", ".csv", (d, f) => { File.WriteAllText(f, Gaeste.Csv(CardOf(d).Gaeste), new UTF8Encoding(true)); return f; }),
         ],
@@ -103,12 +103,13 @@ public partial class MainWindow
     async Task CardPickImage(ProgramDocument d)
     {
         var f = await PickMediaFile("cards-image", "Bild für die Karte", ["*.jpg", "*.jpeg", "*.png"]);
-        if (f is not null) ProgramRun(CardKey, () => CardSetImage(d, f));
+        if (f is not null) await BilderEinfuegen(CardKey, d, [f], BildEinsatz.Seite, g => CardSetImage(d, g[0]));
     }
 
     public void CardSetImage(ProgramDocument d, string file)
     {
         if (!File.Exists(file)) throw new FileNotFoundException("Die Bilddatei gibt es nicht.", file);
+        file = BildEinsatz.Vorbereiten(file, WorkFolder(Programs[CardKey].Folder), BildEinsatz.Seite); // nach Inhalt geprüft: ein kaputtes Bild wird nie eingefügt
         var page = CardPage(d);
         CardChange(d, "Bild", k => { var s = k.Seite(page); s.Bild = file; if (s.BildModus.Length == 0) s.BildModus = "fuellen"; });
         var warn = KartenKit.Pruefen(CardOf(d)).FirstOrDefault(x => x.Text.Contains("dpi"));

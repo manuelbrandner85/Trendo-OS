@@ -35,6 +35,7 @@ public static class LetterPdf
         using var doc = new PdfDocument();
         doc.Info.Title = d.Subject.Trim().Length > 0 ? d.Subject.Trim() : "Brief"; doc.Info.Author = d.SenderName;
         var measure = XGraphics.CreateMeasureContext(new XSize(595, 842), XGraphicsUnit.Point, XPageDirection.Downwards);
+        double Breite(string t, XFont f) => Sys.Schriftsatz.Breite(measure, t, f);
         List<string> Wrap(string text, XFont f, double widthMm)
         {
             var res = new List<string>(); var max = widthMm * Mm;
@@ -45,8 +46,10 @@ public static class LetterPdf
                 foreach (var word in para.Split(' '))
                 {
                     var test = line.Length == 0 ? word : line + " " + word;
-                    if (measure.MeasureString(test, f).Width <= max || line.Length == 0) { line = test; continue; }
-                    res.Add(line); line = word;
+                    if (line.Length > 0 && Breite(test, f) > max) { res.Add(line); test = word; }
+                    // T-0829a2: ein Wort, das breiter ist als die Zeile, mitten im Wort trennen statt über den Rand laufen zu lassen
+                    while (!test.Contains(' ') && Sys.Schriftsatz.Passt(test, 0, test.Length, max, t => Breite(t, f)) is var n && n < test.Length) { res.Add(test[..n]); test = test[n..]; }
+                    line = test;
                 }
                 res.Add(line);
             }
@@ -70,11 +73,14 @@ public static class LetterPdf
         }
         void Text(XGraphics g, string t, XFont f, XColor c, double x, double y, double w, XStringFormat? fmt = null)
         {
-            g.DrawString(t, f, new XSolidBrush(c), new XRect(x * Mm, y * Mm, w * Mm, 20 * Mm), fmt ?? XStringFormats.TopLeft);
+            var stuecke = Sys.Schriftsatz.Stuecke(t, f.FontFamily.Name); var ersatz = stuecke.Any(s => s.Familie != f.FontFamily.Name);
+            if (!ersatz) g.DrawString(t, f, new XSolidBrush(c), new XRect(x * Mm, y * Mm, w * Mm, 20 * Mm), fmt ?? XStringFormats.TopLeft);
+            if (satz is null && !ersatz) return;
+            var tw = Breite(t, f) / Mm; var tx = fmt?.Alignment switch { XStringAlignment.Far => x + w - tw, XStringAlignment.Center => x + (w - tw) / 2, _ => x };
+            if (ersatz) Sys.Schriftsatz.Zeichne(g, t, f, new XSolidBrush(c), tx * Mm, (y + Buero.SatzPdf.Anstieg(f)) * Mm); // Zeichen, die der Schrift fehlen (Emoji, Japanisch …)
             if (satz is null) return;
-            var tw = measure.MeasureString(t, f).Width / Mm; var tx = fmt?.Alignment switch { XStringAlignment.Far => x + w - tw, XStringAlignment.Center => x + (w - tw) / 2, _ => x };
-            satz.Seiten[pages.FindIndex(p => p.G == g)].Teile.Add(new("text", tx, y, tw, f.Size * 0.3528 * 1.2)
-            { Text = t, Pt = f.Size, Fett = f.Bold, Schrift = f.FontFamily.Name, Farbe = $"#{c.R:X2}{c.G:X2}{c.B:X2}", Deckung = c.A, Basis = y + Buero.SatzPdf.Anstieg(f), Rand = x + w, Feld = feld });
+            foreach (var (st, familie) in stuecke) { var sw = ersatz ? Breite(st, f) / Mm : tw; satz.Seiten[pages.FindIndex(p => p.G == g)].Teile.Add(new("text", tx, y, sw, f.Size * 0.3528 * 1.2)
+            { Text = st, Pt = f.Size, Fett = f.Bold, Schrift = familie, Farbe = $"#{c.R:X2}{c.G:X2}{c.B:X2}", Deckung = c.A, Basis = y + Buero.SatzPdf.Anstieg(f), Rand = x + w, Feld = feld }); tx += sw; }
         }
         void Lines(XGraphics g, IEnumerable<string> lines, XFont f, XColor c, double x, double y, double w, double step, XStringFormat? fmt = null)
         { var art = feld; var n = 0; foreach (var l in lines) { if (art is "absender" or "empfaenger") feld = art + "." + n++; Text(g, l, f, c, x, y, w, fmt); y += step; } feld = ""; }
@@ -85,6 +91,7 @@ public static class LetterPdf
         else { feld = "absender"; Lines(g1, new[] { d.SenderName, d.SenderStreet, d.SenderCity, d.SenderContact }.Where(s => !string.IsNullOrWhiteSpace(s)), F(9), Grey, 105, formA ? 8 : 15, 85, 9 * 0.3528 * 1.2, XStringFormats.TopRight); }
         // Rücksendeangabe, Anschrift, Informationsblock
         var back = string.Join(" · ", new[] { d.SenderName, d.SenderStreet, d.SenderCity }.Where(s => !string.IsNullOrWhiteSpace(s)));
+        if (back.Length > 200) back = back[..200] + "…"; // sonst kürzt die nächste Zeile einen überlangen Absender Zeichen für Zeichen
         while (back.Length > 4 && measure.MeasureString(back, F(7)).Width > 80 * Mm) back = back[..^2].TrimEnd() + "…";
         Text(g1, back, F(7), Grey, 25, 58 + shift, 80);
         feld = "empfaenger"; Lines(g1, d.Recipient.Replace("\r", "").Split('\n'), F(11), XColors.Black, 25, 62.7 + shift, 80, lineH);

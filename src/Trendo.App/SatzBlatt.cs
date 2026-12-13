@@ -26,11 +26,16 @@ public sealed class SatzBlatt : Canvas
     public SatzSeite Seite => _s;
     /// <summary>Eine Angabe wurde angeklickt (vor dem Bearbeiten). <c>true</c> = erledigt, kein Eingabefeld (Foto, Sprachstufe).</summary>
     public Func<string, Control, bool>? Angeklickt { get; init; }
-    /// <summary>Neuer Wert; die Zahl sagt, wohin es weitergeht: 0 = fertig (Fokus ist schon woanders), 2 = fertig per Taste, 1 = nächste, −1 = vorige Angabe.</summary>
-    public Action<string, string, int>? Uebernommen { get; init; }
+    /// <summary>T-0829a2: Getipptes ins Dokument schreiben – nach einer Sekunde Pause, vor dem Sichern und beim Schließen. Die Seite wird dabei nicht neu gesetzt, das Feld kann offen bleiben.</summary>
+    public Action<string, string>? Schreiben { get; init; }
+    /// <summary>Feld geschlossen, der Wert ist schon geschrieben; die Zahl sagt, wohin es weitergeht: 0 = fertig (Fokus ist schon woanders), 2 = fertig per Taste, 1 = nächste, −1 = vorige Angabe.</summary>
+    public Action<string, int>? Geschlossen { get; init; }
+    /// <summary>Offene Eingaben übernehmen, bevor ein Klick auf dem Blatt wirkt (auch ein Feld auf einer anderen Seite oder links).</summary>
+    public Action? VorDemKlick { get; init; }
     /// <summary>Diese Angabe öffnen (nach dem Übernehmen einer anderen).</summary>
     public Action<string>? Oeffnen { get; init; }
     public TextBox? Offen { get; private set; }
+    Action? _schreibe;
     readonly Dictionary<string, Button> _stellen = [];
     static readonly Dictionary<string, (DateTime Zeit, Bitmap? Bild)> Bilder = [];
 
@@ -42,9 +47,10 @@ public sealed class SatzBlatt : Canvas
         // ein Klick auf eine andere Angabe oder das leere Blatt übernimmt zuerst; die Seite wird dabei neu gesetzt, deshalb öffnet das Programm die neue Stelle
         AddHandler(PointerPressedEvent, (_, e) =>
         {
-            if (Offen is not { } t || e.Source is Visual v && (v == t || t.IsVisualAncestorOf(v))) return;
-            var ziel = (e.Source as Visual)?.FindAncestorOfType<Button>(true); var feld = _stellen.FirstOrDefault(k => k.Value == ziel).Key; e.Handled = true;
-            Fertig(t); if (feld is not null) Oeffnen?.Invoke(feld);
+            if (Offen is { } t && e.Source is Visual v && (v == t || t.IsVisualAncestorOf(v))) return;
+            var ziel = (e.Source as Visual)?.FindAncestorOfType<Button>(true); var feld = _stellen.FirstOrDefault(k => k.Value == ziel).Key;
+            VorDemKlick?.Invoke(); if (this.IsAttachedToVisualTree()) return; // nichts geändert: der Klick läuft ganz normal weiter
+            e.Handled = true; if (feld is not null) Oeffnen?.Invoke(feld);
         }, RoutingStrategies.Tunnel);
         // Angaben sind unsichtbare Knöpfe: beim Überfahren und mit der Tastatur zeigt ein goldener Rahmen die Stelle
         Styles.Add(new Style(x => x.OfType<Button>().Class("stelle").Template().OfType<ContentPresenter>()) { Setters = { new Setter(ContentPresenter.BackgroundProperty, Brushes.Transparent), new Setter(ContentPresenter.BorderBrushProperty, Brushes.Transparent) } });
@@ -94,8 +100,12 @@ public sealed class SatzBlatt : Canvas
             if (a.Key == Key.Tab) { a.Handled = true; Fertig(t, a.KeyModifiers.HasFlag(KeyModifiers.Shift) ? -1 : 1); }
             else if (a.Key == Key.Escape || a.Key == Key.Enter && (!info.Mehrzeilig || a.KeyModifiers.HasFlag(KeyModifiers.Control))) { a.Handled = true; Fertig(t, 2); }
         }, RoutingStrategies.Tunnel);
-        t.LostFocus += (_, _) => { if (TopLevel.GetTopLevel(t)?.FocusManager?.GetFocusedElement() is not (Avalonia.Controls.ContextMenu or MenuItem or MenuFlyoutPresenter)) Fertig(t); };
+        t.LostFocus += (_, _) => { if (!OffeneEingaben.FokusImMenue(t)) Fertig(t); };
         t.DetachedFromVisualTree += (_, _) => Fertig(t);
+        var uhr = new Avalonia.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1) }; var stand = t.Text ?? "";
+        _schreibe = () => { uhr.Stop(); if ((t.Text ?? "") is var jetzt && jetzt != stand) { stand = jetzt; Schreiben?.Invoke(feld, jetzt); } };
+        uhr.Tick += (_, _) => _schreibe?.Invoke(); t.TextChanged += (_, _) => { uhr.Stop(); if (Offen == t) uhr.Start(); };
+        OffeneEingaben.Anmelden(t, zu => { if (zu) Fertig(t); else _schreibe?.Invoke(); });
         Offen = t; Children.Add(t); t.Focus(); t.CaretIndex = t.Text?.Length ?? 0; if (!info.Mehrzeilig) t.SelectAll();
         return true;
     }
@@ -104,8 +114,8 @@ public sealed class SatzBlatt : Canvas
     void Fertig(TextBox t, int weiter)
     {
         if (Offen != t) return;
-        Offen = null; var feld = (string)t.Tag!; Children.Remove(t);
-        Uebernommen?.Invoke(feld, t.Text ?? "", weiter);
+        Offen = null; var feld = (string)t.Tag!; var schreibe = _schreibe; _schreibe = null; Children.Remove(t);
+        schreibe?.Invoke(); Geschlossen?.Invoke(feld, weiter);
     }
 
     /// <summary>Das Gedruckte unter den anklickbaren Stellen (eigenes Element, weil ein Panel sein Zeichnen nicht überschreiben lässt).</summary>

@@ -61,10 +61,12 @@ public static partial class PdfTools
             ["Impact"] = ["impact", "impact", "impact", "impact"], ["Lucida Console"] = ["lucon", "lucon", "lucon", "lucon"],
             ["Segoe Print"] = ["segoepr", "segoeprb", "segoepr", "segoeprb"], ["Segoe Script"] = ["segoesc", "segoescb", "segoesc", "segoescb"],
             ["Sitka"] = ["sitka", "sitkab", "sitkai", "sitkaz"], ["Bahnschrift"] = ["bahnschrift", "bahnschrift", "bahnschrift", "bahnschrift"],
+            // T-0829a2: Ersatzschriften für Zeichen, die der gewählten Schrift fehlen (Schriftsatz)
+            ["Segoe UI Symbol"] = ["seguisym", "seguisym", "seguisym", "seguisym"], ["Yu Gothic"] = ["YuGothR", "YuGothB", "YuGothR", "YuGothB"], ["Microsoft YaHei"] = ["msyh", "msyhbd", "msyh", "msyhbd"], ["Malgun Gothic"] = ["malgun", "malgunbd", "malgun", "malgunbd"],
         };
         static IEnumerable<string> Dirs() => [Environment.GetFolderPath(Environment.SpecialFolder.Fonts),
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Microsoft", "Windows", "Fonts")];
-        static string? Find(string stem) => Dirs().Select(d => Path.Combine(d, stem + ".ttf")).FirstOrDefault(File.Exists);
+        static string? Find(string stem) => Dirs().SelectMany(d => new[] { Path.Combine(d, stem + ".ttf"), Path.Combine(d, stem + ".ttc") }).FirstOrDefault(File.Exists);
 
         public FontResolverInfo? ResolveTypeface(string familyName, bool bold, bool italic)
         {
@@ -81,7 +83,22 @@ public static partial class PdfTools
             if (Find(arial[want]) is not null) return new FontResolverInfo(arial[want]);
             return Find(arial[0]) is not null ? new FontResolverInfo(arial[0], bold, italic) : null;
         }
-        public byte[]? GetFont(string faceName) => Find(faceName) is { } file ? File.ReadAllBytes(file) : null;
+        public byte[]? GetFont(string faceName) => Find(faceName) is { } file ? Einzeln(File.ReadAllBytes(file)) : null;
+
+        /// <summary>T-0829a2: PDFsharp liest keine Schriftsammlungen (.ttc) – die erste Schrift daraus als eigene TrueType-Datei.</summary>
+        static byte[] Einzeln(byte[] b)
+        {
+            if (b.Length < 16 || !b.AsSpan(0, 4).SequenceEqual("ttcf"u8)) return b;
+            int L(int o) => System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(b.AsSpan(o, 4));
+            var kopf = L(12); var n = System.Buffers.Binary.BinaryPrimitives.ReadUInt16BigEndian(b.AsSpan(kopf + 4, 2)); var ziel = 12 + 16 * n;
+            using var ms = new MemoryStream(); ms.Write(b, kopf, ziel); // Tabellenverzeichnis, gleich mit neuen Adressen
+            for (var i = 0; i < n; i++)
+            {
+                var e = kopf + 12 + 16 * i; var neu = new byte[4]; System.Buffers.Binary.BinaryPrimitives.WriteInt32BigEndian(neu, (int)ms.Length);
+                ms.Position = 12 + 16 * i + 8; ms.Write(neu); ms.Position = ms.Length; ms.Write(b, L(e + 8), L(e + 12)); while (ms.Length % 4 != 0) ms.WriteByte(0);
+            }
+            return ms.ToArray();
+        }
     }
 
     sealed class LinuxFonts : IFontResolver
