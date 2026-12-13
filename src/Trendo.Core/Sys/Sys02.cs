@@ -122,10 +122,41 @@ public static class Renamer
         if (dup is not null) throw new ArgumentException("Zwei Dateien bekämen denselben Namen: " + Path.GetFileName(dup.Key));
         return res;
     }
+    static bool Seitendatei(string f) => Path.GetExtension(f).Equals(".xmp", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>T-0830: Zu jedem Foto im Plan seine Seitendatei „foto.jpg.xmp“ oder „foto.xmp“ (Sterne, Farbe, Schlagwörter) dazunehmen. Sie bleibt liegen, wenn ein Foto sie braucht,
+    /// das nicht mitgeht (RAW neben JPG), wenn sie nur eine Verknüpfung ist oder wenn am Ziel schon eine andere liegt (<see cref="OhneAngaben"/>).</summary>
+    public static List<Move> MitAngaben(IReadOnlyList<Move> moves)
+    {
+        var da = moves.Select(m => m.From).ToHashSet(StringComparer.OrdinalIgnoreCase); var ziel = moves.GroupBy(m => m.From, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First().To, StringComparer.OrdinalIgnoreCase);
+        var neu = new List<Move>();
+        foreach (var m in moves.Where(m => MediaLibrary.Pictures.Contains(Path.GetExtension(m.From).ToLowerInvariant())))
+        {
+            string eigen = Kreativ.PhotoXmp.SidecarPath(m.From), stamm = Path.ChangeExtension(m.From, ".xmp"), stammZu = Path.ChangeExtension(m.To, ".xmp");
+            if (Kreativ.PhotoXmp.Usable(eigen)) Dazu(eigen, Kreativ.PhotoXmp.SidecarPath(m.To));
+            if (Kreativ.PhotoXmp.Usable(stamm) && Kreativ.PhotoOrganizer.NeededBy(stamm, m.From).All(o => ziel.TryGetValue(o, out var t) && Path.ChangeExtension(t, ".xmp").Equals(stammZu, StringComparison.OrdinalIgnoreCase))) Dazu(stamm, stammZu);
+        }
+        while (true) // am Ziel liegt schon etwas, das nicht selbst umzieht: nie überschreiben
+        {
+            var quellen = da.Concat(neu.Select(n => n.From)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            if (neu.RemoveAll(n => File.Exists(n.To) && !quellen.Contains(n.To)) == 0) break;
+        }
+        return [.. moves, .. neu];
+        void Dazu(string a, string b) { if (!da.Contains(a) && !a.Equals(b, StringComparison.OrdinalIgnoreCase) && !neu.Any(n => n.From.Equals(a, StringComparison.OrdinalIgnoreCase) || n.To.Equals(b, StringComparison.OrdinalIgnoreCase)) && !ziel.Values.Contains(b, StringComparer.OrdinalIgnoreCase)) neu.Add(new(a, b)); }
+    }
+
+    /// <summary>Fotos, deren Seitendatei nach dem Ausführen am alten Platz läge (vorher fragen).</summary>
+    public static int OhneAngaben(IReadOnlyList<Move> moves)
+    {
+        var mit = MitAngaben(moves).Select(m => m.From).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        return moves.Count(m => !Seitendatei(m.From) && MediaLibrary.Pictures.Contains(Path.GetExtension(m.From).ToLowerInvariant()) && new[] { Kreativ.PhotoXmp.SidecarPath(m.From), Path.ChangeExtension(m.From, ".xmp") }.Any(f => File.Exists(f) && !mit.Contains(f)));
+    }
+
     /// <summary>Führt aus (über Zwischennamen, damit Tausch-Umbenennungen klappen) und schreibt eine Rückgängig-Datei.
     /// T-0764 (13. Prüfrunde): <paramref name="by"/> – im Kinderprofil nur in der Freigabe und ohne neue ausführbare Endung (<see cref="ChildWrite.DemandMove"/>), geprüft vor dem ersten Schritt.</summary>
     public static string Apply(Principal by, AuditLog audit, List<Move> moves, string undoDir)
     {
+        moves = MitAngaben(moves); // T-0830
         foreach (var m in moves) ChildWrite.DemandMove(by, m.From, m.To, audit);
         var targets = moves.Select(m => m.To).ToHashSet(StringComparer.OrdinalIgnoreCase); var sources = moves.Select(m => m.From).ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var t in targets) if (File.Exists(t) && !sources.Contains(t)) throw new IOException("Gibt es schon: " + Path.GetFileName(t));
@@ -139,7 +170,7 @@ public static class Renamer
     public static IReadOnlyList<Move> Pending(string undoFile) => J.Load<Move>(undoFile);
     public static void Undo(Principal by, AuditLog audit, string undoFile)
     {
-        var back = J.Load<Move>(undoFile).Select(m => new Move(m.To, m.From)).ToList();
+        var back = MitAngaben([.. J.Load<Move>(undoFile).Where(m => !Seitendatei(m.To) || File.Exists(m.To)).Select(m => new Move(m.To, m.From))]); // T-0830: inzwischen gelöschte Bewertung hält nichts auf, eine neue kommt mit
         foreach (var m in back) ChildWrite.DemandMove(by, m.From, m.To, audit); // T-0764 (13. Prüfrunde): auch zurück nur in der Freigabe
         foreach (var m in back) if (!File.Exists(m.From)) throw new IOException("Datei fehlt inzwischen: " + Path.GetFileName(m.From));
         var tmp = back.Select(m => (m, T: m.From + ".trendo-" + Guid.NewGuid().ToString("N")[..8])).ToList();

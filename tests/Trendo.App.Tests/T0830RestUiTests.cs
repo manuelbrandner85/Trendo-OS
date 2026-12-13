@@ -28,4 +28,22 @@ public class T0830Rest_Ui
         }
         finally { w.Close(); }
     }
+
+    [AvaloniaFact(DisplayName = "T-0830 (6) Medien: ein Foto und doppelte Fotos gehen mit ihrer .xmp in den Papierkorb; die .xmp, die eine RAW-Datei braucht, bleibt; eine gesperrte .xmp wird gemeldet")]
+    public void Medien()
+    {
+        var (w, _, root) = Ui.Open(); w.Width = 1600; w.Height = 1100; var dir = Path.Combine(root, "Fotos"); var weg = new List<string>(); var sperre = "";
+        void Click(string name) { var b = V<Control>(w, name); b.BringIntoView(); Settle(); RealClick(w, V<Control>(w, name)); Settle(); }
+        try
+        {
+            w.TrashOverride = f => { if (f == sperre) throw new IOException("gesperrt"); File.Delete(f); weg.Add(Path.GetFileName(f)); };
+            var a = Png(Path.Combine(dir, "a.png"), SKColors.Red); File.WriteAllText(a + ".xmp", "<x/>"); File.WriteAllText(Path.Combine(dir, "a.xmp"), "<x/>"); File.WriteAllText(Path.Combine(dir, "a.cr2"), "raw");
+            var b = Png(Path.Combine(dir, "b.png"), SKColors.Blue); File.SetLastWriteTime(b, new DateTime(2025, 1, 1)); var k = Path.Combine(dir, "k", "b.png"); Directory.CreateDirectory(Path.GetDirectoryName(k)!); File.Copy(b, k); File.SetLastWriteTime(k, new DateTime(2025, 2, 1)); File.WriteAllText(k + ".xmp", "<x/>");
+            w.PhotoFoldersOverride = [dir]; w.Show("medien"); Settle(); Warte(() => w.PhotosLoaded.Count == 3);
+            Click("photo-nav-dups"); Click("photo-dups-find"); Click("photo-dups-trash"); Click("photo-dups-yes"); Assert.Equal(["b.png", "b.png.xmp"], weg); Assert.True(File.Exists(b));
+            Click("photo-nav-alle"); weg.Clear(); sperre = a + ".xmp"; w.PhotoOpenForPreview(a); w.Show("medien"); Settle(); Assert.Equal(a, w.PhotoOpen);
+            Click("photo-trash"); Click("photo-trash-yes"); Assert.Equal(["a.png"], weg); Assert.True(File.Exists(Path.Combine(dir, "a.xmp"))); Assert.Contains(w.GetLogicalTexts(), x => x.Contains("seine Angaben daneben"));
+        }
+        finally { w.TrashOverride = null; w.Close(); }
+    }
 }

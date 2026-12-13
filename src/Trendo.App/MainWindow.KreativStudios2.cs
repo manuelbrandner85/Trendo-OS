@@ -708,6 +708,7 @@ public partial class MainWindow
         FvUmgezogen(back); // T-0828b
         var copy = d.Text("lastKind") == "kopieren";
         _progMsg[PhotosKey] = (copy ? $"{ok} Kopien entfernt. Die Originale sind unverändert." : $"{ok} Fotos liegen wieder am alten Platz.") + (skip > 0 ? $" {skip} wurden inzwischen geändert, ersetzt oder sind gesperrt und bleiben, wo sie sind." : "");
+        if (File.Exists(log)) { _progMsg[PhotosKey] += " Schließe das Programm, das sie benutzt, und klicke noch einmal auf „Rückgängig“."; return; } // T-0830: gesperrte stehen noch im Protokoll
         d.Edit("Rückgängig", x => { x["lastLog"] = ""; x["lastKind"] = ""; });
     }
 

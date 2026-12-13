@@ -361,7 +361,8 @@ public static class PhotoOrganizer
     }
 
     /// <summary>Macht einen Lauf rückgängig: Kopien werden nur gelöscht, wenn sie samt Seitendatei unverändert sind; verschobene Fotos kommen mit ihren Angaben zurück
-    /// (auch mit erst danach vergebenen Sternen), wenn am alten Platz nichts im Weg liegt. Was nicht geht, bleibt unangetastet und wird gezählt.</summary>
+    /// (auch mit erst danach vergebenen Sternen), wenn am alten Platz nichts im Weg liegt. Was nicht geht, bleibt unangetastet und wird gezählt.
+    /// T-0830: Ist eine Datei gerade gesperrt, laufen die übrigen weiter; das Protokoll behält die gesperrten, damit ein zweiter Versuch sie noch erreicht.</summary>
     public static (int Done, int Skipped) Undo(Principal by, AuditLog audit, string log)
     {
         var l = JsonSerializer.Deserialize<RunLog>(File.ReadAllText(log)) ?? throw new InvalidDataException("Protokoll unlesbar.");
@@ -370,18 +371,27 @@ public static class PhotoOrganizer
         // Seitendatei am Ziel: gehört sie zum Foto? Bei älteren Protokollen nur, was mitging oder in „Fotos verwalten“ entstand
         bool Ours(string f) => PhotoXmp.Usable(f) && (l.Clean || known.ContainsKey(f) || PhotoXmp.IsOwnFile(f));
         bool Untouched(string f) => known.TryGetValue(f, out var sha) && J.Sha(f) == sha;
-        int ok = 0, skip = 0;
+        int ok = 0, skip = 0; var rest = new List<LogItem>();
         foreach (var m in l.Items)
         {
+            bool r; try { r = Eins(m); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { r = false; rest.Add(m); }
+            if (r) ok++; else skip++;
+        }
+        if (rest.Count == 0) File.Delete(log); else File.WriteAllText(log, JsonSerializer.Serialize(l with { Items = rest }));
+        return (ok, skip);
+
+        bool Eins(LogItem m)
+        {
             string own = PhotoXmp.SidecarPath(m.To), st = Shared(m.To), ownBack = PhotoXmp.SidecarPath(m.From), sharedBack = Shared(m.From);
-            if (!File.Exists(m.To) || Verknuepfung.Ist(m.To) || J.Sha(m.To) != m.Sha) { skip++; continue; }
+            if (!File.Exists(m.To) || Verknuepfung.Ist(m.To) || J.Sha(m.To) != m.Sha) return false;
             if (l.Kind == "kopieren")
             {
-                if (Ours(own) && !Untouched(own) || Ours(st) && !Untouched(st)) { skip++; continue; } // die Kopie wurde inzwischen bewertet
-                File.Delete(m.To); if (Ours(own)) File.Delete(own); if (Ours(st) && !NeededBy(st, m.To).Any()) File.Delete(st); ok++; continue;
+                if (Ours(own) && !Untouched(own) || Ours(st) && !Untouched(st)) return false; // die Kopie wurde inzwischen bewertet
+                var weg = new List<string> { m.To }; if (Ours(own)) weg.Add(own); if (Ours(st) && !NeededBy(st, m.To).Any()) weg.Add(st);
+                Entfernen(weg); return true;
             }
             // Geht eine Seitendatei nicht zurück, bleibt auch das Foto: lieber am neuen Platz mit Sternen als am alten ohne
-            if (File.Exists(m.From) || Ours(own) && File.Exists(ownBack) && !SameContent(own, ownBack) || Ours(st) && File.Exists(sharedBack) && !SameContent(st, sharedBack) && !Untouched(st)) { skip++; continue; }
+            if (File.Exists(m.From) || Ours(own) && File.Exists(ownBack) && !SameContent(own, ownBack) || Ours(st) && File.Exists(sharedBack) && !SameContent(st, sharedBack) && !Untouched(st)) return false;
             Directory.CreateDirectory(Path.GetDirectoryName(m.From)!);
             bool photoBack = false, ownMoved = false;
             try
@@ -398,12 +408,26 @@ public static class PhotoOrganizer
             {
                 if (ownMoved) File.Move(ownBack, own); // gesperrt: Foto und Angaben bleiben zusammen am neuen Platz
                 if (photoBack) File.Move(m.From, m.To);
-                skip++; continue;
+                throw;
             }
-            ok++;
+            return true;
         }
-        File.Delete(log);
-        return (ok, skip);
+    }
+
+    /// <summary>T-0830: Foto und Seitendateien zusammen löschen oder gar nicht. Erst bekommen alle einen Zwischennamen (daran scheitert eine gesperrte Datei), dann werden sie gelöscht; so bleibt keine .xmp ohne Foto zurück.</summary>
+    static void Entfernen(IReadOnlyList<string> dateien)
+    {
+        var weg = new List<(string Alt, string Neu)>();
+        try
+        {
+            foreach (var f in dateien) { var neu = f + ".trendo-" + Guid.NewGuid().ToString("N")[..8]; File.Move(f, neu); weg.Add((f, neu)); }
+            foreach (var (_, neu) in weg) { File.SetAttributes(neu, FileAttributes.Normal); File.Delete(neu); } // schreibgeschützte Fotos werden schreibgeschützt kopiert
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            foreach (var (alt, neu) in weg) if (File.Exists(neu) && !File.Exists(alt)) File.Move(neu, alt);
+            throw;
+        }
     }
 
     /// <summary>Überblick: Fotos je Jahr, ohne Aufnahmedatum, doppelte.</summary>
