@@ -109,8 +109,8 @@ public partial class MainWindow
     /// <summary>T-0829e5: Eingaben, die im Formular nicht (oder nicht überall) ankommen. Dokumente ohne „feldnamen“ stammen aus der Zeit, als ein kurzer Name für alle Felder dieses Namens galt.</summary>
     List<PdfFormular.AlterWert> FoOffen(ProgramDocument d)
     {
-        if (d.Data["values"] is not JsonObject { Count: > 0 } o || d.Text("file") is not { Length: > 0 } f || !File.Exists(f)) return [];
-        try { return PdfFormular.NichtZugeordnet(FoFields(d).Select(x => x.Name), o.Where(kv => kv.Value is not null).ToDictionary(kv => kv.Key, kv => kv.Value.AsText() ?? "", StringComparer.Ordinal), d.Text("feldnamen") != "voll"); }
+        if (d.Data["values"] is not JsonObject { Count: > 0 } o) return [];
+        try { return FoFields(d) is not { Count: > 0 } felder ? [] : PdfFormular.NichtZugeordnet(felder.Select(x => x.Name), o.Where(kv => kv.Value is not null).ToDictionary(kv => kv.Key, kv => kv.Value.AsText() ?? "", StringComparer.Ordinal), d.Text("feldnamen") != "voll"); }
         catch (Exception e) when (e is not OutOfMemoryException) { return []; } // nicht lesbar: das sagt schon die Seite
     }
 

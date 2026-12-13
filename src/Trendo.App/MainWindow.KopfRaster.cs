@@ -21,7 +21,7 @@ public partial class MainWindow
         Control? In(int spalte) => zeile.Children.FirstOrDefault(c => Grid.GetRow(c) == haupt && Grid.GetColumn(c) == spalte);
         var titel = In(2) as TextBox; var tat = In(5); var stufe = In(6); if (titel is null || tat is null || stufe is null) return;
         var schritt = (tat as Panel)?.Children.OfType<Button>().FirstOrDefault(b => b.Name == "prog-next"); if (schritt is not null) TextBlock.SetTextTrimming(schritt, TextTrimming.CharacterEllipsis);
-        var tipp = schritt is null ? null : ToolTip.GetTip(schritt); double titelMin = titel.MinWidth, titelMax = titel.MaxWidth, titelVoll = 0, schrittVoll = 0; bool titelKurz = false, schrittKurz = false;
+        var tipp = schritt is null ? null : ToolTip.GetTip(schritt); double titelMin = titel.MinWidth, titelMax = titel.MaxWidth, titelVoll = 0, schrittVoll = 0; bool titelKurz = false, schrittKurz = false; double alle = 0;
         var zusatz = zeile.RowDefinitions.Count; zeile.RowDefinitions.Add(new RowDefinition(GridLength.Auto)); zeile.RowDefinitions.Add(new RowDefinition(GridLength.Auto)); // leer 0 px hoch
         if (reiter is not null) zeile.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
         static double Breit(Control c) { if (!c.IsVisible) return 0; c.Measure(Size.Infinity); return c.DesiredSize.Width; }
@@ -38,10 +38,16 @@ public partial class MainWindow
             var t = Breit(titel); if (titelKurz) t = titelVoll; else titelVoll = t; var s = schritt is null ? 0 : Breit(schritt); if (schrittKurz) s = schrittVoll; else schrittVoll = s;
             var rand = titel.Margin.Left + titel.Margin.Right; var stand = schritt is null ? Breit(tat) - (Grid.GetRow(tat) > haupt ? 2 : 0) : ((Panel)tat).Children.Where(c => c != schritt).Sum(Breit) + 10; var st = Breit(stufe) - (Grid.GetRow(stufe) > haupt ? 2 : 0);
             var fest = zeile.Children.Where(c => c != titel && c != tat && c != stufe && c != reiter && c != menu && Grid.GetRow(c) == haupt && Grid.GetColumn(c) != 4).Sum(Breit) + zeile.ColumnSpacing * (zeile.ColumnDefinitions.Count - 1);
+            double tk = Math.Max(0, t - rand - Math.Min(titelMin, Kurz)), sk = Math.Max(0, s - SchrittKurz);
             if (menu is not null)
             {
                 var punkte = menu.Items.OfType<MenuItem>().ToList(); var min = punkte.Count == 0 ? 0 : Breit(punkte[0]) + (punkte.Count > 1 ? 40 : 0); // so viel braucht MenuBarFit mindestens
-                var oben = fest + min + t + stand + s + st - w > 0.5; if (!oben) fest += min;
+                alle = Math.Max(alle, punkte.Sum(Breit)); // beim ersten Messen sind noch alle Menüs da
+                var rest = fest + t + stand + s + st - w; bool oben;
+                if (rest + min <= tk + sk) oben = false; // alles in eine Zeile, notfalls mit gekürztem Namen
+                else if (rest <= tk + sk) oben = true; // zwei Zeilen: Menüs oben, der Rest darunter
+                else { min = Math.Max(min, alle / 3); oben = fest + min + t > w; } // Knöpfe müssen ohnehin nach unten: hat mindestens ein Drittel der Menüs neben dem Namen Platz, bleibt es bei zwei Zeilen
+                if (!oben) fest += min;
                 Grid.SetRow(menu, oben ? 0 : haupt); Grid.SetColumnSpan(menu, oben ? zeile.ColumnDefinitions.Count : 1); menu.HorizontalAlignment = oben ? HorizontalAlignment.Left : HorizontalAlignment.Stretch; menu.Margin = oben ? new Thickness(0, 0, 0, 2) : default;
             }
             var r = reiter is null ? 0 : Breit(reiter);
@@ -51,7 +57,7 @@ public partial class MainWindow
                 Grid.SetRow(reiter, eigen ? zusatz + 2 : haupt); Grid.SetColumn(reiter, eigen ? 0 : 3); Grid.SetColumnSpan(reiter, eigen ? zeile.ColumnDefinitions.Count : 1); reiter.Margin = eigen ? new Thickness(0, 6, 0, 0) : default;
             }
             Reiter(fest + r + t + stand + s + st - w > 0.5);
-            var fehlt = fest + t + stand + s + st - w; double tk = Math.Max(0, t - rand - Math.Min(titelMin, Kurz)), sk = Math.Max(0, s - SchrittKurz);
+            var fehlt = fest + t + stand + s + st - w;
             if (fehlt > tk + sk) // zwei oder drei Zeilen
             {
                 if (reiter is not null && fest + r + t <= w) Reiter(false); // Hauptschritt und Stufe stehen unten: oben ist wieder Platz

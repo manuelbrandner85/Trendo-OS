@@ -249,10 +249,13 @@ public class T0710_MenuBar_Ui(ITestOutputHelper log)
             d.Edit("Menütest", x => x["menue-eng"] = 1);
             w.Show("bild"); Settle(); w.UpdateLayout(); Settle();
             var more = Bar(w).Items.OfType<MenuItem>().First(m => m.Name == "menubar-mehr");
-            // Mit der Ersatzschrift steht „Bearbeiten“ bei 1100 px schon unter „…“. Mit echter Schrift sind die Menüs halb so breit und es bleibt selbst im kleinsten Fenster (960 px) sichtbar –
+            // T-0829e5: Passt neben Name und Knöpfen nicht einmal „Datei …“, steht die Leiste ganz in einer eigenen Zeile. Hier geht es um die Breite darüber: eine Zeile, hintere Menüs unter „…“.
+            static bool Eigene(MainWindow w) => Grid.GetRow(Bar(w)) == 0;
+            foreach (var b in new[] { 1300, 1500, 1600, 1700, 1800 }) { if (!Eigene(w)) break; w.Width = b; Settle(); w.UpdateLayout(); Settle(); }
+            // Mit der Ersatzschrift steht „Bearbeiten“ dann schon unter „…“. Mit echter Schrift sind die Menüs halb so breit und es bleibt selbst im kleinsten Fenster (960 px) sichtbar –
             // dann werden die Menüs so breit gemacht, wie es eine große Schrift täte (hier vierfach), und das Fenster noch etwas schmaler.
             if (Top(w, "Bearbeiten").IsVisible) { foreach (var m in Bar(w).Items.OfType<MenuItem>()) m.FontSize *= 4; Settle(); w.Width = 1000; Settle(); w.UpdateLayout(); Settle(); }
-            Assert.True(more.IsVisible, "bei 1100 px erwartet: „…“ sichtbar");
+            Assert.True(more.IsVisible, $"bei {w.Width} px erwartet: „…“ sichtbar");
             Assert.False(Top(w, "Bearbeiten").IsVisible);
             AltLetter(w, Key.B, PhysicalKey.B);
             Assert.True(more.IsSubMenuOpen);
@@ -261,7 +264,7 @@ public class T0710_MenuBar_Ui(ITestOutputHelper log)
             Press(w, Key.Enter, p: PhysicalKey.Enter); // erster möglicher Eintrag: Rückgängig
             Assert.False(d.Data.ContainsKey("menue-eng"));
             var bandRows = w.ActivePageRoot!.GetLogicalDescendants().OfType<Border>().First(b => b.Name == "prog-band").Child as Grid;
-            Assert.Single(bandRows!.RowDefinitions);
+            Assert.Single(bandRows!.Children.Where(c => c.IsVisible).Select(Grid.GetRow).Distinct()); // T-0829e5: die Kopfzeile hält leere Zeilen für enge Fenster bereit; belegt ist eine
         }
         finally { w.Close(); }
     }

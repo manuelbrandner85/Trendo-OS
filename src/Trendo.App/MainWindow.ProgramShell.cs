@@ -968,6 +968,7 @@ public partial class MainWindow
             Grid.SetRow(note!, ja ? eigene : haupt); Grid.SetColumn(note!, ja ? 0 : 4); Grid.SetColumnSpan(note!, ja ? 7 : 1); note!.Margin = ja ? new Thickness(6, 4, 6, 0) : default;
         }
         grid.SizeChanged += (_, _) => Trendo.App.UiThread.Post(Fit, Avalonia.Threading.DispatcherPriority.Background);
+        menuBar.SizeChanged += (_, e) => { if (e.WidthChanged) Trendo.App.UiThread.Post(Fit, Avalonia.Threading.DispatcherPriority.Background); }; // T-0829e5: in der eigenen Zeile ändert eine größere Schrift nur die Leiste, nicht die Kopfzeile
         if (stopp is not null) stopp.PropertyChanged += (_, e) => { if (e.Property == Visual.IsVisibleProperty) Trendo.App.UiThread.Post(Fit, Avalonia.Threading.DispatcherPriority.Background); };
         if (note is not null)
             note.PropertyChanged += (_, e) => { if (e.Property == Visual.IsVisibleProperty) Trendo.App.UiThread.Post(Fit, Avalonia.Threading.DispatcherPriority.Background); };

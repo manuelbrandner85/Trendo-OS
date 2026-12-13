@@ -129,7 +129,7 @@ public partial class MainWindow
             PfadPruefen(file); if (!File.Exists(file)) throw new FileNotFoundException("Die Datei gibt es nicht mehr.", file);
             if (Verknuepfung.Ist(file)) throw new InvalidOperationException("Das ist eine Verknüpfung auf eine andere Datei – bitte die Datei selbst anhängen.");
             var name = DevStudio.SafeName(v.Name.Trim().Length > 0 ? v.Name.Trim() : "Vertrag"); if (name.Length > 60) name = name[..60].Trim();
-            var dir = Path.Combine(WorkFolder("Verträge"), "Dokumente", name); _progMsg[ConKey] = $"„{Path.GetFileName(file)}“ wird kopiert …";
+            var dir = Path.Combine(WorkFolder("Verträge"), "Dokumente", name); UserFile(Path.Combine(dir, Path.GetFileName(file))); /* Kinderprofil: keine Programme ablegen */ _progMsg[ConKey] = $"„{Path.GetFileName(file)}“ wird kopiert …";
             var ziel = await Task.Run(() =>
             {
                 Directory.CreateDirectory(dir); var z = ExportFrei(Path.Combine(dir, Path.GetFileName(file)));
