@@ -109,7 +109,7 @@ public partial class MainWindow
     public void CardSetImage(ProgramDocument d, string file)
     {
         if (!File.Exists(file)) throw new FileNotFoundException("Die Bilddatei gibt es nicht.", file);
-        file = BildEinsatz.Vorbereiten(file, WorkFolder(Programs[CardKey].Folder), BildEinsatz.Seite); // nach Inhalt geprüft: ein kaputtes Bild wird nie eingefügt
+        file = BildEinsatz.Vorbereiten(file, BildOrdner(CardKey), BildEinsatz.Seite); // nach Inhalt geprüft: ein kaputtes Bild wird nie eingefügt
         var page = CardPage(d);
         CardChange(d, "Bild", k => { var s = k.Seite(page); s.Bild = file; if (s.BildModus.Length == 0) s.BildModus = "fuellen"; });
         var warn = KartenKit.Pruefen(CardOf(d)).FirstOrDefault(x => x.Text.Contains("dpi"));
@@ -231,7 +231,7 @@ public partial class MainWindow
         var s = sel[0]; var ed = VecEditors.GetValueOrDefault(CardKey);
         Control Named(Control c, string name) { AutomationProperties.SetName(c, name); return c; }
         Control Zahl(string name, string label, double value, string unit, double min, double max, Action<double> set, string fmt = "0.#") => BueroLabeled(label + (unit.Length > 0 ? " (" + unit + ")" : ""), Named(
-            BueroBox(name, value.ToString(fmt, De), label, t => { if (double.TryParse(t.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var z) && z >= min && z <= max) set(z); }, false, 62).Also(b => b.HorizontalAlignment = HorizontalAlignment.Left), label));
+            BueroBox(name, value.ToString(fmt, De), label, t => { if (double.TryParse(t.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var z) && z >= min && z <= max) set(z); else CardZahlFehler(label, min, max); }, false, 62).Also(b => b.HorizontalAlignment = HorizontalAlignment.Left), label));
         Control Farbe(string name, string label, string value, bool none, Action<string> set) => ed is null ? new Panel()
             : ed.ColorPicker(name, label, value, none, c => ProgramRun(CardKey, () => { if (c.Length > 0 && !KartenKit.IsHex(c)) throw new ArgumentException("Farbe bitte als #RRGGBB angeben."); set(c.ToUpperInvariant()); }));
         Button Um(string name, string label, bool on, string tip, Action a, string? icon = null)
@@ -249,7 +249,7 @@ public partial class MainWindow
                 sp.Children.Add(Named(BueroBox("cards-t-text", s.Text, "Text – {Name}, {Datum}, {Ort}, {AntwortBis} werden eingesetzt", t => Set("Text", x => x.Text = t), true), "Text"));
             sp.Children.Add(new WrapPanel { Children = {
                 Named(BueroCombo(CardKey, "cards-t-font", KartenKit.Schriften.Select(x => (x, x)), s.Font, f => Set("Schrift", x => x.Font = f), 150), "Schrift").Also(c => c.Margin = new Thickness(0, 0, 6, 4)),
-                Named(BueroBox("cards-t-size", (s.FontSize / KartenKit.PtE).ToString("0.#", De), "Größe in pt", t => { if (double.TryParse(t.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var z) && z is >= 4 and <= 120) Set("Schriftgröße", x => x.FontSize = z * KartenKit.PtE); }, false, 56), "Schriftgröße in Punkt") } });
+                Named(BueroBox("cards-t-size", (s.FontSize / KartenKit.PtE).ToString("0.#", De), "Größe in pt", t => { if (double.TryParse(t.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var z) && z is >= 4 and <= 120) Set("Schriftgröße", x => x.FontSize = z * KartenKit.PtE); else CardZahlFehler("Schriftgröße", 4, 120); }, false, 56), "Schriftgröße in Punkt") } });
             sp.Children.Add(new WrapPanel { Children = {
                 Um("cards-t-bold", "F", s.Bold, "Fett", () => Set("Fett", x => x.Bold = !s.Bold)).Also(b => b.FontWeight = FontWeight.Bold),
                 Um("cards-t-italic", "K", s.Italic, "Kursiv", () => Set("Kursiv", x => x.Italic = !s.Italic)).Also(b => b.FontStyle = FontStyle.Italic),
@@ -300,7 +300,7 @@ public partial class MainWindow
 
             // Seite
             sp.Children.Add(H("Seite: " + KartenKit.Seiten(k).First(x => x.Id == page).Name, 13));
-            sp.Children.Add(BueroLabeled("Hintergrund dieser Seite (leer = wie die Karte)", BueroBox("cards-page-bg", s.Hintergrund, "#RRGGBB", v => { if (v.Trim().Length == 0 || KartenKit.IsHex(v)) { CardChange(d, "Seitenfarbe", x => x.Seite(page).Hintergrund = v.Trim().ToUpperInvariant()); UiThread.Post(() => { if (ProgramActive(CardKey) == d && CurrentView == CardKey) Show(CardKey); }); } })));
+            sp.Children.Add(BueroLabeled("Hintergrund dieser Seite (leer = wie die Karte)", BueroBox("cards-page-bg", s.Hintergrund, "#RRGGBB", v => { if (v.Trim().Length == 0 || KartenKit.IsHex(v)) { CardChange(d, "Seitenfarbe", x => x.Seite(page).Hintergrund = v.Trim().ToUpperInvariant()); UiThread.Post(() => { if (ProgramActive(CardKey) == d && CurrentView == CardKey) Show(CardKey); }); } else ProgramRun(CardKey, () => throw new FormatException("Farbe bitte als #RRGGBB angeben, z. B. #FDF6EC.")); })));
             sp.Children.Add(new WrapPanel { Children = {
                 KrBtn("cards-img-add", s.Bild.Length > 0 ? "Hintergrundbild ersetzen …" : "Hintergrundbild …", () => _ = CardPickImage(d), key: CardKey).Also(b => b.Margin = new Thickness(0, 0, 6, 6)),
                 s.Bild.Length > 0 ? KrBtn("cards-img-del", "Bild entfernen", () => CardChange(d, "Bild entfernt", x => x.Seite(page).Bild = ""), key: CardKey) : new Border() } });
@@ -329,7 +329,7 @@ public partial class MainWindow
         sp.Children.Add(H("Druck", 13));
         sp.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = {
             new TextBlock { Text = "Beschnitt (mm)", Foreground = Muted, FontSize = 12, VerticalAlignment = VerticalAlignment.Center },
-            BueroBox("cards-bleed", k.Beschnitt.ToString("0.#", CultureInfo.InvariantCulture), "üblich 3 mm", v => { if (double.TryParse(v.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var z) && z is >= 0 and <= 10) Angabe("Beschnitt", x => x.Beschnitt = z); }, false, 56) } });
+            BueroBox("cards-bleed", k.Beschnitt.ToString("0.#", CultureInfo.InvariantCulture), "üblich 3 mm", v => { if (double.TryParse(v.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var z) && z is >= 0 and <= 10) Angabe("Beschnitt", x => x.Beschnitt = z); else CardZahlFehler("Beschnitt", 0, 10); }, false, 56) } });
         var marks = new CheckBox { Name = "cards-marks", Content = "Schnitt- und Falzmarken", IsChecked = k.Marken, Foreground = Text, FontSize = 12 };
         marks.IsCheckedChanged += (_, _) => { if ((marks.IsChecked == true) != k.Marken) ProgramRun(CardKey, () => CardChange(d, "Marken", x => x.Marken = marks.IsChecked == true)); };
         sp.Children.Add(marks);

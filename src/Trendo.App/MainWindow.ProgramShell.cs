@@ -422,6 +422,7 @@ public partial class MainWindow
                 B("prog-mismatch-copy", "Sicherungskopie anlegen", () => ProgramMismatchCopy(key), true),
                 B("prog-mismatch-close", "Verstanden", () => _progMismatch.Remove(key))));
         if (d is null) return cards;
+        if (EingabeKarte(key, (n, t, b) => Card(n, t, b)) is { } ek) cards.Add(ek); // T-0829a2
         if (_progRecover.TryGetValue(d.Id, out var rec))
             cards.Add(Card("prog-recover", $"Von „{d.Title}“ gibt es einen Stand von {Clock(rec.When)}, der nicht mehr gespeichert wurde – Trendo hat ihn automatisch gesichert. Möchtest du ihn zurückholen?",
                 B("prog-recover-yes", "Wiederherstellen", () => ProgramRecoverApply(key, true), true),
@@ -470,7 +471,7 @@ public partial class MainWindow
 
     public ProgramDocument ProgramNew(string key, string? templateId = null)
     {
-        EingabenUebernehmen(true); // T-0829a2: gehört noch zum bisherigen Dokument
+        if (_befehl > 0) EingabenUebernehmen(true, true); else EingabenFuersSichern(false); // T-0829a2: gehört noch zum bisherigen Dokument
         var spec = Programs[key];
         var t = spec.Templates.FirstOrDefault(x => x.Id == templateId) ?? spec.Templates.FirstOrDefault();
         var d = new ProgramDocument(spec.Studio, t is null || t.Id == "leer" ? "Unbenannt" : t.Name, t?.Create() ?? []);
@@ -481,7 +482,7 @@ public partial class MainWindow
 
     public ProgramDocument ProgramOpen(string key, string path)
     {
-        EingabenUebernehmen(true);
+        if (_befehl > 0) EingabenUebernehmen(true, true); else EingabenFuersSichern(false);
         var spec = Programs[key]; var l = ProgramDocs(key);
         var have = l.FindIndex(x => x.Path is not null && string.Equals(Path.GetFullPath(x.Path), Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase));
         if (have >= 0) { _progActive[key] = have; return l[have]; }
@@ -513,7 +514,7 @@ public partial class MainWindow
     /// <summary>Speichern; ohne Ort in den Studio-Ordner der Projekte (vorhandene Dateien werden nicht überschrieben).</summary>
     public string ProgramSave(string key, string? path = null)
     {
-        EingabenUebernehmen(false); // T-0829a2: „Gespeichert“ gilt auch für den Text im offenen Feld
+        if (key == CurrentView) EingabenUebernehmen(false, true); // T-0829a2: „Gespeichert“ gilt auch für den Text im offenen Feld; passt er nicht, wird nicht gespeichert
         var spec = Programs[key]; var d = ProgramActive(key) ?? throw new InvalidOperationException("Es ist kein Dokument offen.");
         var target = path ?? d.Path;
         if (target is null) target = ProgramNewTarget(spec, d);
@@ -697,17 +698,29 @@ public partial class MainWindow
     private static void OnEnter(TextBox t, Action commit) => t.KeyDown += (_, e) => { if (e.Key == Key.Enter && !t.AcceptsReturn) { commit(); e.Handled = true; } };
 
     /// <summary>Befehl ausführen: Fehler werden zur Meldung, danach Seite neu zeichnen.</summary>
-    internal void ProgramRun(string key, Action a)
+    /// <remarks>T-0829a2: Passt eine offene Eingabe nicht, läuft der Befehl nicht; die Meldung und der getippte Text bleiben. <paramref name="schliessen"/> macht daraus beim Schließen eine Rückfrage.</remarks>
+    internal void ProgramRun(string key, Action a) => ProgramLauf(key, a, null);
+    void ProgramLauf(string key, Action a, (string Was, Action Trotzdem)? schliessen)
     {
         if (AssistQuiet > 0) { a(); return; } // T-0315: Vorschau-Lauf des Assistenten – kein Neuzeichnen, Fehler gehen an den Assistenten
-        try { EingabenUebernehmen(true); a(); _progErr.Remove(key); } // T-0829a2: erst das offene Feld, dann der Befehl (Speichern, Export, Rückgängig, Strg+W …)
-        catch (Exception ex) when (ex is IOException or ArgumentException or InvalidOperationException or UnauthorizedAccessException or InvalidDataException or FormatException or KeyNotFoundException
-                                   or OverflowException or System.Text.Json.JsonException or System.Text.RegularExpressions.RegexMatchTimeoutException) // T-0820k (K6): zu große Zahl, kaputte JSON-Datei → Meldung statt Absturz
+        if (_eingabeLauf > 0) { a(); _eingabeNeu = key; return; } // ein Feld übernimmt gerade für einen Befehl: Fehler gehen an ihn, er zeichnet auch neu
+        EingabeStand? schlecht = null, offen = null; _befehl++; _eingabeSchlecht = null;
+        try
         {
+            if (!_abloesen) { if (key == CurrentView) offen = EingabenVorBefehl(); else EingabenFuersSichern(false); } // T-0829a2: erst das offene Feld, dann der Befehl (Speichern, Export, Rückgängig, Strg+W …)
+            a(); _progErr.Remove(key); _eingabeFrage.Remove(key);
+        }
+        catch (Exception ex) when (OffeneEingaben.AlsMeldung(ex))
+        {
+            schlecht = _eingabeSchlecht; _eingabeFrisch = null;
             // E7: Alltagssatz statt Systemtext, dazu ein Knopf (Nochmal, Einrichten, anderen Ort wählen, Claude fragen); der technische Text bleibt aufklappbar
             var fe = FriendlyError.From(ex); _progMsg[key] = fe.Sentence; _progErr[key] = (fe, () => ProgramRun(key, a));
+            if (!_abloesen) _eingabeFrage.Remove(key); if (schlecht is not null && schliessen is { } s) _eingabeFrage[key] = (s.Was, fe.Sentence, s.Trotzdem, schlecht);
+            if (_abloesen) { _eingabeSchlechtAbgeloest = true; return; } // die Seite wird gerade neu gebaut
         }
-        Show(key);
+        finally { _befehl--; _eingabeNeu = null; _eingabeSchlecht = null; }
+        if (_abloesen && CurrentView != key) return; // das Feld lag auf der Seite, die gerade geht
+        Show(key); EingabeZurueck(schlecht ?? offen, true);
     }
 
     /// <summary>T-0820k (K6): Export im Hintergrund – Fehler erscheinen wie bei <see cref="ProgramRun"/> als Satz mit „Was tun?“.</summary>
@@ -734,6 +747,7 @@ public partial class MainWindow
         var docs = ProgramDocs(key); var d = ProgramActive(key);
         FremdeMeldungWeg(key, d); // T-0829f: eine Meldung zu einem anderen Reiter steht hier nicht
         var msg = _progMsg.GetValueOrDefault(key) is { Length: > 0 } m0 ? m0 : null;
+        if (_eingabeFrage.TryGetValue(key, out var ef) && ef.Satz == msg) msg = null; // T-0829a2: steht schon in der Rückfrage
         var isErr = msg is not null && _progErr.TryGetValue(key, out var pe) && pe.Error.Sentence == msg;
         var errCard = isErr && _progErr[key].Error.Fix != ErrorFix.None ? ProgramErrorCard(key, _progErr[key].Error, _progErr[key].Retry) : null; // E7: Fehler mit „Was tun?“
         // Karten über der Arbeit – nur wenn es etwas zu entscheiden gibt (sonst beginnt die Arbeitsfläche direkt unter den Werkzeugen)
@@ -795,7 +809,7 @@ public partial class MainWindow
                     case Key.Z when d is not null: ProgramRun(key, () => { ModelsUndoGuard(key); d.Undo(); }); e.Handled = true; break;
                     case Key.Y when d is not null: ProgramRun(key, () => { ModelsUndoGuard(key); d.Redo(); }); e.Handled = true; break;
                     case Key.N: ProgramRun(key, () => ProgramNew(key)); e.Handled = true; break;
-                    case Key.W when d is not null: ProgramRun(key, () => { ProgramKeep(key, d); ProgramClose(key, _progActive.GetValueOrDefault(key)); }); e.Handled = true; break;
+                    case Key.W when d is not null: ProgramZu(key, d); e.Handled = true; break;
                 }
             // T-0710: weitere Kürzel der Menüleiste (Strg+O, Strg+Umschalt+S …) – derselbe Eintrag wie im Menü
             if (!e.Handled && MenuShortcut(menus, e)) e.Handled = true;
@@ -1366,12 +1380,13 @@ public partial class MainWindow
         Action doOpen = () => _ = ProgramOpenPick(key);
         Action doSave = () => ProgramRun(key, () => ProgramSave(key));
         Action doSaveAs = () => _ = ProgramSaveAsPick(key);
-        Action doClose = () => ProgramRun(key, () => { ProgramKeep(key, d); ProgramClose(key, _progActive.GetValueOrDefault(key)); });
+        Action doClose = () => ProgramZu(key, d);
         Action doUndo = () => ProgramRun(key, () => { ModelsUndoGuard(key); if (!d.Undo()) throw new InvalidOperationException("Es gibt nichts rückgängig zu machen."); });
         Action doRedo = () => ProgramRun(key, () => { ModelsUndoGuard(key); if (!d.Redo()) throw new InvalidOperationException("Es gibt nichts zu wiederholen."); });
         Action CmdRun(ProgramCmd c) => () => ProgramRun(key, () => c.Run(d));
         Action ExportRun(ProgramExport x) => () => ProgramRun(key, () =>
         {
+            EingabenUebernehmen(true, true);
             if (x.WriteAsync is not null) { _ = ExportInBackground(key, spec, d, x); return; } // T-0820k (K6)
             var (datei, text) = ExportSchreiben(x, d, ProgramExportTarget(spec, d, x)); var res = datei ?? text;
             _core.Audit.Append(Principal.LocalOwner.Name, "program.export", $"{spec.Studio} {Path.GetFileName(res)}");
@@ -1389,7 +1404,7 @@ public partial class MainWindow
             t.Click += (_, _) => { EingabenFuersSichern(); _progActive[key] = idx; Show(key); };
             var x = new Button { Name = $"prog-tab-close-{k}", Content = "×", Padding = new Thickness(6, 1), Margin = new Thickness(0, 0, 8, 0), Background = Brushes.Transparent, FontSize = 12 };
             ToolTip.SetTip(x, doc.Dirty ? (AutoSaveDocs ? "Schließen (Änderungen werden gespeichert)" : "Schließen (Änderungen sind automatisch gesichert)") : "Schließen");
-            x.Click += (_, _) => ProgramRun(key, () => { ProgramKeep(key, doc); ProgramClose(key, idx); });
+            x.Click += (_, _) => ProgramZu(key, doc);
             tabs.Children.Add(t); tabs.Children.Add(x);
         }
         var plus = new Button { Name = "prog-tab-new", Content = "＋", Padding = new Thickness(10, 3), Background = Brushes.Transparent };
