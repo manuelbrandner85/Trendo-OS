@@ -283,13 +283,7 @@ public partial class MainWindow
         {
             var shown = value.ToString("0.#", FlyDe);
             var t = new TextBox { Name = name, Text = shown, Width = 70, HorizontalAlignment = HorizontalAlignment.Left };
-            void Commit()
-            {
-                var now = (t.Text ?? "").Trim(); if (now == shown) return;
-                if (!double.TryParse(now.Replace('.', ','), NumberStyles.Float, FlyDe, out var mm)) { _progMsg[FlyKey] = "Bitte eine Zahl in Millimetern eintragen, z. B. 3."; Show(FlyKey); return; }
-                shown = now; ProgramRun(FlyKey, () => set(mm));
-            }
-            t.LostFocus += (_, _) => Commit(); OnEnter(t, Commit);
+            FeldAnschluss(t, shown, now => ProgramRun(FlyKey, () => set(FeldZahl(now, name == "fly-beschnitt" ? "Beschnitt (mm)" : "Sicherheitsabstand (mm)", 0)))); // T-0830: Ungültiges bleibt stehen und wird gemeldet
             return t;
         }
         var row = new WrapPanel();

@@ -175,13 +175,12 @@ public partial class MainWindow
                 try { var v = Finance.ParseAmount(amount.Text ?? ""); amount.BorderBrush = Edge; if (v != Cur().Amount) GeldFieldEdit(amount.Name!, "Betrag ändern", () => Money.Replace(i0, Cur() with { Amount = v })); }
                 catch (Exception ex) when (ex is FormatException or OverflowException) { amount.BorderBrush = Brush.Parse("#F0644B"); }
             };
-            void CommitDate()
+            FeldAnschluss(date, date.Text, now => // T-0830: nicht nur ein roter Rand
             {
-                if (!DateOnly.TryParse(date.Text ?? "", GeldDe, out var d)) { date.BorderBrush = Brush.Parse("#F0644B"); return; }
-                if (d != Cur().Date) GeldChange("Datum ändern", () => Money.Replace(i0, Cur() with { Date = d }));
-            }
-            date.KeyDown += (_, a) => { if (a.Key == Key.Enter) CommitDate(); };
-            date.LostFocus += (_, _) => CommitDate();
+                if (!DateOnly.TryParse(now, GeldDe, out var d)) { date.BorderBrush = Brush.Parse("#F0644B"); throw new ArgumentException("Datum: Bitte als Tag.Monat.Jahr eintragen, zum Beispiel 03.11.2026."); }
+                date.BorderBrush = Edge; if (d != Cur().Date) GeldChange("Datum ändern", () => Money.Replace(i0, Cur() with { Date = d }));
+            });
+            FeldAnschluss(amount, amount.Text, now => { try { Finance.ParseAmount(now); } catch (Exception ex) when (ex is FormatException or OverflowException) { throw new ArgumentException("Betrag: Bitte einen Geldbetrag eintragen, zum Beispiel -12,50."); } }); // übernommen wird schon beim Tippen
             cat.SelectionChanged += (_, _) => { if (cat.SelectedItem is string s && s != Cur().Category) GeldChange($"Kategorie „{s}“", () => { Money.SetCategory(i0, s); MoneyMemory.Learn(Cur().Text, s); }, refresh: false); };
             vat.SelectionChanged += (_, _) => { var r = vat.SelectedIndex switch { 1 => LegalRates.VatReduced, 2 => LegalRates.VatStandard, _ => 0m }; if (r != Cur().VatRate) GeldChange("MwSt ändern", () => Money.Replace(i0, Cur() with { VatRate = r }), refresh: false); };
             var row = new Grid { ColumnDefinitions = new ColumnDefinitions("110,*,120,160,100"), Background = Brush.Parse(k % 2 == 0 ? "#0CFFFFFF" : "#00000000"), Children = { date, Pos(text, 1), Pos(amount, 2), Pos(cat, 3), Pos(vat, 4) } };

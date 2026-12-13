@@ -160,8 +160,7 @@ public partial class MainWindow
         void Num(string name, string label, double val, Action<ScanDoc, double> set)
         {
             var t = new TextBox { Name = name, Text = val.ToString("0.####", De), Width = 90 };
-            void Commit() { if (double.TryParse(t.Text, System.Globalization.NumberStyles.Float, De, out var v) && v != val) ScanEditDoc(d, label, x => set(x, v)); }
-            t.LostFocus += (_, _) => Commit(); OnEnter(t, () => { Commit(); Show(PK); });
+            FeldAnschluss(t, t.Text, now => ProgramRun(PK, () => { var v = FeldZahl(now, label); if (v != val) ScanEditDoc(d, label, x => set(x, v)); })); // T-0830
             sp.Children.Add(Row(P(label, Text, 12), t));
         }
         Num("pc-s-radius", "Störpunkt-Umkreis", s.Radius, (x, v) => x.Radius = v); Num("pc-s-minn", "min. Nachbarn", s.MinNeighbors, (x, v) => x.MinNeighbors = v);
@@ -170,8 +169,11 @@ public partial class MainWindow
         ComboBox Unit(string name, string cur, Action<ScanDoc, string> set) { var c = new ComboBox { Name = name, ItemsSource = units, SelectedItem = cur, Width = 70 }; c.SelectionChanged += (_, _) => { if (c.SelectedItem is string u && u != cur) ScanEditDoc(d, "Einheit", x => set(x, u)); }; return c; }
         sp.Children.Add(Row(P("Einheit von → nach", Text, 12), new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { Unit("pc-s-from", s.UnitFrom, (x, u) => x.UnitFrom = u), Unit("pc-s-to", s.UnitTo, (x, u) => x.UnitTo = u) } }));
         var box = new TextBox { Name = "pc-s-box", Text = string.Join(" ", s.Box.Select(b => Fach.F(b, 3))) };
-        void BoxCommit() { var b = (box.Text ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(x => double.TryParse(x, System.Globalization.NumberStyles.Float, De, out var v) ? v : double.NaN).ToArray(); if (b.Length == 6 && b.All(double.IsFinite) && !b.SequenceEqual(s.Box)) ScanEditDoc(d, "Box", x => x.Box = b); }
-        box.LostFocus += (_, _) => BoxCommit(); OnEnter(box, () => { BoxCommit(); Show(PK); });
+        FeldAnschluss(box, box.Text, now => ProgramRun(PK, () =>
+        {
+            var teile = now.Split(' ', StringSplitOptions.RemoveEmptyEntries); if (teile.Length != 6) throw new ArgumentException("Zuschneide-Box: Bitte sechs Zahlen mit Leerzeichen dazwischen eintragen, zum Beispiel 0 0 0 1 1 1.");
+            var b = teile.Select(x => FeldZahl(x, "Zuschneide-Box")).ToArray(); if (!b.SequenceEqual(s.Box)) ScanEditDoc(d, "Box", x => x.Box = b);
+        })); // T-0830
         sp.Children.Add(P("Zuschneide-Box „x1 y1 z1 x2 y2 z2“", null, 11)); sp.Children.Add(box);
         if (pc is not null) sp.Children.Add(Act2("pc-box-fit", "Box = ganzer Scan", () => { var i = pc.Info(); ScanEditDoc(d, "Box", x => x.Box = [i.Min.X, i.Min.Y, i.Min.Z, i.Max.X, i.Max.Y, i.Max.Z]); Show(PK); }));
         // Analyse

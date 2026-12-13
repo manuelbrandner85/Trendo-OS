@@ -136,8 +136,7 @@ public partial class MainWindow
         void Num(string key, string label, double def = 0)
         {
             var t = new TextBox { Name = "mode-p-" + key, Text = d.Number(key, def).ToString("0.##", De), Width = 90 };
-            void Commit() { if (double.TryParse(t.Text, System.Globalization.NumberStyles.Float, De, out var v) && v != d.Number(key, def)) { d.Set(key, v, label); Show("mode-programm"); } }
-            t.LostFocus += (_, _) => Commit(); OnEnter(t, Commit);
+            FeldAnschluss(t, t.Text, now => ProgramRun("mode-programm", () => { var v = FeldZahl(now, label); if (v != d.Number(key, def)) d.Set(key, v, label); })); // T-0830
             sp.Children.Add(Row(P(label, Text, 12), t));
         }
         void Csv(string key, string label)
@@ -168,16 +167,16 @@ public partial class MainWindow
             var idx = i; var pc = pieces[i];
             TextBox F(string key, string val, double width) => new() { Name = $"mode-pc-{key}-{idx}", Text = val, Width = width, Padding = new Thickness(4, 2), FontSize = 12 };
             var n = F("name", (string?)pc["name"] ?? "", 86); var w = F("w", ProgramDocument.ToNumber(pc["w"]).ToString("0.#", De), 40); var h = F("h", ProgramDocument.ToNumber(pc["h"]).ToString("0.#", De), 40); var q = F("qty", ProgramDocument.ToNumber(pc["qty"], 1).ToString("0", De), 30);
-            void Commit()
+            // T-0830: je Feld ein Anschluss; Ungültiges bleibt stehen und wird gemeldet
+            void Teil(TextBox t, Action<JsonObject, string> set) => FeldAnschluss(t, t.Text ?? "", now => ProgramRun("mode-programm", () =>
             {
-                double Val(TextBox t, double old) => double.TryParse(t.Text, System.Globalization.NumberStyles.Float, De, out var v) && v > 0 ? v : old;
-                var cur = d.List("pieces").OfType<JsonObject>().ElementAtOrDefault(idx); if (cur is null) return;
-                var nn = n.Text?.Trim() is { Length: > 0 } s ? s : (string?)cur["name"] ?? "Teil";
-                var (nw, nh, nq) = (Val(w, ProgramDocument.ToNumber(cur["w"])), Val(h, ProgramDocument.ToNumber(cur["h"])), (int)Val(q, ProgramDocument.ToNumber(cur["qty"], 1)));
-                if (nn == (string?)cur["name"] && nw == ProgramDocument.ToNumber(cur["w"]) && nh == ProgramDocument.ToNumber(cur["h"]) && nq == (int)ProgramDocument.ToNumber(cur["qty"], 1)) return;
-                d.Edit("Schnittteil ändern", x => { if (x["pieces"] is JsonArray l && l[idx] is JsonObject o) { o["name"] = nn; o["w"] = nw; o["h"] = nh; o["qty"] = nq; } }); Show("mode-programm");
-            }
-            foreach (var t in new[] { n, w, h, q }) { t.LostFocus += (_, _) => Commit(); OnEnter(t, Commit); }
+                if (d.List("pieces").OfType<JsonObject>().ElementAtOrDefault(idx) is not { } alt) return;
+                var neu = (JsonObject)alt.DeepClone(); set(neu, now.Trim()); if (JsonNode.DeepEquals(alt, neu)) return;
+                d.Edit("Schnittteil ändern", x => { if (x["pieces"] is JsonArray l && idx < l.Count) l[idx] = neu; });
+            }));
+            string Von(JsonObject x) => $"von „{(string?)x["name"] ?? "Teil"}“";
+            Teil(n, (x, s) => x["name"] = s.Length > 0 ? s : throw new ArgumentException("Das Schnittteil braucht einen Namen.")); Teil(w, (x, s) => x["w"] = FeldZahl(s, "Breite " + Von(x), 0, ueber: true)); Teil(h, (x, s) => x["h"] = FeldZahl(s, "Höhe " + Von(x), 0, ueber: true));
+            Teil(q, (x, s) => x["qty"] = FeldZahl(s, "Anzahl " + Von(x), 1) is var v && v == Math.Floor(v) && v < 1e6 ? (int)v : throw new ArgumentException($"Anzahl {Von(x)}: Bitte eine ganze Zahl eintragen."));
             var del = new Button { Name = $"mode-pc-del-{idx}", Content = "✕", Padding = new Thickness(5, 1) }; ToolTip.SetTip(del, "Teil entfernen");
             del.Click += (_, _) => { d.Edit("Teil entfernen", x => { if (x["pieces"] is JsonArray l && idx < l.Count) l.RemoveAt(idx); }); Show("mode-programm"); };
             TextBlock X() => new() { Text = "×", Foreground = Muted, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(2, 0) };

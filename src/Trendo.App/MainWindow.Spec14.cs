@@ -193,8 +193,7 @@ public partial class MainWindow
         void Num(string name, string label, double val, Action<CncJob, double> set, bool cam = false)
         {
             var t = new TextBox { Name = name, Text = val.ToString("0.###", De), Width = 80 };
-            void Commit() { if (double.TryParse(t.Text, System.Globalization.NumberStyles.Float, De, out var v) && v > 0 && v != val) { CncSettingChanged(d, label, x => set(x, v), cam); Show(CK); } } // T-0747-fix: Bahnen aus der Zeichnung gleich neu
-            t.LostFocus += (_, _) => Commit(); OnEnter(t, Commit);
+            FeldAnschluss(t, t.Text, now => ProgramRun(CK, () => { var v = FeldZahl(now, label, 0, ueber: true); if (v != val) CncSettingChanged(d, label, x => set(x, v), cam); })); // T-0747-fix: Bahnen aus der Zeichnung gleich neu; T-0830: Ungültiges wird gemeldet
             sp.Children.Add(Row(P(label, Text, 12), t));
         }
         sp.Children.Add(H("Maschine", 12));
@@ -216,8 +215,7 @@ public partial class MainWindow
             void CamNum(string name, string label, double val, Action<CncJob, double> set, double min = 0)
             {
                 var t = new TextBox { Name = name, Text = val.ToString("0.###", De), Width = 80 };
-                void Commit() { if (double.TryParse(t.Text, System.Globalization.NumberStyles.Float, De, out var v) && v >= min && Math.Abs(v - val) > 1e-9) ProgramRun(CK, () => CncCamApply(d, label, x => set(x, v))); }
-                t.LostFocus += (_, _) => Commit(); OnEnter(t, Commit);
+                FeldAnschluss(t, t.Text, now => ProgramRun(CK, () => { var v = FeldZahl(now, label, min); if (Math.Abs(v - val) > 1e-9) CncCamApply(d, label, x => set(x, v)); })); // T-0830
                 sp.Children.Add(Row(P(label, Text, 12), t));
             }
             CamNum("cnc-p-tabs", "Haltestege (Anzahl)", j.CamTabs, (x, v) => x.CamTabs = (int)Math.Round(v));

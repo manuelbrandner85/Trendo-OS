@@ -152,7 +152,7 @@ public partial class MainWindow
         void Num(string key, string label)
         {
             var t = new TextBox { Name = "pod-" + key, Text = d.Number(key).ToString("0.##", De), Width = 100 };
-            t.LostFocus += (_, _) => { if (double.TryParse(t.Text, NumberStyles.Float, De, out var v) && v >= 0 && v != d.Number(key)) ProgramRun(PodKey, () => d.Set(key, v, label)); };
+            FeldAnschluss(t, t.Text, now => ProgramRun(PodKey, () => { var v = FeldZahl(now, label, 0); if (v != d.Number(key)) d.Set(key, v, label); })); // T-0830
             sp.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("*,110"), Children = { new TextBlock { Text = label, Foreground = Text, VerticalAlignment = VerticalAlignment.Center }, Pos(t, 1) } });
         }
         Num("cost", "Herstellung beim Anbieter (netto, €)");

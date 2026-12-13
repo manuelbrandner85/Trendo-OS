@@ -223,8 +223,7 @@ public partial class MainWindow
         void Num(string name, string label, double value, Action<FrameModel, double> set, string unit)
         {
             var t = new TextBox { Name = "tk-p-" + name, Text = value.ToString("0.###", De), Width = 90 };
-            void Commit() { if (double.TryParse(t.Text, System.Globalization.NumberStyles.Float, De, out var v) && Math.Abs(v - value) > 1e-9) FrameEdit(label, f => set(f, v)); }
-            t.LostFocus += (_, _) => Commit(); OnEnter(t, Commit);
+            FeldAnschluss(t, t.Text, now => ProgramRun(TK, () => { var v = FeldZahl(now, label); if (Math.Abs(v - value) > 1e-9) FrameEdit(label, f => set(f, v)); })); // T-0830
             sp.Children.Add(Row(P($"{label} ({unit})", Text, 12), t));
         }
         if (err is not null) sp.Children.Add(new Border { Name = "tk-error", Background = Brush.Parse("#33EF4444"), CornerRadius = new CornerRadius(8), Padding = new Thickness(8, 6), Child = new TextBlock { Text = "⚠ " + err, Foreground = Text, FontSize = 12, TextWrapping = TextWrapping.Wrap } });

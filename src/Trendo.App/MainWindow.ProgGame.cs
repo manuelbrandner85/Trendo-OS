@@ -358,13 +358,13 @@ public partial class MainWindow
             var o = anims[id] as JsonObject; var st = id;
             var frames = new TextBox { Name = $"game-anim-frames-{id}", Text = ((int)(o is null ? 1 : ProgramDocument.ToNumber(o["frames"]))).ToString(), Width = 42 };
             var fps = new TextBox { Name = $"game-anim-fps-{id}", Text = ((int)(o is null ? 8 : ProgramDocument.ToNumber(o["fps"]))).ToString(), Width = 42 };
-            void Commit()
+            if (o is not null) // T-0830: Ungültiges bleibt stehen und wird gemeldet; der andere Wert kommt aus dem Dokument
             {
-                if (o is null) return;
-                if (!int.TryParse(frames.Text, out var fr) || !int.TryParse(fps.Text, out var fp)) { _progMsg[GK] = "Bitte ganze Zahlen."; return; }
-                if (fr != (int)ProgramDocument.ToNumber(o["frames"]) || fp != (int)ProgramDocument.ToNumber(o["fps"])) ProgramRun(GK, () => GameSetAnim(d, st, null, fr, fp));
+                int Wert(string k) => (int)ProgramDocument.ToNumber((d.Data["anims"] as JsonObject)?[st]?[k]);
+                int Ganz(string s, string was) => FeldZahl(s, $"{label}, {was}", 1) is var v && v == Math.Floor(v) ? (int)Math.Min(v, 1000) : throw new ArgumentException($"{label}, {was}: Bitte eine ganze Zahl eintragen.");
+                FeldAnschluss(frames, frames.Text, now => ProgramRun(GK, () => GameSetAnim(d, st, null, Ganz(now, "Bilder"), Wert("fps"))));
+                FeldAnschluss(fps, fps.Text, now => ProgramRun(GK, () => GameSetAnim(d, st, null, Wert("frames"), Ganz(now, "Bilder je Sekunde"))));
             }
-            frames.LostFocus += (_, _) => Commit(); fps.LostFocus += (_, _) => Commit(); OnEnter(frames, Commit); OnEnter(fps, Commit);
             var pick = Act($"game-anim-pick-{id}", o is null ? "Bild…" : "✓ " + Path.GetFileName(o["file"].AsText() ?? ""), async () =>
             {
                 var got = PickOverride is { } fake ? await fake(new PickRequest($"game-anim-{st}", false, false, ["png", "jpg", "webp", "gif"]))
@@ -566,8 +566,7 @@ public partial class MainWindow
         void Num(string name, string label, double value, double min, double max, Action<double> set)
         {
             var t = new TextBox { Name = name, Text = value.ToString("0.##", De), Width = 70 };
-            void Commit() { if (double.TryParse(t.Text, System.Globalization.NumberStyles.Float, De, out var v) && Math.Abs(Math.Clamp(v, min, max) - value) > 1e-9) ProgramRun(GK, () => set(Math.Clamp(v, min, max))); }
-            t.LostFocus += (_, _) => Commit(); OnEnter(t, Commit);
+            FeldAnschluss(t, t.Text, now => ProgramRun(GK, () => { var v = Math.Clamp(FeldZahl(now, label), min, max); if (Math.Abs(v - value) > 1e-9) set(v); })); // T-0830
             sp.Children.Add(Row(P(label, Text, 12), t));
         }
         sp.Children.Add(H("Spielregeln", 13));

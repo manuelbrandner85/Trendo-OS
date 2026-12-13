@@ -72,8 +72,7 @@ public partial class MainWindow
             foreach (var k in SewingExtras)
             {
                 var key = k; var t = new TextBox { Name = "mode-sew-" + k, Text = d.Number("fs-" + k) > 0 ? d.Number("fs-" + k).ToString("0.#", De) : "", PlaceholderText = Sewing.Name(k) + " cm", Width = 150, FontSize = 12 };
-                void Commit() { if (double.TryParse(t.Text, System.Globalization.NumberStyles.Float, De, out var v) && v > 0 && v != d.Number("fs-" + key)) d.Set("fs-" + key, v, Sewing.Name(key)); }
-                t.LostFocus += (_, _) => Commit(); OnEnter(t, Commit);
+                FeldAnschluss(t, t.Text, now => ProgramRun("mode-programm", () => { var v = now.Trim().Length == 0 ? 0 : FeldZahl(now, Sewing.Name(key), 0, ueber: true); if (v != d.Number("fs-" + key)) d.Set("fs-" + key, v, Sewing.Name(key)); })); // T-0830: leeres Feld nimmt das Maß zurück
                 extras.Children.Add(t);
             }
             sp.Children.Add(P("Brust, Taille und Hüfte stehen oben. Weitere Maße sind freiwillig – fehlende ergänzt Trendo aus der passenden Standardgröße und sagt, welche.", Muted, 11));

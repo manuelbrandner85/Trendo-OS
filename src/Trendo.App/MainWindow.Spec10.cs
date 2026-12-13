@@ -215,13 +215,11 @@ public partial class MainWindow
         void Lim(string name, string label, double cur, Action<TwinSensor, double> set)
         {
             var t = new TextBox { Name = name, Text = double.IsNaN(cur) ? "" : cur.ToString("0.##", De), Width = 80, PlaceholderText = "–" };
-            void Commit() { var txt = (t.Text ?? "").Trim(); var v = txt == "" ? double.NaN : double.TryParse(txt, System.Globalization.NumberStyles.Float, De, out var x) ? x : cur; if (!(double.IsNaN(v) && double.IsNaN(cur)) && v != cur) { set(s, v); Twin.Save(); Show("zwilling"); } }
-            t.LostFocus += (_, _) => Commit(); OnEnter(t, Commit);
+            FeldAnschluss(t, t.Text, now => { var v = now.Trim() == "" ? double.NaN : FeldZahl(now, label); if (!(double.IsNaN(v) && double.IsNaN(cur)) && v != cur) { set(s, v); Twin.Save(); Show("zwilling"); } }); // T-0830
             sp.Children.Add(Row(P(label, Text, 12), t));
         }
         var unit = new TextBox { Name = "twin-p-unit", Text = s.Unit, Width = 80 };
-        void UnitCommit() { if ((unit.Text ?? "") != s.Unit) { s.Unit = unit.Text ?? ""; Twin.Save(); Show("zwilling"); } }
-        unit.LostFocus += (_, _) => UnitCommit(); OnEnter(unit, UnitCommit);
+        FeldAnschluss(unit, unit.Text ?? "", now => { if (now != s.Unit) { s.Unit = now; Twin.Save(); Show("zwilling"); } }); // T-0830
         sp.Children.Add(Row(P("Einheit", Text, 12), unit));
         Lim("twin-p-wa", "Warnung ab", s.WarnAbove, (x, v) => x.WarnAbove = v); Lim("twin-p-aa", "Alarm ab", s.AlarmAbove, (x, v) => x.AlarmAbove = v);
         Lim("twin-p-wb", "Warnung unter", s.WarnBelow, (x, v) => x.WarnBelow = v); Lim("twin-p-ab", "Alarm unter", s.AlarmBelow, (x, v) => x.AlarmBelow = v);
@@ -239,8 +237,7 @@ public partial class MainWindow
         sp.Children.Add(TwinRulesPanel(an, sn, s.Unit)); // T-0750: Alarmregeln, Export/Import, Protokoll
         // Prognose
         var fc = new TextBox { Name = "twin-p-fc", Text = _twForecast.ToString("0", De), Width = 80 };
-        void FcCommit() { if (double.TryParse(fc.Text, System.Globalization.NumberStyles.Float, De, out var v) && v >= 0 && v != _twForecast) { _twForecast = Math.Min(v, 24 * 30); Show("zwilling"); } }
-        fc.LostFocus += (_, _) => FcCommit(); OnEnter(fc, FcCommit);
+        FeldAnschluss(fc, fc.Text, now => { var v = FeldZahl(now, "Prognose (Stunden)", 0); if (v != _twForecast) { _twForecast = Math.Min(v, 24 * 30); Show("zwilling"); } }); // T-0830
         sp.Children.Add(Row(P("Prognose (Stunden)", Text, 12), fc));
         if (rs.Count >= 3 && _twForecast > 0) sp.Children.Add(new TextBlock { Name = "twin-fc-out", Text = $"In {Fach.F(_twForecast, 0)} h etwa {Fach.F(TwinPlus.Forecast(rs, _twForecast), 2)} {s.Unit} (Trend der letzten 24 h)", Foreground = Brush.Parse("#C084FC"), FontSize = 11, TextWrapping = TextWrapping.Wrap });
         // Auswertung und Verwaltung

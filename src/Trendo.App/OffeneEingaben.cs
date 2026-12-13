@@ -234,7 +234,9 @@ public partial class MainWindow
         var key = CurrentView; var m = new EingabeStand(feld, feld.Text ?? "", feld.CaretIndex, feld.SelectionStart, feld.SelectionEnd, fokus, key, dokument);
         if (_eingabeLauf > 0) { try { uebernehmen(); } catch (Exception e) when (OffeneEingaben.AlsMeldung(e)) { } return; }
         _abloesen = true; _eingabeSchlecht = null; bool schlecht; _abloesenDok = ProgramActive(key)?.Id == dokument ? null : ProgramDocs(key).FirstOrDefault(x => x.Id == dokument)?.Title;
-        try { uebernehmen(); } finally { _abloesen = false; _abloesenDok = null; schlecht = _eingabeSchlechtAbgeloest; _eingabeSchlechtAbgeloest = false; }
+        try { uebernehmen(); }
+        catch (Exception e) when (OffeneEingaben.AlsMeldung(e)) { Toast(Trendo.Core.FriendlyError.From(e).Sentence); } // Seiten außerhalb der Hülle
+        finally { _abloesen = false; _abloesenDok = null; schlecht = _eingabeSchlechtAbgeloest; _eingabeSchlechtAbgeloest = false; }
         if (schlecht) _ui.Post(() => EingabeZurueck(m, true));
     }
     bool _eingabeSchlechtAbgeloest; string? _abloesenDok;
