@@ -21,9 +21,9 @@ public partial class MainWindow
 {
     static readonly Dictionary<string, Bitmap> CardBitmaps = new(StringComparer.OrdinalIgnoreCase);
     /// <summary>Foto für die Anzeige auf höchstens 1600 Pixel verkleinert; ins PDF geht immer das Original.</summary>
-    static Bitmap? CardBitmap(string file)
+    static Bitmap? CardBitmap(string pfad)
     {
-        if (file.Length == 0 || !File.Exists(file)) return null;
+        if (Dokumentdatei.Bild(pfad) is not { } file || !File.Exists(file)) return null;
         try
         {
             var key = file + "|" + File.GetLastWriteTimeUtc(file).Ticks;
@@ -40,6 +40,12 @@ public partial class MainWindow
     static Control? CardUnderlay(Karte k, string page)
     {
         var s = k.Seite(page); var f = KartenKit.Format(k.Format);
+        if (s.Bild.Length > 0 && Dokumentdatei.BildGrund(s.Bild) is { } grund) // T-0829a2: nicht geöffnet – das steht dort, wo das Bild wäre (unten, damit die Texte der Karte frei bleiben)
+        {
+            var (r, _) = KartenKit.Bildlage(k, page, 100, 100); double breit = Math.Min(f.W * 10 - 80, r.W), hoch = Math.Min(breit * 0.5, f.H * 2.5);
+            var h = SatzBlatt.Bildhinweis("cards-bild-hinweis", "Hintergrundbild nicht geöffnet", grund, breit, hoch);
+            Canvas.SetLeft(h, r.X + (r.W - breit) / 2); Canvas.SetTop(h, Math.Min(r.Y + r.H, f.H * 10) - hoch - 40); return new Canvas { Width = f.W * 10, Height = f.H * 10, IsHitTestVisible = false, Children = { h } };
+        }
         if (CardBitmap(s.Bild) is not { } bmp) return null;
         var (a, b) = KartenKit.Bildlage(k, page, bmp.PixelSize.Width, bmp.PixelSize.Height);
         var img = new Image { Source = bmp, Stretch = Stretch.Fill, Width = b.W, Height = b.H };
@@ -62,6 +68,9 @@ public partial class MainWindow
 
     /// <summary>Geänderte Seite übernehmen (ein Rückgängig-Schritt).</summary>
     void CardSave(ProgramDocument d, VDoc v, string label, string? seite = null) { var page = seite ?? CardPage(d); CardChange(d, label, k => KartenKit.SeiteSetzen(k, page, v)); }
+
+    /// <summary>T-0829a2: eine Zahl, die nicht passt, sagt es – vorher blieb sie stehen und galt nicht.</summary>
+    void CardZahlFehler(string feld, double min, double max) => ProgramRun(CardKey, () => throw new FormatException($"„{feld}“ braucht eine Zahl von {min.ToString("0.#", De)} bis {max.ToString("0.#", De)}."));
 
     /// <summary>Gewählte Elemente ändern, ohne die Seite neu aufzubauen – das Eingabefeld rechts behält den Cursor.</summary>
     public void CardSelChange(ProgramDocument d, IReadOnlyCollection<string> ids, string label, Action<VShape> f)

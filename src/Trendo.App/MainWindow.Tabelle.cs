@@ -811,7 +811,7 @@ public partial class MainWindow
         grid.ContextMenu = cm;
         grid.Command += e =>
         {
-            var ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control); e.Handled = true;
+            var ctrl = Tasten.Strg(e.KeyModifiers); e.Handled = true;
             switch (e.Key)
             {
                 case Key.Delete or Key.Back: if (CanWrite(_shActive.Row, _shActive.Col, "")) ForSelection(c => c.Raw = ""); break;

@@ -1,8 +1,11 @@
 using System.Runtime.CompilerServices;
+using System.Runtime.ExceptionServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.LogicalTree;
+using Avalonia.VisualTree;
 using Trendo.Core.Programs;
 
 namespace Trendo.App;
@@ -11,27 +14,41 @@ namespace Trendo.App;
 /// Die Programmhülle ruft <see cref="Uebernehmen"/> vor allem, was den Stand des Dokuments braucht: Speichern, Autosichern, Export, Rückgängig, Wiederholen, Dokumentwechsel, Schließen.</summary>
 public static class OffeneEingaben
 {
-    sealed class Liste { public readonly List<(Control Feld, Action<bool> Tun)> Felder = []; public bool Laeuft; }
+    sealed record Feld(Control Wo, Action<bool> Tun, Action? Verwerfen);
+    sealed class Liste { public readonly List<Feld> Felder = []; public bool Laeuft; }
     static readonly ConditionalWeakTable<TopLevel, Liste> Fenster = [];
 
-    /// <summary>Feld anmelden, solange es im Fenster hängt. <paramref name="uebernehmen"/> schreibt Getipptes ins Dokument; <c>true</c> = das Feld danach schließen, <c>false</c> = offen lassen, der Cursor bleibt.</summary>
-    public static void Anmelden(Control feld, Action<bool> uebernehmen)
+    /// <summary>Feld anmelden, solange es im Fenster hängt. <paramref name="uebernehmen"/> schreibt Getipptes ins Dokument; <c>true</c> = das Feld danach schließen, <c>false</c> = offen lassen, der Cursor bleibt.
+    /// Passt die Eingabe nicht, wirft es wie jeder Befehl. <paramref name="verwerfen"/> setzt das Feld auf den Stand des Dokuments zurück (Person schließt trotzdem).</summary>
+    public static void Anmelden(Control feld, Action<bool> uebernehmen, Action? verwerfen = null)
     {
         TopLevel? top = null;
-        void An() { if (top is null && (top = TopLevel.GetTopLevel(feld)) is not null) Fenster.GetOrCreateValue(top).Felder.Add((feld, uebernehmen)); }
+        void An() { if (top is null && (top = TopLevel.GetTopLevel(feld)) is not null) Fenster.GetOrCreateValue(top).Felder.Add(new(feld, uebernehmen, verwerfen)); }
         feld.AttachedToVisualTree += (_, _) => An();
-        feld.DetachedFromVisualTree += (_, _) => { if (top is not null && Fenster.TryGetValue(top, out var l)) l.Felder.RemoveAll(x => x.Feld == feld); top = null; };
+        feld.DetachedFromVisualTree += (_, _) => { if (top is not null && Fenster.TryGetValue(top, out var l)) l.Felder.RemoveAll(x => x.Wo == feld); top = null; };
         An();
     }
 
-    /// <summary>Alles Getippte dieses Fensters übernehmen.</summary>
-    public static void Uebernehmen(TopLevel fenster, bool schliessen)
+    /// <summary>Alles Getippte dieses Fensters übernehmen. Eine Eingabe, die nicht passt, hält die übrigen nicht auf; das erste gescheiterte Feld kommt zurück.</summary>
+    public static (Control? Feld, Exception? Fehler) Uebernehmen(TopLevel fenster, bool schliessen)
     {
-        if (!Fenster.TryGetValue(fenster, out var l) || l.Laeuft || l.Felder.Count == 0) return;
-        l.Laeuft = true;
-        try { foreach (var x in l.Felder.ToList()) if (l.Felder.Contains(x)) x.Tun(schliessen); } // ein Feld kann beim Übernehmen andere ablösen
+        if (!Fenster.TryGetValue(fenster, out var l) || l.Laeuft || l.Felder.Count == 0) return default;
+        (Control?, Exception?) erster = default; l.Laeuft = true;
+        try
+        {
+            foreach (var x in l.Felder.ToList()) if (l.Felder.Contains(x)) // ein Feld kann beim Übernehmen andere ablösen
+                try { x.Tun(schliessen); } catch (Exception e) when (AlsMeldung(e)) { if (erster.Item1 is null) erster = (x.Wo, e); }
+        }
         finally { l.Laeuft = false; }
+        return erster;
     }
+
+    public static bool Kennt(TopLevel fenster, Control feld) => Fenster.TryGetValue(fenster, out var l) && l.Felder.Any(x => x.Wo == feld);
+    public static void Verwerfen(TopLevel fenster) { if (Fenster.TryGetValue(fenster, out var l)) foreach (var x in l.Felder.ToList()) x.Verwerfen?.Invoke(); }
+
+    /// <summary>Fehler, die ein Befehl als Satz meldet (siehe <c>ProgramRun</c>); alles andere ist ein Programmfehler.</summary>
+    public static bool AlsMeldung(Exception ex) => ex is IOException or ArgumentException or InvalidOperationException or UnauthorizedAccessException or InvalidDataException or FormatException or KeyNotFoundException
+        or OverflowException or System.Text.Json.JsonException or System.Text.RegularExpressions.RegexMatchTimeoutException; // T-0820k (K6): zu große Zahl, kaputte JSON-Datei → Meldung statt Absturz
 
     /// <summary>Ist der Fokus nur kurz in einem Menü? Dann bleibt das Feld offen; der gewählte Befehl übernimmt selbst.</summary>
     public static bool FokusImMenue(Control feld) => TopLevel.GetTopLevel(feld)?.FocusManager?.GetFocusedElement() is ContextMenu or MenuItem or MenuFlyoutPresenter;
@@ -39,15 +56,144 @@ public static class OffeneEingaben
 
 public partial class MainWindow
 {
-    /// <summary>Offene Eingaben dieses Fensters übernehmen – vor Speichern, Export, Rückgängig, Schließen … (<see cref="OffeneEingaben"/>).</summary>
-    void EingabenUebernehmen(bool schliessen) => OffeneEingaben.Uebernehmen(this, schliessen);
+    /// <summary>Was in einem Textfeld steht und wo der Cursor ist – um es nach dem Neuzeichnen der Seite genauso wiederherzustellen.</summary>
+    sealed record EingabeStand(TextBox Feld, string Text, int Cursor, int Von, int Bis, bool Fokus, string Key, string? Dokument);
+    EingabeStand? EingabeMerken(Control? c) => c is TextBox { Name.Length: > 0 } t ? new(t, t.Text ?? "", t.CaretIndex, t.SelectionStart, t.SelectionEnd, t.IsFocused, CurrentView, ProgramActive(CurrentView)?.Id) : null;
 
-    /// <summary>Wie oben für Autosichern und Schließen: Eine Angabe, die sich nicht übernehmen lässt, darf das Sichern der übrigen Dokumente nicht verhindern.</summary>
-    void EingabenFuersSichern()
+    /// <summary>Dasselbe Feld auf der neu gezeichneten Seite wieder so hinstellen wie gemerkt (nur im selben Dokument).</summary>
+    void EingabeZurueck(EingabeStand? m, bool mitText)
     {
-        try { EingabenUebernehmen(false); }
-        catch (Exception e) when (e is InvalidOperationException or ArgumentException or InvalidDataException or FormatException or IOException) { if (Programs.ContainsKey(CurrentView)) _progMsg[CurrentView] = "Eine Eingabe ließ sich nicht übernehmen: " + Trendo.Core.FriendlyError.From(e).Sentence; }
+        if (m is null || CurrentView != m.Key || ProgramActive(m.Key)?.Id != m.Dokument || ActivePageRoot is not { } seite) return;
+        if (seite.GetLogicalDescendants().OfType<TextBox>().FirstOrDefault(t => t.Name == m.Feld.Name) is not { } t) return;
+        if (mitText && t.Text != m.Text) t.Text = m.Text;
+        if (!m.Fokus) return;
+        void Hin() { if (!t.IsFocused) t.Focus(); var n = t.Text?.Length ?? 0; t.SelectionStart = Math.Min(m.Von, n); t.SelectionEnd = Math.Min(m.Bis, n); if (m.Von == m.Bis) t.CaretIndex = Math.Min(m.Cursor, n); }
+        Hin(); if (!t.IsFocused) _ui.Post(() => { if (t.IsAttachedToVisualTree()) Hin(); }, Avalonia.Threading.DispatcherPriority.Loaded); // die neue Seite hängt erst nach dem Anordnen im Fenster
     }
+
+    /// <summary>Rückfrage „Trotzdem schließen?“ je Programm: eine Eingabe passt nicht und ginge beim Schließen verloren. <c>Was</c> = Dokument-Kennung oder „fenster“.</summary>
+    readonly Dictionary<string, (string Was, string Satz, Action Weiter, EingabeStand? Feld)> _eingabeFrage = [];
+    int _eingabeLauf, _befehl; string? _eingabeNeu; bool _eingabeAus, _abloesen; EingabeStand? _eingabeSchlecht;
+
+    /// <summary>Offene Eingaben übernehmen. Solange das läuft, reicht <see cref="ProgramRun"/> Fehler durch, statt sie zu melden und die Seite neu zu zeichnen.
+    /// <paramref name="verlassen"/>: auch das Feld mit dem Cursor, das erst beim Verlassen übernimmt.</summary>
+    (EingabeStand? Feld, Exception? Fehler) EingabenLauf(bool schliessen, bool verlassen)
+    {
+        if (_eingabeLauf > 0 || _eingabeAus) return default;
+        _eingabeLauf++;
+        try
+        {
+            var (feld, fehler) = OffeneEingaben.Uebernehmen(this, schliessen);
+            if (fehler is not null) return (EingabeMerken(feld), fehler);
+            return verlassen ? FeldVerlassen() : default;
+        }
+        finally { _eingabeLauf--; }
+    }
+
+    /// <summary>Viele Programme haben Felder, die erst beim Verlassen übernehmen. Vor Speichern, Export, Neu, Öffnen und Schließen nimmt die Hülle den Cursor deshalb kurz heraus.</summary>
+    (EingabeStand?, Exception?) FeldVerlassen()
+    {
+        if (FocusManager is not { } fm || fm.GetFocusedElement() is not TextBox t || !Programs.ContainsKey(CurrentView) || OffeneEingaben.Kennt(this, t) || ActivePageRoot is not { } seite || !seite.IsVisualAncestorOf(t)) return default;
+        var m = EingabeMerken(t);
+        try { fm.Focus(null); } catch (Exception e) when (OffeneEingaben.AlsMeldung(e)) { return (m, e); }
+        if (m is not null && t.IsAttachedToVisualTree() && !t.IsFocused) { t.Focus(); t.SelectionStart = m.Von; t.SelectionEnd = m.Bis; if (m.Von == m.Bis) t.CaretIndex = m.Cursor; }
+        return default;
+    }
+
+    /// <summary>Offene Eingaben dieses Fensters übernehmen – vor Speichern, Export, Rückgängig, Schließen … (<see cref="OffeneEingaben"/>). Passt eine nicht, wirft das den Fehler: der Befehl darf dann nicht laufen.</summary>
+    void EingabenUebernehmen(bool schliessen, bool verlassen = false)
+    {
+        var (feld, fehler) = EingabenLauf(schliessen, verlassen);
+        if (fehler is not null) { _eingabeSchlecht = feld; ExceptionDispatchInfo.Throw(fehler); }
+        EingabeZeigen();
+    }
+
+    /// <summary>Vor jedem anderen Befehl. Eine neue falsche Eingabe hält ihn auf. Wurde sie schon gemeldet und die Person macht woanders weiter (andere Schrift, neuer Eintrag), läuft der Befehl, und der Text bleibt zum Verbessern stehen –
+    /// Speichern, Export und Schließen fragen selbst noch einmal nach.</summary>
+    EingabeStand? EingabenVorBefehl()
+    {
+        var (feld, fehler) = EingabenLauf(true, false); if (fehler is null) return null;
+        if (feld is { Fokus: false } && feld.Feld != _eingabeFrisch) return feld;
+        _eingabeSchlecht = feld; ExceptionDispatchInfo.Throw(fehler); return null;
+    }
+    TextBox? _eingabeFrisch;
+
+    /// <summary>Für Autosichern, Menü und Pausen beim Tippen: übernimmt still, was passt. Was nicht passt, bleibt unverändert im Feld stehen und hält das Sichern des übrigen Stands nicht auf.</summary>
+    void EingabenFuersSichern(bool zeigen = true)
+    {
+        var fehler = EingabenLauf(false, false).Fehler;
+        if (zeigen && fehler is null) EingabeZeigen();
+    }
+
+    /// <summary>Hat ein Feld beim Übernehmen einen Befehl ausgeführt, die Seite jetzt einmal neu zeichnen (innerhalb eines Befehls macht der es selbst). Der Cursor bleibt, wo er war.</summary>
+    void EingabeZeigen()
+    {
+        if (_befehl > 0 || _eingabeNeu is not { } key) return;
+        _eingabeNeu = null; _progErr.Remove(key); if (key != CurrentView) return;
+        var m = EingabeMerken(FocusManager?.GetFocusedElement() as Control); Show(key); EingabeZurueck(m, false);
+    }
+
+    /// <summary>Der Cursor verlässt ein Feld: übernehmen. Neu gezeichnet wird erst nach dem Klick, der ihn weggeholt hat – sonst ginge der ins Leere. Passt der Text nicht: Meldung, und der Text bleibt zum Verbessern stehen.</summary>
+    void EingabeVerlassen(TextBox feld, Action uebernehmen)
+    {
+        var key = CurrentView; Exception? fehler = null; _eingabeLauf++;
+        try { uebernehmen(); } catch (Exception e) when (OffeneEingaben.AlsMeldung(e)) { fehler = e; } finally { _eingabeLauf--; }
+        if (fehler is not null) _eingabeFrisch = feld;
+        if (_eingabeLauf > 0 || _befehl > 0) return; // der laufende Befehl meldet und zeichnet selbst
+        if (fehler is null) { if (_eingabeNeu is not null) NachKlick(EingabeZeigen); return; }
+        NachKlick(() =>
+        {
+            if (!feld.IsAttachedToVisualTree() || CurrentView != key || _progErr.TryGetValue(key, out var da) && da.Error.Sentence == Trendo.Core.FriendlyError.From(fehler).Sentence) return; // schon gemeldet
+            var m = EingabeMerken(FocusManager?.GetFocusedElement() as Control); ProgramRun(key, () => ExceptionDispatchInfo.Throw(fehler)); EingabeZurueck(m, false);
+        });
+    }
+
+    /// <summary>Ein Feld wird mit noch nicht übernommenem Text abgelöst (die Seite wechselt, ohne dass es den Cursor verloren hat). Passt er nicht: Meldung merken und, wenn dasselbe Dokument sichtbar bleibt, den Text ins neue Feld stellen.</summary>
+    void EingabeAbloesen(TextBox feld, string? dokument, bool fokus, Action uebernehmen)
+    {
+        var key = CurrentView; var m = new EingabeStand(feld, feld.Text ?? "", feld.CaretIndex, feld.SelectionStart, feld.SelectionEnd, fokus, key, dokument);
+        if (_eingabeLauf > 0) { try { uebernehmen(); } catch (Exception e) when (OffeneEingaben.AlsMeldung(e)) { } return; }
+        _abloesen = true; _eingabeSchlecht = null; bool schlecht;
+        try { uebernehmen(); } finally { _abloesen = false; schlecht = _eingabeSchlechtAbgeloest; _eingabeSchlechtAbgeloest = false; }
+        if (schlecht) _ui.Post(() => EingabeZurueck(m, true));
+    }
+    bool _eingabeSchlechtAbgeloest;
+
+    /// <summary>Dokument schließen. Passt eine offene Eingabe nicht, kommt erst eine Rückfrage; die zweite Aufforderung schließt ohne sie.</summary>
+    void ProgramZu(string key, ProgramDocument d)
+    {
+        void Zu() { EingabenUebernehmen(true, true); ProgramKeep(key, d); ProgramClose(key, ProgramDocs(key).IndexOf(d)); }
+        void Trotzdem() => EingabeOhne(() => ProgramRun(key, Zu));
+        if (_eingabeFrage.TryGetValue(key, out var f) && f.Was == d.Id) Trotzdem(); else ProgramLauf(key, Zu, (d.Id, Trotzdem));
+    }
+
+    /// <summary>Übernehmen, was inzwischen passt, den Rest verwerfen, dann weiter.</summary>
+    void EingabeOhne(Action weiter)
+    {
+        _eingabeFrage.Clear(); _ = EingabenLauf(true, true); OffeneEingaben.Verwerfen(this); _eingabeAus = true;
+        try { weiter(); } finally { _eingabeAus = false; }
+    }
+
+    /// <summary>Karte zur Rückfrage. Die Knöpfe nehmen den Cursor nicht aus dem Feld, sonst wirkte schon das Drücken wie „verlassen“; mit der Tastatur schließt dieselbe Taste noch einmal.</summary>
+    Control? EingabeKarte(string key, Func<string, string, Control[], Control> karte)
+    {
+        if (!_eingabeFrage.TryGetValue(key, out var f)) return null;
+        Button K(string name, string text, Action tun, bool haupt) { var b = new Button { Name = name, Content = text, Focusable = false, Padding = new Thickness(12, 4), Margin = new Thickness(0, 0, 6, 4) }; if (haupt) { b.Background = Accent; b.Foreground = OnAccent; } b.Click += (_, _) => tun(); return b; }
+        return karte("prog-eingabe", $"{f.Satz} Wenn du jetzt schließt, geht diese eine Angabe verloren; alles andere wird gesichert. {(f.Was == "fenster" ? "Noch einmal Schließen" : "Noch einmal Strg+W")} schließt trotzdem.",
+            [K("prog-eingabe-bleiben", "Angabe verbessern", () => { _eingabeFrage.Remove(key); var m = f.Feld is { } x ? EingabeMerken(ActivePageRoot?.GetLogicalDescendants().OfType<TextBox>().FirstOrDefault(t => t.Name == x.Feld.Name)) : null; OffeneEingaben.Verwerfen(this); Show(key); EingabeZurueck(m is null ? null : m with { Fokus = true }, true); }, true),
+             K("prog-eingabe-zu", "Trotzdem schließen", f.Weiter, false)]);
+    }
+
+    /// <summary>Trendo wird geschlossen: offene Eingaben übernehmen. <c>true</c> = noch nicht schließen, eine Angabe passt nicht und die Person wurde noch nicht gefragt. Windows und das Programm selbst hält das nie auf.</summary>
+    internal bool EingabeVorSchliessen(WindowCloseReason grund, bool programm)
+    {
+        var (feld, fehler) = EingabenLauf(false, true); _eingabeNeu = null; var key = CurrentView;
+        if (fehler is null || programm || grund is WindowCloseReason.OSShutdown or WindowCloseReason.ApplicationShutdown || !Programs.ContainsKey(key) || !MayClose(programm) || _eingabeFrage.TryGetValue(key, out var f) && f.Was == "fenster") return false;
+        ProgramAutosaveAll(); var satz = Trendo.Core.FriendlyError.From(fehler).Sentence;
+        _eingabeFrage[key] = ("fenster", satz, () => EingabeOhne(Close), feld); Show(key); EingabeZurueck(feld, true);
+        return true;
+    }
+    protected override void OnClosing(WindowClosingEventArgs e) { if (!e.Cancel && EingabeVorSchliessen(e.CloseReason, e.IsProgrammatic)) { e.Cancel = true; return; } base.OnClosing(e); }
 
     /// <summary>Geändert, ohne die Seite neu zu zeichnen: Speicherstand anzeigen und bald von selbst speichern.</summary>
     void ProgramGeaendert(string key, ProgramDocument d)

@@ -29,12 +29,21 @@ public partial class MainWindow
             VerticalContentAlignment = multi ? VerticalAlignment.Top : VerticalAlignment.Center };
         ToolTip.SetTip(t, hint);
         var shown = value; var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
-        void Commit() { timer.Stop(); var now = t.Text ?? ""; if (now != shown) { shown = now; commit(now); } }
-        timer.Tick += (_, _) => Commit();
+        // T-0829a2: Was nicht übernommen wurde, gilt nicht als übernommen – sonst hieße es beim nächsten Strg+S „Gespeichert“. Gemeldetes meldet das Ablösen nicht noch einmal.
+        MainWindow? w = null; string? dok = null, gemeldet = null; bool laeuft = false, fokus = false;
+        void Commit()
+        {
+            timer.Stop(); var now = t.Text ?? ""; if (now == shown || laeuft) return;
+            var alt = shown; shown = now; laeuft = true;
+            try { commit(now); } catch { shown = alt; throw; } finally { laeuft = false; }
+        }
+        timer.Tick += (_, _) => { timer.Stop(); if (w is not null) w.EingabenFuersSichern(); else Commit(); }; // eine Pause beim Tippen ist kein Befehl: was nicht passt, bleibt still stehen
+        t.AttachedToVisualTree += (_, _) => { w = TopLevel.GetTopLevel(t) as MainWindow; dok = w?.ProgramActive(w.CurrentView)?.Id; };
+        t.GotFocus += (_, _) => fokus = true;
         t.TextChanged += (_, _) => { timer.Stop(); if ((t.Text ?? "") != shown) timer.Start(); };
-        t.LostFocus += (_, _) => Commit();
-        t.DetachedFromVisualTree += (_, _) => Commit();
-        OffeneEingaben.Anmelden(t, _ => Commit()); BueroAnzeigen.Add(t, v => { shown = v; t.Text = v; });
+        t.LostFocus += (_, _) => { fokus = false; if (OffeneEingaben.FokusImMenue(t)) return; if (w is not null) w.EingabeVerlassen(t, Commit); else Commit(); };
+        t.DetachedFromVisualTree += (_, _) => { timer.Stop(); var now = t.Text ?? ""; if (now == shown || now == gemeldet || laeuft) return; if (w is not null) w.EingabeAbloesen(t, dok, fokus, Commit); else Commit(); };
+        OffeneEingaben.Anmelden(t, zu => { try { Commit(); } catch { if (zu) gemeldet = t.Text ?? ""; throw; } }, () => t.Text = shown); BueroAnzeigen.Add(t, v => { shown = v; t.Text = v; });
         return t;
     }
 
@@ -212,7 +221,7 @@ public partial class MainWindow
     }
 
     static LetterDraft CvLetterDraftOf(BewerbungsAkte a) =>
-        Anschreiben.AlsBrief(a.Cv, a.Stelle, a.Anschreiben.Trim().Length > 0 ? a.Anschreiben : Anschreiben.Entwurf(a.Cv, a.Stelle), CvNow.Date);
+        Anschreiben.AlsBrief(a.Cv, a.Stelle, a.Anschreiben.Trim().Length > 0 ? a.Anschreiben : Anschreiben.Entwurf(a.Cv, a.Stelle), CvNow.Date, a.EigeneAnrede);
 
     /// <summary>Anschreiben an „Briefe schreiben“ übergeben (Brief-Kern, gleiches Format wie dort).</summary>
     public void CvToLetter(ProgramDocument d)
@@ -234,7 +243,7 @@ public partial class MainWindow
     public Task CvFotoEinfuegen(ProgramDocument d, string file) => BilderEinfuegen(CvKey, d, [file], BildEinsatz.Foto, f =>
     {
         CvChange(d, "Foto", a => a.Cv.Person.Foto = f[0]);
-        _progMsg[CvKey] = "Foto eingefügt: " + Path.GetFileName(file) + (f[0] == file ? "" : " (eine Kopie in Druckgröße, dein Original bleibt unverändert)");
+        _progMsg[CvKey] = "Foto eingefügt: " + Path.GetFileName(file) + (f[0] == file ? "" : " (eine Kopie in Druckgröße auf diesem PC, dein Original bleibt unverändert)");
     });
 
     public async Task CvPickAttachment(ProgramDocument d)
@@ -247,6 +256,7 @@ public partial class MainWindow
     {
         if (!File.Exists(file)) throw new FileNotFoundException("Die Datei gibt es nicht.", file);
         if (!Mappe.AnlageEndungen.Contains(Path.GetExtension(file).ToLowerInvariant())) throw new InvalidDataException("Anlagen bitte als PDF, PNG oder JPG.");
+        file = BildEinsatz.AufDiesemPc(file, BildOrdner(CvKey));
         CvChange(d, "Anlage", a => { if (!a.Anlagen.Contains(file)) a.Anlagen.Add(file); }); d.Data["view"] = "mappe";
         _progMsg[CvKey] = "Anlage hinzugefügt: " + Path.GetFileName(file);
     }

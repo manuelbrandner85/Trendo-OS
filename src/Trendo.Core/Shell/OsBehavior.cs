@@ -122,6 +122,7 @@ public static class OsBehavior
     /// <summary>Tastenkürzel für Fenster: Schließen, Minimieren, Maximieren, Fenster wechseln, Übersicht/Startmenü.</summary>
     public static string? WindowKey(string style, string key, Mods m, bool macHardware = false)
     {
+        if (!macHardware && m.HasFlag(Mods.Ctrl) && m.HasFlag(Mods.Alt)) return null; // T-0831: AltGr kommt unter Windows als Strg+Alt an – „@“ (AltGr+Q) darf kein Fenster schließen
         if (key == "Return") key = "Enter";
         var cmd = Cmd(m, macHardware);
         return style switch

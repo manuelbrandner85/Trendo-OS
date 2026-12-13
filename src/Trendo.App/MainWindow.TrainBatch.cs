@@ -20,7 +20,7 @@ namespace Trendo.App;
 /// „Vorhersagen (.csv)“ bringt die Tabelle als Datei hinaus. Nutzt den vorhandenen Klassifikator (<see cref="TextClassifier"/>) über <see cref="ClassifierBatch"/> – kein zweites Lernsystem.</summary>
 public partial class MainWindow
 {
-    bool _trBusy; CancellationTokenSource? _trCancel; (int Done, int Total) _trProg;
+    bool _trBusy; ProgramDocument? _trDoc; CancellationTokenSource? _trCancel; (int Done, int Total) _trProg;
     ProgressBar? _trBar; TextBlock? _trBarText;
 
     /// <summary>Läuft gerade ein Stapel?</summary>
@@ -45,7 +45,7 @@ public partial class MainWindow
         if (TrainModel(d) is not { } m) { _progMsg[TrainKey] = "Erst trainieren oder ein Modell laden – dann kann die KI Dateien einordnen."; Show(TrainKey); return null; }
         if (folder ? !KreativSafe.LocalDir(path) : !KreativSafe.LocalFile(path, TrainBatchMaxCsvBytes))
         { _progMsg[TrainKey] = folder ? "Bitte einen Ordner auf diesem Rechner wählen." : "Bitte eine CSV-Datei auf diesem Rechner wählen (höchstens 20 MB)."; Show(TrainKey); return null; }
-        _trBusy = true; _trCancel = new CancellationTokenSource(); _trProg = (0, 0);
+        _trBusy = true; _trDoc = d; _trCancel = new CancellationTokenSource(); _trProg = (0, 0);
         _progMsg[TrainKey] = $"Ordne „{Path.GetFileName(path.TrimEnd('\\', '/'))}“ ein …"; Show(TrainKey);
         var ct = _trCancel.Token; var delay = TrainBatchTestDelayMs;
         var prog = new Progress<(int Done, int Total)>(p => { _trProg = p; TrainProgressRefresh(); });
@@ -61,6 +61,7 @@ public partial class MainWindow
                 var (f, p) = TrainStoreBatch(dir, res);
                 return (res, f, p);
             }, ct);
+            ct.ThrowIfCancellationRequested(); // inzwischen geschlossen: nichts mehr übernehmen
             var sum = ClassifierBatch.Summary(r);
             var inv = CultureInfo.InvariantCulture;
             d.Edit("Vorhersagen erstellt", x =>
@@ -73,16 +74,16 @@ public partial class MainWindow
             });
             _core.Audit.Append(Principal.LocalOwner.Name, "ki-training.anwenden", $"{r.Rows.Count} {(folder ? "Dateien" : "Zeilen")}" + (r.Truncated ? $" von {r.Total}" : ""));
             var what = folder ? (r.Rows.Count == 1 ? "Datei" : "Dateien") : (r.Rows.Count == 1 ? "Zeile" : "Zeilen");
-            var cats = ": " + string.Join(", ", sum.Take(5).Select(s => $"{s.Label} {s.Count}")) + (r.Skipped > 0 ? $" ({r.Skipped} übersprungen)" : "");
-            _progMsg[TrainKey] = r.Truncated
+            var cats = ": " + string.Join(", ", sum.Take(5).Select(s => $"{s.Label} {s.Count}")) + (r.Skipped > 0 ? $" ({r.Skipped} übersprungen, der Grund steht in der Spalte „Hinweis“)" : "") + (r.Links > 0 ? $"; {r.Links} {(r.Links == 1 ? "Verknüpfung" : "Verknüpfungen")} nicht gefolgt" : "");
+            T29Say(TrainKey, d, r.Truncated
                 ? $"⚠ Nur die ersten {ClassifierBatch.MaxItems.ToString("N0", De)} von {r.Total.ToString("N0", De)} {(folder ? "Dateien" : "Zeilen")} eingeordnet (mehr geht in einem Lauf nicht){cats}. Teile die Datei auf, um den Rest einzuordnen."
-                : $"✓ {r.Rows.Count} {what} eingeordnet{cats}. „Vorhersagen speichern …“ legt die Tabelle als CSV-Datei ab.";
+                : $"✓ {r.Rows.Count} {what} eingeordnet{cats}. „Vorhersagen speichern …“ legt die Tabelle als CSV-Datei ab.");
             return r;
         }
-        catch (OperationCanceledException) { _progMsg[TrainKey] = $"Abgebrochen nach {_trProg.Done} von {_trProg.Total} – es wurde nichts übernommen."; return null; }
+        catch (OperationCanceledException) { if (!T29Gone(TrainKey, d)) T29Say(TrainKey, d, $"Abgebrochen nach {_trProg.Done} von {_trProg.Total} – es wurde nichts übernommen."); return null; }
         catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException)
-        { _progMsg[TrainKey] = "Einordnen ging nicht: " + ex.Message; return null; }
-        finally { _trBusy = false; _trCancel.Dispose(); _trCancel = null; _trBar = null; _trBarText = null; Show(TrainKey); }
+        { T29Say(TrainKey, d, "Einordnen ging nicht: " + ex.Message); return null; }
+        finally { _trBusy = false; _trDoc = null; _trCancel.Dispose(); _trCancel = null; _trBar = null; _trBarText = null; T29Redraw(TrainKey); }
     }
 
     /// <summary>Ganze Tabelle als Datei (UTF-8 mit BOM, atomar) ablegen; zurück kommen der Dateiname und die Vorschau (Kopf + <see cref="TrainPreviewRows"/> Zeilen) für das Dokument.</summary>
@@ -179,7 +180,7 @@ public partial class MainWindow
         dirBtn.Click += (_, _) => _ = TrainPickFolder(d);
         ToolTip.SetTip(dirBtn, "Jede Textdatei (.txt, .md, .eml, .csv …) bekommt eine Kategorie (Strg+Umschalt+E).");
         sp.Children.Add(new WrapPanel { Children = { csvBtn, dirBtn } });
-        if (_trBusy)
+        if (_trBusy && ReferenceEquals(_trDoc, d))
         {
             _trBar = new ProgressBar { Name = "train-batch-progress", Minimum = 0, Maximum = 1, Height = 8, Margin = new Thickness(0, 4, 0, 0) };
             _trBarText = new TextBlock { Name = "train-batch-progress-text", Foreground = T29Muted, FontSize = 11, VerticalAlignment = VerticalAlignment.Center };

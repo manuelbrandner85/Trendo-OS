@@ -50,7 +50,7 @@ public static class ModelBatch
             var named = head.FindIndex(h => h is "frage" or "fragen" or "question" or "prompt" or "aufgabe");
             if (named >= 0) { col = named; start = 1; }
             for (var i = start; i < rows.Count; i++)
-                if (col < rows[i].Count && rows[i][col].Trim() is { Length: > 0 } q) list.Add(q);
+                if (col < rows[i].Count && rows[i][col].Trim() is { Length: > 0 } q) list.Add(KreativSafe.CsvBack(q)); // T-0829b2: entschärfte Formeln wie beim Export zurück
         }
         else
         {
@@ -102,6 +102,8 @@ public static class ModelBatch
         return rows;
     }
 
+    public const string TimedOut = "Zeitüberschreitung – die KI hat nicht rechtzeitig geantwortet.";
+
     /// <summary>Der Durchgang: jede Frage an jedes Modell, der Reihe nach (Modelle auf einem PC teilen sich die Grafikkarte – nacheinander ist fair und
     /// misst die Zeit ohne Störung). <paramref name="done"/> sind schon vorhandene Ergebnisse (Fortsetzen nach Abbruch) – die werden übersprungen.
     /// Fehler einer Quelle stehen als Fehlerzeile in der Tabelle, der Rest läuft weiter. „Abbrechen“ wirkt sofort, auch mitten in einer
@@ -128,7 +130,8 @@ public static class ModelBatch
                            : new(q + 1, questions[q], s, false, "", Math.Round(Math.Max(0, sec), 2), string.IsNullOrWhiteSpace(text) ? "keine Antwort" : text.Trim());
                 }
                 catch (OperationCanceledException) when (ct.IsCancellationRequested) { return (results, true); }
-                catch (Exception ex) when (ex is not OperationCanceledException) { r = new(q + 1, questions[q], s, false, "", 0, ex.Message); }
+                catch (OperationCanceledException) { r = new(q + 1, questions[q], s, false, "", 0, TimedOut); } // T-0829b2: Zeitüberschreitung der Quelle, kein Abbruch durch den Nutzer
+                catch (Exception ex) { r = new(q + 1, questions[q], s, false, "", 0, ex.Message); }
                 results.Add(r); have.Add((q + 1, s)); count++;
                 progress?.Invoke(new(count, total, q + 1, questions.Count, s), r);
             }

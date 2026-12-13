@@ -16,6 +16,8 @@ public sealed partial class MainWindow
     /// <summary>T-0800 Korrekturrunde 2: <paramref name="Source"/> ist der Knopf, den der Eintrag spiegelt – sein Sperr- und Sichtbarkeitszustand gilt auch im Menü.</summary>
     sealed record OsMenuItem(string Name, string Label, string Shortcut, Action Run, Button? Source = null);
     readonly Dictionary<string, (string Title, List<(string Group, List<OsMenuItem> Items)> Menus)> _osAppMenus = [];
+    /// <summary>T-0829d2: Menümodell des offenen Dokuments je Programm – Mac und GNOME zeigen die Leiste nicht im Fenster, ihre Tastenkürzel gelten trotzdem.</summary>
+    readonly Dictionary<string, IEnumerable<Trendo.Core.Programs.MenuTop>> _osKuerzel = [];
     StackPanel? _macMenuHost;
     /// <summary>Menüeintrag eines Programms auslösen (wie ein Klick im Menü; für Tests und die KI).</summary>
     public bool OsRunMenu(string key, string name)
@@ -109,6 +111,7 @@ public sealed partial class MainWindow
     {
         var model = OsMenuModel(groups);
         _osAppMenus[spec.Key] = (spec.Title, model);
+        if (menuBar?.Tag is IEnumerable<Trendo.Core.Programs.MenuTop> kuerzel) _osKuerzel[spec.Key] = kuerzel; // T-0829d2: Kürzel gelten auch ohne sichtbare Leiste (Mac, GNOME)
         var light = _theme == "hell";
         Control Group(string g, List<Control> items, bool label)
         {

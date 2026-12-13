@@ -231,7 +231,7 @@ public partial class MainWindow
         AddHandler(KeyDownEvent, (_, e) =>
         {
             if (SetupOverlayOpen) return;
-            var ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control);
+            var ctrl = Tasten.Strg(e.KeyModifiers); // AltGr kommt als Strg+Alt an: „@“ ist AltGr+Q
             var shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
             if (ctrl && e.Key == Key.Q) { OpenPalette(); e.Handled = true; }
             else if (ctrl && shift && e.Key == Key.K) { ShowShortcuts(); e.Handled = true; }

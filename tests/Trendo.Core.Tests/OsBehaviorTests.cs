@@ -50,6 +50,7 @@ public class OsBehaviorTests
             Assert.Equal("cut", OsBehavior.FileKey(s, "X", M.Ctrl)); Assert.Equal("newfolder", OsBehavior.FileKey(s, "N", M.Ctrl | M.Shift));
         }
         Assert.Equal("close", OsBehavior.WindowKey("mac", "W", M.Ctrl)); Assert.Equal("spotlight", OsBehavior.WindowKey("mac", "Space", M.Ctrl));
+        foreach (var st in new[] { "mac", "linux", "windows" }) foreach (var k in new[] { "Q", "M", "E" }) Assert.Null(OsBehavior.WindowKey(st, k, M.Ctrl | M.Alt)); // T-0831: AltGr-Zeichen @ µ €
         Assert.Equal("close", OsBehavior.WindowKey("windows", "F4", M.Alt)); Assert.Equal("files", OsBehavior.WindowKey("windows", "E", M.Meta));
         Assert.Equal("overview", OsBehavior.WindowKey("linux", "LWin", M.None)); Assert.Equal("maximize", OsBehavior.WindowKey("linux", "Up", M.Meta));
     }

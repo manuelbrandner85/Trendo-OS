@@ -217,11 +217,11 @@ public class KreativKits3Tests
         var r2 = ModelCompare.NewRound("Zwei plus zwei?", [new("Quelle A", "Vier.", 1, true), new("Quelle B", "Das ergibt vier.", 2, true)], 8);
         r2 = ModelCompare.Rate(ModelCompare.Rate(r2, 0, 4), 1, 4); // Gleichstand
         r2 = ModelCompare.Reveal(r2);
-        var r3 = ModelCompare.NewRound("Noch offen", [new("Quelle A", "x", 1, true)], 9); // nicht aufgedeckt: zählt nicht für Sterne
+        var r3 = ModelCompare.NewRound("Noch offen", [new("Quelle A", "x", 1, true)], 9); // nicht aufgedeckt: zählt nicht für Sterne, seit T-0829b2 auch nicht für die Dauer
         var t = ModelCompare.Table([r, r2, r3]);
         Assert.Equal(["Quelle A", "Quelle B", "Quelle C"], t.Select(x => x.Source));
         var a = t[0];
-        Assert.Equal((3, 2, 4.5, 2, 1.33, 0), (a.Rounds, a.Rated, a.AvgStars, a.Wins, a.AvgSeconds, a.Failures));
+        Assert.Equal((3, 2, 4.5, 2, 1.5, 0), (a.Rounds, a.Rated, a.AvgStars, a.Wins, a.AvgSeconds, a.Failures));
         Assert.Equal((3.5, 1), (t[1].AvgStars, t[1].Wins));
         Assert.Equal((0, 0, 1), (t[2].Rated, t[2].Wins, t[2].Failures));
 
@@ -232,7 +232,7 @@ public class KreativKits3Tests
         var csv = ModelCompare.Csv([r, r2]).Split('\n', StringSplitOptions.RemoveEmptyEntries);
         Assert.Equal(6, csv.Length);
         Assert.StartsWith("frage;quelle;buchstabe", csv[0]);
-        Assert.Contains(csv, l => l.StartsWith("Hauptstadt?;Quelle A;") && l.EndsWith(";5;ja"));
+        Assert.Contains(csv, l => l.StartsWith("Hauptstadt?;Quelle A;") && l.EndsWith(";5;ja;;blind"));
         Assert.Contains("\"a;b\"", ModelCompare.Csv([ModelCompare.NewRound("a;b", [new("Q", "x", 1, true)], 1)]));
     }
 
@@ -319,7 +319,8 @@ public class KreativKits3Tests
         Assert.Contains(w, x => x.Contains("1 Beispiel ohne Kategorie"));
         Assert.Contains(w, x => x.Contains("ohne verwertbare Wörter"));
         Assert.Contains(TextClassifier.Warnings([new("a b", "x")]), x => x.StartsWith('✕'));
-        Assert.Empty(TextClassifier.Warnings(Mails()));
+        Assert.Equal(["4 doppelte"], TextClassifier.Warnings(Mails()).Select(x => x[2..12])); // T-0829b2: je Kategorie stehen zwei Texte doppelt drin
+        Assert.Empty(TextClassifier.Warnings([.. Mails().DistinctBy(e => e.Text)]));
 
         var csv = TextClassifier.FromCsv("\uFEFFtext;kategorie\n\"Hallo; wie geht's\";Gruß\nRechnung offen;Geld\n;\nNur Text\n");
         Assert.Equal([("Hallo; wie geht's", "Gruß"), ("Rechnung offen", "Geld")], csv.Select(e => (e.Text, e.Label)));

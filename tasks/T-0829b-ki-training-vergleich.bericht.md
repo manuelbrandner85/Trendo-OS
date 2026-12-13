@@ -2,22 +2,24 @@
 
 Ausgangspunkt main c78953d4 (0.9.144), Zweig `claude/T-0829b-ki-training-vergleich`.
 
+> **Berichtigung (T-0829b2).** Die unabhängige Abnahme hat mehrere Aussagen dieses Berichts widerlegt: Die Reihenfolge im Blindvergleich war vorhersagbar, der Bericht (.md) verriet verdeckte Runden über Dauer und Tempo, Nachfragen zu älteren Gesprächen landeten im letzten, getippte Eingaben konnten verloren gehen, und die Genauigkeit war bei doppelten Beispielen zu hoch. Die Stellen unten sind berichtigt; behoben ist alles in `T-0829b2-fix.bericht.md`.
+
 ## Eigene KI trainieren (STUDIO-TRAIN-01)
 
 Drei Spalten mit Pfeilen dazwischen, schmal untereinander (`MainWindow.TrainStudio.cs`, Logik `ClassifierTraining.cs`):
 
 1. **Beispiele sammeln:** Kategorien als Karten mit Anzahl. Anlegen, umbenennen, löschen. Beispiele tippen (Eingabetaste, mehrere Zeilen auf einmal), bearbeiten (F2, Doppelklick), entfernen (Entf), mit der Maus in eine andere Kategorie ziehen (auch mehrere, Esc bricht ab). TXT, CSV oder Ordner ablegen.
 2. **Trainieren:** vorhandener Naive-Bayes-Klassifikator. Fortschritt zählt echte Schritte, „Abbrechen“ lässt das alte Modell stehen. Einstellungen aufklappbar: Prüfanteil, Startwert, Glättung, Füllwörter, Kreuzprüfung.
-3. **Ausprobieren:** Balken je Kategorie beim Tippen; unbekannte Wörter werden als geraten gekennzeichnet. Genauigkeit, Präzision, Trefferquote, F1, Verwechslungen und falsch erkannte Beispiele nur, wenn wirklich geprüft wurde. Ein Klick übernimmt den Text als Beispiel der richtigen Kategorie.
+3. **Ausprobieren:** Balken je Kategorie beim Tippen; unbekannte Wörter werden als geraten gekennzeichnet. Genauigkeit, Präzision, Trefferquote, F1, Verwechslungen und falsch erkannte Beispiele nur, wenn wirklich geprüft wurde (mit doppelten Beispielen war der Wert bis T-0829b2 zu hoch). Ein Klick übernimmt den Text als Beispiel der richtigen Kategorie.
 
 ## KI-Modelle vergleichen (STUDIO-MODELS-01)
 
 Eingabe unten, Antworten nebeneinander, Verlauf links (`MainWindow.ModelsArena.cs`, Logik `ModelArena.cs`):
 
 - Antworten treffen laufend ein, nacheinander in der angezeigten Reihenfolge. Abbrechen übernimmt nichts, die Frage bleibt stehen.
-- Blind oder offen. Blind nennt kein Text das Modell, auch die allgemeine KI-Anzeige nicht; Dauer und Tempo stehen erst nach der Stimme da.
+- Blind oder offen. Blind nennt kein Text das Modell, auch die allgemeine KI-Anzeige nicht; Dauer und Tempo stehen auf der Seite erst nach der Stimme da (im Bericht .md erst seit T-0829b2).
 - Abstimmen mit Knopf oder Alt+1, Alt+2, Alt+0, Alt+9. Danach stehen die Namen über den Antworten.
-- Nachfragen im selben Gespräch; jede KI bekommt nur ihre eigenen Antworten.
+- Nachfragen im selben Gespräch (bis T-0829b2 nur beim neuesten richtig zugeordnet); jede KI bekommt nur ihre eigenen Antworten.
 - Rangliste nach Elo-Art aus den eigenen Stimmen, wahlweise nur Blindstimmen; unter 10 Vergleichen als unsicher gekennzeichnet. Export als CSV.
 - Temperatur und Höchstlänge je Modell auf diesem PC. Bild zur Frage nur an Bildmodelle auf diesem PC.
 - Passt das nächste Modell nicht neben das vorige in den Grafikspeicher, wird das vorige vorher entladen. Entladen werden nur Modelle dieses Vergleichs.
@@ -32,7 +34,7 @@ Eingabe unten, Antworten nebeneinander, Verlauf links (`MainWindow.ModelsArena.c
 | Genauigkeit, Verwechslungstabelle, Präzision, Trefferquote, Ausprobieren | Spalte 3 |
 | Modell speichern und laden; Export json, md, csv, Vorhersagen | unverändert |
 | KI-Quellen suchen, anhaken, einrichten; Hinweis auf fehlende Quelle | Zeile über dem Gespräch („Modelle suchen“, „Ändern“) |
-| Frage stellen, nächste Frage, gemeinsame Anweisung, Startwert | Eingabe unten, „Neue Frage“, „Einstellungen“ |
+| Frage stellen, nächste Frage, gemeinsame Anweisung, Startwert | Eingabe unten, „Neue Frage“, „Einstellungen“; der Startwert fürs Mischen ist seit T-0829b2 durch echtes Auslosen ersetzt |
 | Sterne 1–5, Aufdecken, Ergebnistabelle | „Einstellungen“ schaltet Sterne für neue Vergleiche ein; alte Vergleiche behalten sie. Tabelle unter „Rangliste“ |
 | Fragenreihe: Liste, Datei, starten, abbrechen, fortsetzen, Tabelle | Bereich „Fragenreihe“ |
 | Export md, csv, Fragenreihe csv und md | unverändert, md um Stimmen und Rangliste ergänzt |

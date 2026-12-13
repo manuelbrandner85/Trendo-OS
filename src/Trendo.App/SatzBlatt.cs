@@ -43,6 +43,11 @@ public sealed class SatzBlatt : Canvas
     {
         _s = s; Nr = nr; _lies = lies; Name = "cv-blatt-" + nr; Width = 210 * M; Height = 297 * M; Background = Brushes.White; ClipToBounds = true;
         Children.Add(new Druckbild(s) { Width = Width, Height = Height, IsHitTestVisible = false });
+        // T-0829a2: ein Foto, das Trendo nicht öffnet, hinterlässt keine stumme Lücke
+        foreach (var t in s.Teile.Where(t => t.Art == "bild")) if (Dokumentdatei.BildGrund(t.Datei) is { } grund)
+        {
+            var h = Bildhinweis("cv-bild-hinweis", "Foto nicht geöffnet", grund, t.W * M, t.H * M); SetLeft(h, t.X * M); SetTop(h, t.Y * M); Children.Add(h);
+        }
         if (lies is null) return; // nur ansehen (Vorlagen-Vorschau)
         // ein Klick auf eine andere Angabe oder das leere Blatt übernimmt zuerst; die Seite wird dabei neu gesetzt, deshalb öffnet das Programm die neue Stelle
         AddHandler(PointerPressedEvent, (_, e) =>
@@ -74,6 +79,18 @@ public sealed class SatzBlatt : Canvas
     public IReadOnlyList<string> Felder => [.. _s.Felder().OrderBy(f => f.Y).ThenBy(f => f.X).Select(f => f.Feld).Where(f => f is not "person.foto" && !f.EndsWith(".stufe", StringComparison.Ordinal))];
     public Button? Stelle(string feld) => _stellen.GetValueOrDefault(feld);
 
+    /// <summary>Kasten an der Stelle eines Bildes, das Trendo nicht öffnet (<see cref="Dokumentdatei"/>): kurzer Satz im Kasten, der ganze Grund im Hinweistext und für Vorleseprogramme.</summary>
+    internal static Border Bildhinweis(string name, string kurz, string grund, double breite, double hoehe)
+    {
+        var t = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = {
+            new TextBlock { Text = kurz, FontWeight = FontWeight.SemiBold, FontSize = 15, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, Foreground = Brush.Parse("#7A3E00") },
+            new TextBlock { Text = grund, FontSize = 13, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, Foreground = Brush.Parse("#7A3E00") } } };
+        t.Width = 220;
+        var b = new Border { Name = name, Width = breite, Height = hoehe, Background = Brush.Parse("#FFF4E5"), BorderBrush = Brush.Parse("#B45309"), BorderThickness = new Thickness(1.5), Padding = new Thickness(6), IsHitTestVisible = false,
+            Child = new Viewbox { Child = t, Stretch = Stretch.Uniform, StretchDirection = StretchDirection.Both } };
+        AutomationProperties.SetName(b, kurz + ". " + grund); return b;
+    }
+
     /// <summary>Hilfetext auf einer noch leeren Seite – steht nur auf dem Bildschirm, nie im PDF.</summary>
     public void Hinweis(string text)
     {
@@ -89,12 +106,21 @@ public sealed class SatzBlatt : Canvas
         var breit = info.Mehrzeilig ? rand - f.X : Math.Clamp(f.W + 12, Math.Min(45, rand - f.X), Math.Max(rand - f.X, 30)); var fs = Math.Max(e.Pt * 0.3528 * M, 11);
         var t = new TextBox { Name = "cv-inline", Text = info.Wert, AcceptsReturn = info.Mehrzeilig, TextWrapping = TextWrapping.Wrap, Width = breit * M + 10, MinHeight = f.H * M + 8, MaxHeight = Math.Max(f.H, 120) * M, FontFamily = new FontFamily(e.Schrift), FontSize = fs,
             FontWeight = e.Fett ? FontWeight.Bold : FontWeight.Normal, Padding = new Thickness(4, 2), BorderThickness = new Thickness(2), BorderBrush = Brush.Parse("#B8901C"), Background = Brushes.White, Foreground = Brush.Parse("#222222"), CaretBrush = Brush.Parse("#222222"), CornerRadius = new CornerRadius(3), Tag = feld };
+        // T-0829a2: eine einzelne Zeile bekommt ein Feld in Zeilenhöhe, das über der nächsten Zeile endet – sonst verdeckte der offene Name die Berufsbezeichnung. Längeres läuft im Feld weiter.
+        var oben = f.Y * M - 4;
+        if (!info.Mehrzeilig && f.H < e.H * 1.5)
+        {
+            var links = f.X - 1.5; var naechste = _s.Teile.Where(p => p.Art == "text" && p.Text.Length > 0 && p.Y > f.Y + f.H / 2 && p.X < links + t.Width / M && p.X + p.W > links).Select(p => p.Y).DefaultIfEmpty(297).Min();
+            var ft = new FormattedText("Äg", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface(t.FontFamily, FontStyle.Normal, t.FontWeight), fs, Brushes.Black);
+            t.TextWrapping = TextWrapping.NoWrap; t.BorderThickness = new Thickness(1.5); t.Padding = new Thickness(4, 0); t.VerticalContentAlignment = VerticalAlignment.Center; t.MinHeight = 0; t.Height = Math.Ceiling(Math.Max(ft.Height, fs * 1.2)) + 3;
+            oben = Math.Min(e.Basis * M - ft.Baseline - (t.Height - ft.Height) / 2, naechste * M - t.Height); // dieselbe Grundlinie wie auf der Seite
+        }
         // das weiße Blatt bleibt in jedem Farbschema weiß – auch das Feld beim Überfahren und mit Fokus
         foreach (var k in new[] { "TextControlBackgroundPointerOver", "TextControlBackgroundFocused", "TextControlBackground" }) t.Resources[k] = Brushes.White;
         foreach (var k in new[] { "TextControlForegroundPointerOver", "TextControlForegroundFocused", "TextControlForeground" }) t.Resources[k] = Brush.Parse("#222222");
         foreach (var k in new[] { "TextControlBorderBrushPointerOver", "TextControlBorderBrushFocused" }) t.Resources[k] = Brush.Parse("#B8901C");
         AutomationProperties.SetName(t, info.Name); ToolTip.SetTip(t, info.Name + (info.Mehrzeilig ? " – Esc übernimmt" : " – Eingabe übernimmt, Tab geht zur nächsten Angabe"));
-        SetLeft(t, Math.Min(f.X * M - 6, 210 * M - t.Width - 2)); SetTop(t, f.Y * M - 4); t.ZIndex = 10;
+        SetLeft(t, Math.Min(f.X * M - 6, 210 * M - t.Width - 2)); SetTop(t, oben); t.ZIndex = 10;
         t.AddHandler(KeyDownEvent, (_, a) =>
         {
             if (a.Key == Key.Tab) { a.Handled = true; Fertig(t, a.KeyModifiers.HasFlag(KeyModifiers.Shift) ? -1 : 1); }
@@ -146,8 +172,9 @@ public sealed class SatzBlatt : Canvas
     static readonly FontFeatureCollection OhneKerning = [FontFeature.Parse("-kern"), FontFeature.Parse("-liga")];
     static SolidColorBrush Farbe(SatzTeil t) => new(Color.Parse(t.Farbe), t.Deckung);
 
-    static Bitmap? Bild(string datei)
+    static Bitmap? Bild(string pfad)
     {
+        if (Dokumentdatei.Bild(pfad) is not { } datei) return null;
         try
         {
             var zeit = File.GetLastWriteTimeUtc(datei);

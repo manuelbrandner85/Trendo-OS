@@ -435,7 +435,7 @@ public sealed class TextPageView : Control, IWorkSurface
     {
         base.OnKeyDown(e);
         if (e.Handled) return;
-        var ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control) || e.KeyModifiers.HasFlag(KeyModifiers.Meta); var shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
+        var ctrl = Tasten.Strg(e.KeyModifiers) || e.KeyModifiers.HasFlag(KeyModifiers.Meta); var shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
         var obj = TextEdit.IsObject(_doc, _caret);
         e.Handled = true;
         switch (e.Key)
