@@ -168,6 +168,7 @@ public class T0829b2Tests
             Assert.Equal(3, o.Skipped.Values.Sum()); var s = TrainingFiles.Left(o); foreach (var w in new[] { "kein Text", "keine Textdatei", "zu groß", "1 Verknüpfung" }) Assert.Contains(w, s);
             Assert.Equal(1, TrainingFiles.ForClass("R", [P("fehlt.txt")]).Skipped["nicht gefunden"]); Assert.Equal("", TrainingFiles.Left(TrainingFiles.ForClass("R", [P("R", "a.txt")])));
             File.WriteAllLines(P("viel.csv"), Enumerable.Range(0, TrainingFiles.MaxRows + 5).Select(i => $"Text {i};K")); var v = TrainingFiles.WithLabels([P("viel.csv")]); Assert.Equal(TrainingFiles.MaxRows, v.Examples.Count); Assert.Contains("50.000", TrainingFiles.Left(v));
+            foreach (var x in new[] { "＝1+1", " =1+1", "'＋x", "-12,00 €", "'s ist kalt" }) Assert.Equal(x, KreativSafe.CsvBack(KreativSafe.CsvRoundTrip(x))); Assert.StartsWith("'", KreativSafe.CsvCell(" =1+1")); Assert.StartsWith("'", KreativSafe.CsvCell("＝1+1"));
             File.WriteAllText(P("formel.csv"), "text;kategorie\n\"'=1+1\";\"'-K\"\n"); Assert.Equal(new Ex("=1+1", "-K"), Assert.Single(TrainingFiles.WithLabels([P("formel.csv")]).Examples)); Assert.Equal("=1+1", Assert.Single(TrainingFiles.ForClass("Z", [P("formel.csv")]).Examples).Text);
             using var halt = new CancellationTokenSource(); halt.Cancel(); Assert.ThrowsAny<OperationCanceledException>(() => TrainingFiles.WithLabels([d], halt.Token));
         }

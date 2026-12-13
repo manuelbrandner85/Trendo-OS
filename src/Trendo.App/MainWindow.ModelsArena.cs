@@ -435,7 +435,7 @@ public partial class MainWindow
         var busy = ArenaBusy(d); var mine = _arenaCts is not null && ReferenceEquals(_modelsRunDoc, d); var canFollow = shown.End >= 0 && rounds[shown.End].Answers.Any(a => a.Ok); if (!canFollow) _arenaFollow = false;
         var box = new TextBox { Name = "models-question", Text = d.Text("question"), PlaceholderText = _arenaFollow ? "Nachfrage zum Gespräch" : "Frage an alle gewählten KIs", AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 52, MaxHeight = 140, IsEnabled = !mine }; var typing = new T29Stay();
         AutomationProperties.SetName(box, "Deine Frage"); ToolTip.SetTip(box, "Eingabetaste stellt die Frage, Umschalt+Eingabetaste beginnt eine neue Zeile");
-        box.PropertyChanged += (_, e) => { if (e.Property == TextBox.TextProperty && (box.Text ?? "") != d.Text("question")) T29Live(d, typing, "Frage getippt", x => x["question"] = box.Text ?? ""); };
+        T29Open(box, () => { if ((box.Text ?? "") != d.Text("question")) T29Live(d, typing, "Frage getippt", x => x["question"] = box.Text ?? ""); });
         box.AddHandler(InputElement.KeyDownEvent, (_, e) => { if (e.Key == Key.Enter && e.KeyModifiers == KeyModifiers.None) { e.Handled = true; _ = ModelsAsk(d); } }, RoutingStrategies.Tunnel);
         var left = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
         void Put(Control c) { c.Margin = new Thickness(0, 0, 6, 0); left.Children.Add(c); }

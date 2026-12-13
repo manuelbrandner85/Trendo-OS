@@ -27,15 +27,13 @@ public static class KreativSafe
         return SecurityElement.Escape(b.ToString()) ?? "";
     }
 
-    static readonly Regex PlainNumber = new(@"^[+-]?\d+([.,]\d+)?$", RegexOptions.CultureInvariant);
-
     /// <summary>T-0739 (Gegenprüfung): CSV-Zelle mit Semikolon-Trenner. Beginnt der Text wie eine Formel (= + - @ Tab CR), bekommt er ein Hochkomma
     /// vorangestellt, damit Tabellenprogramme ihn nicht ausführen – wie bei <c>ImageInfo.Csv</c>. Reine Zahlen wie „-5“ oder „+3,2“ bleiben unverändert.
     /// Felder mit Trenner, Anführungszeichen oder Zeilenumbruch kommen in Anführungszeichen.</summary>
     public static string CsvCell(string? s)
     {
         s ??= "";
-        if (s.Length > 0 && "=+-@\t\r".Contains(s[0]) && !PlainNumber.IsMatch(s)) s = "'" + s;
+        if (Trendo.Core.Business.ExportZelle.Gefaehrlich(s)) s = "'" + s; // T-0829b2: eine Regel für alle Exporte
         return s.IndexOfAny([';', '"', '\n', '\r']) >= 0 ? "\"" + s.Replace("\"", "\"\"") + "\"" : s;
     }
 
@@ -47,7 +45,7 @@ public static class KreativSafe
     public static string CsvBack(string s) => Quotes(s) > 0 ? s[1..] : s;
 
     /// <summary>Anzahl der Hochkommas am Anfang, wenn direkt danach ein Formelzeichen steht, sonst 0.</summary>
-    static int Quotes(string s) { var n = 0; while (n < s.Length && s[n] == '\'') n++; return n > 0 && n < s.Length && "=+-@\t\r".Contains(s[n]) ? n : 0; }
+    static int Quotes(string s) { var n = 0; while (n < s.Length && s[n] == '\'') n++; if (n == 0) return 0; var i = n; while (i < s.Length && s[i] == ' ') i++; return i < s.Length && "=+-@\t\r\n＝＋－＠".Contains(s[i]) ? n : 0; }
 
     /// <summary>Kürzt auf höchstens <paramref name="max"/> Textzeichen, ohne ein Emoji oder Ersatzpaar zu zerschneiden.</summary>
     public static string Cut(string s, int max)

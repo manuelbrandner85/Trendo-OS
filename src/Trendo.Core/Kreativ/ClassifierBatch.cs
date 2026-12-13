@@ -169,7 +169,7 @@ public static class ClassifierBatch
 
     /// <summary>Formel-Einschleusung verhindern (OWASP „CSV Injection“): Zellen, die mit = + - @ Tab oder Wagenrücklauf beginnen, bekommen ein Hochkomma –
     /// außer reinen Zahlen wie -5 oder +3,2, die aus der Quelle durchgereicht werden.</summary>
-    public static string Safe(string s) => s.Length > 0 && s[0] is '=' or '+' or '-' or '@' or '\t' or '\r' && !PlainNumber.IsMatch(s) ? "'" + s : s;
+    public static string Safe(string s) => Trendo.Core.Business.ExportZelle.Gefaehrlich(s) && !PlainNumber.IsMatch(s) ? "'" + s : s;
 
     /// <summary>Als CSV (Semikolon, Zeilenende LF wie der Beispiel-Export; die BOM setzt der Aufrufer beim Schreiben, damit Excel und LibreOffice Umlaute richtig zeigen).</summary>
     public static string ToCsv(Result r)

@@ -75,7 +75,7 @@ public partial class MainWindow
     /// <summary>Nach dem Neuzeichnen wieder in dasselbe Feld – gesucht wird nur in dieser Arbeitsfläche. Ohne ausdrückliches Ziel kehrt der Fokus dorthin zurück, wo gerade geschrieben wurde.</summary>
     void T29Refocus(Control root, string key, ProgramDocument d, Func<string?> take)
     {
-        T29Hook(); var same = _t29Shown.TryGetValue(key, out var last) && last == d.Id; _t29Shown[key] = d.Id;
+        var same = _t29Shown.TryGetValue(key, out var last) && last == d.Id; _t29Shown[key] = d.Id;
         var keep = same ? T29Writing() ?? _t29Keep : null; _t29Keep = keep; // bleibt gemerkt, falls die Seite vor dem Anzeigen noch einmal neu entsteht
         root.AttachedToVisualTree += (_, _) => UiThread.Post(() =>
         {
@@ -90,29 +90,22 @@ public partial class MainWindow
 
     // ---------------- T-0829b2: Getipptes steht sofort im Dokument ----------------
 
-    readonly Dictionary<string, string> _t29Shown = []; T29Place? _t29Keep; bool _t29Hooked, _t29Down;
+    readonly Dictionary<string, string> _t29Shown = []; T29Place? _t29Keep;
     sealed record T29Place(string Name, int Caret, int From, int To);
     T29Place? T29Writing() => FocusManager?.GetFocusedElement() is TextBox { Name: { Length: > 0 } n } t && TopLevel.GetTopLevel(t) is not null ? new(n, t.CaretIndex, t.SelectionStart, t.SelectionEnd) : null;
 
-    /// <summary>Merkt sich, ob gerade eine Maustaste unten ist: Solange wird nicht neu gezeichnet, sonst ginge der Klick ins Leere.</summary>
-    void T29Hook()
-    {
-        if (_t29Hooked) return; _t29Hooked = true;
-        AddHandler(PointerPressedEvent, (_, _) => _t29Down = true, RoutingStrategies.Tunnel, true);
-        AddHandler(PointerReleasedEvent, (_, _) => { _t29Down = false; if (_t29Wait.Count > 0) UiThread.Post(T29Flush, DispatcherPriority.Background); }, RoutingStrategies.Tunnel | RoutingStrategies.Bubble, true);
-        AddHandler(PointerMovedEvent, (_, e) => { if (_t29Down && e.GetCurrentPoint(this).Properties is { IsLeftButtonPressed: false, IsRightButtonPressed: false, IsMiddleButtonPressed: false }) _t29Down = false; }, RoutingStrategies.Tunnel, true);
-    }
-    bool T29Busy() => _t29Down || ActivePageRoot is { } r && r.GetVisualDescendants().OfType<Control>().Any(c => c is ComboBox { IsDropDownOpen: true } or MenuItem { IsSubMenuOpen: true } || c.ContextMenu is { IsOpen: true });
+    /// <summary>Läuft gerade ein Klick oder ist ein Menü offen? Dann nicht neu zeichnen, sonst ginge der Klick ins Leere.</summary>
+    bool T29Busy() => _zeigerUnten || ActivePageRoot is { } r && r.GetVisualDescendants().OfType<Control>().Any(c => c is ComboBox { IsDropDownOpen: true } or MenuItem { IsSubMenuOpen: true } || c.ContextMenu is { IsOpen: true });
 
     /// <summary>Ausführen, sobald kein Klick und kein offenes Menü mehr stört – der erste Klick nach dem Schreiben wirkt so immer.</summary>
-    void T29Later(Action a) => UiThread.Post(() => { if (_ddZu) return; if (T29Busy()) { _t29Wait.Add(a); T29Watch(); } else a(); }, DispatcherPriority.Background);
+    void T29Later(Action a) => UiThread.Post(() => { if (_ddZu) return; if (T29Busy()) { _t29Wait.Add(a); if (_zeigerUnten) NachKlick(T29Flush); T29Watch(); } else a(); }, DispatcherPriority.Background);
     readonly List<Action> _t29Wait = []; DispatcherTimer? _t29Timer;
     void T29Flush()
     {
         if (_ddZu) { _t29Wait.Clear(); return; } if (_t29Wait.Count == 0 || T29Busy()) return;
         var all = _t29Wait.ToList(); _t29Wait.Clear(); foreach (var a in all) a();
     }
-    /// <summary>Für Menüs und ein Loslassen außerhalb des Fensters, das niemand meldet: regelmäßig nachsehen, bis nichts mehr wartet.</summary>
+    /// <summary>Für Menüs und ein Loslassen, das niemand meldet: regelmäßig nachsehen, bis nichts mehr wartet.</summary>
     void T29Watch()
     {
         if (_t29Timer is not null) return; var t = _t29Timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(60) };
@@ -121,6 +114,13 @@ public partial class MainWindow
 
     /// <summary>Seite neu zeichnen, ohne das Schreiben zu stören: Feld, Schreibmarke und Markierung bleiben.</summary>
     void T29Redraw(string key) { if (_ddZu || CurrentView != key) return; _t29Keep = T29Writing() ?? _t29Keep; Show(key); }
+
+    /// <summary>Feld beim gemeinsamen Weg für offene Eingaben (<see cref="OffeneEingaben"/>) anmelden; beim Tippen läuft dieselbe Übernahme. <paramref name="close"/>: das Feld danach schließen.</summary>
+    static void T29Open(TextBox t, Action take, Action? close = null)
+    {
+        t.PropertyChanged += (_, e) => { if (e.Property == TextBox.TextProperty) take(); };
+        OffeneEingaben.Anmelden(t, shut => { take(); if (shut) close?.Invoke(); });
+    }
 
     /// <summary>Ein Aufenthalt in einem Feld: alles Getippte zusammen ist ein Rückgängig-Schritt.</summary>
     sealed class T29Stay { public long Step = -1; }
@@ -132,12 +132,12 @@ public partial class MainWindow
     }
 
     /// <summary>Angefangene Eingaben, die (noch) nicht gelten: Beispiele ohne Eingabetaste („neu:Kategorie“), doppelte Namen („name:Kategorie“), Werte außerhalb der Grenzen. Sie stehen im Dokument und nach dem Öffnen wieder im Feld.</summary>
-    const string T29Open = "unfertig";
-    static string? T29Draft(ProgramDocument d, string key) => (d.Data[T29Open] as JsonObject)?[key] is { } v && Js(v) is { Length: > 0 } s ? s : null;
+    const string T29Drafts = "unfertig";
+    static string? T29Draft(ProgramDocument d, string key) => (d.Data[T29Drafts] as JsonObject)?[key] is { } v && Js(v) is { Length: > 0 } s ? s : null;
     static void T29DraftSet(JsonObject x, string key, string? text)
     {
-        if (string.IsNullOrEmpty(text)) { if (x[T29Open] is JsonObject o && o.Remove(key) && o.Count == 0) x.Remove(T29Open); return; }
-        if (x[T29Open] is not JsonObject all) x[T29Open] = all = []; all[key] = text;
+        if (string.IsNullOrEmpty(text)) { if (x[T29Drafts] is JsonObject o && o.Remove(key) && o.Count == 0) x.Remove(T29Drafts); return; }
+        if (x[T29Drafts] is not JsonObject all) x[T29Drafts] = all = []; all[key] = text;
     }
 
     /// <summary>Feld mit Prüfung: Jeder gültige Wert gilt sofort. Ungültiges bleibt als Entwurf stehen, der Hinweis darunter sagt warum; solange gilt der Wert von vorher.</summary>
@@ -149,12 +149,13 @@ public partial class MainWindow
         string? Why() { var v = (t.Text ?? "").Trim(); return v == value ? null : bad(v); }
         void Say(string? why) { hint.Text = why is null ? "" : why + (value.Length > 0 ? $" Es gilt weiter „{value}“." : ""); hint.IsVisible = why is not null; }
         Say(open is null ? null : Why());
-        t.PropertyChanged += (_, e) =>
+        void Take()
         {
-            if (e.Property != TextBox.TextProperty || (t.Text ?? "") == seen) return; seen = t.Text ?? "";
+            if ((t.Text ?? "") == seen) return; seen = t.Text ?? "";
             var v = seen.Trim(); var why = Why(); Say(why);
             T29Live(d, stay, label, x => { T29DraftSet(x, draft(), null); set(x, why is null ? v : value); if (why is not null) T29DraftSet(x, draft(), seen); });
-        };
+        }
+        T29Open(t, Take);
         var shown = seen;
         bool Left() { if (seen == shown) return false; shown = seen; if (Why() is { } why) _progMsg[key] = why; return true; }
         t.LostFocus += (_, _) => { if (t.IsAttachedToVisualTree() && Left()) T29Later(() => { if (t.IsAttachedToVisualTree() && !t.IsFocused) T29Redraw(key); }); };
@@ -167,12 +168,7 @@ public partial class MainWindow
     {
         var stay = new T29Stay();
         var t = new TextBox { Name = name, Text = d.Text(field), PlaceholderText = placeholder, AcceptsReturn = multi, TextWrapping = multi ? TextWrapping.Wrap : TextWrapping.NoWrap, MinHeight = multi ? 90 : 0, VerticalContentAlignment = multi ? VerticalAlignment.Top : VerticalAlignment.Center };
-        t.PropertyChanged += (_, e) =>
-        {
-            if (e.Property != TextBox.TextProperty) return; var now = t.Text ?? "";
-            if (now != d.Text(field)) T29Live(d, stay, label, x => x[field] = now);
-            live?.Invoke(now);
-        };
+        T29Open(t, () => { var now = t.Text ?? ""; if (now == d.Text(field)) return; T29Live(d, stay, label, x => x[field] = now); live?.Invoke(now); });
         return t;
     }
 
@@ -418,7 +414,7 @@ public partial class MainWindow
         if (from == name) return;
         TrainSetClasses(x, have.Select(h => h == from ? name : h));
         foreach (var o in TrainArray(x).OfType<JsonObject>()) if (Js(o["label"]).Trim() == from) o["label"] = name;
-        if ((x[T29Open] as JsonObject)?["neu:" + from] is { } typed) { var text = Js(typed); T29DraftSet(x, "neu:" + from, null); T29DraftSet(x, "neu:" + name, text); }
+        if ((x[T29Drafts] as JsonObject)?["neu:" + from] is { } typed) { var text = Js(typed); T29DraftSet(x, "neu:" + from, null); T29DraftSet(x, "neu:" + name, text); }
     }
 
     public void TrainDeleteClass(ProgramDocument d, string name)
@@ -661,7 +657,7 @@ public partial class MainWindow
             Pos(title, 1), Pos(count, 2), Pos(more, 3) } };
         var quick = new TextBox { Name = "train-new-" + c, PlaceholderText = "Beispiel eintippen, dann Eingabetaste", Text = T29Draft(d, "neu:" + name), AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MaxHeight = 90, MinHeight = Raster.Knopf };
         var typing = new T29Stay(); // Entwurf im Dokument: geht bei keinem Speichern, Schließen oder Wechseln verloren
-        quick.PropertyChanged += (_, e) => { if (e.Property == TextBox.TextProperty && (quick.Text ?? "") != (T29Draft(d, "neu:" + cat.Now) ?? "")) T29Live(d, typing, "Beispiel getippt", x => T29DraftSet(x, "neu:" + cat.Now, quick.Text)); };
+        T29Open(quick, () => { if ((quick.Text ?? "") != (T29Draft(d, "neu:" + cat.Now) ?? "")) T29Live(d, typing, "Beispiel getippt", x => T29DraftSet(x, "neu:" + cat.Now, quick.Text)); });
         AutomationProperties.SetName(quick, $"Neues Beispiel für „{name}“");
         ToolTip.SetTip(quick, "Mehrere eingefügte Zeilen werden mehrere Beispiele");
         quick.AddHandler(InputElement.KeyDownEvent, (_, e) =>
@@ -681,7 +677,7 @@ public partial class MainWindow
         return new Border { Name = "train-class-" + c, Background = T29Inner, BorderBrush = Edge, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(Raster.EckeKlein), Padding = new Thickness(Raster.A12, Raster.A8), Child = body };
     }
 
-    void TrainEditRow(ProgramDocument d, int index) { var a = d.List("examples"); _tsEdit = index >= 0 && index < a.Count && a[index] is JsonObject o ? new(d, o) : null; Show(TrainKey); }
+    void TrainEditRow(ProgramDocument d, int index) { var a = d.List("examples"); _tsEdit = index >= 0 && index < a.Count && a[index] is JsonObject o ? new(d, o) : null; _tsFocus = null; Show(TrainKey); }
 
     ListBox TrainList(ProgramDocument d, string name, List<TrainRow> rows, IReadOnlyList<string> classes, string label)
     {
@@ -727,12 +723,12 @@ public partial class MainWindow
         var box = new TextBox { Name = "train-text-" + r.Index, Text = r.Text, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MaxHeight = 120 };
         AutomationProperties.SetName(box, "Beispiel bearbeiten");
         ToolTip.SetTip(box, "Eingabetaste ist fertig, Esc holt den alten Text zurück");
-        box.PropertyChanged += (_, e) =>
+        T29Open(box, () =>
         {
-            if (e.Property != TextBox.TextProperty || !ReferenceEquals(_tsEdit, ed) || TrainAt(d, ed.Node) < 0) return;
+            if (!ReferenceEquals(_tsEdit, ed) || TrainAt(d, ed.Node) < 0) return;
             var now = (box.Text ?? "").Trim(); if (now.Length == 0) now = ed.Original; // leer gelassen ist kein Beispiel
             if (now != Js(ed.Node["text"])) T29Live(d, ed.Stay, "Beispiel geändert", _ => ed.Node["text"] = now);
-        };
+        }, () => { if (ReferenceEquals(_tsEdit, ed)) { _tsEdit = null; _tsFocus ??= list; } });
         void Finish(bool keep)
         {
             if (!ReferenceEquals(_tsEdit, ed)) return; _tsEdit = null;
