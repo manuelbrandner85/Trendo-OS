@@ -27,7 +27,10 @@ Nur Bedienkonzepte übernommen (Grafikrechner, interaktives Periodensystem), kei
 
 ### Offener Text
 Jeder Tastendruck steht sofort im Dokument (`LaufenderSchritt`: eine Schreibphase ist ein Rückgängig-Schritt). Ungültige Zwischenstände der Algebra-Liste
-werden als Entwurf im Dokument gehalten. `MainWindow.ProgramShell.cs` ist unverändert.
+werden als Entwurf im Dokument gehalten. Alle Felder, die ins Dokument schreiben, laufen über einen Helfer (`FlaechenFeld`) und sind bei
+`OffeneEingaben` angemeldet (Zweig `claude/T-0829a2-fix`, 1116a7c8, eingemischt). Das ist nötig, weil Avalonia `TextChanged` verzögert meldet: Ohne die
+Anmeldung sind alle 14 neuen Testfälle `Ungemeldeter_Text` rot (Gegenprobe), mit ihr grün. `MainWindow.ProgramShell.cs` ist von diesem Auftrag nicht
+geändert, nur durch die Einmischung. Beide Programme nutzen `BandAnteil`, weil die Arbeitsfläche sonst bei eingeschaltetem Menüband dessen unteren Rand überdeckte.
 
 ## Funktionen der alten Seiten – alle noch da
 
@@ -54,11 +57,21 @@ Weggefallen: keine. Abgleich: Alle Steuerelement-Namen der alten Seiten gibt es 
 
 | Lauf | Ergebnis |
 |---|---|
+| **Endstand**, Oberfläche im Standardmodus: T0829 (alle), T0781, T0828a, Uebersicht, Einfachheit, Kontrast, Sys12, Rechner | 243 grün, 0 rot, 2 übersprungen |
+| **Endstand**, Oberfläche im Bildmodus (`TRENDO_TEST_BILDER=1`): T0829c, T0781 | 102 grün, 0 rot, 2 übersprungen |
+| **Endstand**, Trendo.Core: T0829, Rechenkerne, T0781, T0804, Programmdokument, NoFixedUser, ExportZelle | 521 grün, 0 rot, 4 übersprungen |
+
+Frühere Läufe (vor Sicherheitsprüfung und Einmischung):
+
+| Lauf | Ergebnis |
+|---|---|
 | Oberfläche: T0829c (alle), T0781, T0828a-Wächter, Einfachheit, UebersichtEinfach, T0828d | 86 grün, 0 rot, 2 übersprungen |
 | danach, nach der letzten Änderung am Aufbau rechts: T0829c, T0781 (Hauptklasse), Kontrast-Tests, Sys12 | 85 grün, 0 rot, 2 übersprungen |
 | Barrierefreiheit beider Programme, neu (Name und Tastatur für jedes Element, alle Ansichten, Einfach und Profi) | 2 grün |
 | Trendo.Core: T0829c, Rechenkerne, T0781, Programmdokument, NoFixedUser | 339 grün, 0 rot, 1 übersprungen |
 
+- Drei Tests waren im Standardmodus rot und nur im Bildmodus grün (zwei eigene, einer aus T0781); das hatten die früheren Läufe nicht gezeigt. Behoben: Band-Überdeckung
+  im Produkt (siehe oben), dazu ein Klickpunkt und die PNG-Größe im Test, die nur beim echten Zeichnen geprüft werden kann.
 - Übersprungen sind Bestandstests, die nur mit eigener Umgebungsvariable laufen (echte lokale KI, Fremdprogramm), dazu ein Bestandstest im Core.
 - Offener Text: je Programm acht Wege (Strg+S, Menü, Autosichern, Export, Rückgängig, Strg+W, Dokumentwechsel, Fenster schließen), dazu der erste Klick
   nach dem Tippen. Alte Dokumente beider Programme laden unverändert.

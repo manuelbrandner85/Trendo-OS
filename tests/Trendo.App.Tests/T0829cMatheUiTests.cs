@@ -6,6 +6,8 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.LogicalTree;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Trendo.Core;
 using Trendo.Core.Programs;
@@ -178,7 +180,7 @@ public class T0829cMathe_Ui
             Assert.True(JsonNode.DeepEquals(alt, d.Data), d.Data.ToJsonString()); Assert.Equal(new PlotBlick(-4, 6, 0, 1), Plot(w).Blick); Assert.Equal("2x = 8", w.Find<TextBox>("mh-eingabe").Text);
             Assert.StartsWith("9", w.Find<TextBlock>("mh-ergebnis").Text!.Split('=')[^1].Trim()); Klick(w, "mh-zeile-0"); Assert.Equal("x = 5", w.Find<TextBlock>("mh-ergebnis").Text);
             Assert.True(JsonNode.DeepEquals(alt, d.Data)); // Ansehen ändert nichts
-            Klick(w, "mh-art-auto"); Enter(w, "g(x) = 2x"); Assert.NotNull(w.TryFind<StackPanel>("mh-objekt")); RealKlick(w, Im(w, -3, 3)); Assert.Null(w.MhGewaehlt(d)); Assert.NotNull(w.TryFind<StackPanel>("mh-detail"));
+            Klick(w, "mh-art-auto"); Enter(w, "g(x) = 2x"); Assert.NotNull(w.TryFind<StackPanel>("mh-objekt")); RealKlick(w, Im(w, -3, 2)); Assert.Null(w.MhGewaehlt(d)); Assert.NotNull(w.TryFind<StackPanel>("mh-detail"));
             RealKlick(w, Im(w, 1, 2)); Assert.Equal("g", w.MhGewaehlt(d));
         }
         finally { w.Close(); }
@@ -254,7 +256,7 @@ public class T0829cMathe_Ui
             Enter(w, "2x + 4 = 10"); var warum = w.Find<StackPanel>("mh-weg"); var knopf = Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(warum).OfType<Button>().First(b => b.Name!.StartsWith("mh-warum-")); var nr = knopf.Name!["mh-warum-".Length..];
             Assert.False(w.Find<TextBlock>("mh-warum-text-" + nr).IsVisible); Klick(w, knopf.Name!); Assert.True(w.Find<TextBlock>("mh-warum-text-" + nr).IsVisible); Assert.True(w.Find<TextBlock>("mh-warum-text-" + nr).Text!.Length > 20);
             Enter(w, "f(x) = x² − 4"); Klick(w, "prog-export-md"); var md = File.ReadAllText(w.ProgramMessage(M)["Exportiert: ".Length..].Trim()); Assert.Contains("Graphfläche", md); Assert.Contains("Nullstelle x = 2", md); Assert.Contains("x = 3", md);
-            Klick(w, "prog-cmd-mh-bild"); var png = w.ProgramMessage(M)["Exportiert: ".Length..].Trim(); Assert.EndsWith(".png", png); Assert.True(new FileInfo(png).Length > 0);
+            Klick(w, "prog-cmd-mh-bild"); var png = w.ProgramMessage(M)["Exportiert: ".Length..].Trim(); Assert.EndsWith(".png", png); Assert.True(File.Exists(png)); if (Environment.GetEnvironmentVariable("TRENDO_TEST_BILDER") == "1") Assert.True(new FileInfo(png).Length > 0); // ohne echtes Zeichnen schreibt die Testplattform eine leere Datei
         }
         finally { w.Close(); }
     }
@@ -288,5 +290,37 @@ public class T0829cMathe_Ui
             Assert.Equal(3, d.List("objekte").Count);
         }
         finally { w.Close(); }
+    }
+
+    [AvaloniaTheory(DisplayName = "T-0829c Mathe: Text, den das Feld noch nicht gemeldet hat, wird über OffeneEingaben auf jedem Weg übernommen")]
+    [InlineData("speichern")]
+    [InlineData("autosichern")]
+    [InlineData("export")]
+    [InlineData("rueckgaengig")]
+    [InlineData("schliessen")]
+    [InlineData("wechsel")]
+    [InlineData("fenster")]
+    public void Ungemeldeter_Text(string weg)
+    {
+        var (w, _, root) = Ui.Open(); var zu = false;
+        try
+        {
+            var d = Oeffne(w); Enter(w, "f(x) = x^2"); var datei = Path.Combine(root, "ungemeldet" + ProgramDocument.Extension); d.Save(datei);
+            void Tippe(string n, string t) => w.Find<TextBox>(n).Text = t; // absichtlich ohne Settle: TextChanged ist noch nicht gemeldet
+            w.Find<Expander>("mh-blatt-auf").IsExpanded = true; Settle();
+            Tippe("mh-titel", "Blatt 7"); Tippe("mh-obj-def", "x^2 +"); Tippe("mh-eingabe", "h(x) = 5x");
+            void Pruefe(ProgramDocument p) { Assert.Equal("h(x) = 5x", p.Text("eingabe")); Assert.Equal("Blatt 7", p.Text("title")); Assert.Equal("x^2 +", p.Meta["entwurf"]!["f.def"]!.GetValue<string>()); }
+            switch (weg)
+            {
+                case "speichern": w.ProgramSave(M); Pruefe(ProgramDocument.Load(datei, d.Studio)); Assert.False(d.Dirty); break;
+                case "autosichern": w.ProgramAutosaveAll(); var s = ProgramDocument.AutosaveFile(datei); Pruefe(ProgramDocument.Load(File.Exists(s) ? s : datei, d.Studio)); break;
+                case "export": w.Find<Button>("prog-export-md").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Pruefe(d); break;
+                case "rueckgaengig": w.Find<Button>("prog-undo").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle(); Assert.True(d.CanRedo); w.Find<Button>("prog-redo").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle(); Pruefe(d); break;
+                case "schliessen": w.Find<Button>("prog-tab-close-0").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Pruefe(d); break;
+                case "wechsel": w.ProgramNew(M, "leer"); Pruefe(d); Assert.NotEqual(d.Id, w.ProgramActive(M)!.Id); break;
+                case "fenster": w.Close(); zu = true; Pruefe(d); break;
+            }
+        }
+        finally { if (!zu) w.Close(); }
     }
 }

@@ -362,8 +362,8 @@ public partial class MainWindow
                     string Alt() => NwMengen(d.Data["stMengen"]).GetValueOrDefault(s) ?? "";
                     var t = new TextBox { Name = $"nw-st-menge-{i++}", Text = Alt(), PlaceholderText = "reichlich vorhanden – oder z. B. 10 g, 0,5 mol", FontFamily = Mono, FontSize = 14, MaxLength = 30, IsReadOnly = d.ReadOnly };
                     AutomationProperties.SetName(t, "Menge " + s); var schritt = new LaufenderSchritt(d, "Menge " + s);
-                    t.TextChanged += (_, _) => { var v = t.Text ?? ""; if (v != Alt()) schritt.Schreibe(x => { if (x["stMengen"] is not JsonObject o) x["stMengen"] = o = []; if (v.Length == 0) o.Remove(s); else o[s] = v; }); Rechne(); };
-                    t.LostFocus += (_, _) => schritt.Beende(); t.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; _nwFokus = t.Name; ProgramRun(NaturKey, () => NwRechnen(d)); } };
+                    FlaechenFeld(t, schritt, () => { var v = t.Text ?? ""; if (v != Alt()) schritt.Schreibe(x => { if (x["stMengen"] is not JsonObject o) x["stMengen"] = o = []; if (v.Length == 0) o.Remove(s); else o[s] = v; }); Rechne(); });
+                    t.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; _nwFokus = t.Name; ProgramRun(NaturKey, () => NwRechnen(d)); } };
                     felder.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("150,*"), Children = { new TextBlock { Text = Chemie.Schoen(s), FontFamily = Mono, FontSize = 15, Foreground = Text, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis }, Pos(t, 1) } });
                 }
             }
@@ -505,11 +505,11 @@ public partial class MainWindow
         JsonNode? Ich(JsonObject x) => (x["eintraege"] as JsonArray)?.ElementAtOrDefault(i) is { } n && Js(n["art"]) == "notiz" ? n : null;
         var t = new TextBox { Name = "nw-notiz-text", Text = Js(Ich(d.Data)?["eingabe"]), PlaceholderText = "Beobachtung, Quelle oder Gedanke …", AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 90, MaxHeight = 260, MaxLength = 20000, IsReadOnly = d.ReadOnly };
         AutomationProperties.SetName(t, "Text der Notiz"); var schritt = new LaufenderSchritt(d, "Notiz schreiben");
-        t.TextChanged += (_, _) =>
+        FlaechenFeld(t, schritt, () =>
         {
             var neu = (t.Text ?? "").Replace("\r\n", "\n"); if (Ich(d.Data) is not { } n || Js(n["eingabe"]) == neu) return; schritt.Schreibe(x => Ich(x)!["eingabe"] = neu);
             if (zeile?.Children.OfType<StackPanel>().FirstOrDefault()?.Children[0] is TextBlock kopf) kopf.Text = NwNotizZeile(neu);
-        };
-        t.LostFocus += (_, _) => schritt.Beende(); return t;
+        });
+        return t;
     }
 }

@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Trendo.Core.Programs;
@@ -229,5 +230,36 @@ public class T0829cNatur_Ui
             Klick(w, "nw-tab-pse"); Klick(w, "nw-notiz-neu"); Tippe(w, "nw-notiz-text", new string('w', 20000)); Assert.Equal(20000, d.List("eintraege")[0]!["eingabe"]!.GetValue<string>().Length); Assert.True(sw.ElapsedMilliseconds < 20000, sw.ElapsedMilliseconds + " ms");
         }
         finally { w.Close(); }
+    }
+
+    [AvaloniaTheory(DisplayName = "T-0829c Natur: Text, den das Feld noch nicht gemeldet hat, wird über OffeneEingaben auf jedem Weg übernommen")]
+    [InlineData("speichern")]
+    [InlineData("autosichern")]
+    [InlineData("export")]
+    [InlineData("rueckgaengig")]
+    [InlineData("schliessen")]
+    [InlineData("wechsel")]
+    [InlineData("fenster")]
+    public void Ungemeldeter_Text(string weg)
+    {
+        var (w, _, root) = Ui.Open(); var zu = false;
+        try
+        {
+            var d = Oeffne(w); Klick(w, "nw-notiz-neu"); Klick(w, "nw-tab-molmasse"); var datei = Path.Combine(root, "ungemeldet" + ProgramDocument.Extension); d.Save(datei);
+            void Tippe(string n, string t) => w.Find<TextBox>(n).Text = t; // absichtlich ohne Settle: TextChanged ist noch nicht gemeldet
+            Tippe("nw-titel", "Heft 7"); Tippe("nw-mol", "H2SO"); Tippe("nw-notiz-text", "angefangener Sa");
+            void Pruefe(ProgramDocument p) { Assert.Equal("Heft 7", p.Text("title")); Assert.Equal("H2SO", p.Text("molEingabe")); Assert.Equal("angefangener Sa", p.List("eintraege")[0]!["eingabe"]!.GetValue<string>()); }
+            switch (weg)
+            {
+                case "speichern": w.ProgramSave(N); Pruefe(ProgramDocument.Load(datei, d.Studio)); Assert.False(d.Dirty); break;
+                case "autosichern": w.ProgramAutosaveAll(); var s = ProgramDocument.AutosaveFile(datei); Pruefe(ProgramDocument.Load(File.Exists(s) ? s : datei, d.Studio)); break;
+                case "export": w.Find<Button>("prog-export-md").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Pruefe(d); break;
+                case "rueckgaengig": w.Find<Button>("prog-undo").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle(); Assert.True(d.CanRedo); w.Find<Button>("prog-redo").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle(); Pruefe(d); break;
+                case "schliessen": w.Find<Button>("prog-tab-close-0").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Pruefe(d); break;
+                case "wechsel": w.ProgramNew(N, "leer"); Pruefe(d); Assert.NotEqual(d.Id, w.ProgramActive(N)!.Id); break;
+                case "fenster": w.Close(); zu = true; Pruefe(d); break;
+            }
+        }
+        finally { if (!zu) w.Close(); }
     }
 }

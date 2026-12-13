@@ -39,7 +39,7 @@ public partial class MainWindow
     {
         Sentence = "Funktionen zeichnen und untersuchen, Aufgaben mit Lösungsweg Schritt für Schritt rechnen – exakt mit Brüchen und mit Probe.",
         Folder = "Mathe",
-        FillHeight = true, // T-0829c: Graphfläche in voller Höhe, Algebra-Liste links, Rechenweg rechts
+        FillHeight = true, BandAnteil = 0.14, // T-0829c: Graphfläche in voller Höhe, Algebra-Liste links, Rechenweg rechts
         Templates =
         [
             new("leer", "Leeres Rechenblatt", "Funktion zeichnen oder Aufgabe rechnen", () => MhDoc("")),
@@ -434,8 +434,7 @@ public partial class MainWindow
         // Eingabezeile
         var box = new TextBox { Name = "mh-eingabe", Text = MhFeldtext(_mhTyped.GetValueOrDefault(d.Id) ?? d.Text("eingabe"), 2000), FontFamily = Mono, FontSize = 18, PlaceholderText = aktArt == "auto" ? "Funktion oder Aufgabe, z. B. f(x) = x² − 4 oder 3x + 7 = 22" : "Aufgabe, z. B. " + (MhArten.FirstOrDefault(a => a.Id == aktArt).Beispiel ?? MhArten[0].Beispiel), AcceptsReturn = false, MaxLength = 2000, IsReadOnly = d.ReadOnly };
         Avalonia.Automation.AutomationProperties.SetName(box, "Eingabezeile");
-        var getippt = MhGetippt(box);
-        box.TextChanged += (_, _) => { if (!getippt()) return; var t = box.Text ?? ""; if (t == (_mhTyped.GetValueOrDefault(d.Id) ?? d.Text("eingabe"))) return; _mhTyped[d.Id] = t; MhEingabeSichern(d); }; // T-0829c: sofort im Dokument
+        FlaechenFeld(box, null, () => { _mhTyped[d.Id] = box.Text ?? ""; MhEingabeSichern(d); }); // T-0829c: sofort im Dokument
         box.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; ProgramRun(MatheKey, () => MhEnter(d)); } };
         var los = new Button { Name = "mh-rechnen-zeile", Content = "Rechnen", Padding = new Thickness(16, 6), Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Stretch };
         QuietGold(los);
@@ -477,8 +476,6 @@ public partial class MainWindow
 
     /// <summary>Text eines Eingabefelds: länger als das Feld erlaubt nur aus fremden Dateien – dann den Anfang zeigen. Im Dokument bleibt alles, bis jemand im Feld tippt.</summary>
     static string MhFeldtext(string s, int max) => s.Length <= max * 2 ? s : s[..max];
-    /// <summary>Wurde in dem Feld schon etwas geändert? Das Melden des Anfangstexts zählt nicht – sonst ersetzte ein gekürzt gezeigter Text den vollständigen.</summary>
-    static Func<bool> MhGetippt(TextBox t) { var anfang = t.Text ?? ""; var ja = false; return () => ja |= (t.Text ?? "") != anfang; }
 
     Control MhRechnungen(ProgramDocument d)
     {
@@ -611,9 +608,8 @@ public partial class MainWindow
             {
                 var t = new TextBox { Name = name, Text = MhFeldtext(Js(r?[feld]), 100), PlaceholderText = label, MaxLength = 100, IsReadOnly = d.ReadOnly };
                 var schritt = new LaufenderSchritt(d, feld == "variable" ? "Variable" : "Grenzen");
-                var getippt = MhGetippt(t);
-                t.TextChanged += (_, _) => { if (!getippt()) return; var neu = (t.Text ?? "").Trim(); if (d.List("rechnungen").ElementAtOrDefault(i) is { } z && Js(z[feld]) != neu) schritt.Schreibe(x => ((JsonArray)x["rechnungen"]!)[i]![feld] = neu); };
-                t.LostFocus += (_, _) => { schritt.Beende(); MhRechnungAuffrischen(d); }; // nur Liste und Rechenweg, damit der Klick, der das Feld verlässt, ankommt
+                FlaechenFeld(t, schritt, () => { var neu = (t.Text ?? "").Trim(); if (d.List("rechnungen").ElementAtOrDefault(i) is { } z && Js(z[feld]) != neu) schritt.Schreibe(x => ((JsonArray)x["rechnungen"]!)[i]![feld] = neu); });
+                t.LostFocus += (_, _) => MhRechnungAuffrischen(d); // nur Liste und Rechenweg, damit der Klick, der das Feld verlässt, ankommt
                 t.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; schritt.Beende(); _mhFokus = name; Show(MatheKey); } };
                 return t;
             }

@@ -44,7 +44,7 @@ public partial class MainWindow
     {
         Sentence = "Periodensystem, Molmasse, Reaktionsgleichungen ausgleichen und Physik-Formeln mit Einheiten – mit Rechenweg, Dimensionsprüfung und Probe, gesammelt im Laborheft.",
         Folder = "Naturwissenschaft",
-        FillHeight = true,
+        FillHeight = true, BandAnteil = 0.14,
         Templates =
         [
             new("leer", "Leeres Laborheft", "Mit dem Periodensystem anfangen", () => NwDoc("", "pse")),

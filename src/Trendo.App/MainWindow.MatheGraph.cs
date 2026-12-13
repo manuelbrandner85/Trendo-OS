@@ -42,10 +42,19 @@ public partial class MainWindow
     static TextBox WiBox(ProgramDocument d, string key, string name, string label, int max = 2000, bool mehrzeilig = false, Action<string>? live = null)
     {
         var t = new TextBox { Name = name, Text = MhFeldtext(d.Text(key), max), PlaceholderText = label, MaxLength = max, IsReadOnly = d.ReadOnly, AcceptsReturn = mehrzeilig, TextWrapping = mehrzeilig ? TextWrapping.Wrap : TextWrapping.NoWrap, MinHeight = mehrzeilig ? 80 : 0 };
-        AutomationProperties.SetName(t, label); var schritt = new LaufenderSchritt(d, label); var getippt = MhGetippt(t);
-        t.TextChanged += (_, _) => { var neu = t.Text ?? ""; if (getippt() && neu != d.Text(key)) schritt.Schreibe(x => x[key] = neu); live?.Invoke(neu); };
-        t.LostFocus += (_, _) => schritt.Beende();
+        AutomationProperties.SetName(t, label); var schritt = new LaufenderSchritt(d, label);
+        FlaechenFeld(t, schritt, () => { var neu = t.Text ?? ""; if (neu != d.Text(key)) schritt.Schreibe(x => x[key] = neu); live?.Invoke(neu); });
         return t;
+    }
+
+    /// <summary>T-0829c: Ein Feld, das jede Eingabe sofort ins Dokument schreibt, samt Anmeldung bei <see cref="OffeneEingaben"/> (Avalonia meldet <c>TextChanged</c> verzögert; Speichern, Export usw. holen den Text deshalb selbst ab).
+    /// Geschrieben wird nur, was seit dem letzten Mal im Feld geändert wurde – ein gekürzt gezeigter Anfangstext oder ein zurückgenommener Schritt wird nie zurückgeschrieben.</summary>
+    static void FlaechenFeld(TextBox t, LaufenderSchritt? schritt, Action schreiben)
+    {
+        var stand = t.Text ?? "";
+        void Nimm() { var neu = t.Text ?? ""; if (neu == stand) return; stand = neu; schreiben(); }
+        t.TextChanged += (_, _) => Nimm(); t.LostFocus += (_, _) => { Nimm(); schritt?.Beende(); };
+        OffeneEingaben.Anmelden(t, schliessen => { Nimm(); if (schliessen) schritt?.Beende(); });
     }
 
     /// <summary>Noch nicht verstandene Eingaben („x^2 +“) stehen als Entwurf in den Begleitdaten: gespeichert, aber kein Rückgängig-Schritt.</summary>
@@ -398,7 +407,7 @@ public partial class MainWindow
             MhEntwurfSetzen(d, feld, fehler is null ? null : def.Text ?? ""); hinweis.Text = fehler is null ? "" : $"Noch nicht übernommen: {fehler} Gezeichnet ist {vor}{MhObjekte(d).First(x => x.Name == o.Name).Def}."; hinweis.IsVisible = fehler is not null; MhLive(d);
         }
         if (MhEntwurf(d, feld) is not null) Pruefen();
-        var getippt = MhGetippt(def); def.TextChanged += (_, _) => { if (getippt()) Pruefen(); }; def.LostFocus += (_, _) => schritt.Beende();
+        FlaechenFeld(def, schritt, Pruefen);
         def.KeyDown += (_, e) =>
         {
             if (e.Key != Key.Enter) return; e.Handled = true; _mhFokus = "mh-obj-def"; var t = (def.Text ?? "").Trim();
@@ -421,13 +430,13 @@ public partial class MainWindow
                     if (!(max > min)) throw new ArgumentException("„Bis“ muss größer sein als „Von“."); if (!(s > 0) || s > max - min) throw new ArgumentException("Die Schrittweite muss größer als 0 und kleiner als der Bereich sein.");
                     return z;
             }
-            t.TextChanged += (_, _) =>
+            FlaechenFeld(t, schritt, () =>
             {
                 if (MhObjekte(d).All(x => x.Name != o.Name)) return;
                 try { var z = Lies(); if (z != ProgramDocument.ToNumber(MhKnoten(d.Data, o.Name)[feld], double.NaN)) schritt.Schreibe(x => MhKnoten(x, o.Name)[feld] = z); MhEntwurfSetzen(d, ent, null); }
                 catch (Exception ex) when (ex is ArgumentException or FormatException or OverflowException) { MhEntwurfSetzen(d, ent, t.Text ?? ""); }
-            };
-            t.LostFocus += (_, _) => schritt.Beende(); t.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; _mhFokus = id; ProgramRun(MatheKey, () => Lies()); } };
+            });
+            t.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; _mhFokus = id; ProgramRun(MatheKey, () => Lies()); } };
             g.Children.Add(Pos(new StackPanel { Spacing = 2, Children = { P(label, Muted, 11), t } }, spalte));
         }
         Z(0, "mh-regler-von", "min", o.Min, "Von"); Z(2, "mh-regler-bis", "max", o.Max, "Bis"); Z(4, "mh-regler-schritt", "schritt", o.Schritt, "Schritt");
