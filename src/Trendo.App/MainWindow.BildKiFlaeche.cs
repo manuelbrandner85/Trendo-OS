@@ -23,11 +23,11 @@ public partial class MainWindow
 {
     // ---------------- gemeinsam mit „Recherche mit Quellen“ ----------------
 
-    readonly Dictionary<string, (string Dok, string Text)> _dokMeldung = new(StringComparer.OrdinalIgnoreCase);
+    readonly Dictionary<string, (string Dok, string Text)> _bkDokMeldung = new(StringComparer.OrdinalIgnoreCase);
     /// <summary>Meldung, die nur zu einem Dokument gehört: in einem anderen Reiter desselben Programms steht sie nicht.</summary>
-    void DokMeldung(string key, ProgramDocument d, string text) { _progMsg[key] = text; _progErr.Remove(key); _dokMeldung[key] = (d.Id, text); }
+    void DokMeldung(string key, ProgramDocument d, string text) { _progMsg[key] = text; _progErr.Remove(key); _bkDokMeldung[key] = (d.Id, text); }
     /// <summary>Vor dem Zeichnen: eine Meldung zu einem anderen Dokument wegnehmen.</summary>
-    void FremdeMeldungWeg(string key, ProgramDocument? d) { if (_dokMeldung.TryGetValue(key, out var m) && m.Dok != d?.Id) { _dokMeldung.Remove(key); if (_progMsg.GetValueOrDefault(key) == m.Text) _progMsg.Remove(key); } }
+    void FremdeMeldungWeg(string key, ProgramDocument? d) { if (_bkDokMeldung.TryGetValue(key, out var m) && m.Dok != d?.Id) { _bkDokMeldung.Remove(key); if (_progMsg.GetValueOrDefault(key) == m.Text) _progMsg.Remove(key); } }
 
     bool DokOffen(string key, ProgramDocument d) => ProgramDocs(key).Contains(d);
 
