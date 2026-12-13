@@ -5,7 +5,7 @@ using System.Text;
 namespace Trendo.Core.Wissen;
 
 /// <summary>T-0781 Mathe-Helfer: Art der Aufgabe.</summary>
-public enum MatheArt { Automatisch, Vereinfachen, Ausmultiplizieren, Faktorisieren, Gleichung, Gleichungssystem, Bruchrechnen, Ableiten, Integrieren }
+public enum MatheArt { Automatisch, Vereinfachen, Ausmultiplizieren, Faktorisieren, Gleichung, Gleichungssystem, Bruchrechnen, Ableiten, Integrieren, Matrix, Statistik }
 
 /// <summary>Ein Schritt des Lösungswegs: was gemacht wird (Text) und die Rechnung (Formel).</summary>
 public sealed record Schritt(string Text, string Formel);
@@ -38,14 +38,14 @@ public static partial class MatheKern
     public static string ArtName(MatheArt a) => a switch
     {
         MatheArt.Automatisch => "Automatisch", MatheArt.Vereinfachen => "Vereinfachen", MatheArt.Ausmultiplizieren => "Ausmultiplizieren", MatheArt.Faktorisieren => "Faktorisieren",
-        MatheArt.Gleichung => "Gleichung lösen", MatheArt.Gleichungssystem => "Gleichungssystem", MatheArt.Bruchrechnen => "Bruchrechnen", MatheArt.Ableiten => "Ableiten", MatheArt.Integrieren => "Integrieren",
+        MatheArt.Gleichung => "Gleichung lösen", MatheArt.Gleichungssystem => "Gleichungssystem", MatheArt.Bruchrechnen => "Bruchrechnen", MatheArt.Ableiten => "Ableiten", MatheArt.Integrieren => "Integrieren", MatheArt.Matrix => "Matrix und Vektor", MatheArt.Statistik => "Statistik",
         _ => a.ToString(),
     };
 
     public static readonly IReadOnlyDictionary<string, MatheArt> ArtVonId = new Dictionary<string, MatheArt>(StringComparer.OrdinalIgnoreCase)
     {
         ["auto"] = MatheArt.Automatisch, ["vereinfachen"] = MatheArt.Vereinfachen, ["ausmultiplizieren"] = MatheArt.Ausmultiplizieren, ["faktorisieren"] = MatheArt.Faktorisieren,
-        ["gleichung"] = MatheArt.Gleichung, ["system"] = MatheArt.Gleichungssystem, ["bruch"] = MatheArt.Bruchrechnen, ["ableiten"] = MatheArt.Ableiten, ["integrieren"] = MatheArt.Integrieren,
+        ["gleichung"] = MatheArt.Gleichung, ["system"] = MatheArt.Gleichungssystem, ["bruch"] = MatheArt.Bruchrechnen, ["ableiten"] = MatheArt.Ableiten, ["integrieren"] = MatheArt.Integrieren, ["matrix"] = MatheArt.Matrix, ["statistik"] = MatheArt.Statistik,
     };
     public static string IdVon(MatheArt a) => ArtVonId.First(kv => kv.Value == a).Key;
 
@@ -57,6 +57,8 @@ public static partial class MatheKern
     {
         var s = Vorbereiten(eingabe);
         if (s.Contains('∫')) return MatheArt.Integrieren;
+        if (s.Contains('[') && s.Contains(']') || s.StartsWith("det", StringComparison.OrdinalIgnoreCase)) return MatheArt.Matrix;
+        if (IstDatenliste(s)) return MatheArt.Statistik;
         var teile = Gleichungen(s);
         if (teile.Count > 1) return MatheArt.Gleichungssystem;
         if (s.Contains('=')) return MatheArt.Gleichung;
@@ -96,12 +98,14 @@ public static partial class MatheKern
             MatheArt.Bruchrechnen => Bruchrechnen(eingabe),
             MatheArt.Ableiten => Ableiten(eingabe, a.Variable),
             MatheArt.Integrieren => Integrieren(eingabe, a.Variable, a.Von, a.Bis),
+            MatheArt.Matrix => Matrix(eingabe),
+            MatheArt.Statistik => Statistik(eingabe),
             _ => throw new ArgumentException("Unbekannte Aufgabenart."),
         };
         // T-0781 (2. Prüfrunde): mehrdeutige Schreibweisen als erster Schritt zeigen
         var hinweise = TermLeser.Hinweise.ToList();
         // T-0798: Definitionsbereich bei Potenzen mit nicht ganzzahligem Exponenten ehrlich nennen (z. B. (x − 1)^(−0,99) nur für x > 1)
-        if (art is not (MatheArt.Gleichungssystem or MatheArt.Bruchrechnen) && DefinitionsbereichPotenzen(eingabe, l.Variable) is { } db)
+        if (art is not (MatheArt.Gleichungssystem or MatheArt.Bruchrechnen or MatheArt.Matrix or MatheArt.Statistik) && DefinitionsbereichPotenzen(eingabe, l.Variable) is { } db)
             l = l with { Schritte = [new Schritt("Definitionsbereich: " + db.Bedingung, db.Grund), .. l.Schritte] };
         return hinweise.Count == 0 ? l : l with { Schritte = [.. hinweise.Select(h => new Schritt("Hinweis zur Schreibweise", h)), .. l.Schritte] };
     }
@@ -998,6 +1002,9 @@ public static partial class MatheKern
         return new Loesung(MatheArt.Ableiten, eingabe, $"Leite ab: f({x}) = {A(f)}", schritte, $"f'({x}) = {A(erg)}", $"f'({x}) = {TermText.Latex(erg)}", proben,
             f.Variablen().All(v => v == x) ? TermText.Eingabe(f).Replace("(" + x + ")", "(x)") + ";" + TermText.Eingabe(erg) : "", x);
     }
+
+    /// <summary>T-0829c: Ableitung als Term (ohne Lösungsweg), z. B. für f'(x) in der Graphfläche.</summary>
+    public static Term Ableitung(Term f, string x) { using var grenze = Rechenzeit.Grenze(Rechenzeit.Standard); return V(Abl(f, x, [], 99)); }
 
     /// <summary>Gegenrechnung: Differenzenquotient (f(x+h) − f(x−h))/2h an Probestellen – unabhängig von den Ableitungsregeln.</summary>
     static Probe ProbeAbleitung(Term f, Term df, string x)

@@ -27,7 +27,7 @@ public partial class MainWindow
     [
         ("auto", "Automatisch", "x² − 5x + 6 = 0"), ("gleichung", "Gleichung", "3x + 7 = 22"), ("system", "Gleichungssystem", "2x + 3y = 12; x − y = 1"),
         ("vereinfachen", "Vereinfachen", "4x²y + 3xy² − x²y"), ("ausmultiplizieren", "Ausmultiplizieren", "(x + 3)²"), ("faktorisieren", "Faktorisieren", "x² + x − 6"),
-        ("bruch", "Bruchrechnen", "3/4 + 5/6"), ("ableiten", "Ableiten", "x²·sin(x)"), ("integrieren", "Integrieren", "x·e^x"),
+        ("bruch", "Bruchrechnen", "3/4 + 5/6"), ("ableiten", "Ableiten", "x²·sin(x)"), ("integrieren", "Integrieren", "x·e^x"), ("matrix", "Matrix", "[1 2; 3 4] * [2; 1]"), ("statistik", "Statistik", "4; 7; 7; 9; 13"),
     ];
 
     static JsonObject MhEintrag(string art, string eingabe, string variable = "", string von = "", string bis = "", string quelle = "") =>
@@ -37,12 +37,13 @@ public partial class MainWindow
 
     private void InitMatheHelfer() => RegisterProgram(FachTabs, new ProgramSpec(MatheKey, MatheStudio, "Mathe-Helfer")
     {
-        Sentence = "Rechnen mit Lösungsweg Schritt für Schritt: Gleichungen und Gleichungssysteme, Terme, Brüche, Ableitungen und Integrale – exakt mit Brüchen und mit Probe.",
+        Sentence = "Funktionen zeichnen und untersuchen, Aufgaben mit Lösungsweg Schritt für Schritt rechnen – exakt mit Brüchen und mit Probe.",
         Folder = "Mathe",
-        ScrollWorkspace = true,
+        FillHeight = true, // T-0829c: Graphfläche in voller Höhe, Algebra-Liste links, Rechenweg rechts
         Templates =
         [
-            new("leer", "Leeres Rechenblatt", "Aufgabe eintippen und rechnen", () => MhDoc("")),
+            new("leer", "Leeres Rechenblatt", "Funktion zeichnen oder Aufgabe rechnen", () => MhDoc("")),
+            new("graph", "Beispiel: Funktionen und Graph", "Parabel mit Schieberegler, Gerade, Punkt auf der Kurve", MhGraphDoc),
             new("gleichungen", "Beispiel: Gleichungen", "Linear, quadratisch und ein Gleichungssystem", () => MhDoc("Gleichungen üben",
                 MhEintrag("gleichung", "3x + 7 = 22"), MhEintrag("gleichung", "x^2 - 5x + 6 = 0"), MhEintrag("system", "2x + 3y = 12; x - y = 1"))),
             new("analysis", "Beispiel: Ableiten und Integrieren", "Produktregel, Kettenregel, Stammfunktion und Fläche", () => MhDoc("Analysis",
@@ -54,6 +55,7 @@ public partial class MainWindow
         [
             ("Rechnen", [
                 new ProgramCmd("mh-run-rechnen", "Rechnen", d => MhRechnen(d), Primary: true, Tip: "Rechnet die Aufgabe aus der Eingabezeile mit Lösungsweg und Probe (Enter)."),
+                new ProgramCmd("mh-zeichnen", "Zeichnen", d => MhZeichnen(d), Tip: "Zeichnet die Funktion, den Punkt oder beide Seiten der Gleichung aus der Eingabezeile.") { NoKi = true },
                 new ProgramCmd("mh-beispiel", "Beispiel einsetzen", d => MhBeispiel(d), Tip: "Setzt ein Beispiel für die gewählte Aufgabenart in die Eingabezeile.") { NoKi = true },
             ]),
             ("Bearbeiten", [
@@ -64,6 +66,8 @@ public partial class MainWindow
             ]),
             ("Datei", [
                 new ProgramCmd("mh-import", "Aufgabenblatt öffnen …", d => _ = MhImportPick(d), Tip: "Liest Aufgaben aus einer Text-, Markdown- oder CSV-Datei (eine Aufgabe je Zeile, optional „gleichung: 3x + 7 = 22“). Du kannst die Datei auch auf das Rechenblatt ziehen."),
+                new ProgramCmd("mh-foto", "Foto einlesen …", d => _ = MhFotoPick(d), Tip: "Liest gedruckte Aufgaben aus einem Foto oder Scan. Du prüfst jede Zeile, bevor gerechnet wird.") { NoKi = true },
+                new ProgramCmd("mh-bild", "Graph als Bild speichern", d => MhBildSpeichern(d), Tip: "Speichert die Graphfläche mit dem sichtbaren Ausschnitt als PNG im Ordner „Mathe“.") { NoKi = true },
             ]),
         ],
         Exports =
@@ -74,23 +78,31 @@ public partial class MainWindow
         ],
         SimpleExports = 1,
         KiActions = [MhKiRechnung],
-        KiLocked = ["rechnungen"], // Ergebnisse stehen nie im Dokument – die KI kann keine Rechnung „von Hand“ eintragen, nur über „mathe.rechnung“
+        KiLocked = ["rechnungen", "objekte"], // Ergebnisse stehen nie im Dokument – die KI kann keine Rechnung „von Hand“ eintragen, nur über „mathe.rechnung“
         KiHint = "Für jede Rechnung nimmst du genau EINEN Schritt „mathe.rechnung“ (keine Menübefehle). Eine Textaufgabe übersetzt du mit „mathe.rechnung“ in eine Rechnung: „art“ (auto, gleichung, system, vereinfachen, ausmultiplizieren, faktorisieren, bruch, ableiten, integrieren) "
                + "und „eingabe“ in der Schreibweise des Rechenblatts, z. B. „3x + 7 = 22“, „2x + 3y = 12; x - y = 1“, „3/4 + 5/6“ oder „x^2 * sin(x)“; bei bestimmten Integralen dazu „von“ und „bis“. "
                + "Gib NUR die Aufgabe an, nie das Ergebnis: Lösen, Rechnen und die Probe übernimmt der Rechenkern des Programms. Eine Gleichung wie „x = 5“ ist schon ein Ergebnis und wird abgelehnt. "
                + "Beispiel für „Ein Rechteck ist 3 cm länger als breit und hat 40 cm² Fläche“: {\"steps\":[{\"action\":\"mathe.rechnung\",\"args\":{\"art\":\"gleichung\",\"eingabe\":\"x*(x+3) = 40\"}}]}",
         Workspace = MhWorkspace,
-        Properties = MhProperties,
-        Status = d => { var n = d.List("rechnungen").Count; if (n == 0) return "Noch keine Rechnung"; var l = Enumerable.Range(0, n).Select(i => MhLoesungOderSpaeter(d, i)).ToList(); var offen = l.Count(x => x is null); var fehl = l.Count(x => x is { } v && (v.L is { ProbeOk: false } || v.Fehler is not null)); return $"{n} Rechnung(en) · " + (offen > 0 ? $"{offen} rechnet noch" : fehl == 0 ? "alle Proben bestanden" : $"{fehl} ohne bestandene Probe"); },
-        Help = "Oben die Aufgabenart wählen (oder „Automatisch“) und die Aufgabe eintippen: Komma oder Punkt, ·, :, ², √, π – das Malzeichen darf fehlen (2x, 3(x+1)). Enter oder „Rechnen“ legt die Rechnung an. "
-             + "Rechts stehen Ergebnis, Lösungsweg Schritt für Schritt und die Probe; für Funktionen in x zeichnet der Graph mit. Mehrere Gleichungen mit „;“ trennen. "
-             + "Entf löscht die gewählte Rechnung, Rechtsklick auf eine Rechnung zeigt weitere Befehle. Gerechnet wird exakt mit Brüchen; Näherungen sind mit ≈ gekennzeichnet.",
-    }, "mathe", "mathematik", "rechnen", "gleichung", "gleichungssystem", "lösungsweg", "term", "vereinfachen", "faktorisieren", "ausmultiplizieren", "bruch", "brüche", "ableitung", "ableiten", "integral", "integrieren", "cas", "hausaufgaben");
+        Status = d => { var n = d.List("rechnungen").Count; var ob = d.List("objekte").Count; if (n == 0) return ob == 0 ? "Noch keine Rechnung" : $"{ob} Objekt(e) auf der Graphfläche"; var l = Enumerable.Range(0, n).Select(i => MhLoesungOderSpaeter(d, i)).ToList(); var offen = l.Count(x => x is null); var fehl = l.Count(x => x is { } v && (v.L is { ProbeOk: false } || v.Fehler is not null)); return (ob > 0 ? $"{ob} Objekt(e) · " : "") + $"{n} Rechnung(en) · " + (offen > 0 ? $"{offen} rechnet noch" : fehl == 0 ? "alle Proben bestanden" : $"{fehl} ohne bestandene Probe"); },
+        Help = "Alles beginnt in der Eingabezeile. Enter zeichnet Festlegungen wie f(x) = x² − 4, a = 2, A = (1; 2), Kreis(A; 3) oder Strecke(A; B) und rechnet alles andere: 3x + 7 = 22, 3/4 + 5/6, [1 2; 3 4]^-1. "
+             + "Auf der Graphfläche verschiebst du den Ausschnitt durch Ziehen, das Mausrad zoomt zum Mauszeiger (mit Umschalt nur waagerecht, mit Strg nur senkrecht). Punkte lassen sich ziehen. Klick auf eine Kurve zeigt Nullstellen, Extrema, Polstellen und Schnittpunkte. "
+             + "Tastatur auf der Graphfläche: Pfeile verschieben, + und − zoomen, Pos1 zurück zum Start, Entf löscht das gewählte Objekt. "
+             + "Rechts stehen Ergebnis, Lösungsweg und Probe der gewählten Rechnung. Mehrere Gleichungen mit „;“ trennen. Gerechnet wird exakt mit Brüchen; Näherungen sind mit ≈ gekennzeichnet, Winkel im Bogenmaß.",
+    }, "mathe", "mathematik", "rechnen", "gleichung", "gleichungssystem", "lösungsweg", "term", "vereinfachen", "faktorisieren", "ausmultiplizieren", "bruch", "brüche", "ableitung", "ableiten", "integral", "integrieren", "cas", "hausaufgaben", "graph", "funktion", "funktionsgraph", "zeichnen", "geometrie", "matrix", "statistik", "nullstelle");
+
+    static JsonObject MhGraphDoc()
+    {
+        var d = MhDoc("Funktionen und Graph"); d["graphVon"] = "-8"; d["graphBis"] = "8";
+        d["objekte"] = new JsonArray(MhObjektJson(new GraphObjekt("a", "regler", "0,5") { Min = -3, Max = 3 }, 0), MhObjektJson(new GraphObjekt("f", "funktion", "a*x^2 - 2"), 0),
+            MhObjektJson(new GraphObjekt("g", "funktion", "x + 1"), 1), MhObjektJson(new GraphObjekt("A", "punkt", "(1; f(1))"), 2));
+        return d;
+    }
 
     static string MhTitel(ProgramDocument d) => d.Text("title") is { Length: > 0 } t ? t : "Rechenblatt";
 
     public int MhAuswahl(ProgramDocument d) { var n = d.List("rechnungen").Count; return n == 0 ? -1 : Math.Clamp(_mhSel.GetValueOrDefault(d.Id, n - 1), 0, n - 1); }
-    public void MhWaehle(ProgramDocument d, int i) { _mhSel[d.Id] = i; Show(MatheKey); }
+    public void MhWaehle(ProgramDocument d, int i) { _mhSel[d.Id] = i; _mhObj.Remove(d.Id); Show(MatheKey); }
 
     static MatheAuftrag MhAuftrag(JsonNode? r) => new(MatheKern.ArtVonId.GetValueOrDefault(Js(r?["art"]), MatheArt.Automatisch), Js(r?["eingabe"]),
         Js(r?["variable"]) is { Length: > 0 } v ? v : null, Js(r?["von"]) is { Length: > 0 } a ? a : null, Js(r?["bis"]) is { Length: > 0 } b ? b : null);
@@ -177,6 +189,7 @@ public partial class MainWindow
 
     IEnumerable<BlattEintrag> MhBlatt(ProgramDocument d)
     {
+        if (MhGraphEintrag(d) is { } graph) yield return graph;
         var l = d.List("rechnungen");
         for (var i = 0; i < l.Count; i++)
         {
@@ -240,7 +253,7 @@ public partial class MainWindow
         var neuGetippt = _mhTyped.TryGetValue(d.Id, out var jetzt) && jetzt.Trim() != text;
         d.Edit("Rechnen: " + (text.Length > 30 ? text[..30] + "…" : text), x => { ((JsonArray)(x["rechnungen"] ??= new JsonArray())).Add(e); if (!neuGetippt) x["eingabe"] = ""; });
         if (!neuGetippt) _mhTyped.Remove(d.Id);
-        _mhSel[d.Id] = d.List("rechnungen").Count - 1;
+        _mhSel[d.Id] = d.List("rechnungen").Count - 1; _mhObj.Remove(d.Id);
         _progMsg[MatheKey] = $"{MatheKern.ArtName(l.Art)}: {l.Ergebnis}" + (l.ProbeOk ? " – Probe bestanden." : l.Unsicher ? " – Achtung: Probe unsicher (gelb)." : " – Achtung: Probe nicht bestanden.");
     }
 
@@ -305,7 +318,7 @@ public partial class MainWindow
         {
             var z = roh.Trim().TrimStart('-', '*', '•', '\t', ' ');
             z = System.Text.RegularExpressions.Regex.Replace(z, @"^(\d+[.)]|[a-z][.)])\s+", "");
-            if (z.Length == 0 || z.StartsWith('#') || z.StartsWith('%') || z.StartsWith('\\')) continue;
+            if (z.Length is 0 or > 500 || z.StartsWith('#') || z.StartsWith('%') || z.StartsWith('\\')) continue;
             if (!System.Text.RegularExpressions.Regex.IsMatch(z, @"[\d=+\-*/^²³√:]")) continue; // Überschrift oder Fließtext (keine Zahl, kein Rechenzeichen)
             if (pfad.EndsWith(".csv", StringComparison.OrdinalIgnoreCase) && z.Contains(';')) { var c = z.Split(';', 2); z = c.Length == 2 && MatheKern.ArtVonId.ContainsKey(c[0].Trim()) ? c[0].Trim() + ": " + c[1].Trim() : z; }
             var art = "auto";
@@ -345,7 +358,7 @@ public partial class MainWindow
             foreach (var (e, r) in neu) MhMerken(e.ToJsonString(), r);
             if (neu.Count == 0) { _progMsg[MatheKey] = "In der Datei steht keine Aufgabe, die der Mathe-Helfer rechnen kann (eine Aufgabe je Zeile, z. B. „3x + 7 = 22“)."; if (CurrentView == MatheKey) Show(MatheKey); return 0; }
             d.Edit("Aufgabenblatt einlesen", x => { var a = (JsonArray)(x["rechnungen"] ??= new JsonArray()); foreach (var (e, _) in neu) a.Add(e.DeepClone()); if (string.IsNullOrWhiteSpace(Js(x["title"]))) x["title"] = Path.GetFileNameWithoutExtension(pfad); });
-            _mhSel[d.Id] = d.List("rechnungen").Count - neu.Count;
+            _mhSel[d.Id] = d.List("rechnungen").Count - neu.Count; _mhObj.Remove(d.Id);
             _progMsg[MatheKey] = $"„{Path.GetFileName(pfad)}“: {neu.Count} Aufgabe(n) gerechnet" + (uebergangen > 0 ? $", {uebergangen} Zeile(n) übergangen (nicht verstanden)." : ".") + " Die Datei bleibt unverändert.";
             if (CurrentView == MatheKey) Show(MatheKey);
             return neu.Count;
@@ -373,7 +386,7 @@ public partial class MainWindow
             if (l is null) throw new InvalidOperationException($"Die Rechnung „{eingabe}“ versteht der Rechenkern nicht: {err}");
             MhMerken(e.ToJsonString(), (l, err));
             d.Edit("Rechnung aus Textaufgabe", x => ((JsonArray)(x["rechnungen"] ??= new JsonArray())).Add(e));
-            _mhSel[d.Id] = d.List("rechnungen").Count - 1;
+            _mhSel[d.Id] = d.List("rechnungen").Count - 1; _mhObj.Remove(d.Id);
         },
         (d, created) => [])
     {
@@ -403,67 +416,77 @@ public partial class MainWindow
 
     // ---------- Arbeitsfläche ----------
 
-    Control MhWorkspace(ProgramDocument d)
+    /// <summary>Oben: Aufgabenart, Eingabezeile und Zeichentasten.</summary>
+    Control MhEingabeBereich(ProgramDocument d)
     {
-        var sp = new StackPanel { Name = "mh-workspace", Spacing = 12, Margin = new Thickness(4, 0, 10, 4) };
+        var sp = new StackPanel { Name = "mh-workspace", Spacing = 6 };
         // Aufgabenart
         var arten = new WrapPanel { Name = "mh-arten" };
         var aktArt = d.Text("art", "auto");
         foreach (var (id, label, _) in MhArten)
         {
-            var b = new Button { Name = "mh-art-" + id, Content = label, FontSize = 12, Padding = new Thickness(11, 4), Margin = new Thickness(0, 0, 6, 6), CornerRadius = new CornerRadius(13) };
+            var b = new Button { Name = "mh-art-" + id, Content = label, FontSize = 12, Padding = new Thickness(10, 3), Margin = new Thickness(0, 0, 5, 2), CornerRadius = new CornerRadius(13) };
             if (id == aktArt) QuietGold(b);
             var i2 = id;
             b.Click += (_, _) => ProgramRun(MatheKey, () => { if (d.Text("art") != i2) d.Set("art", i2, "Aufgabenart"); });
             arten.Children.Add(b);
         }
         // Eingabezeile
-        var box = new TextBox { Name = "mh-eingabe", Text = _mhTyped.GetValueOrDefault(d.Id) ?? d.Text("eingabe"), FontFamily = Mono, FontSize = 18, PlaceholderText = "Aufgabe, z. B. " + (MhArten.FirstOrDefault(a => a.Id == aktArt).Beispiel ?? MhArten[0].Beispiel), AcceptsReturn = false };
-        box.TextChanged += (_, _) => _mhTyped[d.Id] = box.Text ?? "";
-        box.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; ProgramRun(MatheKey, () => MhRechnen(d)); } };
+        var box = new TextBox { Name = "mh-eingabe", Text = _mhTyped.GetValueOrDefault(d.Id) ?? d.Text("eingabe"), FontFamily = Mono, FontSize = 18, PlaceholderText = aktArt == "auto" ? "Funktion oder Aufgabe, z. B. f(x) = x² − 4 oder 3x + 7 = 22" : "Aufgabe, z. B. " + (MhArten.FirstOrDefault(a => a.Id == aktArt).Beispiel ?? MhArten[0].Beispiel), AcceptsReturn = false, MaxLength = 2000, IsReadOnly = d.ReadOnly };
+        Avalonia.Automation.AutomationProperties.SetName(box, "Eingabezeile");
+        box.TextChanged += (_, _) => { var t = box.Text ?? ""; if (t == (_mhTyped.GetValueOrDefault(d.Id) ?? d.Text("eingabe"))) return; _mhTyped[d.Id] = t; MhEingabeSichern(d); }; // T-0829c: sofort im Dokument
+        box.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; ProgramRun(MatheKey, () => MhEnter(d)); } };
         var los = new Button { Name = "mh-rechnen-zeile", Content = "Rechnen", Padding = new Thickness(16, 6), Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Stretch };
         QuietGold(los);
         los.Click += (_, _) => ProgramRun(MatheKey, () => MhRechnen(d));
+        var zeichnen = new Button { Name = "mh-zeichnen-zeile", Content = "Zeichnen", Padding = new Thickness(16, 6), Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Stretch };
+        ToolTip.SetTip(zeichnen, "Auf der Graphfläche zeichnen"); zeichnen.Click += (_, _) => ProgramRun(MatheKey, () => MhZeichnen(d));
         var tasten = new WrapPanel { Name = "mh-tasten", Margin = new Thickness(0, 6, 0, 0) };
-        foreach (var t in new[] { "²", "³", "^", "√(", "π", "·", ":", "(", ")", "=", ";", "x", "y", "sin(", "cos(", "ln(", "e^" })
+        foreach (var t in new[] { "²", "³", "^", "√(", "π", "·", ":", "(", ")", "=", ";", "x", "y", "sin(", "cos(", "ln(", "e^", "[", "]" })
         {
-            var b = new Button { Name = "mh-taste-" + (t switch { "²" => "hoch2", "³" => "hoch3", "^" => "hoch", "√(" => "wurzel", "π" => "pi", "·" => "mal", ":" => "geteilt", "(" => "auf", ")" => "zu", "=" => "gleich", ";" => "trenner", "e^" => "e-hoch", _ => t.TrimEnd('(') }), Content = t.TrimEnd('(') is { Length: > 0 } c && t.EndsWith('(') && t != "√(" ? c : t, FontSize = 13, MinWidth = 34, Padding = new Thickness(8, 3), Margin = new Thickness(0, 0, 4, 4), FontFamily = Mono };
+            var b = new Button { Name = "mh-taste-" + (t switch { "²" => "hoch2", "³" => "hoch3", "^" => "hoch", "√(" => "wurzel", "π" => "pi", "·" => "mal", ":" => "geteilt", "(" => "auf", ")" => "zu", "=" => "gleich", ";" => "trenner", "e^" => "e-hoch", "[" => "eckig-auf", "]" => "eckig-zu", _ => t.TrimEnd('(') }), Content = t.TrimEnd('(') is { Length: > 0 } c && t.EndsWith('(') && t != "√(" ? c : t, FontSize = 13, MinWidth = 34, Padding = new Thickness(8, 3), Margin = new Thickness(0, 0, 4, 4), FontFamily = Mono };
             var ins = t;
             b.Click += (_, _) => { var c0 = Math.Clamp(box.CaretIndex, 0, box.Text?.Length ?? 0); box.Text = (box.Text ?? "").Insert(c0, ins); box.CaretIndex = c0 + ins.Length; box.Focus(); };
             tasten.Children.Add(b);
         }
-        var zeile = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { box, Pos(los, 1) } };
-        // T-0784 (V10 „Einfach“): die 17 Zeichentasten in einem Bereich mit Wort – in „Einfach“ zugeklappt, sonst offen; Funktion bleibt gleich
-        var tastenBereich = new Expander { Name = "mh-tasten-bereich", Header = "Zeichen einfügen (², √, π, sin …)", IsExpanded = _mhTastenOffen.GetValueOrDefault(d.Id, !IsSimple), HorizontalAlignment = HorizontalAlignment.Stretch, Content = tasten };
-        tastenBereich.PropertyChanged += (_, e) => { if (e.Property == Expander.IsExpandedProperty) _mhTastenOffen[d.Id] = tastenBereich.IsExpanded; }; // T-0784 fix3: Zustand je Dokument, bleibt nach „Rechnen“
-        sp.Children.Add(KrCard(new StackPanel { Spacing = 6, Children = { arten, zeile, tastenBereich } }, "mh-eingabe-karte"));
-        BueroFileDrop(sp, MatheKey, BueroExt(MhImportEndungen), "ein Aufgabenblatt (.txt, .md, .csv oder .tex)", (dd, files) => _ = MhImportAsync(dd, files[0]));
+        // T-0784 (V10 „Einfach“): die Zeichentasten in einem Bereich mit Wort; T-0829c: überall zugeklappt als Knopf neben der Eingabezeile, damit die Graphfläche hoch bleibt
+        tasten.IsVisible = _mhTastenOffen.GetValueOrDefault(d.Id); var zeichen = new Button { Name = "mh-tasten-bereich", Padding = new Thickness(12, 6), Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Stretch };
+        void TastenKnopf() { zeichen.Content = tasten.IsVisible ? "Zeichen  ▴" : "Zeichen  ▾"; Avalonia.Automation.AutomationProperties.SetName(zeichen, tasten.IsVisible ? "Mathematische Zeichen ausblenden" : "Mathematische Zeichen einfügen (², √, π, sin …)"); }
+        TastenKnopf(); ToolTip.SetTip(zeichen, "², √, π, sin, Klammern … einfügen"); zeichen.Click += (_, _) => { tasten.IsVisible = _mhTastenOffen[d.Id] = !tasten.IsVisible; TastenKnopf(); }; // T-0784 fix3: Zustand je Dokument, bleibt nach „Rechnen“
+        var zeile = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto,Auto"), Children = { box, Pos(zeichen, 1), Pos(zeichnen, 2), Pos(los, 3) } };
+        sp.Children.Add(arten); sp.Children.Add(zeile); sp.Children.Add(tasten);
+        return MhBereich(sp, "mh-eingabe-karte");
+    }
 
-        var liste = d.List("rechnungen");
-        if (liste.Count == 0)
-        {
-            sp.Children.Add(KrCard(new StackPanel { Spacing = 8, Children = {
-                H("So geht's", 15),
-                P("1. Oben die Art wählen – oder „Automatisch“ lassen.  2. Die Aufgabe eintippen, z. B. „x² − 5x + 6 = 0“ oder „3/4 + 5/6“.  3. Enter drücken. Rechts stehen dann Ergebnis, Lösungsweg und Probe.", Text, 13),
-                P("Du kannst auch ein Aufgabenblatt (Text- oder Markdown-Datei, eine Aufgabe je Zeile) hierher ziehen oder der KI oben in der Auftragszeile eine Textaufgabe geben – rechnen tut immer der Mathe-Helfer selbst.", Muted, 12),
-            } }, "mh-leer"));
-            return sp;
-        }
-        var sel = MhAuswahl(d);
-        // links: Rechnungen, rechts: gewählte Rechnung
+    /// <summary>Rechte Seite, solange nichts gewählt und nichts gerechnet ist.</summary>
+    Control MhLeer() => MhBereich(new StackPanel { Spacing = 8, Children = {
+        H("So geht's", 15),
+        P("Zeichnen: f(x) = x² − 4 eintippen und Enter drücken. Ein Klick auf die Kurve zeigt Nullstellen und Scheitelpunkt.", Text, 13),
+        P("Rechnen: 3x + 7 = 22 oder 3/4 + 5/6 eintippen. Hier stehen dann Ergebnis, Lösungsweg und Probe.", Text, 13),
+        P("Ein Aufgabenblatt (Text, eine Aufgabe je Zeile) kannst du ins Fenster ziehen.", Muted, 12),
+    } }, "mh-leer");
+
+    void MhRechnungAuffrischen(ProgramDocument d) => _ui.Post(() =>
+    {
+        if (_mhPlotDoc != d.Id || CurrentView != MatheKey) return; if (_mhListeHost is { } l) l.Content = MhRechnungen(d); if (_mhDetailHost is { } r && MhGewaehlt(d) is null && MhAuswahl(d) is >= 0 and var i) r.Content = MhDetail(d, i);
+    }, Avalonia.Threading.DispatcherPriority.Background);
+
+    Control MhRechnungen(ProgramDocument d)
+    {
+        var liste = d.List("rechnungen"); var sel = MhAuswahl(d); var ohneObjekt = MhGewaehlt(d) is null;
         var links = new StackPanel { Name = "mh-liste", Spacing = 4 };
         for (var i = 0; i < liste.Count; i++)
         {
             var (l, err) = MhLoesungOderSpaeter(d, i) ?? (null, "Rechnet …");
             var ok = l?.ProbeOk ?? false;
-            var zeichen = new TextBlock { Text = err is not null ? "!" : ok ? "✓" : l!.Unsicher ? "?" : "✗", Foreground = err is not null || !ok ? (l is { Unsicher: false, ProbeOk: false } ? K4Bad : K4Warn) : K4Good, FontSize = 14, FontWeight = FontWeight.SemiBold, Width = 18 };
+            var zeichen = new TextBlock { Text = err is not null ? "!" : ok ? "✓" : l!.Unsicher ? "?" : "✗", Foreground = err is not null || !ok ? (l is { Unsicher: false, ProbeOk: false } ? MhFalsch : MhWarn) : MhGut, FontSize = 14, FontWeight = FontWeight.SemiBold, Width = 18 };
             var inhalt = new StackPanel { Spacing = 1, Children = {
                 new TextBlock { Text = Js(liste[i]?["eingabe"]), Foreground = Text, FontFamily = Mono, FontSize = 12.5, TextTrimming = TextTrimming.CharacterEllipsis },
-                new TextBlock { Text = err ?? l!.Ergebnis, Foreground = err is null ? Accent : K4Warn, FontSize = 11.5, TextTrimming = TextTrimming.CharacterEllipsis },
+                new TextBlock { Text = err ?? l!.Ergebnis, Foreground = err is null ? PickedRim() : MhWarn, FontSize = 11.5, TextTrimming = TextTrimming.CharacterEllipsis },
             } };
             var b = new Button { Name = $"mh-zeile-{i}", HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch, Padding = new Thickness(8, 5),
                 Content = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Children = { zeichen, Pos(inhalt, 1) } } };
-            if (i == sel) QuietGold(b);
+            if (i == sel && ohneObjekt) QuietGold(b);
             var k = i;
             b.Click += (_, _) => MhWaehle(d, k);
             b.ContextMenu = MhKontext(d, k);
@@ -475,12 +498,9 @@ public partial class MainWindow
             if (e.Key == Key.Delete) { e.Handled = true; ProgramRun(MatheKey, () => MhLoeschen(d, MhAuswahl(d))); }
             else if (e.Key is Key.Up or Key.Down) { e.Handled = true; var n = Math.Clamp(MhAuswahl(d) + (e.Key == Key.Up ? -1 : 1), 0, liste.Count - 1); MhWaehle(d, n); }
         };
-        var rechts = MhDetail(d, sel);
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("300,14,*") };
-        grid.Children.Add(KrCard(new StackPanel { Spacing = 6, Children = { H($"Rechnungen ({liste.Count})", 14), links } }, "mh-liste-karte"));
-        grid.Children.Add(Pos(rechts, 2));
-        sp.Children.Add(grid);
-        return sp;
+        var sp = new StackPanel { Spacing = 6, Children = { H(liste.Count == 0 ? "Rechnungen" : $"Rechnungen ({liste.Count})", 14) } };
+        sp.Children.Add(liste.Count == 0 ? P("Gerechnete Aufgaben erscheinen hier.", Muted, 12) : links);
+        return MhBereich(sp, "mh-liste-karte");
     }
 
     ContextMenu MhKontext(ProgramDocument d, int i)
@@ -501,13 +521,13 @@ public partial class MainWindow
         if (l is null)
         {
             sp.Children.Add(H(Js(d.List("rechnungen")[i]?["eingabe"]), 15));
-            sp.Children.Add(P("Diese Aufgabe kann der Mathe-Helfer nicht rechnen: " + err, K4Warn, 13));
-            return KrCard(sp, "mh-detail-karte");
+            sp.Children.Add(P("Diese Aufgabe kann der Mathe-Helfer nicht rechnen: " + err, MhWarn, 13));
+            return MhBereich(sp, "mh-detail-karte");
         }
         sp.Children.Add(P(MatheKern.ArtName(l.Art) + (Js(d.List("rechnungen")[i]?["quelle"]) is { Length: > 0 } q ? " · aus " + q : ""), Muted, 11));
         sp.Children.Add(new TextBlock { Name = "mh-aufgabe", Text = l.Aufgabe, Foreground = Text, FontSize = 15, TextWrapping = TextWrapping.Wrap, FontWeight = FontWeight.SemiBold });
         sp.Children.Add(new Border { Padding = new Thickness(12, 8), CornerRadius = new CornerRadius(8), Background = Brush.Parse("#1AD4A017"), BorderBrush = Brush.Parse("#55D4A017"), BorderThickness = new Thickness(1),
-            Child = new TextBlock { Name = "mh-ergebnis", Text = l.Ergebnis, Foreground = Accent, FontSize = 20, FontWeight = FontWeight.SemiBold, FontFamily = Mono, TextWrapping = TextWrapping.Wrap } });
+            Child = new TextBlock { Name = "mh-ergebnis", Text = l.Ergebnis, Foreground = Text, FontSize = 20, FontWeight = FontWeight.SemiBold, FontFamily = Mono, TextWrapping = TextWrapping.Wrap } });
         // Lösungsweg
         var weg = new StackPanel { Name = "mh-weg", Spacing = 6 };
         var nr = 0;
@@ -515,21 +535,31 @@ public partial class MainWindow
         {
             nr++;
             weg.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("26,*"), Children = {
-                new TextBlock { Text = nr + ".", Foreground = Accent, FontSize = 12.5, FontWeight = FontWeight.SemiBold },
+                new TextBlock { Text = nr + ".", Foreground = PickedRim(), FontSize = 12.5, FontWeight = FontWeight.SemiBold },
                 Pos(new StackPanel { Spacing = 2, Children = {
                     new TextBlock { Text = s.Text, Foreground = Muted, FontSize = 12, TextWrapping = TextWrapping.Wrap },
                     new TextBlock { Text = s.Formel, Foreground = Text, FontSize = 13.5, FontFamily = Mono, TextWrapping = TextWrapping.Wrap },
                 } }, 1) } });
+            if (SchrittErklaerung.Zu(s.Text) is { } warum) ((StackPanel)((Grid)weg.Children[^1]).Children[1]).Children.Add(MhWarum(nr, warum));
         }
         sp.Children.Add(new Expander { Name = "mh-weg-auf", Header = H($"Lösungsweg ({l.Schritte.Count} Schritte)", 13), IsExpanded = true, HorizontalAlignment = HorizontalAlignment.Stretch, Content = weg });
         // Probe
         var probe = new StackPanel { Name = "mh-probe", Spacing = 3 };
-        foreach (var p in l.Proben) probe.Children.Add(new TextBlock { Text = p.Text, Foreground = p.Unsicher ? K4Warn : p.Ok ? K4Good : K4Bad, FontSize = 12, TextWrapping = TextWrapping.Wrap });
+        foreach (var p in l.Proben) probe.Children.Add(new TextBlock { Text = p.Text, Foreground = p.Unsicher ? MhWarn : p.Ok ? MhGut : MhFalsch, FontSize = 12, TextWrapping = TextWrapping.Wrap });
         sp.Children.Add(new StackPanel { Spacing = 4, Children = { H("Probe", 13), probe } });
         if (ProgramLevel >= UserLevel.Profi) sp.Children.Add(new TextBlock { Name = "mh-latex", Text = "LaTeX: " + l.ErgebnisLatex, Foreground = Muted, FontSize = 11, FontFamily = Mono, TextWrapping = TextWrapping.Wrap });
         // Funktionsgraph (vorhandener GraphView des Rechners)
         if (l.Graph.Length > 0 && l.Variable == "x") sp.Children.Add(MhGraph(d, l));
-        return KrCard(sp, "mh-detail-karte");
+        return MhBereich(sp, "mh-detail-karte");
+    }
+
+    /// <summary>MH-14: kurze Erklärung zum Schritt, auf Wunsch aufklappbar.</summary>
+    static Control MhWarum(int nr, string text)
+    {
+        var t = new TextBlock { Name = $"mh-warum-text-{nr}", Text = text, Foreground = Text, FontSize = 12, TextWrapping = TextWrapping.Wrap, IsVisible = false, Margin = new Thickness(0, 0, 0, 2) };
+        var b = new Button { Name = $"mh-warum-{nr}", Content = "Warum?", FontSize = 11, Padding = new Thickness(7, 1), Background = Brushes.Transparent, BorderBrush = Edge, BorderThickness = new Thickness(1), Foreground = Muted };
+        Avalonia.Automation.AutomationProperties.SetName(b, $"Schritt {nr} erklären"); b.Click += (_, _) => { t.IsVisible = !t.IsVisible; b.Content = t.IsVisible ? "Erklärung schließen" : "Warum?"; };
+        return new StackPanel { Spacing = 2, Children = { b, t } };
     }
 
     Control MhGraph(ProgramDocument d, Loesung l)
@@ -537,7 +567,7 @@ public partial class MainWindow
         double a = -10, b = 10;
         try { a = Calc.Eval(d.Text("graphVon", "-10")); b = Calc.Eval(d.Text("graphBis", "10")); } catch (Exception e) when (e is FormatException or DivideByZeroException or OverflowException) { }
         if (b <= a) (a, b) = (-10, 10);
-        var gv = new GraphView { Name = "mh-graph", Height = 280, Background = Brush.Parse("#141B27"), Foreground = Text, Farben = ["#D4A017", "#2BB3A3", "#E5484D", "#F76B15", "#A78BFA"] };
+        var gv = new GraphView { Name = "mh-graph", Height = 190, Background = Brush.Parse(C("#15171B", "#FFFFFF")), Foreground = Text, Farben = ThemeIsLight ? ["#8A6A00", "#0B7A6F"] : ["#D4A017", "#2BB3A3"] };
         var legende = new WrapPanel();
         var namen = l.Art switch { MatheArt.Ableiten => new[] { "f(x)", "f'(x)" }, MatheArt.Integrieren => ["f(x)", "F(x)"], MatheArt.Gleichung => ["linke Seite", "rechte Seite"], _ => ["vorher", "nachher"] };
         var k = 0;
@@ -550,14 +580,16 @@ public partial class MainWindow
             k++;
         }
         if (gv.Series.Count == 0) return new TextBlock { Text = "" };
-        return new StackPanel { Spacing = 4, Children = { H("Graph", 13), legende, gv } };
+        var gross = new Button { Name = "mh-graph-gross", Content = "Auf der Graphfläche zeigen", FontSize = 12, Padding = new Thickness(10, 4) };
+        ToolTip.SetTip(gross, "Legt die Funktionen dieser Rechnung in der Algebra-Liste an"); gross.Click += (_, _) => ProgramRun(MatheKey, () => MhRechnungZeichnen(d, l.Graph));
+        return new StackPanel { Spacing = 4, Children = { H("Graph", 13), legende, gv, gross } };
     }
 
     Control MhProperties(ProgramDocument d)
     {
         var sp = new StackPanel { Spacing = 8, Name = "mh-props" };
         sp.Children.Add(H("Rechenblatt", 13));
-        sp.Children.Add(KrBox(d, "title", "mh-titel", "Titel (für den Export)"));
+        sp.Children.Add(WiBox(d, "title", "mh-titel", "Titel (für den Export)", 200));
         var i = MhAuswahl(d);
         if (i >= 0)
         {
@@ -568,18 +600,19 @@ public partial class MainWindow
             sp.Children.Add(P("Aufgabenart", Muted, 11)); sp.Children.Add(art);
             TextBox Feld(string name, string feld, string label)
             {
-                var t = new TextBox { Name = name, Text = Js(r?[feld]), PlaceholderText = label };
-                void Commit() => ProgramRun(MatheKey, () => MhAendern(d, i, feld, (t.Text ?? "").Trim()));
-                t.LostFocus += (_, _) => { if ((t.Text ?? "").Trim() != Js(d.List("rechnungen").ElementAtOrDefault(i)?[feld])) Commit(); };
-                t.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; Commit(); } };
+                var t = new TextBox { Name = name, Text = Js(r?[feld]), PlaceholderText = label, MaxLength = 100, IsReadOnly = d.ReadOnly };
+                var schritt = new LaufenderSchritt(d, feld == "variable" ? "Variable" : "Grenzen");
+                t.TextChanged += (_, _) => { var neu = (t.Text ?? "").Trim(); if (d.List("rechnungen").ElementAtOrDefault(i) is { } z && Js(z[feld]) != neu) schritt.Schreibe(x => ((JsonArray)x["rechnungen"]!)[i]![feld] = neu); };
+                t.LostFocus += (_, _) => { schritt.Beende(); MhRechnungAuffrischen(d); }; // nur Liste und Rechenweg, damit der Klick, der das Feld verlässt, ankommt
+                t.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; schritt.Beende(); _mhFokus = name; Show(MatheKey); } };
                 return t;
             }
             sp.Children.Add(P("Variable (leer = automatisch)", Muted, 11)); sp.Children.Add(Feld("mh-prop-variable", "variable", "z. B. x oder t"));
             sp.Children.Add(P("Grenzen für ein bestimmtes Integral", Muted, 11));
             sp.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("*,8,*"), Children = { Feld("mh-prop-von", "von", "von"), Pos(Feld("mh-prop-bis", "bis", "bis"), 2) } });
         }
-        sp.Children.Add(H("Graph", 13));
-        sp.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("*,8,*"), Children = { KrBox(d, "graphVon", "mh-graph-von", "x von"), Pos(KrBox(d, "graphBis", "mh-graph-bis", "x bis"), 2) } });
+        sp.Children.Add(P("Graphfläche beim Öffnen: x von … bis …", Muted, 11));
+        sp.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("*,8,*"), Children = { WiBox(d, "graphVon", "mh-graph-von", "x von", 60), Pos(WiBox(d, "graphBis", "mh-graph-bis", "x bis", 60), 2) } });
         return sp;
     }
 }

@@ -118,8 +118,14 @@ public static class Calc
     {
         if (!(to > from)) throw new ArgumentException("Der Bereich muss von klein nach groß gehen.");
         Eval(expr, degrees, from + (to - from) / 3); // Fehler im Ausdruck sofort melden
+        return Plot(xv => { try { var y = Eval(expr, degrees, xv); return double.IsFinite(y) ? y : double.NaN; } catch (Exception e) when (e is FormatException or DivideByZeroException) { return double.NaN; } }, from, to, n);
+    }
+
+    /// <summary>T-0829c: dieselbe Abtastung für eine schon übersetzte Funktion (Mathe-Helfer); nicht definierte Stellen liefert <paramref name="F"/> als NaN.</summary>
+    public static List<(double X, double Y)> Plot(Func<double, double> F, double from, double to, int n = 400)
+    {
+        if (!(to > from)) throw new ArgumentException("Der Bereich muss von klein nach groß gehen.");
         var res = new List<(double, double)>(n + 2);
-        double F(double xv) { try { var y = Eval(expr, degrees, xv); return double.IsFinite(y) ? y : double.NaN; } catch (Exception e) when (e is FormatException or DivideByZeroException) { return double.NaN; } }
         double xAlt = double.NaN, yAlt = double.NaN;
         for (var k = 0; k <= n; k++)
         {
