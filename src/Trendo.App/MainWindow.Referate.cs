@@ -427,7 +427,7 @@ public partial class MainWindow
         {
             var ii = i;
             var b = new Button { Name = "ref-step-" + i, Content = $"{(done[i] ? "✓" : (i + 1).ToString(CultureInfo.InvariantCulture))}  {RefSteps[i]}", Padding = new Thickness(12, 5), Margin = new Thickness(0, 0, 6, 0),
-                Background = i == step ? Brush.Parse("#3AD4A017") : Brush.Parse("#151A22"), BorderBrush = i == step ? Accent : Brush.Parse("#22FFFFFF"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(14) };
+                Background = i == step ? Brush.Parse("#3AD4A017") : Brush.Parse(C("#151A22", "#FFFFFF")), BorderBrush = i == step ? Accent : Brush.Parse(C("#22FFFFFF", "#33335C99")), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(14) };
             b.Click += (_, _) => { _refStep[d.Id] = ii; Show(RefKey); };
             chain.Children.Add(b);
             if (i < RefSteps.Length - 1) chain.Children.Add(new TextBlock { Text = "→", Foreground = Muted, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) });
@@ -570,7 +570,7 @@ public partial class MainWindow
         if (s.Text.Trim().Length > 0)
         {
             sp.Children.Add(H("So steht es in der Arbeit", 13));
-            sp.Children.Add(new Border { Padding = new Thickness(12, 10), CornerRadius = new CornerRadius(6), Background = Brush.Parse("#0E1116"),
+            sp.Children.Add(new Border { Padding = new Thickness(12, 10), CornerRadius = new CornerRadius(6), Background = Brush.Parse(C("#0E1116", "#F3F5F9")),
                 Child = new SelectableTextBlock { Name = "ref-sec-preview", Text = string.Join("\n\n", ReferatKit.Paragraphs(ReferatKit.Resolve(s.Text, sources, style))), Foreground = Text, FontSize = 12.5, TextWrapping = TextWrapping.Wrap } });
         }
         return sp;
@@ -607,7 +607,7 @@ public partial class MainWindow
             card.Children.Add(CiRich(CiteKit.Format(s, style), "ref-src-entry-" + n));
             if (miss.Count > 0) card.Children.Add(new TextBlock { Text = "⚠ Fehlt: " + string.Join(", ", miss), Foreground = K4Warn, FontSize = 11, TextWrapping = TextWrapping.Wrap });
             var pick = new Button { Name = "ref-src-" + n, Content = card, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, Padding = new Thickness(10, 6),
-                Background = on ? Brush.Parse("#2AD4A017") : Brush.Parse("#151A22"), BorderBrush = on ? Accent : Brush.Parse("#22FFFFFF"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8) };
+                Background = on ? Brush.Parse("#2AD4A017") : Brush.Parse(C("#151A22", "#FFFFFF")), BorderBrush = on ? Accent : Brush.Parse(C("#22FFFFFF", "#33335C99")), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8) };
             pick.Click += (_, _) => { _refSrcSel = ss.Id; Show(RefKey); };
             pick.ContextMenu = BueroMenu(RefKey, "ref-src-menu-" + n, () => _refSrcSel = ss.Id,
                 ("ref-sm-cite", "Im gewählten Abschnitt zitieren", () => RefInsertCitation(d, ss.Id), RefSelected(d) is not null),

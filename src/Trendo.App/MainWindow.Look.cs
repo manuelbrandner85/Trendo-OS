@@ -56,6 +56,19 @@ public sealed partial class MainWindow
     private static string? _reopenSection;
     /// <summary>Farbe je Design: im hellen Design die helle Variante.</summary>
     private static string C(string dark, string light) => _theme == "hell" ? light : dark;
+    static ImmutableSolidColorBrush Fest(string hex) => new(Color.Parse(hex));
+    static readonly IBrush WarnDunkel = Fest("#F5A524"), WarnHell = Fest("#8A4B00"), GutDunkel = Fest("#4ADE80"), GutHell = Fest("#166534"), FehlerDunkel = Fest("#F87171"), FehlerHell = Fest("#B42318");
+    /// <summary>T-0830c: Schrift für Warnung, Erfolg und Fehler – auf hellen Flächen die dunkle Fassung, überall mindestens 4,5 : 1.</summary>
+    internal static IBrush TextWarn => ThemeIsLight ? WarnHell : WarnDunkel;
+    internal static IBrush TextGut => ThemeIsLight ? GutHell : GutDunkel;
+    internal static IBrush TextFehler => ThemeIsLight ? FehlerHell : FehlerDunkel;
+
+    /// <summary>Leise Schrift für Teile, die keine Seiten des Hauptfensters sind.</summary>
+    internal static IBrush TextLeise => Muted;
+    /// <summary>T-0830c: Schrift in Gold. Auf dunklen Flächen das gewohnte Gold, auf hellen ein dunkles.</summary>
+    internal static IBrush TextAkzent => ThemeIsLight ? AkzentHell : Accent;
+    static readonly IBrush AkzentHell = Fest("#7A5A00");
+
     /// <summary>V-17 (T-0700): eine Flächenfarbe für alle Programmseiten mit eigenem Rahmen (Text, Tabelle, Präsentation, PDF, CAD, 3D-Druck) – neutral grau, nie blau.</summary>
     internal static IBrush PageSurface => Brush.Parse(C("#F21A1A1A", "#F7F4F7FC"));
     /// <summary>V-17 (T-0700): Schrift auf einer gewählten (goldenen) Kachel – dunkel, damit sie lesbar bleibt (vorher Gold auf Gold).</summary>

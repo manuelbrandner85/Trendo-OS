@@ -53,7 +53,7 @@ public partial class MainWindow
     static Border KrCard(Control child, string? name = null) => new()
     {
         Name = name, Padding = new Thickness(16, 14), CornerRadius = new CornerRadius(10), Child = child,
-        Background = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative), GradientStops = { new GradientStop(Color.Parse("#1F2A3D"), 0), new GradientStop(Color.Parse("#151D2B"), 1) } },
+        Background = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative), GradientStops = { new GradientStop(Color.Parse(C("#1F2A3D", "#FFFFFF")), 0), new GradientStop(Color.Parse(C("#151D2B", "#F6F8FB")), 1) } },
         BorderBrush = Brush.Parse("#33D4A017"), BorderThickness = new Thickness(1), BoxShadow = BoxShadows.Parse("0 6 18 0 #55000000"),
     };
 
@@ -159,10 +159,10 @@ public partial class MainWindow
             result.Children.Add(H("Das Wichtigste", 15));
             if (s.Sentences.Count == 0) { result.Children.Add(P("Noch kein Text. Füge links einen Text ein.", Muted, 12)); return; }
             foreach (var x in s.Sentences)
-                result.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("18,*"), Children = { new TextBlock { Text = "•", Foreground = Accent, FontSize = 14 }, Pos(P(x, Text, 13), 1) } });
+                result.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("18,*"), Children = { new TextBlock { Text = "•", Foreground = TextAkzent, FontSize = 14 }, Pos(P(x, Text, 13), 1) } });
             var chips = new WrapPanel { Margin = new Thickness(0, 8, 0, 0) };
             foreach (var k in s.Keywords)
-                chips.Children.Add(new Border { Margin = new Thickness(0, 0, 6, 6), Padding = new Thickness(9, 3), CornerRadius = new CornerRadius(12), Background = Brush.Parse("#2A3A55"), Child = new TextBlock { Text = k, Foreground = Text, FontSize = 12 } });
+                chips.Children.Add(new Border { Margin = new Thickness(0, 0, 6, 6), Padding = new Thickness(9, 3), CornerRadius = new CornerRadius(12), Background = Brush.Parse(C("#2A3A55", "#E3E9F3")), Child = new TextBlock { Text = k, Foreground = Text, FontSize = 12 } });
             result.Children.Add(P("Stichwörter", Muted, 11)); result.Children.Add(chips);
             result.Children.Add(P($"{s.Words} Wörter · etwa {s.ReadMinutes} Minuten Lesezeit", Muted, 11));
         }

@@ -254,7 +254,7 @@ public partial class MainWindow
         {
             var on = s == seite; var ss = s;
             var b = new Button { Name = "fly-side-" + s, Content = DruckKit.SeitenName(s), Padding = new Thickness(14, 5), Margin = new Thickness(0, 0, 6, 0),
-                Background = on ? Brush.Parse("#3AD4A017") : Brush.Parse("#151A22"), BorderBrush = on ? Accent : Brush.Parse("#22FFFFFF"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(14) };
+                Background = on ? Brush.Parse("#3AD4A017") : Brush.Parse(C("#151A22", "#FFFFFF")), BorderBrush = on ? Accent : Brush.Parse(C("#22FFFFFF", "#33335C99")), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(14) };
             AutomationProperties.SetName(b, DruckKit.SeitenName(s) + (on ? " (gewählt)" : ""));
             b.Click += (_, _) => ProgramRun(FlyKey, () => FlySetSide(d, ss));
             bar.Children.Add(b);

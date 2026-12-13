@@ -836,7 +836,7 @@ public sealed class VectorEditor : DockPanel, IWorkSurface
         var sel = Selection; var s = sel.FirstOrDefault();
         if (s is null)
         {
-            Add(new TextBlock { Name = _p + "-hint", Text = State.Tool switch { "select" when _compact => "Anklicken und ziehen · Doppelklick schreibt in den Text", "select" => "Form anklicken oder links ein Werkzeug wählen und auf der Fläche ziehen.", "pen" => "Klicken setzt Ecken, Ziehen setzt Rundungen. Enter beendet.", _ => "Auf der Fläche ziehen." }, Foreground = Brush.Parse("#9CA3AF"), FontSize = 12 });
+            Add(new TextBlock { Name = _p + "-hint", Text = State.Tool switch { "select" when _compact => "Anklicken und ziehen · Doppelklick schreibt in den Text", "select" => "Form anklicken oder links ein Werkzeug wählen und auf der Fläche ziehen.", "pen" => "Klicken setzt Ecken, Ziehen setzt Rundungen. Enter beendet.", _ => "Auf der Fläche ziehen." }, Foreground = MainWindow.TextLeise, FontSize = 12 });
         }
         else
         {
@@ -851,8 +851,8 @@ public sealed class VectorEditor : DockPanel, IWorkSurface
                 Btn(_p + "-dist-h", "Waagrecht verteilen", () => { arrange.Flyout?.Hide(); Act("dist-h"); }),
                 Btn(_p + "-topath", "In Pfad umwandeln", () => { arrange.Flyout?.Hide(); Act("topath"); }) } };
             foreach (var w in new[] { row1, row2, row3 }) foreach (var c in w.Children) c.Margin = new Thickness(0, 0, 4, 4);
-            ap.Children.Add(new TextBlock { Text = "Ausrichten", FontSize = 11, Foreground = Brush.Parse("#9CA3AF") }); ap.Children.Add(row1);
-            ap.Children.Add(new TextBlock { Text = "Reihenfolge", FontSize = 11, Foreground = Brush.Parse("#9CA3AF") }); ap.Children.Add(row2);
+            ap.Children.Add(new TextBlock { Text = "Ausrichten", FontSize = 11, Foreground = MainWindow.TextLeise }); ap.Children.Add(row1);
+            ap.Children.Add(new TextBlock { Text = "Reihenfolge", FontSize = 11, Foreground = MainWindow.TextLeise }); ap.Children.Add(row2);
             ap.Children.Add(row3);
             arrange.Flyout = new Flyout { Content = new Border { MaxWidth = 460, Child = ap }, Placement = PlacementMode.BottomEdgeAlignedLeft };
             Add(arrange);

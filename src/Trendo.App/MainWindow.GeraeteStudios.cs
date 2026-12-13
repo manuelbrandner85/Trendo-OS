@@ -187,7 +187,8 @@ public partial class MainWindow
         return dp;
     }
 
-    static readonly IBrush GtGut = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.Parse("#6FBF73"));
+    static readonly IBrush GtGutDunkel = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.Parse("#6FBF73"));
+    static IBrush GtGut => ThemeIsLight ? TextGut : GtGutDunkel;
 
     /// <summary>Kopfleiste mit Ansichts-Knöpfen (wie in Spesen) – Name je Ansicht für Bildschirmleser.</summary>
     WrapPanel GtAnsichten(string key, string prefix, string[] namen, int aktiv, Action<int> waehlen, Func<int, string>? text = null)

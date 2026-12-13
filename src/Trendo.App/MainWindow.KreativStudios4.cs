@@ -45,7 +45,9 @@ public partial class MainWindow
     static TextBlock K4Mono(string text, IBrush? fg = null, string? name = null) =>
         new() { Name = name, Text = text, Foreground = fg ?? Text, FontFamily = new FontFamily("Cascadia Code, Consolas, Menlo, monospace"), FontSize = 12, TextWrapping = TextWrapping.NoWrap };
 
-    static readonly IBrush K4Warn = Brush.Parse("#F5A524"), K4Good = Brush.Parse("#4ADE80"), K4Bad = Brush.Parse("#F87171");
+    static IBrush K4Warn => TextWarn;
+    static IBrush K4Good => TextGut;
+    static IBrush K4Bad => TextFehler;
 
     // ======================================================================
     // Code mit KI
@@ -554,7 +556,7 @@ public partial class MainWindow
         foreach (var e in entries.Take(CtDrawMax))
         {
             var en = e; var openFile = !e.IsDir && string.Equals(e.Path, _caDocFile, StringComparison.OrdinalIgnoreCase);
-            var b = new CtTreeButton { Name = "ca-node-" + i++, Background = openFile ? Brush.Parse("#2A3A55") : Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(6 + 14 * e.Depth, 3, 6, 3), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left,
+            var b = new CtTreeButton { Name = "ca-node-" + i++, Background = openFile ? Brush.Parse(C("#2A3A55", "#E3E9F3")) : Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(6 + 14 * e.Depth, 3, 6, 3), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left,
                 Content = new TextBlock { Text = (e.IsDir ? (_caCollapsed.Contains(e.Path) ? "▸ " : "▾ ") : "  ") + e.Name, Foreground = e.IsDir ? Text : Muted, FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis } };
             ToolTip.SetTip(b, Path.GetRelativePath(root, e.Path));
             b.Tag = new CtNode(e.Path, e.IsDir); // T-0811 K1: Ordner? mitgeführt, Auswahl-Muster für Bildschirmleser (CtTreeButton)
@@ -1226,7 +1228,7 @@ public partial class MainWindow
             if (s.Origin.Length > 0) card.Children.Add(new TextBlock { Name = "cite-origin-" + n, Text = "Herkunft: " + s.Origin, Foreground = Muted, FontSize = 10.5, TextWrapping = TextWrapping.Wrap });
             if (dupOf.TryGetValue(s.Id, out var other)) card.Children.Add(new TextBlock { Text = "⚠ Doppelt mit: " + string.Join("; ", other), Foreground = K4Warn, FontSize = 11, TextWrapping = TextWrapping.Wrap });
             var pick = new Button { Name = "cite-pick-" + n++, Content = card, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, Padding = new Thickness(10, 8),
-                Background = on ? Brush.Parse("#2A3A55") : Brush.Parse("#151D2B"), BorderBrush = on ? Accent : Brush.Parse("#22FFFFFF"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8) };
+                Background = on ? Brush.Parse(C("#2A3A55", "#E3E9F3")) : Brush.Parse(C("#151D2B", "#FFFFFF")), BorderBrush = on ? Accent : Brush.Parse(C("#22FFFFFF", "#33335C99")), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8) };
             pick.Click += (_, _) => { _ciSel = ss.Id; Show(CiteKey); };
             left.Children.Add(pick);
         }
@@ -1268,7 +1270,7 @@ public partial class MainWindow
                 OnEnter(box, Commit);
                 right.Children.Add(P(label, null, 11)); right.Children.Add(box);
             }
-            right.Children.Add(new Border { Margin = new Thickness(0, 8, 0, 0), Padding = new Thickness(10, 8), CornerRadius = new CornerRadius(6), Background = Brush.Parse("#0E1520"), Child = new StackPanel { Spacing = 4, Children = { preview, warn } } });
+            right.Children.Add(new Border { Margin = new Thickness(0, 8, 0, 0), Padding = new Thickness(10, 8), CornerRadius = new CornerRadius(6), Background = Brush.Parse(C("#0E1520", "#F3F5F9")), Child = new StackPanel { Spacing = 4, Children = { preview, warn } } });
             var del = new Button { Name = "cite-remove", Content = "Quelle entfernen", Padding = new Thickness(10, 4), Margin = new Thickness(0, 6, 0, 0) };
             del.Click += (_, _) => ProgramRun(CiteKey, () => CiteRemove(d, sel.Id));
             right.Children.Add(del);

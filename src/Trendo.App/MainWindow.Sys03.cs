@@ -13,7 +13,7 @@ public partial class MainWindow
     private string _reader = "", _readerTitle = "", _netStatus = "";
     private string? _dlStatus, _lastDlUndo; // T-0815 K1 (L3): Rückgängig von „Downloads aufräumen“ – getrennt von Alltag › Dateien (_lastUndo)
     private CancellationTokenSource? _dlCts;
-    private readonly IBrush Warn = Brush.Parse("#F97316");
+    private readonly IBrush Warn = Brush.Parse(C("#F97316", "#9A3412"));
 
     private void InitSys03()
     {

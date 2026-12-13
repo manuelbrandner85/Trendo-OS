@@ -26,7 +26,9 @@ public partial class MainWindow
 
     private void InitKreativStudios3() { InitVideoAi(); InitAgentsStudio(); InitModels(); InitTrain(); }
 
-    static readonly IBrush WarnBrush = Brush.Parse("#F5A524"), ErrBrush = Brush.Parse("#F87171"), OkBrush = Brush.Parse("#4ADE80");
+    static IBrush WarnBrush => TextWarn;
+    static IBrush ErrBrush => TextFehler;
+    static IBrush OkBrush => TextGut;
     static IBrush StatusBrush(string msg) => msg.StartsWith('✕') ? ErrBrush : msg.StartsWith('⚠') ? WarnBrush : msg.StartsWith('✓') ? OkBrush : Muted;
 
     /// <summary>Feld, das beim Verlassen übernimmt (für Listenzeilen, deren Wert nicht direkt im Dokument liegt).</summary>

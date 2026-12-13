@@ -343,7 +343,13 @@ public partial class MainWindow
         var head = new WrapPanel { Children = {
             new TextBlock { Text = $"Assistent · {r.Target.Title}", Foreground = Text, FontWeight = FontWeight.SemiBold, FontSize = 13, VerticalAlignment = VerticalAlignment.Center },
             new TextBlock { Name = "assist-source", Text = $"   verstanden über: {r.Plan.Source}" + (r.Plan.Source == "Regeln" ? " (ohne KI)" : ""), Foreground = Muted, FontSize = 11, VerticalAlignment = VerticalAlignment.Center } } };
-        sp.Children.Add(head);
+        // T-0830c: „Schließen“ steht oben rechts – unten fiel es bei langen Plänen und niedrigen Fenstern aus dem Bild
+        if (r.Phase is "fertig" or "verworfen" or "fehler" or "fragen")
+        {
+            var zu = Act("assist-close", "Schließen", () => { _assistRuns.Remove(r.Host); _assistByKey.Remove(r.Target.Key); r.Host.Content = null; }); zu.VerticalAlignment = VerticalAlignment.Top; zu.Margin = new Thickness(8, 0, 0, 0);
+            DockPanel.SetDock(zu, Avalonia.Controls.Dock.Right); sp.Children.Add(new DockPanel { Children = { zu, head } });
+        }
+        else sp.Children.Add(head);
         if (r.Plan.Note is { Length: > 0 } note) // T-0775: was die KI dazu schreibt (z. B. die Ideen mit Begründung) bleibt sichtbar
             sp.Children.Add(new TextBlock { Name = "assist-ki-note", Text = F(note), Foreground = Text, FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 4) });
         for (var i = 0; i < r.Plan.Steps.Count; i++)
@@ -406,7 +412,6 @@ public partial class MainWindow
             B(Act("assist-discard", "Nein", () => { r.Phase = "verworfen"; r.Message = "Verworfen – nichts geändert."; _core.Audit.Append(Principal.LocalOwner.Name, "assist.discard", r.Target.Key); AssistRender(r, host); }));
         }
         if (r.Phase == "fertig") B(Act("assist-undo", "Rückgängig", () => { if (r.Target.Undo()) { r.Message = "Zurückgenommen."; r.Phase = "verworfen"; var p = CurrentView; Show(p); } else { r.Message = "Nichts zum Zurücknehmen."; AssistRender(r, host); } }));
-        if (r.Phase is "fertig" or "verworfen" or "fehler" or "fragen") B(Act("assist-close", "Schließen", () => { _assistRuns.Remove(r.Host); _assistByKey.Remove(r.Target.Key); r.Host.Content = null; }));
         if (bar.Children.Count > 0) sp.Children.Add(bar);
         if (r.Message.Length > 0) sp.Children.Add(new TextBlock { Name = "assist-msg", Text = F(r.Message), Foreground = r.Phase == "fehler" ? Brush.Parse("#F87171") : Text, FontSize = 12.5, TextWrapping = TextWrapping.Wrap });
 

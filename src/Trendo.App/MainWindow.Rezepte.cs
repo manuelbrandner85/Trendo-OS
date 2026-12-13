@@ -506,7 +506,7 @@ public partial class MainWindow
             var ii = i;
             var count = i switch { 0 => RzRezepte(d).Count, 1 => RezeptKit.Plan(d.Data).Count, _ => RezeptKit.Einkaufsliste(d.Data).Count };
             var b = new Button { Name = "rz-mode-" + i, Content = $"{RzModes[i]} ({count})", Padding = new Thickness(14, 5), Margin = new Thickness(0, 0, 6, 0),
-                Background = i == mode ? Brush.Parse("#3AD4A017") : Brush.Parse("#151A22"), BorderBrush = i == mode ? Accent : Brush.Parse("#22FFFFFF"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(14) };
+                Background = i == mode ? Brush.Parse("#3AD4A017") : Brush.Parse(C("#151A22", "#FFFFFF")), BorderBrush = i == mode ? Accent : Brush.Parse(C("#22FFFFFF", "#33335C99")), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(14) };
             b.Click += (_, _) => { _rzMode[d.Id] = ii; Show(RzKey); };
             bar.Children.Add(b);
         }
@@ -627,7 +627,7 @@ public partial class MainWindow
         var plus = new Button { Name = "rz-view-plus", Content = "+", Padding = new Thickness(10, 2) }; plus.Click += (_, _) => { RzSetView(d, view + 1); Show(RzKey); };
         ToolTip.SetTip(minus, "Eine Portion weniger"); ToolTip.SetTip(plus, "Eine Portion mehr");
         scale.Children.Add(minus);
-        scale.Children.Add(new TextBlock { Name = "rz-view", Text = $"{view} {r.PortionWort}", Foreground = view == r.Portionen ? Text : Accent, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center, MinWidth = 90, TextAlignment = TextAlignment.Center });
+        scale.Children.Add(new TextBlock { Name = "rz-view", Text = $"{view} {r.PortionWort}", Foreground = view == r.Portionen ? Text : TextAkzent, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center, MinWidth = 90, TextAlignment = TextAlignment.Center });
         scale.Children.Add(plus);
         if (view != r.Portionen)
         {
@@ -650,12 +650,12 @@ public partial class MainWindow
         {
             var z = r.Zutaten[i]; var ii = i; var row = i + 1;
             table.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
-            if (z.Gruppe) { Cell(row, 0, z.Name + ":", Accent, bold: true); continue; }
+            if (z.Gruppe) { Cell(row, 0, z.Name + ":", TextAkzent, bold: true); continue; }
             var lm = RezeptKit.LmVon(z); var g = RezeptKit.Gramm(z, f);
             Cell(row, 0, RezeptKit.MengeText(z, f), Text, "rz-zt-menge-" + i, bold: true);
             Cell(row, 1, z.Name + (z.Notiz.Length > 0 ? ", " + z.Notiz : ""));
             var pick = new Button { Name = "rz-zt-" + i, Padding = new Thickness(6, 1), Margin = new Thickness(0, 1, 8, 1), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left,
-                Background = Brushes.Transparent, BorderBrush = Brush.Parse("#22FFFFFF"), BorderThickness = new Thickness(1),
+                Background = Brushes.Transparent, BorderBrush = Brush.Parse(C("#22FFFFFF", "#33335C99")), BorderThickness = new Thickness(1),
                 Content = new TextBlock { Text = lm?.Name ?? (z.Lm == Zutat.KeinLm ? "– nicht mitgerechnet" : "? nicht zugeordnet"), Foreground = lm is null ? K4Warn : Text, FontSize = 11.5, TextTrimming = TextTrimming.CharacterEllipsis } };
             ToolTip.SetTip(pick, lm is null ? "Klick oder Rechtsklick: Lebensmittel aus der Tabelle wählen" : $"{lm.Name} – {lm.Kcal.ToString("0", RezeptKit.De)} kcal je 100 g (USDA FDC {lm.FdcId}). Klick oder Rechtsklick: anderes Lebensmittel");
             var cands = NaehrwertTabelle.Kandidaten(z.Name, 6).Where(c => c.Id != lm?.Id).ToList();
@@ -668,7 +668,7 @@ public partial class MainWindow
             Cell(row, 3, g is { } gg ? Math.Round(gg).ToString("0", RezeptKit.De) : "–", Muted);
             Cell(row, 4, g is { } g2 && lm is not null ? Math.Round(Math.Max(0, lm.Kcal) * g2 / 100).ToString("0", RezeptKit.De) : "–", Muted);
         }
-        if (r.Zutaten.Count > 0) sp.Children.Add(new Border { Padding = new Thickness(10, 6), CornerRadius = new CornerRadius(6), Background = Brush.Parse("#0E1116"), Child = table });
+        if (r.Zutaten.Count > 0) sp.Children.Add(new Border { Padding = new Thickness(10, 6), CornerRadius = new CornerRadius(6), Background = Brush.Parse(C("#0E1116", "#F3F5F9")), Child = table });
 
         // Schritte
         sp.Children.Add(H("Zubereitung", 14));
@@ -728,7 +728,7 @@ public partial class MainWindow
         {
             var col = new StackPanel { Name = "rz-day-" + t, Spacing = 4 };
             var isToday = start.AddDays(t) == DateTime.Today;
-            col.Children.Add(new TextBlock { Text = RezeptKit.Tage[t], Foreground = isToday ? Accent : Text, FontWeight = FontWeight.SemiBold, FontSize = 12.5 });
+            col.Children.Add(new TextBlock { Text = RezeptKit.Tage[t], Foreground = isToday ? TextAkzent : Text, FontWeight = FontWeight.SemiBold, FontSize = 12.5 });
             col.Children.Add(new TextBlock { Text = start.AddDays(t).ToString("d. MMM", RezeptKit.De), Foreground = Muted, FontSize = 10.5 });
             foreach (var p in plan.Where(p => p.Tag == t).OrderBy(p => Array.IndexOf(RezeptKit.Mahlzeiten, p.Mahlzeit)))
             {
@@ -738,7 +738,7 @@ public partial class MainWindow
                 card.Children.Add(new TextBlock { Text = r.Name, Foreground = Text, FontSize = 12, TextWrapping = TextWrapping.Wrap });
                 card.Children.Add(new TextBlock { Text = $"{p.Portionen} {r.PortionWort}", Foreground = Muted, FontSize = 10.5 });
                 var b = new Button { Name = "rz-pe-" + k, Content = card, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, Padding = new Thickness(6, 4),
-                    Background = Brush.Parse("#151A22"), BorderBrush = Brush.Parse("#33D4A017"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6) };
+                    Background = Brush.Parse(C("#151A22", "#FFFFFF")), BorderBrush = Brush.Parse("#33D4A017"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6) };
                 b.Click += (_, _) => { RzSelect(d, r.Id); _rzMode[d.Id] = 0; Show(RzKey); };
                 ToolTip.SetTip(b, "Klick: Rezept zeigen · Rechtsklick: Tag, Portionen, entfernen");
                 var menu = new List<(string, string, Action, bool)>();
@@ -751,7 +751,7 @@ public partial class MainWindow
                 col.Children.Add(b);
             }
             var cell = new Border { Child = col, Padding = new Thickness(6), Margin = new Thickness(0, 0, 6, 0), CornerRadius = new CornerRadius(8), MinHeight = 200,
-                Background = Brush.Parse("#0E1116"), BorderBrush = isToday ? Accent : Brush.Parse("#22FFFFFF"), BorderThickness = new Thickness(1) };
+                Background = Brush.Parse(C("#0E1116", "#F3F5F9")), BorderBrush = isToday ? Accent : Brush.Parse(C("#22FFFFFF", "#33335C99")), BorderThickness = new Thickness(1) };
             Grid.SetColumn(cell, t); days.Children.Add(cell);
         }
         sp.Children.Add(days);
@@ -773,7 +773,7 @@ public partial class MainWindow
         var n = 0;
         foreach (var g in items.GroupBy(p => p.Abteilung))
         {
-            sp.Children.Add(new TextBlock { Name = "rz-li-group-" + Array.IndexOf(RezeptKit.Abteilungen, g.Key), Text = g.Key, Foreground = Accent, FontSize = 13, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, 8, 0, 2) });
+            sp.Children.Add(new TextBlock { Name = "rz-li-group-" + Array.IndexOf(RezeptKit.Abteilungen, g.Key), Text = g.Key, Foreground = TextAkzent, FontSize = 13, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, 8, 0, 2) });
             foreach (var p in g)
             {
                 var key = p.Key; var on = done.Contains(key);
@@ -785,7 +785,7 @@ public partial class MainWindow
             }
         }
         var extra = RezeptKit.Extra(d.Data);
-        sp.Children.Add(new TextBlock { Text = "Außerdem", Foreground = Accent, FontSize = 13, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, 10, 0, 2) });
+        sp.Children.Add(new TextBlock { Text = "Außerdem", Foreground = TextAkzent, FontSize = 13, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, 10, 0, 2) });
         for (var i = 0; i < extra.Count; i++)
         {
             var ii = i;

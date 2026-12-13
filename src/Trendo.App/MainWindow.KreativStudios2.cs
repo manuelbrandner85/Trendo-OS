@@ -767,7 +767,7 @@ public partial class MainWindow
             sum.Children.Add(H($"{scan.Count} Fotos gefunden", 14));
             var row = new WrapPanel();
             foreach (var (y, n) in years.Take(12))
-                row.Children.Add(new Border { Margin = new Thickness(0, 0, 6, 6), Padding = new Thickness(10, 4), CornerRadius = new CornerRadius(12), Background = Brush.Parse("#2A3A55"), Child = new TextBlock { Text = $"{y}: {n}", Foreground = Text, FontSize = 12 } });
+                row.Children.Add(new Border { Margin = new Thickness(0, 0, 6, 6), Padding = new Thickness(10, 4), CornerRadius = new CornerRadius(12), Background = Brush.Parse(C("#2A3A55", "#E3E9F3")), Child = new TextBlock { Text = $"{y}: {n}", Foreground = Text, FontSize = 12 } });
             sum.Children.Add(row);
             sum.Children.Add(P($"{noExif} ohne Aufnahmedatum (dann zählt das Änderungsdatum) · {dups} doppelt (werden übersprungen)", Muted, 12));
             sp.Children.Add(KrCard(sum));

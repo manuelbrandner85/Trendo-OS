@@ -182,7 +182,7 @@ public partial class MainWindow
     public static readonly TimeSpan AutoVersionGap = TimeSpan.FromMinutes(10);
     private DispatcherTimer? _progSaveSoon;
     public ProgramRecent ProgRecent => new(_core.DataRoot);
-    string ProgBackup => Path.Combine(_core.DataRoot, "programme", "sicherung");
+    internal string ProgBackup => Path.Combine(_core.DataRoot, "programme", "sicherung");
 
     // ---------- T-0680: absturzsicher – Sperre, Wiederherstellung, Rückfragen ----------
     /// <summary>So oft sichert die Hülle alle geänderten Dokumente, auch wenn ein Programm ohne Neuzeichnen ändert (dann greift die kurze Pause nach der
@@ -298,13 +298,21 @@ public partial class MainWindow
         return "Geöffnet: " + Path.GetFileName(path) + note;
     }
 
+    /// <summary>T-0830c: Einen gesicherten Stand erst ganz lesen und prüfen. Ist er beschädigt, gibt es eine Meldung; das offene Dokument und die Sicherung bleiben, wie sie sind.</summary>
+    internal ProgramDocument GesichertLesen(string key, string file, Func<ProgramDocument>? lesen = null)
+    {
+        try { var g = lesen is null ? ProgramDocument.Load(file, Programs[key].Studio) : lesen(); Programs[key].DataCheck?.Invoke(g); return g; }
+        catch (Exception e) when (e is not (OutOfMemoryException or FileNotFoundException or DirectoryNotFoundException or UnauthorizedAccessException) && (e is not IOException || e is Trendo.Core.Business.BizDatenException))
+        { throw new InvalidOperationException($"Diese Sicherung ist beschädigt und wurde nicht übernommen. An deinem Dokument hat sich nichts geändert. Die Sicherung bleibt liegen: {file}", e); }
+    }
+
     /// <summary>Gefundene Notsicherung übernehmen (ein Schritt, rückgängig machbar) oder verwerfen. Die Sicherung verschwindet erst danach.</summary>
     public void ProgramRecoverApply(string key, bool restore)
     {
         if (ProgramActive(key) is not { } d || !_progRecover.TryGetValue(d.Id, out var r)) return;
         if (restore)
         {
-            d.TakeOver(ProgramDocument.Load(r.File, d.Studio), "Sicherung wiederhergestellt");
+            d.TakeOver(GesichertLesen(key, r.File), "Sicherung wiederhergestellt");
             _progMsg[key] = $"Der gesicherte Stand von {Clock(r.When)} ist zurück – Strg+Z macht es rückgängig.";
         }
         else _progMsg[key] = "Sicherung verworfen.";
@@ -380,6 +388,7 @@ public partial class MainWindow
         var spec = Programs[key];
         if (!_progRescue.TryGetValue(key, out var r) || index < 0 || index >= r.From.Count) throw new InvalidOperationException("Es gibt keinen Stand zum Zurückholen.");
         var from = r.From[index]; var src = from.File;
+        _ = GesichertLesen(key, src);
         // eine schon einmal angebotene Sicherung wieder als normale Notsicherung führen – das nächste Speichern räumt sie dann weg
         if (ProgramDocument.SameFile(src, ProgramDocument.RecoveryFile(r.Path))) { src = ProgramDocument.AutosaveFile(r.Path); SafeFile.Move(from.File, src); }
         var d = ProgramDocument.Restore(src, r.Path);
@@ -1352,7 +1361,7 @@ public partial class MainWindow
                 var file = o.File;
                 rs.Children.Add(Row(P($"{o.Title} · gesichert {Clock(o.When)}", Text, 12.5), new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = {
                     // die Sicherung bleibt liegen, bis das Dokument wirklich gespeichert ist (dann räumt DropBackup sie weg)
-                    Act($"prog-restore-{k}", "Wiederherstellen", () => ProgramRun(key, () => { var d = ProgramDocument.Restore(file); ProgLocks.Acquire(file); var l = ProgramDocs(key); l.Add(d); _progActive[key] = l.Count - 1; _progMsg[key] = AutoSaveDocs ? "Wiederhergestellt." : "Wiederhergestellt – bitte speichern."; }), true),
+                    Act($"prog-restore-{k}", "Wiederherstellen", () => ProgramRun(key, () => { var d = GesichertLesen(key, file, () => ProgramDocument.Restore(file)); ProgLocks.Acquire(file); var l = ProgramDocs(key); l.Add(d); _progActive[key] = l.Count - 1; _progMsg[key] = AutoSaveDocs ? "Wiederhergestellt." : "Wiederhergestellt – bitte speichern."; }), true),
                     PlatteZiel(Act($"prog-discard-{k}", "Verwerfen", () => ProgramRun(key, () => File.Delete(file))), $"die Sicherung von „{o.Title}“ ({Clock(o.When)}), Datei „{file}“") /* T-0814 */ } }));
                 k++;
             }
@@ -1401,7 +1410,7 @@ public partial class MainWindow
             _core.Audit.Append(Principal.LocalOwner.Name, "program.export", $"{spec.Studio} {Path.GetFileName(res)}");
             _progMsg[key] = "Exportiert: " + res; BigExported(key, d, res); NotifyFileResult(_progMsg[key]); // T-0743: Ergebnis zurück an die Karte eines Großprojekts
         });
-        Action VersionRun((string File, DateTime When) v) => () => ProgramRun(key, () => { ModelsUndoGuard(key); d.RestoreVersion(v.File); _progMsg[key] = $"Stand vom {v.When:dd.MM.yyyy HH:mm} zurückgeholt – Strg+Z macht es rückgängig."; });
+        Action VersionRun((string File, DateTime When) v) => () => ProgramRun(key, () => { _ = GesichertLesen(key, v.File); ModelsUndoGuard(key); d.RestoreVersion(v.File); _progMsg[key] = $"Stand vom {v.When:dd.MM.yyyy HH:mm} zurückgeholt – Strg+Z macht es rückgängig."; });
         var goldGiven = false; // V-03: nur der erste sichtbare Hauptbefehl des Programms ist golden
         // V9: Reiter der offenen Dokumente
         var tabs = new WrapPanel { Name = "prog-tabs" };
