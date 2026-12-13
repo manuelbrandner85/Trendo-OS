@@ -22,7 +22,7 @@ public partial class MainWindow
         if (ext == ".svg") r = GestaltenKit.FarbenAusVektor(VectorKit.FromSvg(File.ReadAllText(file)).Doc);
         else if (ext is ".png" or ".jpg" or ".jpeg")
         {
-            using var bmp = SkiaSharp.SKBitmap.Decode(file) ?? throw new InvalidDataException("Das Bild ließ sich nicht lesen.");
+            using var bmp = SkBild.Decode(file) ?? throw new InvalidDataException("Das Bild ließ sich nicht lesen.");
             var k = Math.Min(1.0, 160.0 / Math.Max(bmp.Width, bmp.Height));
             using var small = k < 1 ? bmp.Resize(new SkiaSharp.SKImageInfo(Math.Max(1, (int)(bmp.Width * k)), Math.Max(1, (int)(bmp.Height * k))), new SkiaSharp.SKSamplingOptions(SkiaSharp.SKFilterMode.Linear)) : bmp.Copy();
             var px = new List<(byte, byte, byte, byte)>(small.Width * small.Height);

@@ -26,7 +26,7 @@ public partial class MainWindow
     {
         var ext = Path.GetExtension(file).ToLowerInvariant();
         if (ext is not (".png" or ".jpg" or ".jpeg" or ".webp")) return file;
-        using var src = SKBitmap.Decode(file);
+        using var src = SkBild.Decode(file);
         if (src is null || Math.Max(src.Width, src.Height) <= WebImageMaxSide) return file;
         var k = WebImageMaxSide / (double)Math.Max(src.Width, src.Height);
         using var dst = src.Resize(new SKImageInfo(Math.Max(1, (int)(src.Width * k)), Math.Max(1, (int)(src.Height * k))), new SKSamplingOptions(SKCubicResampler.Mitchell));

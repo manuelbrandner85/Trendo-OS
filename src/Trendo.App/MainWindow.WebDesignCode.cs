@@ -295,7 +295,7 @@ public partial class MainWindow
         using (var surface = SKSurface.Create(new SKImageInfo(w, h)))
         {
             var c = surface.Canvas; c.Clear(SKColors.White);
-            if (File.Exists(shot)) using (var page = SKBitmap.Decode(shot)) if (page is not null) c.DrawBitmap(page, 0, 0);
+            if (File.Exists(shot)) using (var page = SkBild.Decode(shot)) if (page is not null) c.DrawBitmap(page, 0, 0);
             using (var st = SKBitmap.Decode(strokes)) if (st is not null) c.DrawBitmap(st, new SKRect(0, 0, w, h));
             using var img = surface.Snapshot(); using var png = img.Encode(SKEncodedImageFormat.Png, 90);
             await File.WriteAllBytesAsync(result, png.ToArray());

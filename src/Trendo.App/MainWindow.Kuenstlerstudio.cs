@@ -321,7 +321,7 @@ public partial class MainWindow
 
     static Pixmap ArtDecode(string file)
     {
-        using var src = SkiaSharp.SKBitmap.Decode(file) ?? throw new InvalidDataException("Das ist kein Bild, das Trendo öffnen kann.");
+        using var src = SkBild.Decode(file) ?? throw new InvalidDataException("Das ist kein Bild, das Trendo öffnen kann.");
         using var bmp = src.Copy(SkiaSharp.SKColorType.Rgba8888) ?? throw new InvalidDataException("Das Bild ließ sich nicht umwandeln.");
         var px = new Pixmap(bmp.Width, bmp.Height);
         for (var y = 0; y < bmp.Height; y++)

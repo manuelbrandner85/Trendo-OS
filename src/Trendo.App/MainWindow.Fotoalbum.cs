@@ -244,7 +244,7 @@ public partial class MainWindow
     /// <summary>Echte Bildgröße aus dem Dateikopf (ohne das ganze Bild zu laden).</summary>
     static (int W, int H)? PhotoSize(string path)
     {
-        try { using var c = SkiaSharp.SKCodec.Create(path); return c is null ? null : (c.Info.Width, c.Info.Height); } catch (Exception) { return null; }
+        try { using var c = SkBild.Codec(path); return c is null ? null : (c.Info.Width, c.Info.Height); } catch (Exception) { return null; }
     }
 
     Control PhotoDuplicates()

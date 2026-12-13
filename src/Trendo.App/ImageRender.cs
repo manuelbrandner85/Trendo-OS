@@ -14,7 +14,7 @@ public static class ImageRender
     {
         if (Cache.TryGetValue(file, out var b)) return b;
         if (!File.Exists(file)) return null;
-        var bmp = SKBitmap.Decode(file); if (bmp is null) return null;
+        var bmp = SkBild.Decode(file); if (bmp is null) return null;
         if (Cache.Count > 24) { foreach (var x in Cache.Values) x.Dispose(); Cache.Clear(); }
         return Cache[file] = bmp;
     }

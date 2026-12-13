@@ -56,7 +56,7 @@ public partial class MainWindow
     /// <summary>Bild für die Beschreibung auf höchstens 1024 Bildpunkte verkleinern (schneller, gleiche Aussage).</summary>
     static byte[] ViSmallJpeg(string file)
     {
-        using var src = SKBitmap.Decode(file) ?? throw new InvalidDataException("Bild nicht lesbar.");
+        using var src = SkBild.Decode(file) ?? throw new InvalidDataException("Bild nicht lesbar.");
         var s = Math.Min(1.0, 1024.0 / Math.Max(src.Width, src.Height));
         using var small = s < 1 ? src.Resize(new SKImageInfo(Math.Max(1, (int)(src.Width * s)), Math.Max(1, (int)(src.Height * s))), new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear)) : null;
         using var img = SKImage.FromBitmap(small ?? src); using var data = img.Encode(SKEncodedImageFormat.Jpeg, 88);

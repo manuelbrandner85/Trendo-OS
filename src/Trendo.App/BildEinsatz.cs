@@ -6,6 +6,25 @@ using Path = System.IO.Path;
 
 namespace Trendo.App;
 
+/// <summary>Bilddateien für Skia öffnen. Mit einem Pfad öffnet Skia die Datei selbst, und jedes Hilfsprogramm, das Trendo im selben Augenblick startet, erbt den offenen Griff:
+/// Das Foto wäre gesperrt (nicht löschbar, nicht verschiebbar), bis dieses Programm endet. Hier öffnet .NET die Datei – der Griff wird nie vererbt (T-0830b).</summary>
+internal static class SkBild
+{
+    static FileStream? Strom(string datei)
+    {
+        try { return new FileStream(datei, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 65536); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { return null; } // wie Skia: kein Bild
+    }
+    /// <summary>Wie <c>SKCodec.Create(pfad)</c>: <c>null</c>, wenn es die Datei nicht gibt oder sie kein Bild ist. Der Codec schließt die Datei mit.</summary>
+    public static SKCodec? Codec(string datei)
+    {
+        var s = Strom(datei); if (s is null) return null;
+        var c = SKCodec.Create(s); if (c is null) s.Dispose(); return c;
+    }
+    /// <summary>Wie <c>SKBitmap.Decode(pfad)</c>.</summary>
+    public static SKBitmap? Decode(string datei) { using var c = Codec(datei); return c is null ? null : SKBitmap.Decode(c); }
+}
+
 /// <summary>T-0829a2: Bilder vor dem Einfügen nach ihrem Inhalt prüfen (nicht nach der Endung) und, wo nötig, eine Kopie in Druckgröße anlegen.
 /// Das Original bleibt immer unverändert; PNG und JPEG in üblicher Größe werden unverändert benutzt.</summary>
 public static class BildEinsatz
@@ -17,7 +36,7 @@ public static class BildEinsatz
     static SKCodec Oeffnen(string datei)
     {
         if (!File.Exists(datei)) throw new FileNotFoundException("Die Bilddatei gibt es nicht.", datei);
-        var c = SKCodec.Create(datei); if (c is { Info: { Width: > 0, Height: > 0 } }) return c;
+        var c = SkBild.Codec(datei); if (c is { Info: { Width: > 0, Height: > 0 } }) return c;
         c?.Dispose(); throw Kaputt(datei);
     }
     static InvalidDataException Kaputt(string datei) => new($"„{Path.GetFileName(datei)}“ ist kaputt oder kein Bild, das Trendo lesen kann. Es wurde nichts eingefügt – bitte ein anderes JPG oder PNG wählen.");
@@ -32,7 +51,7 @@ public static class BildEinsatz
     /// <summary>Dauert das Vorbereiten spürbar? Dann gehört es in den Hintergrund.</summary>
     public static bool Schwer(string datei)
     {
-        try { using var c = SKCodec.Create(datei); return c is not null && (long)c.Info.Width * c.Info.Height > 12_000_000; }
+        try { using var c = SkBild.Codec(datei); return c is not null && (long)c.Info.Width * c.Info.Height > 12_000_000; }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException) { return false; }
     }
 

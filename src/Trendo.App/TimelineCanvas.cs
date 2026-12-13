@@ -264,7 +264,7 @@ public sealed class TimelineCanvas : Control, IWorkSurface
     public static byte[] Thumb(string file, int max = 480)
     {
         SKBitmap? decoded = null;
-        try { decoded = SKBitmap.Decode(file); } catch (Exception e) when (e is not OutOfMemoryException) { } // T-0780 (M2): kaputter Inhalt trotz gültigem Kopf
+        try { decoded = SkBild.Decode(file); } catch (Exception e) when (e is not OutOfMemoryException) { } // T-0780 (M2): kaputter Inhalt trotz gültigem Kopf
         using var src = decoded ?? throw new InvalidDataException("Das Bild lässt sich nicht lesen (PNG, JPEG, WebP oder BMP).");
         var k = Math.Min(1.0, max / (double)Math.Max(src.Width, src.Height));
         using var small = k < 1 ? src.Resize(new SKImageInfo(Math.Max(1, (int)(src.Width * k)), Math.Max(1, (int)(src.Height * k))), new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear)) : src.Copy();

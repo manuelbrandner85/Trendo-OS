@@ -29,7 +29,7 @@ public partial class MainWindow
             var key = file + "|" + File.GetLastWriteTimeUtc(file).Ticks;
             if (CardBitmaps.TryGetValue(key, out var b)) return b;
             if (CardBitmaps.Count > 12) CardBitmaps.Clear();
-            int breite; using (var codec = SkiaSharp.SKCodec.Create(file)) breite = codec?.Info.Width ?? 0;
+            int breite; using (var codec = SkBild.Codec(file)) breite = codec?.Info.Width ?? 0;
             using var s = File.OpenRead(file);
             return CardBitmaps[key] = breite > 1600 ? Bitmap.DecodeToWidth(s, 1600) : new Bitmap(s);
         }

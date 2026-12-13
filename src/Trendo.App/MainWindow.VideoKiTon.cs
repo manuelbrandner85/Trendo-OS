@@ -107,7 +107,7 @@ public partial class MainWindow
     /// <summary>Bild mittig auf w × h zuschneiden und skalieren (PNG).</summary>
     public static void VideoFitImage(string src, int w, int h, string dst)
     {
-        using var bmp = SkiaSharp.SKBitmap.Decode(src) ?? throw new InvalidDataException("Bild nicht lesbar.");
+        using var bmp = SkBild.Decode(src) ?? throw new InvalidDataException("Bild nicht lesbar.");
         var scale = Math.Max(w / (double)bmp.Width, h / (double)bmp.Height);
         double sw = w / scale, sh = h / scale, sx = (bmp.Width - sw) / 2, sy = (bmp.Height - sh) / 2;
         using var outBmp = new SkiaSharp.SKBitmap(w, h);

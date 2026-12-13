@@ -144,7 +144,7 @@ public partial class MainWindow
         const int N = SongCover.Size;
         using var surface = SKSurface.Create(new SKImageInfo(N, N, SKColorType.Rgba8888, SKAlphaType.Premul));
         var c = surface.Canvas;
-        using (var bmp = motif is null ? null : SKBitmap.Decode(motif))
+        using (var bmp = motif is null ? null : SkBild.Decode(motif))
         {
             if (bmp is not null)
             {
