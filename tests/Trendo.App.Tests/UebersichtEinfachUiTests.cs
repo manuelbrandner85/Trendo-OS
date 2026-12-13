@@ -142,6 +142,8 @@ public class UebersichtEinfach_Ui(ITestOutputHelper log)
         ("garment-edit-reset", "Rechtsklick-Menü der Schnittfläche „Teil auf die Vorlage zurücksetzen“"),
         ("prog-export-reihe-csv", "Menüleiste „Datei ▸ Exportieren ▸ Fragenreihe (.csv)“"), ("prog-export-reihe-md", "Menüleiste „Datei ▸ Exportieren ▸ Fragenreihe (.md)“"),
         // T-0748: Gegenprobe der Statik – Bericht über die Menüleiste, das Ergebnis („Gegenprobe ✓ Abweichung …“) steht in jeder Stufe in der Statuszeile
+        // T-0829d: Lernbericht der Nachhilfe – alle drei Formate stehen in jeder Stufe in der Menüleiste
+        ("prog-export-bericht-pdf", "Menüleiste „Datei ▸ Exportieren ▸ Lernbericht (.pdf)“"), ("prog-export-bericht-docx", "Menüleiste „Datei ▸ Exportieren ▸ Lernbericht (.docx)“"), ("prog-export-bericht-odt", "Menüleiste „Datei ▸ Exportieren ▸ Lernbericht (.odt)“"),
         ("prog-export-gegenprobe", "Menüleiste „Datei ▸ Exportieren ▸ Gegenprobe (Bericht)“ (geprüft in T0748_Ui.Statik_Einfach_Menue); Ergebnis in der Statuszeile"),
         // 0.9.114 (T-0786): Die Entwickler-Ampel (MainWindow.Qualitaet.cs, ein „Öffnen“ je Programm, ql-open-<n>) wächst mit jedem Studio. In „Einfach“ kürzt
         // SimplifyPage (MainWindow.SimpleMode.cs) die Seite nach den ersten Bereichen – die Liste „ql-list“ liegt hinter „Mehr anzeigen …“ (page-more) und erscheint

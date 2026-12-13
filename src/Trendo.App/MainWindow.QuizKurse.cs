@@ -20,7 +20,7 @@ using Path = System.IO.Path;
 namespace Trendo.App;
 
 /// <summary>T-0779 (Etappe 0.9.113 „Wissen &amp; Lernen“, Freigabe 26.11.2026): STUDIO-QUIZ-01 „Quiz erstellen“ und STUDIO-COURSE-01 „Kurse erstellen“.
-/// Quiz: Editor für fünf Fragetypen, Spielmodus mit Zeit, Mischen, Punkten und Auswertung; Ausgabe als eigenständiges HTML-Quiz, Druck-PDF mit Lösungen und Moodle-GIFT.
+/// Quiz: acht Fragearten (Bearbeiten siehe MainWindow.QuizEditor.cs, gemeinsam spielen siehe MainWindow.QuizLive.cs), Spielmodus mit Zeit, Mischen, Punkten und Auswertung; Ausgabe als eigenständiges HTML-Quiz, Druck-PDF mit Lösungen und Moodle-GIFT.
 /// Kurs: Kapitel und Lektionen aus Bausteinen (Text, Überschrift, Liste, Hinweis, Bild, Quiz aus „Quiz erstellen“), Kursansicht zum Durcharbeiten mit Fortschritt je Person,
 /// Ausgabe als Webseite und SCORM-1.2-Paket. Kerne in <c>Trendo.Core.Wissen</c>; Anforderungen in docs/nachbau/quiz|kurse/anforderungen.md.</summary>
 public partial class MainWindow
@@ -58,7 +58,7 @@ public partial class MainWindow
     }
     /// <summary>„quelle“ steht vorn, damit die KI den Text auch bei langen Quizzen sieht.</summary>
     static JsonObject QuizDoc(Quiz q, string quelle = "") => new() { ["quelle"] = quelle, ["quiz"] = q.ToJson(), ["sel"] = 0 };
-    public static int QuizSel(ProgramDocument d) { var n = QuizOf(d).Fragen.Count; return n == 0 ? -1 : Math.Clamp((int)d.Number("sel"), 0, n - 1); }
+    public static int QuizSel(ProgramDocument d) { var n = (d.Data["quiz"]?["fragen"] as JsonArray)?.Count ?? 0; return n == 0 ? -1 : Math.Clamp((int)d.Number("sel"), 0, n - 1); }
 
     static Quiz QuizBeispiel(bool spiel = false) => new()
     {
@@ -77,9 +77,9 @@ public partial class MainWindow
 
     private void InitQuiz() => RegisterProgram(FachTabs, new ProgramSpec(QuizKey, "STUDIO-QUIZ-01", "Quiz erstellen")
     {
-        Sentence = "Quiz mit Auswahl, Mehrfachauswahl, Wahr/Falsch, Lückentext und Zuordnen – mit Punkten, Zeit und Spielmodus; zum Weitergeben als HTML, zum Drucken als PDF, für Moodle als GIFT.",
+        Sentence = "Fragen direkt so schreiben, wie sie im Spiel aussehen: acht Fragearten, Bilder, Punkte und Zeit. Allein oder zusammen im Heimnetz spielen; weitergeben als HTML, PDF oder für Moodle.",
         Folder = "Quiz",
-        ScrollWorkspace = true,
+        FillHeight = true, // T-0829d: Fragenleiste, Bühne und Einstellungen rollen je für sich
         GroupLevels = new() { ["Fragen"] = 0, ["Spielen"] = 0, ["Laden"] = 1 },
         Templates =
         [
@@ -95,6 +95,10 @@ public partial class MainWindow
                 new ProgramCmd("quiz-add-wahr", "＋ Wahr/Falsch", d => QuizAdd(d, "wahrfalsch"), Tip: "Eine Aussage bewerten."),
                 new ProgramCmd("quiz-add-luecke", "＋ Lückentext", d => QuizAdd(d, "luecke"), Tip: "Wörter in [eckigen Klammern] werden zu Lücken."),
                 new ProgramCmd("quiz-add-zuordnen", "＋ Zuordnen", d => QuizAdd(d, "zuordnen"), Tip: "Begriffe und Bedeutungen verbinden."),
+                new ProgramCmd("quiz-add-reihenfolge", "＋ Reihenfolge", d => QuizAdd(d, "reihenfolge"), Tip: "Einträge in die richtige Folge bringen.", Level: 1),
+                new ProgramCmd("quiz-add-schieber", "＋ Schieberegler", d => QuizAdd(d, "schieber"), Tip: "Eine Zahl schätzen.", Level: 1),
+                new ProgramCmd("quiz-add-umfrage", "＋ Umfrage", d => QuizAdd(d, "umfrage"), Tip: "Meinung abfragen, ohne richtige Antwort und ohne Punkte.", Level: 1),
+                new ProgramCmd("quiz-bild", "Bild zur Frage …", d => _ = QuizBildWaehlen(d), Tip: "PNG, JPG, WebP, BMP oder GIF. Trendo verkleinert das Bild und legt es ins Quiz.", Level: 1) { NoKi = true },
                 new ProgramCmd("quiz-dup", "Duplizieren", d => QuizDuplicate(d), Tip: "Gewählte Frage verdoppeln (Strg+D).", Level: 1),
                 new ProgramCmd("quiz-up", "Nach oben", d => QuizMove(d, -1), Tip: "Gewählte Frage eins nach oben.", Level: 1),
                 new ProgramCmd("quiz-down", "Nach unten", d => QuizMove(d, 1), Tip: "Gewählte Frage eins nach unten.", Level: 1),
@@ -102,6 +106,7 @@ public partial class MainWindow
             ]),
             ("Spielen", [
                 new ProgramCmd("quiz-play", "▶ Quiz spielen", d => QuizStartPlay(d), Tip: "Spielmodus mit Zeit, Punkten und Auswertung (F5)."),
+                new ProgramCmd("quiz-live", "Zusammen spielen …", d => _ = QuizLiveStarten(d), Tip: "Andere Geräte im selben WLAN spielen im Browser mit.", Level: 1) { NurPerson = true },
                 new ProgramCmd("quiz-check", "Prüfen", d => QuizCheckNow(d), Tip: "Fehlt eine richtige Antwort? Eine Lücke? Ist eine Zuordnung doppelt?"),
             ]),
             ("Laden", [
@@ -117,13 +122,16 @@ public partial class MainWindow
             [
                 new("quiz-key-new", "Neue Frage", () => ProgramRun(QuizKey, () => QuizAdd(d, "auswahl")), "Strg+Umschalt+N"),
                 new("quiz-key-dup", "Frage duplizieren", () => ProgramRun(QuizKey, () => QuizDuplicate(d)), "Strg+D", () => QuizSel(d) >= 0),
-                new("quiz-key-play", "Quiz spielen", () => ProgramRun(QuizKey, () => QuizStartPlay(d)), "F5", () => QuizOf(d).Fragen.Count > 0),
+                new("quiz-key-play", "Quiz spielen", () => ProgramRun(QuizKey, () => QuizStartPlay(d)), "F5", () => QuizSel(d) >= 0),
+                new("quiz-key-live", "Zusammen spielen …", () => _ = QuizLiveStarten(d), "", () => QuizSel(d) >= 0 && _qlServer is null),
+                new("quiz-key-bild", "Bild zur Frage …", () => _ = QuizBildWaehlen(d), "", () => QuizSel(d) >= 0),
             ]),
         ],
         KiActions = [QuizKiQuestions],
         KiHint = "Fragen schreibst du NUR mit EINEM Schritt „quiz.fragen“ – nie mit „quiz-add“ oder anderen Menübefehlen (die legen nur leere Musterfragen an) und ohne weitere Schritte davor oder danach: Parameter „fragen“ ist ein Text im Fragen-Format, je Frage ein Block, Blöcke durch eine Leerzeile getrennt. "
                + "Auswahl: Zeile „? Frage“, darunter „+ richtige Antwort“ und „- falsche Antwort“ (mehrere „+“ = Mehrfachauswahl). Wahr/Falsch: „W: Aussage“ und „+ Wahr“ oder „+ Falsch“. "
-               + "Lückentext: „L: Satz mit [Lösung] in eckigen Klammern“. Zuordnen: „Z: Aufgabe“ und darunter Zeilen „Begriff = Bedeutung“. Optional „E: Erklärung“. "
+               + "Lückentext: „L: Satz mit [Lösung] in eckigen Klammern“. Zuordnen: „Z: Aufgabe“ und darunter Zeilen „Begriff = Bedeutung“. "
+               + "Reihenfolge: „R: Aufgabe“ und darunter „- Eintrag“ in der richtigen Folge. Schieberegler: „S: Frage“ und darunter „0 bis 100 = 42 ± 2 m“. Umfrage ohne richtige Antwort: „U: Frage“ und darunter „- Antwort“. Optional „E: Erklärung“. "
                + "Grundlage ist der Text im Feld „quelle“ des Dokuments oder im Auftrag – nimm nur, was dort steht, und erfinde keine Fakten. Höchstens 12 Fragen je Auftrag.",
         Exports =
         [
@@ -133,19 +141,19 @@ public partial class MainWindow
             new("text", "Fragen als Text", ".txt", (d, f) => { AtomicFile.WriteAllText(f, QuizText.Write(QuizOf(d).Fragen)); return f; }),
         ],
         SimpleExports = 2,
-        FirstStep = new("Erste Frage anlegen", "Leg eine Frage an – oder zieh einen Text hierher und lass die KI Fragen daraus machen.", d => ProgramRun(QuizKey, () => QuizAdd(d, "auswahl")), d => QuizOf(d).Fragen.Count == 0),
+        FirstStep = new("Erste Frage anlegen", "Leg eine Frage an – oder zieh einen Text hierher und lass die KI Fragen daraus machen.", d => ProgramRun(QuizKey, () => QuizAdd(d, "auswahl")), d => QuizSel(d) < 0),
         Workspace = QuizWorkspace,
         Properties = QuizProperties,
         Status = d =>
         {
-            var q = QuizOf(d); var err = QuizKit.Pruefen(q).Count(x => x.Fehler);
-            return $"{q.Fragen.Count} Fragen · {q.MaxPunkte:0.##} Punkte · " + (q.Sekunden > 0 ? $"{q.Sekunden} s je Frage" : "ohne Zeitlimit") + $" · bestanden ab {q.Bestehen} %" + (err > 0 ? $" · {err} Fehler" : " · bereit");
+            var q = QuizLesen(d); var err = QuizKit.Pruefen(q).Count(x => x.Fehler);
+            return $"{q.Fragen.Count} {(q.Fragen.Count == 1 ? "Frage" : "Fragen")} · {q.MaxPunkte:0.##} {(q.MaxPunkte == 1 ? "Punkt" : "Punkte")} · " + (q.Sekunden > 0 ? $"{q.Sekunden} s je Frage" : "ohne Zeitlimit") + $" · bestanden ab {q.Bestehen} %" + (err > 0 ? $" · {err} Fehler" : " · bereit");
         },
-        Help = "Mit „＋ Frage“ oder den anderen Fragearten anlegen. Bei Auswahl den Kreis vor der richtigen Antwort anklicken; bei Lückentext das gesuchte Wort in [eckige Klammern] setzen, "
-             + "mehrere richtige Schreibweisen mit | trennen ([Rom|Roma]). Rechtsklick auf eine Frage: duplizieren, verschieben, Art ändern, löschen. „▶ Quiz spielen“ (F5) startet den Spielmodus – "
-             + "Tasten 1–4 wählen, Eingabe prüft. Ausgabe: HTML zum Weitergeben (läuft in jedem Browser, ohne Internet), PDF mit Lösungsblatt, GIFT für Moodle. "
+        Help = "Links stehen alle Fragen: anklicken zum Öffnen, ziehen zum Sortieren (oder Alt und Pfeiltaste), Entf löscht, Rechtsklick zeigt alles Weitere. In der Mitte schreibst du direkt in die Frage, wie sie im Spiel aussieht. "
+             + "Der Kreis an der Antwort markiert die richtige. Bei Lückentext das gesuchte Wort in [eckige Klammern] setzen, mehrere richtige Schreibweisen mit | trennen ([Rom|Roma]). Bilder kannst du auf die Frage ziehen. "
+             + "Bild auf und Bild ab blättern. „▶ Quiz spielen“ (F5) startet den Spielmodus: Tasten 1 bis 9 wählen, Eingabe prüft. „Zusammen spielen“ zeigt eine Adresse und einen Code für andere Geräte im selben WLAN. Ausgabe: HTML zum Weitergeben (läuft in jedem Browser, ohne Internet), PDF mit Lösungsblatt, GIFT für Moodle. "
              + "KI: Text ins Feld „Text für die KI“ legen und z. B. „Mach 5 Fragen aus dem Text“ schreiben – die Vorschau zeigt die Fragen, „Ja, behalten“ übernimmt sie als einen Schritt.",
-    }, "quiz", "quiz erstellen", "test", "prüfungsfragen", "multiple choice", "lückentext", "zuordnen", "moodle", "gift", "abfrage", "klassenarbeit");
+    }, "quiz", "quiz erstellen", "test", "prüfungsfragen", "multiple choice", "lückentext", "zuordnen", "umfrage", "reihenfolge", "moodle", "gift", "abfrage", "klassenarbeit");
 
     /// <summary>Für Ausgaben: Quiz ohne Fehler (sonst eine Meldung mit dem ersten Fehler).</summary>
     static Quiz QuizReady(ProgramDocument d)
@@ -183,7 +191,7 @@ public partial class MainWindow
     public void QuizDelete(ProgramDocument d, int? index = null)
     {
         var i = index ?? QuizSel(d); if (i < 0 || i >= QuizOf(d).Fragen.Count) throw new InvalidOperationException("Es ist keine Frage gewählt.");
-        QuizChange(d, "Frage gelöscht", q => q.Fragen.RemoveAt(i));
+        QuizChange(d, "Frage gelöscht", q => { q.Fragen.RemoveAt(i); QuizBild.Aufraeumen(q); });
         d.Data["sel"] = Math.Max(0, i - 1);
         _progMsg[QuizKey] = "Frage gelöscht – „Rückgängig“ (Strg+Z) holt sie zurück.";
     }
@@ -212,9 +220,18 @@ public partial class MainWindow
             if (Path.GetExtension(file).ToLowerInvariant() is ".txt" or ".md") { QuizSetSource(d, text, Path.GetFileName(file)); return 0; }
             throw new InvalidDataException("In der Datei stehen keine lesbaren Fragen." + (skipped.Count > 0 ? " Ausgelassen: " + skipped[0] : ""));
         }
+        var rest = QuizKuerzen(d, got);
         QuizChange(d, $"{got.Count} Fragen geladen", q => { if (q.Fragen.Count == 0 && q.Titel == new Quiz().Titel) q.Titel = Path.GetFileNameWithoutExtension(file); q.Fragen.AddRange(got); });
-        _progMsg[QuizKey] = $"{got.Count} Fragen aus „{Path.GetFileName(file)}“ ({how}) übernommen" + (skipped.Count > 0 ? $", {skipped.Count} ausgelassen (z. B. {skipped[0]})." : ".");
+        _progMsg[QuizKey] = $"{got.Count} Fragen aus „{Path.GetFileName(file)}“ ({how}) übernommen" + (skipped.Count > 0 ? $", {skipped.Count} ausgelassen (z. B. {skipped[0]})." : ".") + rest;
         return got.Count;
+    }
+
+    /// <summary>Ein Quiz hat höchstens <see cref="QuizKit.MaxFragen"/> Fragen: kürzt die neuen auf den freien Platz und liefert den Hinweis dazu.</summary>
+    static string QuizKuerzen<T>(ProgramDocument d, List<T> neu)
+    {
+        var frei = QuizKit.MaxFragen - QuizOf(d).Fragen.Count; if (neu.Count <= frei) return "";
+        if (frei <= 0) throw new InvalidOperationException($"Das Quiz hat schon {QuizKit.MaxFragen} Fragen. Nimm für weitere ein zweites Quiz.");
+        var weg = neu.Count - frei; neu.RemoveRange(frei, weg); return $" {weg} weitere passen nicht mehr hinein, ein Quiz hat höchstens {QuizKit.MaxFragen} Fragen.";
     }
 
     static List<(string F, string A)> ParsePairs(string text) =>
@@ -225,10 +242,11 @@ public partial class MainWindow
     {
         var answers = pairs.Select(p => p.A).Distinct().ToList();
         if (pairs.Count == 0 || answers.Count < 2) throw new InvalidOperationException("Für Auswahlfragen braucht es mindestens zwei Karten mit verschiedenen Antworten.");
-        var rnd = new Random(pairs.Count * 31 + answers.Count);
+        var rnd = new Random(pairs.Count * 31 + answers.Count); var rest = QuizKuerzen(d, pairs);
+        if (answers.Count > 2000) answers = answers[..2000]; // falsche Antworten aus den ersten 2000 reichen; sonst dauert eine riesige Datei Minuten
         var list = pairs.Select(p => new QuizFrage { Typ = "auswahl", Text = p.F, Antworten = [new() { Text = p.A, Richtig = true }, .. answers.Where(a => a != p.A).OrderBy(_ => rnd.Next()).Take(3).Select(a => new QuizAntwort { Text = a })] }).ToList();
         QuizChange(d, $"{list.Count} Fragen aus Karteikarten", q => { if (q.Fragen.Count == 0 && q.Titel == new Quiz().Titel) q.Titel = title; q.Fragen.AddRange(list); });
-        _progMsg[QuizKey] = $"{list.Count} Auswahlfragen aus „{title}“ angelegt – je eine richtige und bis zu drei falsche Antworten aus demselben Stapel.";
+        _progMsg[QuizKey] = $"{list.Count} Auswahlfragen aus „{title}“ angelegt – je eine richtige und bis zu drei falsche Antworten aus demselben Stapel." + rest;
         return list.Count;
     }
 
@@ -312,6 +330,13 @@ public partial class MainWindow
         public readonly List<int> Sel = [];
         public readonly Dictionary<int, string> Gaps = [];
         public readonly Dictionary<int, int> Map = [];
+        /// <summary>T-0829d: aktuelle Folge bei „Reihenfolge“ und Zahl beim Schieberegler (leer = Anfangsstellung).</summary>
+        public List<int>? Reihe;
+        public double? Zahl;
+        /// <summary>Knopf, der nach dem Neuzeichnen den Fokus behält (Reihenfolge per Tastatur).</summary>
+        public string? Fokus;
+        public List<int> ReiheVon(QuizFrage f) => Reihe ??= QuizKit.AntwortReihenfolge(Spiel.Quiz, f, Spiel.Seed);
+        public double ZahlVon(QuizFrage f) { var s = f.Schieber ?? new(); return Zahl ??= s.Schritt > 0 ? s.Von + Math.Floor((s.Bis - s.Von) / 2 / s.Schritt) * s.Schritt : s.Von; }
         public bool Shown;
         /// <summary>Letzte Rückmeldung gesehen, Auswertung steht.</summary>
         public bool Ended;
@@ -322,9 +347,11 @@ public partial class MainWindow
         {
             "luecke" => QuizEingabe.Text([.. Enumerable.Range(0, QuizKit.Luecken(f.Text).Count).Select(i => Gaps.GetValueOrDefault(i, ""))]),
             "zuordnen" => QuizEingabe.Paare([.. Enumerable.Range(0, f.Paare.Count).Select(i => Map.GetValueOrDefault(i, -1))]),
+            "reihenfolge" => QuizEingabe.Folge([.. ReiheVon(f)]),
+            "schieber" => QuizEingabe.Wert(ZahlVon(f)),
             _ => QuizEingabe.Auswahl([.. Sel]),
         };
-        public void Next() { Sel.Clear(); Gaps.Clear(); Map.Clear(); Shown = false; Start = QuizNow; }
+        public void Next() { Sel.Clear(); Gaps.Clear(); Map.Clear(); Reihe = null; Zahl = null; Fokus = null; Shown = false; Start = QuizNow; }
     }
     readonly Dictionary<string, QuizPlay> _quizPlay = [];
     public QuizPlay? QuizPlaying(ProgramDocument d) => _quizPlay.GetValueOrDefault(d.Id);
@@ -333,7 +360,7 @@ public partial class MainWindow
     {
         var p = new QuizPlay(new QuizSpiel(QuizOf(d), seed ?? Environment.TickCount));
         QuizStopTimer(d.Id); _quizPlay[d.Id] = p;
-        _progMsg[QuizKey] = "Spielmodus: Tasten 1–4 wählen, Eingabe prüft. „Beenden“ führt zurück zum Bearbeiten.";
+        _progMsg[QuizKey] = "Spielmodus: Tasten 1 bis 9 wählen, Eingabe prüft. „Beenden“ führt zurück zum Bearbeiten.";
         return p;
     }
     public void QuizStopPlay(ProgramDocument d) { QuizStopTimer(d.Id); _quizPlay.Remove(d.Id); _progMsg[QuizKey] = ""; }
@@ -377,16 +404,16 @@ public partial class MainWindow
         {
             var ok = s.Bestanden;
             sp.Children.Add(new TextBlock { Text = "Auswertung", FontSize = 20, FontWeight = FontWeight.SemiBold, Foreground = Text });
-            sp.Children.Add(new TextBlock { Name = n + "-pct", Text = $"{s.Prozent} %", FontSize = 46, FontWeight = FontWeight.Bold, Foreground = WkGold });
-            sp.Children.Add(new TextBlock { Name = n + "-sum", Text = $"{s.Grundpunkte:0.##} von {s.Max:0.##} Punkten" + (s.Punkte > s.Grundpunkte ? $" + {s.Punkte - s.Grundpunkte:0.##} Tempo-Bonus" : "") + " · " + (ok ? "Bestanden" : $"Nicht bestanden (ab {q.Bestehen} %)"), Foreground = ok ? K4Good : K4Bad, FontSize = 15 });
+            sp.Children.Add(new TextBlock { Name = n + "-pct", Text = $"{s.Prozent} %", FontSize = 46, FontWeight = FontWeight.Bold, Foreground = QzGold, IsVisible = !s.NurUmfrage });
+            sp.Children.Add(new TextBlock { Name = n + "-sum", Text = s.NurUmfrage ? "Danke fürs Mitmachen. Eine Umfrage hat keine Punkte." : $"{s.Grundpunkte:0.##} von {s.Max:0.##} Punkten" + (s.Punkte > s.Grundpunkte ? $" + {s.Punkte - s.Grundpunkte:0.##} Tempo-Bonus" : "") + " · " + (ok ? "Bestanden" : $"Nicht bestanden (ab {q.Bestehen} %)"), Foreground = s.NurUmfrage ? Text : ok ? QzGut : QzFehler, FontSize = 15 });
             var tab = new StackPanel { Name = n + "-table", Spacing = 4 };
-            foreach (var r in s.Ergebnisse)
+            for (var ri = 0; ri < s.Ergebnisse.Count; ri++)
             {
-                var f = q.Fragen[r.Frage];
+                var r = s.Ergebnisse[ri]; var f = q.Fragen[r.Frage]; var umfrage = f.Typ == "umfrage";
                 tab.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("24,*,80,70"), Children = {
-                    new TextBlock { Text = r.Anteil >= 1 ? "✓" : r.Anteil > 0 ? "½" : "✗", Foreground = r.Anteil >= 1 ? K4Good : r.Anteil > 0 ? K4Warn : K4Bad },
-                    Pos(new TextBlock { Text = (f.Typ == "luecke" ? QuizKit.LueckenText(f.Text, "___") : f.Text) + " – " + QuizKit.Loesung(f), Foreground = Text, FontSize = 12, TextWrapping = TextWrapping.Wrap }, 1),
-                    Pos(new TextBlock { Text = $"{r.Punkte:0.##}/{f.Punkte:0.##}", Foreground = Muted, FontSize = 12 }, 2),
+                    new TextBlock { Text = umfrage ? "•" : r.Anteil >= 1 ? "✓" : r.Anteil > 0 ? "½" : "✗", Foreground = umfrage ? Muted : r.Anteil >= 1 ? QzGut : r.Anteil > 0 ? QzWarn : QzFehler },
+                    Pos(new TextBlock { Text = (f.Typ == "luecke" ? QuizKit.LueckenText(f.Text, "___") : f.Text) + " – " + (umfrage ? QuizGewaehlt(f, s.Eingaben.ElementAtOrDefault(ri)) : QuizKit.Loesung(f)), Foreground = Text, FontSize = 12, TextWrapping = TextWrapping.Wrap }, 1),
+                    Pos(new TextBlock { Text = umfrage ? "" : $"{r.Punkte:0.##}/{f.Punkte:0.##}", Foreground = Muted, FontSize = 12 }, 2),
                     Pos(new TextBlock { Text = r.ZeitUm ? "Zeit um" : $"{r.Sekunden:0.#} s", Foreground = Muted, FontSize = 12 }, 3) } });
             }
             sp.Children.Add(tab);
@@ -398,12 +425,12 @@ public partial class MainWindow
         }
         var cur = p.Shown && s.Letztes is { } la ? q.Fragen[la.Frage] : s.Aktuell!; var limit = q.ZeitFuer(cur); var num = p.Shown ? s.Position : s.Position + 1;
         var head = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
-        head.Children.Add(new TextBlock { Name = n + "-pos", Text = $"Frage {num} von {s.Reihenfolge.Count} · {cur.Punkte:0.##} {(cur.Punkte == 1 ? "Punkt" : "Punkte")} · bisher {s.Punkte:0.##} Punkte", Foreground = Muted, FontSize = 12 });
+        head.Children.Add(new TextBlock { Name = n + "-pos", Text = $"Frage {num} von {s.Reihenfolge.Count} · " + (cur.Typ == "umfrage" ? "Umfrage" : $"{cur.Punkte:0.##} {(cur.Punkte == 1 ? "Punkt" : "Punkte")}") + $" · bisher {s.Punkte:0.##} Punkte", Foreground = Muted, FontSize = 12 });
         if (quit is not null) head.Children.Add(Pos(WkBtn(n + "-stop", "Beenden", key, quit), 1));
         sp.Children.Add(head);
         if (limit > 0 && !p.Shown)
         {
-            var bar = new ProgressBar { Name = n + "-time", Minimum = 0, Maximum = limit, Value = Math.Max(0, limit - (QuizNow - p.Start).TotalSeconds), Height = 6, Foreground = WkGold };
+            var bar = new ProgressBar { Name = n + "-time", Minimum = 0, Maximum = limit, Value = Math.Max(0, limit - (QuizNow - p.Start).TotalSeconds), Height = 6, Foreground = QzGold };
             sp.Children.Add(bar);
             p.Timer?.Stop();
             var t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
@@ -412,20 +439,31 @@ public partial class MainWindow
             p.Timer = t; t.Start();
         }
         if (cur.Typ != "luecke") sp.Children.Add(new TextBlock { Name = n + "-text", Text = cur.Text, FontSize = 24, FontWeight = FontWeight.SemiBold, Foreground = Text, TextWrapping = TextWrapping.Wrap });
+        if (cur.Bild is not null && QuizBildAnsicht(q, cur.Bild, 900) is { } bild)
+        {
+            var im = new Image { Name = n + "-bild", Source = bild, MaxHeight = 280, Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Left };
+            Avalonia.Automation.AutomationProperties.SetName(im, cur.BildText is { Length: > 0 } bt ? bt : "Bild zur Frage"); sp.Children.Add(im);
+        }
         var last = p.Shown ? s.Letztes : null;
         switch (cur.Typ)
         {
-            case "auswahl" or "mehrfach" or "wahrfalsch":
+            case "auswahl" or "mehrfach" or "wahrfalsch" or "umfrage":
             {
                 var order = QuizKit.AntwortReihenfolge(q, cur, s.Seed);
-                var grid = new UniformGrid { Name = n + "-opts", Columns = order.Count <= 2 ? 2 : 2 };
+                var grid = new UniformGrid { Name = n + "-opts", Columns = 2 };
                 for (var k = 0; k < order.Count; k++)
                 {
                     var idx = order[k]; var a = cur.Antworten[idx]; var on = p.Sel.Contains(idx);
-                    var border = p.Shown ? (a.Richtig ? K4Good : on ? K4Bad : WkLine) : on ? WkGold : WkLine;
-                    var b = new Button { Name = $"{n}-opt-{k}", Margin = new Thickness(4), Padding = new Thickness(14, 12), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left,
-                        Background = on ? Brush.Parse("#3A2F1A") : WkCardBg, BorderBrush = border, BorderThickness = new Thickness(2),
-                        Content = new TextBlock { Text = $"{k + 1}  " + (cur.Typ == "mehrfach" ? (on ? "☑ " : "☐ ") : "") + a.Text, FontSize = 16, Foreground = Text, TextWrapping = TextWrapping.Wrap } };
+                    // T-0829d: jede Antwort hat Form UND Farbe; gewählt = heller Rand und Haken, nach dem Prüfen bleiben richtige und gewählte kräftig
+                    var richtig = p.Shown && a.Richtig; var falsch = p.Shown && on && !a.Richtig && cur.Typ != "umfrage";
+                    var zeichen = richtig ? "✓" : falsch ? "✗" : on ? "●" : "";
+                    var inhalt = new DockPanel { Children = { QuizForm(k, 22).Also(x => x.Margin = new Thickness(0, 0, 12, 0)) } };
+                    if (zeichen.Length > 0) inhalt.Children.Add(new TextBlock { Text = zeichen, FontSize = 18, FontWeight = FontWeight.Bold, Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) }.Also(x => DockPanel.SetDock(x, Avalonia.Controls.Dock.Right)));
+                    Control wort = new TextBlock { Text = $"{k + 1}  " + a.Text, FontSize = 16, FontWeight = FontWeight.SemiBold, Foreground = Brushes.White, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
+                    inhalt.Children.Add(a.Bild is not null && QuizBildAnsicht(q, a.Bild, 500) is { } abild ? new StackPanel { Spacing = 6, Children = { new Image { Source = abild, Height = 110, Stretch = Stretch.Uniform }, wort } } : wort);
+                    var b = new Button { Name = $"{n}-opt-{k}", Margin = new Thickness(4), Padding = new Thickness(14, 14), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch,
+                        Background = Brush.Parse(QuizFormen.Zu(k).Farbe), BorderBrush = on || richtig ? Text : Brushes.Transparent, BorderThickness = new Thickness(3), Opacity = !p.Shown || richtig || on ? 1 : 0.5, Content = inhalt };
+                    Avalonia.Automation.AutomationProperties.SetName(b, $"{k + 1}, {QuizFormen.Zu(k).Name}: {(a.Text.Length > 0 ? a.Text : "Bild")}" + (on ? ", gewählt" : "") + (richtig ? ", richtig" : ""));
                     b.Click += (_, _) => { if (p.Shown) return; if (cur.Typ == "mehrfach") { if (!p.Sel.Remove(idx)) p.Sel.Add(idx); } else { p.Sel.Clear(); p.Sel.Add(idx); } redraw(); };
                     grid.Children.Add(b);
                 }
@@ -465,144 +503,84 @@ public partial class MainWindow
                 sp.Children.Add(list);
                 break;
             }
+            case "reihenfolge":
+            {
+                var reihe = p.Shown ? [.. Enumerable.Range(0, cur.Antworten.Count)] : p.ReiheVon(cur);
+                var list = new StackPanel { Name = n + "-reihe", Spacing = 6 };
+                for (var k = 0; k < reihe.Count; k++)
+                {
+                    var kk = k; var a = cur.Antworten[reihe[k]];
+                    var row = new DockPanel { Children = { new TextBlock { Text = $"{k + 1}.", Width = 30, FontSize = 17, FontWeight = FontWeight.Bold, Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center } } };
+                    foreach (var (id, zeichen, by, was) in new[] { ("ab", "↓", 1, "nach unten"), ("auf", "↑", -1, "nach oben") })
+                    {
+                        if (p.Shown) break;
+                        var b = new Button { Name = $"{n}-{id}-{k}", Content = zeichen, Width = 36, Height = 34, Padding = new Thickness(0), HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center, Background = Brush.Parse("#33000000"), Foreground = Brushes.White, Margin = new Thickness(4, 0, 0, 0), IsEnabled = kk + by >= 0 && kk + by < reihe.Count };
+                        foreach (var rk in new[] { "ButtonForegroundPointerOver", "ButtonForegroundPressed" }) b.Resources[rk] = Brushes.White;
+                        Avalonia.Automation.AutomationProperties.SetName(b, $"{a.Text} {was}"); DockPanel.SetDock(b, Avalonia.Controls.Dock.Right);
+                        b.Click += (_, _) => { (reihe[kk], reihe[kk + by]) = (reihe[kk + by], reihe[kk]); var ziel = kk + by; p.Fokus = $"{n}-{(ziel == 0 ? "ab" : ziel == reihe.Count - 1 ? "auf" : id)}-{ziel}"; redraw(); };
+                        row.Children.Add(b);
+                    }
+                    row.Children.Add(new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { new TextBlock { Name = $"{n}-eintrag-{k}", Text = a.Text, FontSize = 16, Foreground = Brushes.White, TextWrapping = TextWrapping.Wrap } } }.Also(x => { if (QuizBildAnsicht(q, a.Bild, 400) is { } eb) x.Children.Insert(0, new Image { Source = eb, Height = 80, HorizontalAlignment = HorizontalAlignment.Left }); }));
+                    list.Children.Add(new Border { Padding = new Thickness(12, 8), CornerRadius = new CornerRadius(8), Background = Brush.Parse(QuizFormen.Zu(reihe[k]).Farbe), Child = row });
+                }
+                sp.Children.Add(list);
+                break;
+            }
+            case "schieber":
+            {
+                var sr = cur.Schieber ?? new(); var wert = p.ZahlVon(cur);
+                var gross = new TextBlock { Name = n + "-wert", Text = QuizKit.ZahlText(wert, sr.Einheit), FontSize = 34, FontWeight = FontWeight.SemiBold, Foreground = QzGold };
+                var sl = new Slider { Name = n + "-regler", Minimum = sr.Von, Maximum = Math.Max(sr.Von, sr.Bis), Value = wert, IsEnabled = !p.Shown, MaxWidth = 640, HorizontalAlignment = HorizontalAlignment.Stretch };
+                if (sr.Schritt > 0) { sl.TickFrequency = sr.Schritt; sl.IsSnapToTickEnabled = true; sl.SmallChange = sr.Schritt; sl.LargeChange = sr.Schritt * 10; }
+                Avalonia.Automation.AutomationProperties.SetName(sl, cur.Text);
+                sl.PropertyChanged += (_, e) => { if (e.Property == RangeBase.ValueProperty) { p.Zahl = Math.Round(sl.Value, 6); gross.Text = QuizKit.ZahlText(p.Zahl.Value, sr.Einheit); } };
+                sp.Children.Add(gross); sp.Children.Add(sl);
+                sp.Children.Add(P($"{QuizKit.ZahlText(sr.Von, sr.Einheit)} bis {QuizKit.ZahlText(sr.Bis, sr.Einheit)}", Muted, 12));
+                break;
+            }
         }
         if (last is { } lr)
         {
             var good = lr.Anteil >= 1;
             var fb = new StackPanel { Spacing = 3 };
-            fb.Children.Add(new TextBlock { Name = n + "-feedback", Text = lr.ZeitUm ? "Zeit abgelaufen." : good ? $"Richtig! +{lr.Punkte:0.##} Punkte" : lr.Anteil > 0 ? $"Teilweise richtig – {lr.Punkte:0.##} Punkte." : "Leider falsch.", FontSize = 16, FontWeight = FontWeight.SemiBold, Foreground = good ? K4Good : lr.Anteil > 0 ? K4Warn : K4Bad });
-            fb.Children.Add(P("Lösung: " + QuizKit.Loesung(cur), Text, 13));
+            fb.Children.Add(new TextBlock { Name = n + "-feedback", Text = lr.ZeitUm ? "Zeit abgelaufen." : cur.Typ == "umfrage" ? "Danke für deine Antwort." : good ? $"Richtig! +{lr.Punkte:0.##} {(lr.Punkte == 1 ? "Punkt" : "Punkte")}" : lr.Anteil > 0 ? $"Teilweise richtig – {lr.Punkte:0.##} Punkte." : "Leider falsch.", FontSize = 16, FontWeight = FontWeight.SemiBold, Foreground = cur.Typ == "umfrage" ? Text : good ? QzGut : lr.Anteil > 0 ? QzWarn : QzFehler });
+            fb.Children.Add(P(cur.Typ == "umfrage" ? "Gewählt: " + QuizGewaehlt(cur, s.Eingaben.LastOrDefault()) : "Lösung: " + QuizKit.Loesung(cur), Text, 13));
             if (cur.Erklaerung.Trim().Length > 0) fb.Children.Add(P(cur.Erklaerung, Muted, 12));
-            sp.Children.Add(WkCard(fb));
+            sp.Children.Add(new Border { Padding = new Thickness(14, 12), CornerRadius = new CornerRadius(8), Background = Brush.Parse(C("#14100C", "#F6F3EC")), BorderBrush = QzLinie, BorderThickness = new Thickness(1), Child = fb });
             var next = new Button { Name = n + "-next", Content = s.Fertig ? "Zur Auswertung" : "Weiter", Padding = new Thickness(18, 8) }; QuietGold(next); // eine goldene Hauptaktion je Ansicht bleibt „＋ Frage“ im Menüband
             next.Click += (_, _) => ProgramRun(key, () => QuizPlayNext(p, done));
             sp.Children.Add(next);
         }
         else
         {
-            var check = new Button { Name = n + "-check", Content = "Antwort prüfen", Padding = new Thickness(18, 8) }; QuietGold(check);
+            var check = new Button { Name = n + "-check", Content = cur.Typ == "umfrage" ? "Antwort abgeben" : "Antwort prüfen", Padding = new Thickness(18, 8) }; QuietGold(check);
             check.Click += (_, _) => ProgramRun(key, () => { QuizPlayCheck(p); });
             sp.Children.Add(check);
         }
         sp.Focusable = true;
         sp.KeyDown += (_, e) =>
         {
-            if (e.Source is TextBox && e.Key != Key.Enter) return;
+            if (e.Source is TextBox && e.Key != Key.Enter || e.Source is Button && e.Key is Key.Enter or Key.Space && e.Source is Button { IsEnabled: true } eb && eb.Name?.StartsWith(n + "-opt-", StringComparison.Ordinal) != true) return; // ein Knopf mit Fokus löst sich selbst aus
             if (e.Key == Key.Enter) { e.Handled = true; ProgramRun(key, () => { if (!p.Shown) QuizPlayCheck(p); else QuizPlayNext(p, done); }); }
-            else if (!p.Shown && e.Key is >= Key.D1 and <= Key.D9 && cur.Typ is "auswahl" or "mehrfach" or "wahrfalsch")
+            else if (!p.Shown && e.Key is >= Key.D1 and <= Key.D9 && QuizKit.HatAntwortwahl(cur.Typ))
             {
                 var k = e.Key - Key.D1; var order = QuizKit.AntwortReihenfolge(q, cur, s.Seed);
                 if (k < order.Count) { var idx = order[k]; if (cur.Typ == "mehrfach") { if (!p.Sel.Remove(idx)) p.Sel.Add(idx); } else { p.Sel.Clear(); p.Sel.Add(idx); } e.Handled = true; redraw(); }
             }
         };
-        sp.AttachedToVisualTree += (_, _) => _ui.Post(() => { if (cur.Typ != "luecke") sp.Focus(); }, DispatcherPriority.Input);
+        sp.AttachedToVisualTree += (_, _) => _ui.Post(() =>
+        {
+            if (p.Fokus is { } z && sp.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => b.Name == z) is { } fb) { p.Fokus = null; fb.Focus(); return; }
+            if (cur.Typ == "luecke" && !p.Shown) sp.GetVisualDescendants().OfType<TextBox>().FirstOrDefault()?.Focus(); // gleich lostippen
+            else sp.Focus();
+        }, DispatcherPriority.Input);
         return sp;
     }
 
-    // ---------- Oberfläche ----------
+    /// <summary>Umfrage: die gewählten Antworten als Text.</summary>
+    static string QuizGewaehlt(QuizFrage f, QuizEingabe? e) => e?.Gewaehlt is { Count: > 0 } g ? string.Join(", ", g.Where(i => i >= 0 && i < f.Antworten.Count).Select(i => f.Antworten[i].Text.Length > 0 ? f.Antworten[i].Text : $"Bild {i + 1}")) : "keine Antwort";
 
-    Control QuizWorkspace(ProgramDocument d)
-    {
-        var q = QuizOf(d);
-        if (QuizPlaying(d) is { } play)
-        {
-            var host = new Border { Name = "quiz-play", Padding = new Thickness(20), CornerRadius = new CornerRadius(14), Background = WkCardBg, BorderBrush = WkGold, BorderThickness = new Thickness(1) };
-            host.Child = QuizPlayView(QuizKey, d.Id, play, "quiz-play", () => Show(QuizKey), sp => _progMsg[QuizKey] = $"Ergebnis: {sp.Prozent} % ({sp.Punkte:0.##} von {sp.Max:0.##} Punkten) – {(sp.Bestanden ? "bestanden" : "nicht bestanden")}.",
-                () => QuizStopPlay(d));
-            return host;
-        }
-        var sel = QuizSel(d);
-        var sp = new StackPanel { Name = "quiz-list", Spacing = 0, Margin = new Thickness(4, 0, 10, 4), Background = Brushes.Transparent }; // durchgehend Ablagefläche
-        var head = new WrapPanel { Name = "quiz-head", Margin = new Thickness(0, 0, 0, 8) };
-        head.Children.Add(new TextBlock { Text = q.Titel, FontSize = 20, FontWeight = FontWeight.SemiBold, Foreground = Text, Margin = new Thickness(0, 0, 14, 6), VerticalAlignment = VerticalAlignment.Center });
-        head.Children.Add(BueroChip($"{q.Fragen.Count} Fragen", WkCardBg));
-        head.Children.Add(BueroChip($"{q.MaxPunkte:0.##} Punkte", WkCardBg));
-        head.Children.Add(BueroChip(q.Sekunden > 0 ? $"{q.Sekunden} s je Frage" : "ohne Zeitlimit", WkCardBg));
-        head.Children.Add(BueroChip($"bestanden ab {q.Bestehen} %", WkCardBg));
-        sp.Children.Add(head);
-        if (d.Text("quelle").Length > 0)
-            sp.Children.Add(WkCard(new TextBlock { Name = "quiz-source-note", Text = $"Text für die KI: {d.Text("quelle").Length} Zeichen – z. B. „Mach 5 Fragen aus dem Text“ in die Auftragszeile schreiben.", Foreground = Muted, FontSize = 12, TextWrapping = TextWrapping.Wrap }));
-        for (var i = 0; i < q.Fragen.Count; i++) sp.Children.Add(QuizCardView(d, q, i, i == sel));
-        if (q.Fragen.Count > 0)
-        {
-            var add = new WrapPanel { Name = "quiz-add-row" };
-            foreach (var (id, name, _) in QuizKit.Typen) add.Children.Add(WkBtn("quiz-add-" + id + "-end", "＋ " + name, QuizKey, () => { d.Data["sel"] = QuizOf(d).Fragen.Count - 1; QuizAdd(d, id); }));
-            sp.Children.Add(add);
-        }
-        BueroFileDrop(sp, QuizKey, BueroExt(".txt", ".gift", ".md", ".csv"), "Fragen (GIFT, Fragen-Text, CSV) oder einen Text für die KI (.txt, .md)", (dd, files) => { foreach (var f in files) QuizImportFile(dd, f); });
-        return sp;
-    }
-
-    Control QuizCardView(ProgramDocument d, Quiz q, int i, bool on)
-    {
-        var f = q.Fragen[i]; var ii = i; var n = $"quiz-q-{i}";
-        void Set(string label, Action<QuizFrage> a) => QuizChange(d, label, x => { if (ii < x.Fragen.Count) a(x.Fragen[ii]); });
-        var sp = new StackPanel { Spacing = 6 };
-        var top = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,8,Auto,*,Auto,8,Auto") };
-        top.Children.Add(new TextBlock { Text = $"{i + 1}.", FontSize = 16, FontWeight = FontWeight.Bold, Foreground = WkGold, VerticalAlignment = VerticalAlignment.Center });
-        top.Children.Add(Pos(BueroCombo(QuizKey, n + "-typ", QuizKit.Typen.Select(t => (t.Id, t.Name)), f.Typ, v => QuizSetType(d, ii, v), 150), 2));
-        top.Children.Add(Pos(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = {
-            BueroBox(n + "-pts", f.Punkte.ToString("0.##", CultureInfo.InvariantCulture), "Punkte", v => { if (double.TryParse(v.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var p) && p is > 0 and <= 1000) Set("Punkte", x => x.Punkte = p); }, false, 50),
-            new TextBlock { Text = "Punkte", Foreground = Muted, FontSize = 11, VerticalAlignment = VerticalAlignment.Center } } }, 4));
-        top.Children.Add(Pos(new StackPanel { Orientation = Orientation.Horizontal, Children = {
-            WkBtn(n + "-up", "↑", QuizKey, () => { d.Data["sel"] = ii; QuizMove(d, -1); }, "Nach oben"), WkBtn(n + "-down", "↓", QuizKey, () => { d.Data["sel"] = ii; QuizMove(d, 1); }, "Nach unten"),
-            WkBtn(n + "-dup", "⧉", QuizKey, () => { d.Data["sel"] = ii; QuizDuplicate(d); }, "Duplizieren"), WkBtn(n + "-del", "✕", QuizKey, () => QuizDelete(d, ii), "Frage löschen") } }, 6));
-        sp.Children.Add(top);
-        sp.Children.Add(BueroBox(n + "-text", f.Text, f.Typ == "luecke" ? "Satz mit [Lösung] in eckigen Klammern, mehrere Schreibweisen mit | trennen" : "Fragetext", v => Set("Fragetext", x => x.Text = v), f.Typ == "luecke"));
-        switch (f.Typ)
-        {
-            case "auswahl" or "mehrfach":
-                for (var k = 0; k < f.Antworten.Count; k++)
-                {
-                    var kk = k; var a = f.Antworten[k];
-                    var mark = new Button { Name = $"{n}-a-{k}-ok", Content = a.Richtig ? (f.Typ == "mehrfach" ? "☑" : "◉") : (f.Typ == "mehrfach" ? "☐" : "○"), Width = 34, Padding = new Thickness(4, 2), FontSize = 15,
-                        Foreground = a.Richtig ? K4Good : Muted, Background = Brushes.Transparent, BorderBrush = WkLine, BorderThickness = new Thickness(1) };
-                    ToolTip.SetTip(mark, a.Richtig ? "Richtige Antwort" : "Als richtig markieren");
-                    mark.Click += (_, _) => ProgramRun(QuizKey, () => Set("Richtige Antwort", x => { if (x.Typ == "auswahl") for (var j = 0; j < x.Antworten.Count; j++) x.Antworten[j].Richtig = j == kk; else x.Antworten[kk].Richtig = !x.Antworten[kk].Richtig; }));
-                    sp.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,6,*,6,Auto"), Children = { mark,
-                        Pos(BueroBox($"{n}-a-{k}", a.Text, $"Antwort {k + 1}", v => Set("Antwort", x => { if (kk < x.Antworten.Count) x.Antworten[kk].Text = v; })), 2),
-                        Pos(WkBtn($"{n}-a-{k}-del", "✕", QuizKey, () => Set("Antwort gelöscht", x => { if (x.Antworten.Count > 2) x.Antworten.RemoveAt(kk); else throw new InvalidOperationException("Es braucht mindestens zwei Antworten."); }), "Antwort löschen"), 4) } });
-                }
-                sp.Children.Add(WkBtn(n + "-a-add", "＋ Antwort", QuizKey, () => Set("Antwort", x => { if (x.Antworten.Count >= 10) throw new InvalidOperationException("Höchstens 10 Antworten je Frage."); x.Antworten.Add(new QuizAntwort { Text = "Neue Antwort" }); })));
-                break;
-            case "wahrfalsch":
-            {
-                var wahr = f.Antworten.FirstOrDefault(a => a.Text == "Wahr")?.Richtig ?? true;
-                var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
-                foreach (var (id, label, val) in new[] { ("wahr", "Wahr", true), ("falsch", "Falsch", false) })
-                {
-                    var v = val; var b = new Button { Name = $"{n}-{id}", Content = (wahr == val ? "◉ " : "○ ") + label + (wahr == val ? " ist richtig" : ""), Padding = new Thickness(12, 4), Background = Brushes.Transparent, Foreground = wahr == val ? K4Good : Text, BorderBrush = wahr == val ? K4Good : WkLine, BorderThickness = new Thickness(1) };
-                    b.Click += (_, _) => ProgramRun(QuizKey, () => Set("Wahr/Falsch", x => x.Antworten = QuizKit.WahrFalsch(v)));
-                    row.Children.Add(b);
-                }
-                sp.Children.Add(row);
-                break;
-            }
-            case "luecke":
-            {
-                var gaps = QuizKit.Luecken(f.Text);
-                sp.Children.Add(P(gaps.Count == 0 ? "Noch keine Lücke – setz das gesuchte Wort in [eckige Klammern]." : $"So sieht es aus: {QuizKit.LueckenText(f.Text)}  ·  {gaps.Count} Lücke(n): {string.Join(", ", gaps.Select(g => string.Join(" / ", g)))}", gaps.Count == 0 ? K4Warn : Muted, 12).Also(t => t.Name = n + "-gaps"));
-                break;
-            }
-            case "zuordnen":
-                for (var k = 0; k < f.Paare.Count; k++)
-                {
-                    var kk = k; var pr = f.Paare[k];
-                    sp.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("*,24,*,6,Auto"), Children = {
-                        BueroBox($"{n}-p-{k}-l", pr.Links, "Begriff", v => Set("Begriff", x => { if (kk < x.Paare.Count) x.Paare[kk].Links = v; })),
-                        Pos(new TextBlock { Text = "→", Foreground = WkGold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }, 1),
-                        Pos(BueroBox($"{n}-p-{k}-r", pr.Rechts, "Gehört dazu", v => Set("Zuordnung", x => { if (kk < x.Paare.Count) x.Paare[kk].Rechts = v; })), 2),
-                        Pos(WkBtn($"{n}-p-{k}-del", "✕", QuizKey, () => Set("Paar gelöscht", x => { if (x.Paare.Count > 2) x.Paare.RemoveAt(kk); else throw new InvalidOperationException("Es braucht mindestens zwei Paare."); }), "Paar löschen"), 4) } });
-                }
-                sp.Children.Add(WkBtn(n + "-p-add", "＋ Paar", QuizKey, () => Set("Paar", x => { if (x.Paare.Count >= 12) throw new InvalidOperationException("Höchstens 12 Paare je Frage."); x.Paare.Add(new QuizPaar { Links = "Begriff", Rechts = $"Bedeutung {x.Paare.Count + 1}" }); })));
-                break;
-        }
-        sp.Children.Add(BueroBox(n + "-erkl", f.Erklaerung, "Erklärung nach der Antwort (freiwillig)", v => Set("Erklärung", x => x.Erklaerung = v)));
-        var card = WkCard(sp, n, on);
-        card.PointerPressed += (_, e) => { if (QuizSel(d) != ii) { d.Data["sel"] = ii; if (e.Source is not TextBox) Show(QuizKey); } };
-        card.ContextMenu = QuizMenu(d, ii, q.Fragen.Count);
-        return card;
-    }
+    // ---------- Oberfläche: Arbeitsfläche und Einstellungen stehen in MainWindow.QuizEditor.cs ----------
 
     /// <summary>Rechtsklick auf eine Frage.</summary>
     ContextMenu QuizMenu(ProgramDocument d, int i, int count)
@@ -622,44 +600,6 @@ public partial class MainWindow
         m.Items.Add(new Separator());
         I("del", "Löschen", () => QuizDelete(d, i));
         return m;
-    }
-
-    Control QuizProperties(ProgramDocument d)
-    {
-        var q = QuizOf(d);
-        var sp = new StackPanel { Name = "quiz-props", Spacing = 6 };
-        void Set(string label, Action<Quiz> a) => QuizChange(d, label, a);
-        sp.Children.Add(H("Quiz", 13));
-        sp.Children.Add(BueroLabeled("Titel", BueroBox("quiz-title", q.Titel, "Name des Quiz", v => Set("Titel", x => x.Titel = v))));
-        sp.Children.Add(BueroLabeled("Beschreibung", BueroBox("quiz-desc", q.Beschreibung, "Worum geht es? (steht auf der Startseite)", v => Set("Beschreibung", x => x.Beschreibung = v), true)));
-        sp.Children.Add(BueroLabeled("Zeit je Frage", BueroCombo(QuizKey, "quiz-time", [("0", "Ohne Zeitlimit"), ("10", "10 Sekunden"), ("20", "20 Sekunden"), ("30", "30 Sekunden"), ("60", "1 Minute"), ("120", "2 Minuten")], q.Sekunden.ToString(CultureInfo.InvariantCulture), v => Set("Zeit je Frage", x => x.Sekunden = int.Parse(v, CultureInfo.InvariantCulture)), 160)));
-        sp.Children.Add(BueroLabeled("Bestanden ab (%)", BueroBox("quiz-pass", q.Bestehen.ToString(CultureInfo.InvariantCulture), "0 bis 100", v => { if (int.TryParse(v, out var p) && p is >= 0 and <= 100) Set("Bestanden ab", x => x.Bestehen = p); }, false, 60)));
-        CheckBox Check(string name, string label, bool value, Action<Quiz, bool> set)
-        {
-            var c = new CheckBox { Name = name, Content = label, IsChecked = value, Foreground = Text, FontSize = 12 };
-            c.IsCheckedChanged += (_, _) => { if ((c.IsChecked == true) != value) ProgramRun(QuizKey, () => Set(label, x => set(x, c.IsChecked == true))); };
-            return c;
-        }
-        sp.Children.Add(Check("quiz-shuffle", "Fragen mischen", q.FragenMischen, (x, v) => x.FragenMischen = v));
-        sp.Children.Add(Check("quiz-shuffle-a", "Antworten mischen", q.AntwortenMischen, (x, v) => x.AntwortenMischen = v));
-        sp.Children.Add(Check("quiz-bonus", "Tempo-Bonus (schnell = mehr Punkte)", q.TempoBonus, (x, v) => x.TempoBonus = v));
-        if (QuizSel(d) is var s and >= 0)
-        {
-            var f = q.Fragen[s];
-            sp.Children.Add(H($"Frage {s + 1}", 13));
-            sp.Children.Add(BueroLabeled("Eigene Zeit (Sekunden, 0 = wie das Quiz)", BueroBox("quiz-q-time", f.Sekunden.ToString(CultureInfo.InvariantCulture), "0", v => { if (int.TryParse(v, out var t) && t is >= 0 and <= 3600) QuizChange(d, "Zeit der Frage", x => x.Fragen[s].Sekunden = t); }, false, 60)));
-        }
-        sp.Children.Add(H("Text für die KI", 13));
-        sp.Children.Add(BueroBox("quiz-source-text", d.Text("quelle"), "Text hier einfügen – dann z. B. „Mach 5 Fragen aus dem Text“ in die Auftragszeile schreiben", v => QuizSetSource(d, v), true));
-        var decks = Learn.Decks;
-        if (decks.Count > 0)
-        {
-            sp.Children.Add(H("Karteikarten", 13));
-            sp.Children.Add(BueroCombo(QuizKey, "quiz-deck", decks.Select(x => (x, x)), d.Text("stapel", decks[0]), v => d.Data["stapel"] = v, 180));
-        }
-        sp.Children.Add(H("Prüfung", 13));
-        sp.Children.Add(BueroFindings("quiz-findings", QuizKit.Pruefen(q), "Bereit zum Spielen und Weitergeben."));
-        return sp;
     }
 
     // ======================================================================

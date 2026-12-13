@@ -159,7 +159,10 @@ public static partial class Nachhilfe
         var geloestEigene = d.List("verlauf").OfType<JsonObject>().Where(v => v["richtig"].AsBool()).Select(v => v["frage"].AsText()).ToHashSet();
         Item item; string quelle;
         if (Eigene(d, t.Id).FirstOrDefault(e => !geloestEigene.Contains(e.Item.Frage)) is { Id.Length: > 0 } eigen) { item = eigen.Item; quelle = eigen.Herkunft; }
-        else if (t.Generator is { } g) { item = g(rng); quelle = "erzeugt"; }
+        else if (t.Generator is { } g) {
+            var vorher = Uebung(d)?["frage"].AsText(); item = g(rng); quelle = "erzeugt";
+            for (var i = 0; i < 20 && item.Frage == vorher; i++) item = g(rng); // nie zweimal hintereinander dieselbe Aufgabe
+        }
         else
         {
             var list = t.Items!; var verlauf = d.List("verlauf").OfType<JsonObject>().ToList();
@@ -392,16 +395,16 @@ public static partial class Nachhilfe
     /// <summary>Eigene Übungen als CSV (Semikolon, UTF-8 mit BOM – öffnet in LibreOffice Calc und Excel): Thema;Frage;Antwort;Erklärung;Hinweis 1;Hinweis 2.</summary>
     public static string CsvExport(ProgramDocument d)
     {
-        static string Q(string s) => s.Contains(';') || s.Contains('"') || s.Contains('\n') ? "\"" + s.Replace("\"", "\"\"") + "\"" : s;
         var sb = new StringBuilder("Thema;Frage;Antwort;Erklärung;Hinweis 1;Hinweis 2\r\n");
         foreach (var o in d.List("eigene").OfType<JsonObject>())
         {
             var i = ItemOf(o);
-            sb.Append(string.Join(";", new[] { ThemaById(o["thema"].AsText())?.Titel ?? "", i.Frage, string.Join("|", i.Antworten), i.Erklaerung, i.Hinweise.ElementAtOrDefault(0) ?? "", i.Hinweise.ElementAtOrDefault(1) ?? "" }.Select(Q))).Append("\r\n");
+            sb.Append(string.Join(";", new[] { ThemaById(o["thema"].AsText())?.Titel ?? "", i.Frage, string.Join("|", i.Antworten), i.Erklaerung, i.Hinweise.ElementAtOrDefault(0) ?? "", i.Hinweise.ElementAtOrDefault(1) ?? "" }.Select(s => Business.ExportZelle.Csv(s.ReplaceLineEndings(" "))))).Append("\r\n");
         }
         return sb.ToString();
     }
 
+    const int MaxEinlesen = 1000;
     static List<string> CsvFields(string line, char sep)
     {
         var res = new List<string>(); var sb = new StringBuilder(); var q = false;
@@ -426,7 +429,9 @@ public static partial class Nachhilfe
         var skipped = new List<string>(); var rows = new List<JsonObject>();
         for (var i = start; i < lines.Count; i++)
         {
-            var f = CsvFields(lines[i].TrimStart('﻿'), sep);
+            if (rows.Count >= MaxEinlesen) { skipped.Add($"ab Zeile {i + 1}: höchstens {MaxEinlesen} Übungen auf einmal"); break; }
+            if (lines[i].Length > 5000) { skipped.Add($"Zeile {i + 1}: länger als 5000 Zeichen"); continue; }
+            var f = CsvFields(lines[i].TrimStart('﻿'), sep).ConvertAll(Business.ExportZelle.Zurueck);
             if (f.Count < 3) { skipped.Add($"Zeile {i + 1}: zu wenige Spalten"); continue; }
             var thema = f[0].Trim() is { Length: > 0 } th ? Themen.FirstOrDefault(t => t.Id == th || string.Equals(t.Titel, th, StringComparison.OrdinalIgnoreCase))?.Id : d.Text("thema");
             if (thema is null) { skipped.Add($"Zeile {i + 1}: Thema „{f[0]}“ unbekannt"); continue; }

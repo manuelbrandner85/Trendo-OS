@@ -14,7 +14,14 @@ public static partial class QuizBild
     [GeneratedRegex(@"^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$")] private static partial Regex Data();
     public static bool Gueltig(string? daten) => daten is { Length: > 30 } && daten.Length <= MaxZeichen && Data().IsMatch(daten);
 
-    public static byte[] Bytes(string daten) => Gueltig(daten) ? Convert.FromBase64String(daten[(daten.IndexOf(',') + 1)..]) : throw new InvalidDataException("Das Bild ist beschädigt.");
+    public static byte[] Bytes(string daten)
+    {
+        if (!Gueltig(daten)) throw new InvalidDataException("Das Bild ist beschädigt.");
+        byte[] b; try { b = Convert.FromBase64String(daten[(daten.IndexOf(',') + 1)..]); } catch (FormatException) { throw new InvalidDataException("Das Bild ist beschädigt."); }
+        // kleine PNG-Datei mit riesigen Abmessungen: vor dem Entpacken ablehnen
+        if (b.Length > 24 && b[0] == 0x89 && b[1] == 'P' && (long)System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(b.AsSpan(16)) * System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(b.AsSpan(20)) > 8_000_000) throw new InvalidDataException("Das Bild hat zu viele Bildpunkte.");
+        return b;
+    }
 
     /// <summary>Bild ablegen und Kennung zurückgeben; dasselbe Bild liegt nur einmal im Quiz.</summary>
     public static string Ablegen(Quiz q, string daten)

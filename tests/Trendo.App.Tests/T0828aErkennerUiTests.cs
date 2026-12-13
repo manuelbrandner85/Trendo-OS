@@ -27,9 +27,7 @@ public class T0828aErkenner_Ui
         "karten-programm",              // Ausbau V2/V3 geplant
         "vertraege-programm",           // Ausbau V2/V3 geplant
         "mathe-helfer-programm",        // Ausbau V2/V3 geplant
-        "nachhilfe-programm",           // Ausbau V2/V3 geplant
         "naturwissenschaft-programm",   // Ausbau V2/V3 geplant
-        "quiz-programm",                // Ausbau V2/V3 geplant
         "bild-ki-programm",             // Ausbau V2/V3 geplant
         "ki-trainieren-programm",       // Ausbau V2/V3 geplant
         "modelle-vergleichen-programm", // Ausbau V2/V3 geplant

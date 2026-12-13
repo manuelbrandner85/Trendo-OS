@@ -125,4 +125,25 @@ public class T0829d_Quiz
         }
         Assert.Equal(QuizLive.Phase.Ende, k.Stand); Assert.Contains("&lt;b&gt;", QuizLive.Seite("<b>"));
     }
+
+    [Fact(DisplayName = "Quiz: Zeilenumbrüche in Frage und Antwort zerlegen das Textformat nicht")]
+    public void Line_breaks_in_text()
+    {
+        var q = Neu(new QuizFrage { Typ = "auswahl", Text = "Erste Zeile\nzweite Zeile", Antworten = [new() { Text = "Ja\r\nwirklich", Richtig = true }, new() { Text = "Nein" }] });
+        var f = Assert.Single(QuizText.Parse(QuizText.Write(q.Fragen)).Fragen); Assert.Equal("Erste Zeile zweite Zeile", f.Text); Assert.Equal(["Ja wirklich", "Nein"], f.Antworten.Select(a => a.Text)); Assert.True(f.Antworten[0].Richtig);
+    }
+
+    [Fact(DisplayName = "Quiz: bösartig lange Zeilen bremsen das Einlesen nicht, zu viele Antworten und Bilder mit riesigen Abmessungen werden abgelehnt")]
+    public void Hostile_input()
+    {
+        var uhr = System.Diagnostics.Stopwatch.StartNew();
+        var lang = string.Concat(Enumerable.Range(0, 380).Select(_ => "Z: Paare\n" + "a" + new string(' ', 4900) + "b\n\n")); QuizText.Parse(lang);
+        var (_, aus) = QuizText.Parse("? " + new string('x', 2_000_000) + "\n+ a\n- b"); Assert.Contains(aus, a => a.Contains("länger als 5000"));
+        foreach (var c in new[] { "{", "}", "=", "~", "\\", "{=a", "-> " }) QuizGift.Read(string.Concat(Enumerable.Repeat(c, 1_000_000 / c.Length)));
+        Assert.True(uhr.Elapsed.TotalSeconds < 15, $"{uhr.Elapsed.TotalSeconds:0.0} s");
+        var f = QuizKit.Neu("auswahl"); while (f.Antworten.Count <= QuizKit.MaxAntworten) f.Antworten.Add(new() { Text = "x" + f.Antworten.Count });
+        Assert.Contains(QuizKit.Pruefen(new Quiz { Fragen = [f] }), b => b.Fehler && b.Text.StartsWith("Zu viele Antworten"));
+        var png = new byte[64]; new byte[] { 0x89, (byte)'P', (byte)'N', (byte)'G' }.CopyTo(png, 0); png[17] = 1; png[21] = 1; // 65536 × 65536
+        Assert.Throws<InvalidDataException>(() => QuizBild.Bytes("data:image/png;base64," + Convert.ToBase64String(png)));
+    }
 }

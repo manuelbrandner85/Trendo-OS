@@ -46,6 +46,7 @@ function tqAnteil(f,inp){
  if(f.typ==='schieber'){var s=f.schieber;return s&&inp.num!=null&&Math.abs(inp.num-s.ziel)<=Math.max(0,s.toleranz)+1e-9?1:0;}
  return 0;}
 function tqPts(f){return f.typ==='umfrage'?0:f.punkte;}
+function tqPunkte(v){return tqNum(v)+(v===1?' Punkt':' Punkte');}
 function tqNum(v,e){return String(Math.round(v*10000)/10000).replace('.',',')+(e&&e.trim()?' '+e.trim():'');}
 function tqImg(quiz,id){var d=id&&quiz.bilder?quiz.bilder[id]:null;return d&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/]+=*$/.test(d)?d:null;}
 function tqForm(i){var f=tqFormen[i%tqFormen.length],n='http://www.w3.org/2000/svg',s=document.createElementNS(n,'svg'),p=document.createElementNS(n,'path');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');p.setAttribute('d',f[1]);s.appendChild(p);return s;}
@@ -59,7 +60,7 @@ function TrendoQuiz(root,quiz,opt){
   var b=tqEl('button','tq-main','Los geht\u2019s');b.id='tq-start';b.onclick=begin;c.appendChild(b);root.appendChild(c);}
  function begin(){order=quiz.fragenMischen?tqShuffle(tqRange(quiz.fragen.length)):tqRange(quiz.fragen.length);pos=0;res=[];show();}
  function show(){clear();if(pos>=order.length)return end();var f=quiz.fragen[order[pos]];var inp={sel:[],gaps:[],map:[],order:[],num:null};var done=false;
-  var c=tqEl('div','tq-card');c.appendChild(tqEl('div','tq-muted','Frage '+(pos+1)+' von '+order.length+' · '+(f.typ==='umfrage'?'Umfrage':f.punkte+(f.punkte===1?' Punkt':' Punkte'))));
+  var c=tqEl('div','tq-card');c.appendChild(tqEl('div','tq-muted','Frage '+(pos+1)+' von '+order.length+' · '+(f.typ==='umfrage'?'Umfrage':tqPunkte(f.punkte))));
   limit=time(f);var bar=null;if(limit>0){var bw=tqEl('div','tq-bar');bar=tqEl('i');bw.appendChild(bar);c.appendChild(bw);}
   var body=tqEl('div');c.appendChild(body);
   if(f.typ!=='luecke')body.appendChild(tqEl('h2',null,f.text));
@@ -84,9 +85,9 @@ function TrendoQuiz(root,quiz,opt){
   if(opt.auto){if(f.typ==='zuordnen')inp.map=tqRange(f.paare.length);else if(f.typ==='luecke')inp.gaps=tqGaps(f.text).map(function(g){return g[0];});else if(f.typ==='reihenfolge')inp.order=tqRange(f.antworten.length);else if(f.typ==='schieber')inp.num=f.schieber.ziel;else if(f.typ==='umfrage')inp.sel=[0];else inp.sel=f.antworten.map(function(a,i){return a.richtig?i:-1;}).filter(function(i){return i>=0;});setTimeout(function(){chk.click();},0);}}
  function end(){clear();var max=0,base=0,pts=0;quiz.fragen.forEach(function(f){max+=tqPts(f);});res.forEach(function(r){pts+=r.punkte;base+=r.anteil*tqPts(quiz.fragen[r.frage]);});
   var poll=quiz.fragen.every(function(f){return f.typ==='umfrage';});var pct=max>0?Math.round(100*base/max):poll?100:0;var ok=pct>=quiz.bestehen;var c=tqEl('div','tq-card');c.id='tq-result';c.appendChild(tqEl('h2',null,'Auswertung'));c.appendChild(tqEl('div','tq-big',poll?'Danke fürs Mitmachen!':pct+' %'));
-  var bonus=Math.round((pts-base)*100)/100;if(!poll)c.appendChild(tqEl('p',null,(Math.round(base*100)/100)+' von '+max+' Punkten'+(bonus>0?' + '+bonus+' Tempo-Bonus':'')+' · '+(ok?'Bestanden':'Nicht bestanden (ab '+quiz.bestehen+' %)')));
+  var bonus=Math.round((pts-base)*100)/100;if(!poll)c.appendChild(tqEl('p',null,tqNum(Math.round(base*100)/100)+' von '+tqNum(max)+' Punkten'+(bonus>0?' + '+tqNum(bonus)+' Tempo-Bonus':'')+' · '+(ok?'Bestanden':'Nicht bestanden (ab '+quiz.bestehen+' %)')));
   var tb=tqEl('table');var hr=tqEl('tr');['Frage','Punkte','Zeit','Lösung'].forEach(function(h){hr.appendChild(tqEl('th',null,h));});tb.appendChild(hr);
-  res.forEach(function(r){var f=quiz.fragen[r.frage];var tr=tqEl('tr');tr.appendChild(tqEl('td',null,f.typ==='luecke'?f.text.replace(/\[[^\[\]]+\]/g,'___'):f.text));tr.appendChild(tqEl('td',null,f.typ==='umfrage'?'Umfrage':r.punkte+' / '+f.punkte));tr.appendChild(tqEl('td',null,r.zeitUm?'Zeit um':r.sekunden+' s'));tr.appendChild(tqEl('td',null,f.typ==='umfrage'?(r.wahl||'–'):tqSolution(f)));tb.appendChild(tr);});
+  res.forEach(function(r){var f=quiz.fragen[r.frage];var tr=tqEl('tr');tr.appendChild(tqEl('td',null,f.typ==='luecke'?f.text.replace(/\[[^\[\]]+\]/g,'___'):f.text));tr.appendChild(tqEl('td',null,f.typ==='umfrage'?'Umfrage':tqNum(r.punkte)+' / '+tqNum(f.punkte)));tr.appendChild(tqEl('td',null,r.zeitUm?'Zeit um':tqNum(r.sekunden,'s').replace(' ','\u00a0')));tr.appendChild(tqEl('td',null,f.typ==='umfrage'?(r.wahl||'–'):tqSolution(f)));tb.appendChild(tr);});
   c.appendChild(tb);var row=tqEl('div','tq-row');var again=tqEl('button',null,'Nochmal spielen');again.id='tq-again';again.onclick=begin;row.appendChild(again);c.appendChild(row);root.appendChild(c);
   root.dataset.tqResult=pct;root.dataset.tqPassed=ok?'1':'0';if(opt.onDone)opt.onDone({prozent:pct,punkte:Math.round(pts*100)/100,max:max,bestanden:ok});}
  start();if(opt.auto)begin();
@@ -161,9 +162,9 @@ public static class QuizPdf
         void Bild(string? id, double x, double maxW, double maxH)
         {
             if (q.BildDaten(id) is not { } daten) return;
-            using var ms = new MemoryStream(QuizBild.Bytes(daten));
-            XImage img; try { img = XImage.FromStream(ms); } catch (Exception e) when (e is InvalidOperationException or NotSupportedException or ArgumentException) { Line("(Bild lässt sich nicht drucken)", F(8.5), grey, x); return; }
-            using (img)
+            MemoryStream? ms = null;
+            XImage img; try { ms = new MemoryStream(QuizBild.Bytes(daten)); img = XImage.FromStream(ms); } catch (Exception e) when (e is InvalidDataException or InvalidOperationException or NotSupportedException or ArgumentException) { Line("(Bild lässt sich nicht drucken)", F(8.5), grey, x); return; }
+            using (ms) using (img)
             {
                 var k = Math.Min(maxW / img.PixelWidth, maxH / img.PixelHeight); double w = img.PixelWidth * k, h = img.PixelHeight * k;
                 Need(h + 2); g!.DrawImage(img, x * Mm, (y + 1) * Mm, w * Mm, h * Mm); y += h + 2;

@@ -244,6 +244,7 @@ public static partial class QuizKit
                 }
                 default: r.Add(new(true, n, $"Unbekannter Fragetyp „{f.Typ}“.")); break;
             }
+            if (Math.Max(f.Antworten.Count, f.Paare.Count) > MaxAntworten) r.Add(new(true, n, $"Zu viele Antworten, höchstens {MaxAntworten} sind möglich."));
             foreach (var b in new[] { f.Bild }.Concat(f.Antworten.Select(a => a.Bild)).Where(b => b is not null)) if (q.BildDaten(b) is null) r.Add(new(true, n, "Ein Bild fehlt oder ist beschädigt – bitte neu einfügen."));
             if (f.Typ is "auswahl" or "mehrfach" or "umfrage" or "reihenfolge" && f.Antworten.Select(a => a.Text.Trim()).Where(t => t.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).Count() < f.Antworten.Count(a => a.Text.Trim().Length > 0))
                 r.Add(new(false, n, "Eine Antwort steht doppelt."));
@@ -253,6 +254,9 @@ public static partial class QuizKit
 
     /// <summary>T-0829d: Eine Antwort braucht Text oder ein Bild.</summary>
     static bool Voll(QuizAntwort a) => a.Text.Trim().Length > 0 || a.Bild is not null;
+
+    /// <summary>Grenzen, damit auch riesige oder veränderte Dateien bedienbar bleiben.</summary>
+    public const int MaxFragen = 500, MaxAntworten = 50;
 
     /// <summary>Lässt sich mit der Schrittweite eine richtige Zahl (Ziel ± Spielraum) einstellen?</summary>
     public static bool SchieberErreichbar(QuizSchieber s)
@@ -423,6 +427,8 @@ public static partial class QuizText
     [GeneratedRegex(@"^\s*(.+?)\s*(?:=|->|→)\s*(.+)$")] private static partial Regex Pair();
     /// <summary>Schieberegler: „0 bis 9000 Schritt 10 = 2962 ± 50 m“ (Schritt, Spielraum und Einheit freiwillig).</summary>
     [GeneratedRegex(@"^\s*(-?[\d.,]+)\s*(?:bis|\.\.)\s*(-?[\d.,]+)(?:\s*Schritt\s*([\d.,]+))?\s*=\s*(-?[\d.,]+)(?:\s*(?:±|\+-|\+/-)\s*([\d.,]+))?\s*(.*)$", RegexOptions.IgnoreCase)] private static partial Regex Range();
+    const int MaxZeile = 5000;
+    [GeneratedRegex(@"[ \t]{3,}")] private static partial Regex VieleLeer();
     static bool Num(string s, out double v) => double.TryParse(s.Trim().Replace(',', '.'), NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out v);
     static string N(double v) => v.ToString("0.####", CultureInfo.InvariantCulture);
 
@@ -460,6 +466,8 @@ public static partial class QuizText
         {
             var line = raw.TrimEnd();
             if (line.Trim().Length == 0) { Close(); continue; }
+            if (line.Length > MaxZeile) { skipped.Add(Short(line) + $" (Zeile länger als {MaxZeile} Zeichen)"); continue; }
+            line = VieleLeer().Replace(line, "  "); // lange Lücken würden die Muster unten sehr langsam machen
             if (line.TrimStart().StartsWith("//", StringComparison.Ordinal) || line.TrimStart().StartsWith('#')) continue;
             if (Head().Match(line) is { Success: true } h)
             {
@@ -496,8 +504,10 @@ public static partial class QuizText
     public static string Write(IEnumerable<QuizFrage> fragen)
     {
         var sb = new StringBuilder();
-        foreach (var f in fragen)
+        static string Z(string s) => s.ReplaceLineEndings(" "); // T-0829d: ein Zeilenumbruch im Text wäre im Format eine neue Zeile
+        foreach (var g in fragen)
         {
+            var f = new QuizFrage { Typ = g.Typ, Text = Z(g.Text), Punkte = g.Punkte, Erklaerung = Z(g.Erklaerung), Schieber = g.Schieber, Antworten = [.. g.Antworten.Select(a => new QuizAntwort { Text = Z(a.Text), Richtig = a.Richtig })], Paare = [.. g.Paare.Select(p => new QuizPaar { Links = Z(p.Links), Rechts = Z(p.Rechts) })] };
             switch (f.Typ)
             {
                 case "luecke": sb.AppendLine("L: " + f.Text); break;
@@ -668,7 +678,7 @@ public static partial class QuizGift
         // allgemeine Rückmeldung „####“
         var gf = body.IndexOf("####", StringComparison.Ordinal);
         if (gf >= 0) { f.Erklaerung = Unesc(body[(gf + 4)..]); body = body[..gf].Trim(); }
-        if (body.StartsWith('#')) throw new FormatException("Zahlenfragen gibt es im Quiz nicht");
+        if (body.StartsWith('#')) throw new FormatException("Zahlenfragen nennen keinen Bereich für den Schieberegler");
         if (body.Length == 0) throw new FormatException("Freitextfragen (Essay) gibt es im Quiz nicht");
         var upper = body.Split('#')[0].Trim().ToUpperInvariant();
         if (upper is "T" or "TRUE" or "F" or "FALSE")

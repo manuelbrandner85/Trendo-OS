@@ -182,4 +182,34 @@ public class T0829d_Nachhilfe
     [InlineData("text", "Schoolyard.", "Schoolyard")]
     [InlineData("zahl", "[Musik]", "")]
     public void Speech(string art, string gehoert, string soll) => Assert.Equal(soll, Nachhilfe.AusSprache(new JsonObject { ["art"] = art, ["thema"] = "m-einmaleins" }, gehoert));
+
+    [Fact(DisplayName = "Nachhilfe: zu jedem Fach gibt es von jeder Klasse aus eine passende Klasse mit Themen")]
+    public void Fitting_grade()
+    {
+        foreach (var f in Nachhilfe.Faecher) for (var k = 1; k <= 13; k++)
+        {
+            var p = Nachhilfe.PassendeKlasse(f.Id, k); Assert.NotEmpty(Nachhilfe.Pfad(f.Id, p)); if (Nachhilfe.Pfad(f.Id, k).Count > 0) Assert.Equal(k, p);
+        }
+    }
+
+    [Fact(DisplayName = "Nachhilfe: angefangener Text bleibt beim Speichern, ist kein Rückgängig-Schritt, steht nicht in den Dokumentdaten und gilt nur für die offene Aufgabe")]
+    public void Drafts()
+    {
+        var d = Doc(); Nachhilfe.NaechsteUebung(d, new Random(1)); var top = d.TopStep; var feld = Nachhilfe.AntwortFeld(Nachhilfe.Uebung(d));
+        Nachhilfe.EntwurfSetzen(d, feld, "geheim42"); Nachhilfe.EntwurfSetzen(d, "ki", "Wie?"); Assert.True(d.Dirty); Assert.Equal(top, d.TopStep); Assert.DoesNotContain("geheim42", d.Data.ToJsonString());
+        var f = Path.Combine(Path.GetTempPath(), "trendo-entwurf-" + Guid.NewGuid().ToString("N") + ".json");
+        try { d.Save(f); Assert.Equal("geheim42", Nachhilfe.Entwurf(ProgramDocument.Load(d.Path!), feld)); } finally { File.Delete(d.Path ?? f); }
+        Nachhilfe.EntwurfSetzen(d, "antwort:andere", "x"); Assert.Equal("", Nachhilfe.Entwurf(d, feld)); Assert.Equal("Wie?", Nachhilfe.Entwurf(d, "ki")); Nachhilfe.EntwurfSetzen(d, "ki", ""); Assert.Equal("", Nachhilfe.Entwurf(d, "ki"));
+    }
+
+    [Fact(DisplayName = "Nachhilfe: CSV ist entschärft und kommt unverändert zurück; überlange Zeilen und riesige Dateien werden begrenzt und genannt")]
+    public void Csv_safe_and_bounded()
+    {
+        var d = Doc(); Nachhilfe.ThemaWaehlen(d, "m-prozent"); Nachhilfe.UebungAnlegen(d, "m-prozent", "=1+1 ist wie viel?", "-3|2", "@Weg; \"so\"", [], "eigen");
+        var csv = Nachhilfe.CsvExport(d); Assert.Contains("\"'=1+1", csv); Assert.DoesNotContain(";\"=", csv); Assert.DoesNotContain(";\"@", csv);
+        var z = Doc(); Assert.Equal(1, Nachhilfe.CsvImport(z, csv).Uebernommen);
+        Assert.Equal(Nachhilfe.Eigene(d, "m-prozent")[0].Item.Frage, Nachhilfe.Eigene(z, "m-prozent")[0].Item.Frage); Assert.Equal(Nachhilfe.Eigene(d, "m-prozent")[0].Item.Erklaerung, Nachhilfe.Eigene(z, "m-prozent")[0].Item.Erklaerung);
+        var viel = string.Concat(Enumerable.Range(0, 1500).Select(i => $"Prozent berechnen;Aufgabe {i};{i}\n")) ; var (n, aus) = Nachhilfe.CsvImport(Doc(), "Prozent berechnen;" + new string('x', 6000) + ";1\n" + viel);
+        Assert.Equal(1000, n); Assert.Contains(aus, a => a.Contains("länger als 5000")); Assert.Contains(aus, a => a.Contains("höchstens 1000"));
+    }
 }

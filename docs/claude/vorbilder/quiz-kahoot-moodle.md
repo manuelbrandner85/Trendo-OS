@@ -16,14 +16,14 @@
 - ✓ Ausgabe als eigenständige HTML-Datei zum Weitergeben und als PDF mit Lösungsblatt
 - ✓ Fragen aus Karteikarten und zurück in Karteikarten
 - ✓ KI macht Fragen aus einem Text als Vorschlag (Vorschau, ein Rückgängig-Schritt)
-- ✗ Weitere Fragearten: Reihenfolge (Puzzle), Schieberegler, Umfrage ohne richtige Antwort
-- ✗ Bilder in Fragen und Antworten
-- ✗ Live-Spiel für eine Gruppe mit Beitritt über Code und Bestenliste
+- ✓ Fragearten Reihenfolge, Schieberegler und Umfrage ohne Wertung
+- ✓ Bilder in Fragen und Antworten, auch in HTML und PDF
+- ✓ Live-Spiel im Heimnetz: Beitritt über Code, Auflösung, Bestenliste (mit echten Handys noch nicht geprüft)
+- ✗ Ton und Video in Fragen, Teamspiel, Live-Spiel über das Internet
 
 ## Bedienkonzept
-Links die Fragenliste (Reihenfolge per Ziehen, Rechtsklick-Menü), in der Mitte die gewählte Frage mit ihren Antworten, rechts Eigenschaften (Punkte, Zeit, Erklärung). „Quiz spielen“ (F5) wechselt in den Spielmodus mit großen farbigen Antwortflächen.
+Links die Fragenleiste mit Miniaturen (Ziehen, Alt+Pfeil, Kopieren, Löschen, Rechtsklick), in der Mitte die Frage so, wie sie im Spiel aussieht, und direkt beschreibbar; jede Antwort hat eine eigene Form und Farbe. Rechts Art, Zeit und Punkte. „Quiz spielen“ (F5) wechselt in den Spielmodus mit großen farbigen Antwortflächen.
 
 ## Nächste Schritte
-1. Fragearten Reihenfolge und Schieberegler, dazu Umfrage ohne Wertung
-2. Bild je Frage und je Antwort (eingebettet in HTML und PDF)
-3. Live-Spiel im Heimnetz: Mitspielende treten per Code bei, Bestenliste nach jeder Frage
+1. Live-Spiel mit echten Handys erproben
+2. Teamspiel

@@ -25,6 +25,28 @@ public static partial class Nachhilfe
     }
     [GeneratedRegex(@"\(([^()]*\soder\s[^()]*)\)\s*$")] private static partial Regex KlammerAmEnde();
 
+    /// <summary>Nächstgelegene Klasse, für die es in diesem Fach einen Lernpfad gibt (bei Gleichstand die niedrigere).</summary>
+    public static int PassendeKlasse(string fach, int klasse) =>
+        Enumerable.Range(1, 13).Where(k => Pfad(fach, k).Count > 0).OrderBy(k => Math.Abs(k - klasse)).ThenBy(k => k).Cast<int?>().FirstOrDefault() ?? klasse;
+
+    // ───────────────────────── Entwürfe ─────────────────────────
+
+    /// <summary>Angefangener Text eines Felds. Er steht in den Begleitdaten des Dokuments: gespeichert mit jedem Speichern, aber kein Rückgängig-Schritt und nicht für die KI sichtbar.</summary>
+    public static string Entwurf(ProgramDocument d, string feld) => (d.Meta["entwurf"] as JsonObject)?[feld].AsText() ?? "";
+    public static void EntwurfSetzen(ProgramDocument d, string feld, string text)
+    {
+        if (Entwurf(d, feld) == text) return;
+        d.EditMeta(m =>
+        {
+            if (m["entwurf"] is not JsonObject e) m["entwurf"] = e = [];
+            // nur die Antwort der offenen Aufgabe bleibt – alte Antwortentwürfe räumen sich selbst weg
+            if (feld.StartsWith("antwort:", StringComparison.Ordinal)) foreach (var k in e.Select(x => x.Key).Where(k => k.StartsWith("antwort:", StringComparison.Ordinal)).ToList()) e.Remove(k);
+            if (text.Length == 0) e.Remove(feld); else e[feld] = text.Length > 4000 ? text[..4000] : text;
+        });
+    }
+    /// <summary>Entwurfsfeld der Antwort zu genau dieser Aufgabe.</summary>
+    public static string AntwortFeld(JsonObject? uebung) => "antwort:" + (uebung is null ? "" : Uid(uebung));
+
     // ───────────────────────── Falsche Aufgaben nochmal ─────────────────────────
 
     public const int MaxNochmal = 50;
