@@ -717,9 +717,9 @@ public partial class MainWindow
             schlecht = _eingabeSchlecht; _eingabeFrisch = null;
             // E7: Alltagssatz statt Systemtext, dazu ein Knopf (Nochmal, Einrichten, anderen Ort wählen, Claude fragen); der technische Text bleibt aufklappbar
             var fe = FriendlyError.From(ex); if (_abloesen && _abloesenDok is { } dok) fe = FehlerIn(fe, dok); _progMsg[key] = fe.Sentence; _progErr[key] = (fe, _abloesenDok is null ? () => ProgramRun(key, a) : null);
-            if (!_abloesen) _eingabeFrage.Remove(key); if (schlecht is not null && schliessen is { } s) _eingabeFrage[key] = (s.Was, fe.Sentence, s.Trotzdem, schlecht);
-            if (schlecht is not null && schliessen is null && !_abloesen) BefehlFragen(key, schlecht, fe.Sentence, a); // T-0829f5
-            if (_abloesen) { _eingabeSchlechtAbgeloest = true; return; } // die Seite wird gerade neu gebaut
+            if (!_abloesen) _eingabeFrage.Remove(key); if (schlecht is not null && schliessen is { } s) { _eingabeFrage[key] = (s.Was, fe.Sentence, s.Trotzdem, schlecht); FrageGestellt(); }
+            if (schlecht is not null && schliessen is null && !_abloesen && !_nurMelden) BefehlFragen(key, schlecht, fe.Sentence, a); // T-0829f5
+            if (_abloesen) { _eingabeSchlechtAbgeloest = true; throw; } // die Seite wird gerade neu gebaut; T-0829f6: Das Feld muss es erfahren, sonst hält es den Text für übernommen
         }
         finally { _befehl--; _eingabeNeu = null; _eingabeSchlecht = null; }
         if (_abloesen && CurrentView != key) return; // das Feld lag auf der Seite, die gerade geht

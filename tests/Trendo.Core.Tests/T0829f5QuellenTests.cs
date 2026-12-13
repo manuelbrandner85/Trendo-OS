@@ -17,7 +17,7 @@ public class T0829f5QuellenTests
     {
         foreach (var n in new[] { A with { Tags = "" }, A with { Tags = "Boden" }, A with { Tags = "boden\nWasser" }, A with { Tags = "Boden Wasser" }, A with { Collections = "" }, A with { Collections = "Schluss" }, A with { Tags = "", Collections = "" } }) Assert.Contains("Schlagwörter und Sammlungen", Ki(A, n));
         foreach (var n in new[] { A with { Tags = "Wasser\nBoden" }, A with { Tags = "Boden\nWasser\nKlima" }, A with { Collections = "Einleitung\nSchluss" } }) Assert.Null(Ki(A, n));
-        Assert.Contains("von dir", Ki(A, null)); Assert.Null(Ki(A with { Tags = "", Collections = "" }, null)); Assert.Null(Ki(A with { Origin = "KI · Vorschlag" }, null)); // was ganz von der KI stammt, darf sie zurücknehmen
+        Assert.Contains("nur du selbst", Ki(A, null)); Assert.Null(Ki(A with { Tags = "", Collections = "" }, null)); Assert.NotNull(Ki(A with { Origin = "KI · Vorschlag" }, null)); // T-0829f6: einsortiert ist einsortiert, gleich welche Herkunft
         Assert.NotNull(CiteKit.KiSammlungen(["Eins", "Zwei"], ["Eins"])); Assert.Null(CiteKit.KiSammlungen(["Eins"], ["Neu", "Eins"])); Assert.NotNull(CiteKit.KiSammlungen(["Eins"], null)); Assert.Null(CiteKit.KiSammlungen([], null));
     }
 

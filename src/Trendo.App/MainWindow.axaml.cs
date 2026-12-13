@@ -289,8 +289,8 @@ public sealed partial class MainWindow : Window
 
     private bool _sampling;
     private IBrush? _brushHigh, _brushOk;
-    private IBrush BrushHigh => _brushHigh ??= new ImmutableSolidColorBrush(Color.Parse(C("#FACC15", "#B45309")));
-    private IBrush BrushOk => _brushOk ??= new ImmutableSolidColorBrush(Color.Parse(C("#4ADE80", "#15803D")));
+    private IBrush BrushHigh => _brushHigh ??= new ImmutableSolidColorBrush(Color.Parse(C("#FACC15", "#8A4B00")));
+    private IBrush BrushOk => _brushOk ??= new ImmutableSolidColorBrush(Color.Parse(C("#4ADE80", "#166534")));
 
     private void ApplyMetrics(MetricsSnapshot m, (double? UsedGb, double? TotalGb) mem, (double? UsedGb, double? TotalGb) disk, (double? DownBps, double? UpBps) net)
     {

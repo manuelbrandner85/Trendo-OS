@@ -148,7 +148,7 @@ public class T0829f5_Ui
         try
         {
             Wechseln(w, "theme-hell"); Assert.Null(w.ReopenedAs); Wechseln(w, "style-mac"); Assert.Null(w.ReopenedAs); Wechseln(w, "style-windows"); Assert.Null(w.ReopenedAs); // eine andere Wahl fragt neu
-            Wechseln(w, "theme-hell"); Assert.Null(w.ReopenedAs); Wechseln(w, "theme-hell"); neu = w.ReopenedAs; Assert.NotNull(neu); neu.Close(); neu = null;
+            Wechseln(w, "theme-hell"); Assert.Null(w.ReopenedAs); Weile(); Wechseln(w, "theme-hell"); neu = w.ReopenedAs; Assert.NotNull(neu); neu.Close(); neu = null;
             (w, d, _) = Zulang(); Get<TextBox>(w, "cite-notes").Text = "Kurz und gut"; Pump(); Wechseln(w, "theme-kontrast"); neu = w.ReopenedAs; Assert.NotNull(neu); Assert.Contains(MainWindow.CiteSources(d), s => s.Notes == "Kurz und gut");
             Assert.Contains(Directory.EnumerateFiles(Wo(w), "*", SearchOption.AllDirectories).Where(f => f.Contains("sicherung")), f => File.ReadAllText(f).Contains("Kurz und gut"));
         }

@@ -241,7 +241,9 @@ public partial class MainWindow
                     UndoSceneSilent(); Show("3d"); return BridgeDone(run);
                 }
                 var spec = BridgeSpec(run, a); var doc = BridgeOpenDoc(spec);
-                if (!doc.Undo()) return McpResult.Fail("Es gibt nichts zum Zurücknehmen.");
+                var davor = doc.Data.DeepClone().AsObject(); if (!doc.Undo()) return McpResult.Fail("Es gibt nichts zum Zurücknehmen.");
+                // T-0829f6: Darf die KI das nicht zurücknehmen, steht der Schritt gleich wieder da – der Wächter danach stellte nur die Daten her, und der Person fehlte ihr Rückgängig
+                if (KiDataProblem(spec, davor, doc.Data) is { } nein) { doc.Redo(); return McpResult.Fail(nein); }
                 Show(spec.Key); return BridgeDone(run);
             }),
             T("speichern", "Speichert das Dokument im Projektordner; Dokumente der Spiele- und 3D-Studios im Ordner ihres Programms.", TrendoMcp.Schema(programArg), async a =>

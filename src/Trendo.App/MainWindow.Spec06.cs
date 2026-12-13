@@ -286,6 +286,9 @@ public partial class MainWindow
         Show("lernen");
     }
 
+    /// <summary>Farben des Diagramms „Nächste 7 Tage“.</summary>
+    internal (string Grund, string Tag, string Zahl, string Heute, string Spaeter) LearnForecastFarben => (C("#292929", "#F3F5F9"), C("#C9D6EA", "#3F4957"), C("#FFFFFF", "#1C1C1C"), C("#F5A524", "#B45309"), C("#2F86F6", "#1D4ED8"));
+
     Control LearnStats()
     {
         var sp = new StackPanel { Spacing = 6 };
@@ -296,7 +299,7 @@ public partial class MainWindow
         Fact("Lernserie", $"{streak} Tag{(streak == 1 ? "" : "e")}{(today ? " ✓ heute" : "")}");
         if (Learn.Reminder() is { } rem) sp.Children.Add(new TextBlock { Name = "learn-reminder", Text = rem, Foreground = Brush.Parse(C("#FACC15", "#7A5A00")), FontSize = 11.5, TextWrapping = TextWrapping.Wrap });
         // 7-Tage-Vorschau
-        var fc = Learn.Forecast();
+        var fc = Learn.Forecast(); var farben = LearnForecastFarben;
         sp.Children.Add(H("Nächste 7 Tage", 12));
         sp.Children.Add(new Border { Name = "learn-forecast", Height = 110, CornerRadius = new CornerRadius(8), ClipToBounds = true, Child = new ShapeView((w, h) =>
         {
@@ -304,12 +307,12 @@ public partial class MainWindow
             for (var i = 0; i < fc.Count; i++)
             {
                 var bh = (h - 30) * fc[i].Due / max; var x = i * bw;
-                s.Add(new DPoly([(x + 4, h - 18 - bh), (x + bw - 4, h - 18 - bh), (x + bw - 4, h - 18), (x + 4, h - 18)], i == 0 ? "#F5A524" : "#2F86F6", null, 0, "DATEN"));
-                s.Add(new DText(x + bw / 2, h - 8, i == 0 ? "heute" : fc[i].Day.ToString("ddd", De), 10, "#C9D6EA", "TEXT"));
-                if (fc[i].Due > 0) s.Add(new DText(x + bw / 2, h - 26 - bh, fc[i].Due.ToString(), 10, "#FFFFFF", "TEXT", true));
+                s.Add(new DPoly([(x + 4, h - 18 - bh), (x + bw - 4, h - 18 - bh), (x + bw - 4, h - 18), (x + 4, h - 18)], i == 0 ? farben.Heute : farben.Spaeter, null, 0, "DATEN"));
+                s.Add(new DText(x + bw / 2, h - 8, i == 0 ? "heute" : fc[i].Day.ToString("ddd", De), 10, farben.Tag, "TEXT"));
+                if (fc[i].Due > 0) s.Add(new DText(x + bw / 2, h - 26 - bh, fc[i].Due.ToString(), 10, farben.Zahl, "TEXT", true));
             }
             return s;
-        }, "#292929") });
+        }, farben.Grund) });
         var leeches = Learn.Leeches().Where(c => LearnDeck is null || c.Deck == LearnDeck).Take(5).ToList();
         if (leeches.Count > 0) { sp.Children.Add(H("Problemkarten", 12)); foreach (var c in leeches) sp.Children.Add(P($"⚠ {c.Front} ({c.Lapses}× vergessen)", null, 11.5)); }
         // Prüfungsplan
