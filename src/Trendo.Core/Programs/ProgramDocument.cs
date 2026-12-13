@@ -121,10 +121,13 @@ public sealed class ProgramDocument
 
     /// <summary>T-0830: Pfade auf andere Rechner, die dieses Dokument mitbringt und die Trendo deshalb nicht öffnet (siehe <see cref="Buero.Fremdpfad"/>).</summary>
     public IReadOnlyList<string> Gesperrt { get; private set; } = [];
+    /// <summary>T-0830d: Verträge und PDF-Werkstatt fragen für jede Datei im Netz einzeln („Zugriff erlauben“) und prüfen jeden Zugriff selbst (MainWindow.NetzPfade, T-0829e2). Das ist strenger als die Freigabe je Ort;
+    /// hier zusätzlich zu sperren hieße zweimal fragen, und ihre eigene Meldung käme nie.</summary>
+    static readonly string[] PfadeSelbst = ["STUDIO-CONTRACTS-01", "STUDIO-PDFTOOLS-01"];
     /// <summary>Stand nach einer Änderung als Text; neu hinzugekommene fremde Pfade (Import, KI, Projektdaten) sind darin schon gesperrt.</summary>
     string Nachher()
     {
-        var json = Data.ToJsonString(); if (EigenerStand) return json;
+        var json = Data.ToJsonString(); if (EigenerStand || PfadeSelbst.Contains(Studio)) return json;
         if (Gesperrt.Count == 0 && !Buero.Fremdpfad.Moeglich(json)) return json;
         (Gesperrt, var neu) = Buero.Fremdpfad.Sperren(Data); return neu ? Data.ToJsonString() : json;
     }

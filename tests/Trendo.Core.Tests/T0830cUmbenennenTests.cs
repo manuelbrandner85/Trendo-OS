@@ -90,6 +90,24 @@ public sealed class T0830cUmbenennenTests : IDisposable
         sperre!.Dispose(); File.WriteAllText(P("undo", "halb.umbenennung"), "{\"Zurueck\":fal"); Assert.Equal(1, Renamer.Aufraeumen(Principal.LocalOwner, _audit, P("undo"))); Assert.Equal(vorher, Bild("f")); Assert.Empty(Directory.GetFiles(P("undo")));
     }
 
+    [Theory(DisplayName = "T-0830d Namenskette a→b→c→d: bleibt beim Zurückrollen eine Datei gesperrt oder stürzt Trendo dabei ab, behält auch nach mehrmaligem Aufräumen jede Datei ihren Namen")]
+    [InlineData("b.jpg")] [InlineData("c.jpg")] [InlineData("d.jpg")]
+    public void Kette_mit_Rest(string gesperrt)
+    {
+        foreach (var abbruch in Enumerable.Range(0, 9))
+        {
+            var o = gesperrt[0] + "k" + abbruch; foreach (var f in new[] { "a.jpg", "b.jpg", "c.jpg" }) Datei(o, f); var vorher = Bild(o); FileStream? sperre = null; var n = 0;
+            List<Move> plan = [new(P(o, "a.jpg"), P(o, "b.jpg")), new(P(o, "b.jpg"), P(o, "c.jpg")), new(P(o, "c.jpg"), P(o, "d.jpg")), new(P(o, "a.jpg"), P(o, "b.jpg"))]; plan.RemoveAt(3); Datei(o, "e.jpg"); plan.Add(new(P(o, "e.jpg"), P(o, "f.jpg"))); vorher = Bild(o);
+            Umbenennung.VorSchritt = (_, _) => { if (++n == 8) { sperre = Sperre(P(o, gesperrt)); throw new IOException("The disk failed."); } }; // drei sind am Ziel
+            Scheitert(() => Renamer.Apply(Principal.LocalOwner, _audit, plan, P("undo", o)));
+            for (var i = 0; i < 2; i++) { Umbenennung.VorSchritt = null; Renamer.Aufraeumen(Principal.LocalOwner, _audit, P("undo", o)); } // noch gesperrt: es darf nichts verrutschen
+            sperre!.Dispose(); var rest = abbruch; Umbenennung.VorSchritt = (_, _) => { if (rest-- == 0) throw new Absturz(); };
+            try { Renamer.Aufraeumen(Principal.LocalOwner, _audit, P("undo", o)); } catch (Absturz) { }
+            Umbenennung.VorSchritt = null; Renamer.Aufraeumen(Principal.LocalOwner, _audit, P("undo", o)); Renamer.Aufraeumen(Principal.LocalOwner, _audit, P("undo", o));
+            Assert.Equal(vorher, Bild(o)); Assert.Empty(Directory.GetFiles(P("undo", o)));
+        }
+    }
+
     [Fact(DisplayName = "T-0830c (1) Zufall: 120 Pläne (umbenennen, tauschen, in Ordner) mit zufälligen Sperren und Abstürzen vorwärts und rückwärts; nie geht etwas verloren, nie bleibt ein Zwischenname")]
     public void Zufall()
     {

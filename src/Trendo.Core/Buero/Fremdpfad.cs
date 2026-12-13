@@ -45,8 +45,14 @@ public static partial class Fremdpfad
     static readonly string[] Textenden = ["text", "titel", "title", "notiz", "notizen", "kommentar", "beschreibung", "hinweis"];
     static readonly HashSet<string> Textfelder = new(StringComparer.OrdinalIgnoreCase) { "note", "notes", "comment", "description", "subtitle", "tagline", "logline", "inhalt", "code", "css", "html", "js", "lua", "skript", "script", "gcode", "zeilen", "lines", "aufgabe", "aufgaben", "task",
         "was", "frage", "antwort", "antworten", "question", "answer", "problem", "idea", "ideas", "idee", "ideen", "thema", "topic", "betreff", "anschreiben", "nachricht", "message", "prompt", "eingabe", "erklaerung", "stichwoerter", "tags", "schlagwoerter", "zweck", "motif", "zusammenfassung" };
+    /// <summary>T-0830d: Felder für Webadressen. „//cdn.beispiel.de/a.png“ ist dort eine Adresse ohne „https:“ und bleibt Text: Solche Felder gehen nur an den Browser (<c>LaunchWeb</c> lässt nur http und https zu),
+    /// nie als Datei auf. Der Rechner muss wie im Web einen Punkt im Namen haben, und hinter dem Namen darf keine Windows-Freigabe stehen.</summary>
+    static bool Webadresse(string feld, string s) => (Webfelder.Contains(feld) || feld.EndsWith("Url", StringComparison.Ordinal)) && Webform().IsMatch(s.Trim());
+    static readonly HashSet<string> Webfelder = new(StringComparer.OrdinalIgnoreCase) { "url", "link", "website", "webseite", "homepage", "adresse", "webadresse", "href" };
+    [GeneratedRegex(@"^//(?![\d.]+(?:[:/]|$))[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}(?::\d+)?(?:[/?#](?![a-z]\$)[^\\]*)?$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)] private static partial Regex Webform();
     /// <summary>Was in einem Feld dieses Namens gesperrt wird.</summary>
-    static bool Sperrt(string feld, string s) => Textfeld(feld) ? IstFremd(s) && Kern(s, out _) is var p && (Geraet(p) || Datei(p)) : IstFremd(s);
+    static bool Sperrt(string feld, string s) => !Webadresse(feld, s) && SperrtAlsPfad(feld, s);
+    static bool SperrtAlsPfad(string feld, string s) => Textfeld(feld) ? IstFremd(s) && Kern(s, out _) is var p && (Geraet(p) || Datei(p)) : IstFremd(s);
 
     /// <summary>„\\rechner\freigabe“, klein geschrieben – der Teil, für den eine Freigabe gilt. Leer bei Gerätepfaden und allem, was sich nicht eindeutig lesen lässt.</summary>
     public static string Ort(string? pfad)

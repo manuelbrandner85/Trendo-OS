@@ -15,18 +15,22 @@ public sealed record MonthSum(int Year, int Month, decimal Income, decimal Expen
 public sealed record InvoiceLine(string Text, decimal Qty, decimal UnitNet);
 public sealed record Invoice(string Number, DateOnly Date, string Seller, string Buyer, IReadOnlyList<InvoiceLine> Lines, decimal VatRate, bool SmallBusiness, string TaxId = "");
 
-public static class Finance
+public static partial class Finance
 {
     static readonly CultureInfo De = CultureInfo.GetCultureInfo("de-DE");
     public static readonly string[] Categories = ["Einnahmen", "Material", "Software", "Werbung", "Büro", "Fahrt", "Gebühren", "Sonstiges"];
 
+    /// <summary>Geldbetrag oder Menge wie getippt oder aus einer Bankdatei. Geld hat höchstens zwei Stellen nach dem Komma: „1.234“ sind deshalb überall 1234 (T-0830d), „0.125“ und „12.50“ bleiben Dezimalzahlen.</summary>
     public static decimal ParseAmount(string s)
     {
-        s = s.Trim().Replace("€", "").Replace(" ", "").Replace("\u00A0", "");
-        if (s.Contains(',') && s.Contains('.')) s = s.IndexOf(',') > s.IndexOf('.') ? s.Replace(".", "").Replace(',', '.') : s.Replace(",", "");
+        s = s.Trim().Replace("€", "").Replace(" ", "").Replace("\u00A0", "").Replace("\u202F", "").Replace("\u2009", "").Replace('−', '-'); s = Buero.Zahltext.OhneAbstand(s);
+        if (TausenderPunkte().IsMatch(s)) s = s.Replace(".", "");
+        else if (s.Contains(',') && s.Contains('.')) s = s.IndexOf(',') > s.IndexOf('.') ? s.Replace(".", "").Replace(',', '.') : s.Replace(",", "");
         else if (s.Contains(',')) s = s.Replace(',', '.');
         return decimal.Parse(s, NumberStyles.Number | NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture);
     }
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"^[+-]?[1-9]\d{0,2}(\.\d{3})+$")] private static partial System.Text.RegularExpressions.Regex TausenderPunkte();
 
     static string[] SplitCsv(string line, char sep)
     {

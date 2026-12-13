@@ -33,7 +33,7 @@ internal static class Umbenennung
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {
-                var rest = Zurueckrollen(l); foreach (var o in Enumerable.Reverse(angelegt)) try { Directory.Delete(o); } catch (Exception x) when (x is IOException or UnauthorizedAccessException) { } // nur leere
+                var rest = Zurueckrollen(l, fs); foreach (var o in Enumerable.Reverse(angelegt)) try { Directory.Delete(o); } catch (Exception x) when (x is IOException or UnauthorizedAccessException) { } // nur leere
                 fs.Dispose(); if (rest.Count == 0) { if (!zurueck) Weg(merkdatei); Weg(protokoll); }
                 throw new IOException(Meldung(gerade, e, rest, zurueck), e);
             }
@@ -60,7 +60,9 @@ internal static class Umbenennung
     }
 
     /// <summary>Alles an den alten Platz. Was noch gesperrt ist, kommt als Rest zurück; vorher wird etwa eine Sekunde lang nachgefasst (Virenprüfung, Vorschau im Explorer).</summary>
-    static List<Datei> Zurueckrollen(List<Datei> alle)
+    /// <remarks>Bei einer Namenskette (a→b→c) heißt eine zurückgebrachte Datei wie das Ziel einer anderen; am Namen allein ist der Stand dann nicht zu erkennen. Deshalb geht jede über ihren Zwischennamen,
+    /// und kurz vor dem letzten Schritt steht sie als „A“ im Protokoll: Gibt es den Zwischennamen noch, gilt er, sonst das Protokoll (T-0830d).</remarks>
+    static List<Datei> Zurueckrollen(List<Datei> alle, FileStream fs)
     {
         for (var versuch = 0; ; versuch++)
         {
@@ -75,7 +77,16 @@ internal static class Umbenennung
             var rest = alle.Where(d => d.Wo != Wo.Alt).ToList(); if (rest.Count == 0 || versuch == 10) return rest;
             Thread.Sleep(100);
         }
-        static bool Versuch(Datei d, string ziel, Wo wo) { try { Directory.CreateDirectory(Path.GetDirectoryName(ziel)!); Schieben(Ist(d), ziel); d.Wo = wo; return true; } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; } }
+        bool Versuch(Datei d, string ziel, Wo wo)
+        {
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(ziel)!); if (d.Wo == Wo.Neu) { Schieben(d.Neu, d.Zwischen); d.Wo = Wo.Zwischen; }
+                if (wo == Wo.Alt) { Schreiben(fs, "A" + alle.IndexOf(d)); Schieben(d.Zwischen, d.Alt); d.Wo = Wo.Alt; }
+                return true;
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
+        }
     }
 
     /// <summary>Unterbrochenes Umbenennen zurücksetzen (Programmstart und vor dem nächsten Umbenennen). Liefert die Zahl der zurückgesetzten Dateien; was noch gesperrt ist, bleibt für das nächste Mal.</summary>
@@ -85,14 +96,16 @@ internal static class Umbenennung
         foreach (var f in Directory.GetFiles(ordner, "*" + Endung))
             try
             {
-                string[] z; using (var fs = new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.None)) { using var r = new StreamReader(fs); z = r.ReadToEnd().Split('\n', StringSplitOptions.RemoveEmptyEntries); } // läuft in einem anderen Fenster noch: gesperrt
+                using var fs = new FileStream(f, FileMode.Open, FileAccess.ReadWrite, FileShare.None); // läuft in einem anderen Fenster noch: gesperrt
+                string[] z; using (var r = new StreamReader(fs, leaveOpen: true)) z = r.ReadToEnd().Split('\n', StringSplitOptions.RemoveEmptyEntries);
                 Kopf? k = null; try { k = z.Length > 0 ? JsonSerializer.Deserialize<Kopf>(z[0]) : null; } catch (JsonException) { } // abgeschnitten: Es war noch nichts umbenannt
-                if (k is null) { File.Delete(f); continue; }
-                if (z.Contains("3")) { if (k.Zurueck) Weg(k.Merkdatei); File.Delete(f); continue; }
-                foreach (var d in k.Dateien) d.Wo = File.Exists(d.Zwischen) ? Wo.Zwischen : z.Contains("2") && File.Exists(d.Neu) ? Wo.Neu : Wo.Alt;
+                if (k is null) { fs.Dispose(); File.Delete(f); continue; }
+                if (z.Contains("3")) { if (k.Zurueck) Weg(k.Merkdatei); fs.Dispose(); File.Delete(f); continue; }
+                var zurueck = z.Where(x => x[0] == 'A').ToHashSet(); for (var i = 0; i < k.Dateien.Count; i++) { var d = k.Dateien[i]; d.Wo = File.Exists(d.Zwischen) ? Wo.Zwischen : z.Contains("2") && !zurueck.Contains("A" + i) && File.Exists(d.Neu) ? Wo.Neu : Wo.Alt; }
+                fs.Seek(0, SeekOrigin.End); Schreiben(fs, ""); // eine abgeschnittene Zeile beenden
                 foreach (var d in k.Dateien.Where(d => d.Wo != Wo.Alt)) erlaubt(Ist(d), d.Alt);
-                var offen = k.Dateien.Count(d => d.Wo != Wo.Alt); var rest = Zurueckrollen(k.Dateien); n += offen - rest.Count;
-                if (rest.Count == 0) { if (!k.Zurueck) Weg(k.Merkdatei); File.Delete(f); }
+                var offen = k.Dateien.Count(d => d.Wo != Wo.Alt); var rest = Zurueckrollen(k.Dateien, fs); n += offen - rest.Count;
+                if (rest.Count == 0) { if (!k.Zurueck) Weg(k.Merkdatei); fs.Dispose(); File.Delete(f); }
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
         return n;
