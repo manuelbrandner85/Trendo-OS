@@ -190,6 +190,7 @@ public readonly struct Bruch : IEquatable<Bruch>, IComparable<Bruch>
 public static class Rechenzeit
 {
     [ThreadStatic] static DateTime _ende;
+    [ThreadStatic] static CancellationToken _stopp;
 
     public static readonly TimeSpan Standard = TimeSpan.FromSeconds(3);
 
@@ -200,11 +201,16 @@ public static class Rechenzeit
         return new Zurueck(alt);
     }
 
+    /// <summary>T-0829c2: Zeitgrenze, die sich zusätzlich von außen abbrechen lässt (Dokument geschlossen, Ausschnitt geändert).</summary>
+    public static IDisposable Grenze(TimeSpan dauer, CancellationToken stopp) { var alt = _stopp; var zeit = Grenze(dauer); _stopp = stopp; return new MitStopp(zeit, alt); }
+
     public static void Pruefe()
     {
+        _stopp.ThrowIfCancellationRequested();
         if (_ende != default && DateTime.UtcNow > _ende)
             throw new OperationCanceledException($"Die Rechnung dauert zu lange (über {Standard.TotalSeconds:0} s) und wurde abgebrochen – bitte die Aufgabe kleiner machen.");
     }
 
     sealed class Zurueck(DateTime alt) : IDisposable { public void Dispose() => _ende = alt; }
+    sealed class MitStopp(IDisposable zeit, CancellationToken alt) : IDisposable { public void Dispose() { zeit.Dispose(); _stopp = alt; } }
 }

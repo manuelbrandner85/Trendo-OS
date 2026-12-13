@@ -153,7 +153,7 @@ public static class TermLeser
     [ThreadStatic] static List<string>? _hinweise;
     public static IReadOnlyList<string> Hinweise => _hinweise ?? [];
     public static void HinweiseLeeren() => _hinweise = [];
-    static void Hinweis(string h) { _hinweise ??= []; if (!_hinweise.Contains(h)) _hinweise.Add(h); }
+    internal static void Hinweis(string h) { _hinweise ??= []; if (!_hinweise.Contains(h)) _hinweise.Add(h); }
 
     public static Term Lies(string text)
     {
@@ -200,19 +200,21 @@ public static class TermLeser
 
         Term Produkt()
         {
-            var f = new List<Term> { Vorzeichen() };
+            var f = new List<Term> { Vorzeichen() }; var durch = -1; // Beginn eines „: 4“, hinter dem noch „/5“ folgen kann
             while (true)
             {
                 var c = Sieh();
-                if (c is '*') { i++; f.Add(Vorzeichen()); }
+                if (c is '*') { i++; durch = -1; f.Add(Vorzeichen()); }
                 else if (c is '/' or ':')
                 {
-                    i++; var nenner = Vorzeichen();
+                    var ab = ++i; var nenner = Vorzeichen();
+                    if (c == '/' && durch >= 0) { var (n1, n2) = (s[durch..(ab - 1)].Trim(), s[ab..i].Trim()); Hinweis($"„: {n1}/{n2}“ wurde der Reihe nach gelesen: erst durch {n1}, dann durch {n2} teilen. Gemeint war durch den Bruch {n1}/{n2}? Dann mit Klammern schreiben: : ({n1}/{n2})."); }
+                    durch = c == ':' && nenner is Zahl ? ab : -1;
                     // „3/4“ aus zwei ganzen Zahlen bleibt als Bruch zusammen (für das Bruchrechnen: kein Teilen-Schritt, aber Kürzen)
                     if (f[^1] is Zahl { Wert.IstGanz: true } zz && nenner is Zahl { Wert.IstGanz: true } nz && c == '/') f[^1] = new Produkt([zz, new Potenz(nz, Term.MinusEins)]);
                     else f.Add(new Potenz(nenner, Term.MinusEins));
                 }
-                else if (char.IsLetterOrDigit(c) || c is '(' or '√' or 'π') f.Add(Hoch()); // Malzeichen darf fehlen (kein Vorzeichen: „2 -3“ bleibt eine Differenz)
+                else if (char.IsLetterOrDigit(c) || c is '(' or '√' or 'π') { durch = -1; f.Add(Hoch()); } // Malzeichen darf fehlen (kein Vorzeichen: „2 -3“ bleibt eine Differenz)
                 else break;
             }
             return f.Count == 1 ? f[0] : new Produkt(f);
@@ -240,7 +242,11 @@ public static class TermLeser
             while (i < s.Length)
             {
                 var c = s[i];
-                if (c is '²' or '³' or '⁴') { i++; t = new Potenz(t, new Zahl(c == '²' ? 2 : c == '³' ? 3 : 4)); }
+                if ("⁰¹²³⁴⁵⁶⁷⁸⁹".IndexOf(c) >= 0) // T-0829c2: mehrere Hochziffern sind eine Zahl: „x²⁰“ ist x hoch 20
+                {
+                    var h = 0; for (int k; i < s.Length && (k = "⁰¹²³⁴⁵⁶⁷⁸⁹".IndexOf(s[i])) >= 0; i++) h = h <= 100_000 ? h * 10 + k : throw new FormatException("Die Hochzahl ist zu groß.");
+                    t = new Potenz(t, new Zahl(h));
+                }
                 else if (c == '!') { i++; t = Fakultaet(t); }
                 else break;
             }
@@ -444,12 +450,20 @@ public static class TermText
         var o = sb.ToString();
         if (unten.Count > 0)
         {
-            var u = unten.Count == 1 ? A(unten[0], PAtom) : "(" + AProdukt(unten) + ")";
-            if (unten.Count == 1 && Rang(unten[0]) < PAtom && !u.StartsWith('(')) u = "(" + u + ")";
-            if (oben.Count > 0 && Rang(oben.Count == 1 && koeff == Bruch.Eins ? oben[0] : new Produkt(oben)) < PProdukt) o = "(" + o + ")";
+            var u = unten.Count == 1 ? A(unten[0], PAtom) : AProdukt(unten);
+            if ((unten.Count > 1 || Rang(unten[0]) < PAtom) && !Umklammert(u)) u = "(" + u + ")";
+            if (oben.Count > 0 && Rang(oben.Count == 1 && koeff == Bruch.Eins ? oben[0] : new Produkt(oben)) < PProdukt && !Umklammert(o)) o = "(" + o + ")";
             o = o + "/" + u;
         }
         return (neg ? "−" : "") + o;
+    }
+
+    /// <summary>Steht schon ein zusammengehöriges Klammerpaar um alles? „(a + b)“ ja, „(a)·(b)“ nein.</summary>
+    static bool Umklammert(string s)
+    {
+        if (!s.StartsWith('(')) return false; var tiefe = 0;
+        for (var k = 0; k < s.Length; k++) { if (s[k] == '(') tiefe++; else if (s[k] == ')' && --tiefe == 0) return k == s.Length - 1; }
+        return false;
     }
 
     static string APotenz(Potenz w)

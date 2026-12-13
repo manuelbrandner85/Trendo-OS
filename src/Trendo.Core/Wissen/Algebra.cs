@@ -5,7 +5,8 @@ namespace Trendo.Core.Wissen;
 /// <summary>T-0781: Auswerten (Gleitkomma und exakt), Vereinfachen und Polynome mit Bruch-Koeffizienten.</summary>
 public static class Auswertung
 {
-    /// <summary>Wert mit Gleitkomma (Bogenmaß). Fehlende Variablen werfen eine verständliche Meldung.</summary>
+    /// <summary>Wert mit Gleitkomma (Bogenmaß). Fehlende Variablen werfen eine verständliche Meldung. T-0829c2: Teilen durch 0 und ln(0) sind „nicht definiert“ (NaN), auch mitten im Term –
+    /// vorher wurde mit ∞ weitergerechnet und atan(1/0) ergab π/2. ∞ heißt jetzt nur noch „zu groß“.</summary>
     public static double Wert(Term t, IReadOnlyDictionary<string, double>? werte = null) => t switch
     {
         Zahl z => z.Wert.AlsDouble(),
@@ -18,11 +19,16 @@ public static class Auswertung
         {
             "sin" => Math.Sin(Wert(f.Argument, werte)), "cos" => Math.Cos(Wert(f.Argument, werte)), "tan" => Math.Tan(Wert(f.Argument, werte)),
             "asin" => Math.Asin(Wert(f.Argument, werte)), "acos" => Math.Acos(Wert(f.Argument, werte)), "atan" => Math.Atan(Wert(f.Argument, werte)),
-            "ln" => Math.Log(Wert(f.Argument, werte)), "log" => Math.Log10(Wert(f.Argument, werte)), "abs" => Math.Abs(Wert(f.Argument, werte)),
+            "ln" => Ln(Wert(f.Argument, werte)), "log" => Log10(Wert(f.Argument, werte)), "abs" => Math.Abs(Wert(f.Argument, werte)),
             _ => double.NaN,
         },
         _ => double.NaN,
     };
+
+    internal static double Ln(double v) => v > 0 ? Math.Log(v) : double.NaN;
+    internal static double Log10(double v) => v > 0 ? Math.Log10(v) : double.NaN;
+    /// <summary>b^e ohne versteckte Unendlichkeit: 0 hoch negativ ist nicht definiert; was nur zu klein für eine Gleitkommazahl ist, bleibt größer als 0.</summary>
+    internal static double Hoch(double b, double e) => double.IsNaN(b) || double.IsNaN(e) || b == 0 && e < 0 ? double.NaN : Math.Pow(b, e) is var r && r == 0 && b != 0 ? Math.CopySign(Messung.Winzig, r) : r;
 
     static double Pow(double b, Term e, IReadOnlyDictionary<string, double>? werte)
     {
@@ -31,10 +37,10 @@ public static class Auswertung
         Bruch? ez = e is Zahl z0 ? z0.Wert : b < 0 && !e.Variablen().Any() ? Exakt(e) : null;
         if (b < 0 && ez is { } zw && !zw.IstGanz && zw.N % 2 == 1)
         {
-            var r = Math.Pow(-b, zw.AlsDouble());
+            var r = Hoch(-b, zw.AlsDouble());
             return zw.Z % 2 == 0 ? r : -r;
         }
-        return Math.Pow(b, Wert(e, werte));
+        var ew = Wert(e, werte); return b == 0 && ew == 0 && e.Variablen().Any() ? double.NaN : Hoch(b, ew); // x^x bei 0: nicht festgelegt
     }
 
     /// <summary>Exakter Wert als Bruch, wenn das ohne Näherung geht (sonst null) – z. B. für die Probe durch Einsetzen.</summary>

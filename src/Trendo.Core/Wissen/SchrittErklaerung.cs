@@ -3,9 +3,35 @@ namespace Trendo.Core.Wissen;
 /// <summary>T-0829c (MH-14): kurze Erklärung zu einem Schritt des Lösungswegs – warum darf man das, worauf muss man achten. Eigene Texte, nach der Regel im Schritttext gesucht.</summary>
 public static class SchrittErklaerung
 {
+    // T-0829c2: Regeln, die beim Integrieren anders lauten als beim Ableiten. Entscheidend ist der Vorgang (das Integralzeichen im Schritt), nicht der Name der Regel.
+    static readonly (string Wort, string Warum)[] Integral =
+    [
+        ("Potenzregel an der Stelle", "Nahe der kritischen Stelle wächst die Kurve stark. Bei einer Potenz bleibt die Fläche daneben genau dann endlich, wenn die Hochzahl größer als −1 ist."),
+        ("Potenzregel", "Integrieren macht das Ableiten rückgängig: Die Hochzahl wird erst um 1 größer, dann teilt man durch die neue Hochzahl, also ∫ x² dx = x³/3. Nur für die Hochzahl −1 gilt das nicht, dort entsteht ln|x|."),
+        ("ln|u|", "Bei 1/x würde die Potenzregel durch 0 teilen. Die Ableitung von ln|x| ist genau 1/x, deshalb ist ln|x| die Stammfunktion."),
+        ("Exponentialfunktion", "Beim Ableiten von aˣ entsteht der Faktor ln(a). Beim Integrieren teilt man durch ihn, damit er sich wieder aufhebt."),
+        ("e-Funktion", "eˣ bleibt beim Ableiten gleich, also auch beim Integrieren. Steht im Exponenten ein Vielfaches von x, teilt man durch diese Zahl."),
+        ("Bekannte Stammfunktion", "Leitet man x·ln(x) − x mit der Produktregel ab, bleibt genau ln(x) übrig. So lässt sich die Formel nachprüfen."),
+        ("Partielle Integration", "Das ist die Produktregel rückwärts: Ein Faktor wird abgeleitet (und dadurch einfacher), der andere integriert."),
+        ("sin(u)", "Die Ableitung von −cos(x) ist sin(x). Das Minus gehört also zur Stammfunktion von sin(x)."),
+        ("cos(u)", "Die Ableitung von sin(x) ist cos(x). Deshalb ist sin(x) eine Stammfunktion von cos(x)."),
+        ("Konstante", "Unter einer waagerechten Linie der Höhe c liegt ein Rechteck. Seine Fläche ist c mal die Breite x."),
+    ];
+    // Gleichungen: „Kehrwert auf beiden Seiten“ ist kein Teilen durch einen Bruch
+    static readonly (string Wort, string Warum)[] Seiten =
+    [
+        ("Kehrwert", "Sind zwei Zahlen gleich und nicht 0, dann sind auch ihre Kehrwerte gleich. So kommt die Unbekannte aus dem Nenner nach oben."),
+    ];
+
     // Reihenfolge: das Speziellere zuerst
     static readonly (string Wort, string Warum)[] Texte =
     [
+        ("Umschreiben:", "Steht x unten und oben, hilft weder die Potenzregel noch die Regel für aˣ allein. Mit u^v = e^(v·ln u) wird daraus eine e-Funktion, die man ableiten kann."),
+        ("Dreiecksform", "Zieht man ein Vielfaches einer Zeile von einer anderen ab, bleibt die Determinante gleich. Tauscht man zwei Zeilen, dreht sich nur ihr Vorzeichen."),
+        ("Summenregel", "Summen dürfen Glied für Glied behandelt werden – beim Ableiten wie beim Integrieren."),
+        ("Faktorregel", "Ein fester Faktor streckt die Kurve nur. Er bleibt stehen und wird am Ende wieder malgenommen."),
+        ("e-Funktion", "eˣ ist gleich seiner eigenen Ableitung. Das gilt nur für eˣ und seine Vielfachen c·eˣ. Steht im Exponenten mehr als x, kommt die Kettenregel dazu."),
+        ("Exponentialfunktion", "Beim Ableiten bleibt aˣ stehen und bekommt den Faktor ln(a). Nur bei der Basis e ist dieser Faktor 1."),
         ("Hinweis zur Schreibweise", "Diese Schreibweise kann zweierlei bedeuten. Hier steht, wie sie gelesen wurde – passt das nicht, setz Klammern oder ein Malzeichen."),
         ("gehört nicht zur Definitionsmenge", "Beim Malnehmen mit dem Nenner können Lösungen entstehen, für die der Nenner 0 wäre. Teilen durch 0 gibt es nicht, deshalb fallen sie weg."),
         ("Scheinlösung", "Quadrieren ist keine umkehrbare Umformung: Aus −2 und 2 wird beide Male 4. Darum muss man jede Lösung in die ursprüngliche Gleichung einsetzen."),
@@ -43,9 +69,7 @@ public static class SchrittErklaerung
         ("Kettenregel", "Eine Funktion steckt in einer anderen. Zuerst die äußere ableiten (innen unverändert lassen), danach mit der Ableitung der inneren malnehmen."),
         ("Potenzregel", "Die Hochzahl kommt als Faktor nach vorn und wird danach um 1 kleiner: (x³)' = 3x²."),
         ("Wurzelregel", "√x ist x hoch 1/2. Mit der Potenzregel kommt 1/2 nach vorn und die Hochzahl wird −1/2, also 1/(2√x)."),
-        ("Summenregel", "Summen dürfen Glied für Glied behandelt werden – beim Ableiten wie beim Integrieren."),
-        ("Faktorregel", "Ein fester Faktor streckt die Kurve nur. Er bleibt stehen und wird am Ende wieder malgenommen."),
-        ("e-Funktion", "Die e-Funktion ist die einzige Funktion, die gleich ihrer eigenen Ableitung ist. Steht im Exponenten mehr als x, kommt die Kettenregel dazu."),
+
         ("Partielle Integration", "Das ist die Produktregel rückwärts: Ein Faktor wird abgeleitet (und dadurch einfacher), der andere integriert."),
         ("Stammfunktion", "Integrieren ist die Umkehrung des Ableitens. Feste Zahlen verschwinden beim Ableiten, darum ist jede Konstante C möglich."),
         ("Hauptsatz", "Die Fläche zwischen zwei Grenzen ist der Unterschied der Stammfunktion: oben einsetzen minus unten einsetzen."),
@@ -72,6 +96,8 @@ public static class SchrittErklaerung
     /// <summary>Erklärung zum Schritt oder null, wenn es nichts Zusätzliches zu sagen gibt.</summary>
     public static string? Zu(string schrittText)
     {
+        if (schrittText.Contains('∫')) foreach (var (wort, warum) in Integral) if (schrittText.Contains(wort, StringComparison.OrdinalIgnoreCase)) return warum;
+        if (schrittText.Contains("beiden Seiten", StringComparison.OrdinalIgnoreCase)) foreach (var (wort, warum) in Seiten) if (schrittText.Contains(wort, StringComparison.OrdinalIgnoreCase)) return warum;
         foreach (var (wort, warum) in Texte) if (schrittText.Contains(wort, StringComparison.OrdinalIgnoreCase)) return warum;
         return null;
     }

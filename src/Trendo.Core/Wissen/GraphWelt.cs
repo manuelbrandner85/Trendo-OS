@@ -99,7 +99,7 @@ public sealed partial class GraphWelt
     {
         if (t.Enthaelt("x")) throw new FormatException($"„{name}“ ist eine Zahl – „x“ darf darin nicht vorkommen.");
         var v = Auswertung.Wert(t);
-        return double.IsFinite(v) ? v : throw new FormatException($"„{name}“ lässt sich hier nicht ausrechnen (nicht definiert).");
+        return double.IsFinite(v) ? v : throw new FormatException(double.IsNaN(v) ? $"„{name}“ lässt sich hier nicht ausrechnen (nicht definiert)." : $"„{name}“ ist zu groß zum Ausrechnen.");
     }
 
     /// <summary>Term eines Objekts, in dem nur noch x vorkommt.</summary>
@@ -358,18 +358,28 @@ public sealed partial class GraphWelt
 
     public static bool IstZahltext(string s) => ZahlRegex().IsMatch(s.Trim());
 
-    static string Huebsch(string def) => Regex.Replace(Regex.Replace(def.Trim(), @"\s*\*\s*", "·"), @"\s+", " ").Replace("^2", "²").Replace("^3", "³").Replace('-', '−');
+    /// <summary>Festlegung schön schreiben. Hochgestellt wird nur eine vollständige ganze Hochzahl („x^20“ → „x²⁰“); „x^2,5“, „x^2^3“ oder „x^2e5“ bleiben stehen, wie sie gelesen werden.</summary>
+    static string Huebsch(string def) => HochRegex().Replace(Regex.Replace(Regex.Replace(def.Trim(), @"\s*\*\s*", "·"), @"\s+", " "), m => string.Concat(m.Groups[1].Value.Select(c => "⁰¹²³⁴⁵⁶⁷⁸⁹"[c - '0']))).Replace('-', '−');
 
-    /// <summary>Zahl für die Anzeige: höchstens vier Nachkommastellen, ohne „−0“.</summary>
-    public static string Rund(double v)
+    /// <summary>Zahl für die Anzeige: höchstens vier Nachkommastellen (oder <paramref name="stellen"/>), ohne „−0“.</summary>
+    public static string Rund(double v, int stellen = 4)
     {
         if (!double.IsFinite(v)) return "nicht definiert";
+        if (Math.Abs(v) >= 1e15) return Zehner(v);
         if (Math.Abs(v) >= 1e7 || Math.Abs(v) is < 5e-5 and > 1e-9) return MatheKern.Zahlwort(double.Parse(v.ToString("G5", CultureInfo.InvariantCulture), CultureInfo.InvariantCulture));
-        var r = Math.Round(v, 4); if (r == 0) r = 0;
-        return r.ToString("0.####", CultureInfo.GetCultureInfo("de-DE")).Replace('-', '−');
+        var r = Math.Round(v, stellen); if (r == 0) r = 0;
+        return r.ToString("0." + new string('#', stellen), CultureInfo.GetCultureInfo("de-DE")).Replace('-', '−');
+    }
+    /// <summary>Für Werte, deren Rundungsrauschen schon entfernt ist: auch 10⁻¹² bleibt sichtbar und wird nicht zu 0.</summary>
+    public static string RundGenau(double v) => v != 0 && Math.Abs(v) <= 1e-9 ? Math.Abs(v) < 1e-300 ? "≈ 0" : Zehner(v) : Rund(v);
+    /// <summary>Sehr große und sehr kleine Zahlen mit Zehnerpotenz: 1,7608·10¹¹⁰.</summary>
+    static string Zehner(double v)
+    {
+        var t = v.ToString("0.####E+0", CultureInfo.GetCultureInfo("de-DE")).Replace('-', '−').Split('E');
+        return (t[0] is "1" or "−1" ? t[0][..^1] : t[0] + "·") + "10" + string.Concat(t[1].TrimStart('+').Select(c => c == '−' ? '⁻' : "⁰¹²³⁴⁵⁶⁷⁸⁹"[c - '0']));
     }
     /// <summary>„= 2“ bei genauem, „≈ 1,4142“ bei gerundetem Wert.</summary>
-    public static string Gleich(double v) => (Math.Abs(v - Math.Round(v, 4)) <= 1e-8 * Math.Max(1, Math.Abs(v)) ? "= " : "≈ ") + Rund(v);
+    public static string Gleich(double v, int stellen = 4) => (Math.Abs(v - Math.Round(v, stellen)) <= 1e-8 * Math.Max(1, Math.Abs(v)) * (stellen > 4 ? 1e-5 : 1) && (v == 0 || Math.Abs(v) > 1e-300) ? "= " : "≈ ") + Rund(v, stellen);
 
     // ---------- Übersetzen ----------
     /// <summary>Term in eine schnelle Funktion übersetzen (gleiche Regeln wie <see cref="Auswertung.Wert"/>); nicht definierte Stellen ergeben NaN.</summary>
@@ -390,16 +400,16 @@ public sealed partial class GraphWelt
             case Potenz w:
                 {
                     var b = U(w.Basis);
-                    if (w.Exponent.Enthaelt("x")) { var e = U(w.Exponent); return x => Math.Pow(b(x), e(x)); }
+                    if (w.Exponent.Enthaelt("x")) { var e = U(w.Exponent); return x => { double v = b(x), h = e(x); return v == 0 && h == 0 ? double.NaN : Auswertung.Hoch(v, h); }; }
                     var ev = Auswertung.Wert(w.Exponent);
                     if (Auswertung.Exakt(w.Exponent) is { IstGanz: false } q && q.N % 2 == 1) // ungerade Wurzel: auch aus negativen Zahlen
                     {
                         var gerade = q.Z % 2 == 0;
-                        return x => { var v = b(x); if (v >= 0) return Math.Pow(v, ev); var r = Math.Pow(-v, ev); return gerade ? r : -r; };
+                        return x => { var v = b(x); if (v >= 0) return Auswertung.Hoch(v, ev); var r = Auswertung.Hoch(-v, ev); return gerade ? r : -r; };
                     }
                     if (ev == 2) return x => { var v = b(x); return v * v; };
-                    if (ev == -1) return x => 1 / b(x);
-                    return x => Math.Pow(b(x), ev);
+                    if (ev == -1) return x => { var v = b(x); return v == 0 ? double.NaN : 1 / v; }; // 1/0 ist nicht definiert und darf nicht als ∞ weitergerechnet werden
+                    return x => Auswertung.Hoch(b(x), ev);
                 }
             case Fkt f:
                 {
@@ -407,7 +417,7 @@ public sealed partial class GraphWelt
                     return f.Name switch
                     {
                         "sin" => x => Math.Sin(a(x)), "cos" => x => Math.Cos(a(x)), "tan" => x => Math.Tan(a(x)), "asin" => x => Math.Asin(a(x)), "acos" => x => Math.Acos(a(x)),
-                        "atan" => x => Math.Atan(a(x)), "ln" => x => Math.Log(a(x)), "log" => x => Math.Log10(a(x)), "abs" => x => Math.Abs(a(x)), _ => _ => double.NaN,
+                        "atan" => x => Math.Atan(a(x)), "ln" => x => Auswertung.Ln(a(x)), "log" => x => Auswertung.Log10(a(x)), "abs" => x => Math.Abs(a(x)), _ => _ => double.NaN,
                     };
                 }
             default: return _ => double.NaN;
@@ -416,6 +426,7 @@ public sealed partial class GraphWelt
 
     static readonly HashSet<string> Rechenwoerter = new(StringComparer.Ordinal) { "sin", "cos", "tan", "asin", "arcsin", "acos", "arccos", "atan", "arctan", "ln", "log", "lg", "abs", "betrag", "exp", "sqrt", "wurzel", "pi" };
 
+    [GeneratedRegex(@"\^ ?([0-9]+)(?![0-9])(?![.,][0-9])(?!\s*[\^⁰¹²³⁴⁵⁶⁷⁸⁹!])(?![eE][+\-−]?[0-9])")] private static partial Regex HochRegex();
     [GeneratedRegex(@"\G([A-Za-z](?:_\d+)?)(['’]{0,3})\s*\(")] private static partial Regex AufrufRegex();
     [GeneratedRegex(@"^\s*([a-zA-Z](?:_\d{1,3})?)\s*\(\s*([a-z])\s*\)\s*=")] private static partial Regex DefFunktionRegex();
     [GeneratedRegex(@"^\s*y\s*=")] private static partial Regex DefYRegex();

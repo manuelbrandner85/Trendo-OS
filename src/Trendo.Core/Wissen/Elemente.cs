@@ -9,6 +9,12 @@ public sealed record Element(int Z, string Symbol, string Name, double Masse, bo
 {
     /// <summary>Elektronenkonfiguration in Kurzform („[Ar] 3d10 4s1“).</summary>
     public string Konfiguration => Elemente.Konfiguration(Z);
+    /// <summary>Ab Rutherfordium ist die Konfiguration berechnet, nicht gemessen.</summary>
+    public bool KonfigurationVorhergesagt => Z >= 104;
+    /// <summary>Für Americium bis Nobelium gibt es nur den geschätzten Einheitswert 1,3.</summary>
+    public bool EnVorhergesagt => En is not null && Z is >= 95 and <= 102;
+    public string KonfigurationText => Elemente.Hochgestellt(Konfiguration) + (KonfigurationVorhergesagt ? " (vorhergesagt)" : "");
+    public string? EnText => En is { } v ? v.ToString("0.00", CultureInfo.GetCultureInfo("de-DE")) + (EnVorhergesagt ? " (geschätzt)" : "") : null;
     public string MasseText => MasseGeschaetzt ? $"[{Masse:0}]" : Masse.ToString(Masse >= 100 ? "0.00" : "0.0###", CultureInfo.GetCultureInfo("de-DE"));
 }
 
@@ -19,7 +25,7 @@ public sealed record Element(int Z, string Symbol, string Name, double Masse, bo
 /// Gruppe, Periode, Block und Kategorie aus der Ordnungszahl. Abgeglichen mit der PubChem-Periodentabelle (Beleg reports/T-0781/elemente-abgleich.txt).</summary>
 public static class Elemente
 {
-    // Ordnungszahl-Reihenfolge: Symbol, deutscher Name, Masse (negativ = Massenzahl des langlebigsten Isotops), Elektronegativität (0 = keine Angabe)
+    // Ordnungszahl-Reihenfolge: Symbol, deutscher Name, Masse (0 = kein Standard-Atomgewicht, dann die Massenzahl des langlebigsten Isotops aus ElementDaten), Elektronegativität (0 = keine Angabe)
     static readonly (string S, string N, double M, double En)[] Daten =
     [
         ("H", "Wasserstoff", 1.0080, 2.20), ("He", "Helium", 4.0026, 0), ("Li", "Lithium", 6.94, 0.98), ("Be", "Beryllium", 9.0122, 1.57), ("B", "Bor", 10.81, 2.04),
@@ -30,22 +36,22 @@ public static class Elemente
         ("Fe", "Eisen", 55.845, 1.83), ("Co", "Cobalt", 58.933, 1.88), ("Ni", "Nickel", 58.693, 1.91), ("Cu", "Kupfer", 63.546, 1.90), ("Zn", "Zink", 65.38, 1.65),
         ("Ga", "Gallium", 69.723, 1.81), ("Ge", "Germanium", 72.630, 2.01), ("As", "Arsen", 74.922, 2.18), ("Se", "Selen", 78.971, 2.55), ("Br", "Brom", 79.904, 2.96),
         ("Kr", "Krypton", 83.798, 3.00), ("Rb", "Rubidium", 85.468, 0.82), ("Sr", "Strontium", 87.62, 0.95), ("Y", "Yttrium", 88.906, 1.22), ("Zr", "Zirconium", 91.222, 1.33),
-        ("Nb", "Niob", 92.906, 1.6), ("Mo", "Molybdän", 95.95, 2.16), ("Tc", "Technetium", -98, 1.9), ("Ru", "Ruthenium", 101.07, 2.2), ("Rh", "Rhodium", 102.91, 2.28),
+        ("Nb", "Niob", 92.906, 1.6), ("Mo", "Molybdän", 95.95, 2.16), ("Tc", "Technetium", 0, 1.9), ("Ru", "Ruthenium", 101.07, 2.2), ("Rh", "Rhodium", 102.91, 2.28),
         ("Pd", "Palladium", 106.42, 2.20), ("Ag", "Silber", 107.87, 1.93), ("Cd", "Cadmium", 112.41, 1.69), ("In", "Indium", 114.82, 1.78), ("Sn", "Zinn", 118.71, 1.96),
         ("Sb", "Antimon", 121.76, 2.05), ("Te", "Tellur", 127.60, 2.1), ("I", "Iod", 126.90, 2.66), ("Xe", "Xenon", 131.29, 2.6), ("Cs", "Caesium", 132.91, 0.79),
         ("Ba", "Barium", 137.33, 0.89), ("La", "Lanthan", 138.91, 1.10), ("Ce", "Cer", 140.12, 1.12), ("Pr", "Praseodym", 140.91, 1.13), ("Nd", "Neodym", 144.24, 1.14),
-        ("Pm", "Promethium", -145, 0), ("Sm", "Samarium", 150.36, 1.17), ("Eu", "Europium", 151.96, 0), ("Gd", "Gadolinium", 157.25, 1.20), ("Tb", "Terbium", 158.93, 0),
+        ("Pm", "Promethium", 0, 0), ("Sm", "Samarium", 150.36, 1.17), ("Eu", "Europium", 151.96, 0), ("Gd", "Gadolinium", 157.25, 1.20), ("Tb", "Terbium", 158.93, 0),
         ("Dy", "Dysprosium", 162.50, 1.22), ("Ho", "Holmium", 164.93, 1.23), ("Er", "Erbium", 167.26, 1.24), ("Tm", "Thulium", 168.93, 1.25), ("Yb", "Ytterbium", 173.05, 0),
         ("Lu", "Lutetium", 174.97, 1.27), ("Hf", "Hafnium", 178.49, 1.3), ("Ta", "Tantal", 180.95, 1.5), ("W", "Wolfram", 183.84, 2.36), ("Re", "Rhenium", 186.21, 1.9),
         ("Os", "Osmium", 190.23, 2.2), ("Ir", "Iridium", 192.22, 2.20), ("Pt", "Platin", 195.08, 2.28), ("Au", "Gold", 196.97, 2.54), ("Hg", "Quecksilber", 200.59, 2.00),
-        ("Tl", "Thallium", 204.38, 1.62), ("Pb", "Blei", 207.2, 2.33), ("Bi", "Bismut", 208.98, 2.02), ("Po", "Polonium", -209, 2.0), ("At", "Astat", -210, 2.2),
-        ("Rn", "Radon", -222, 0), ("Fr", "Francium", -223, 0.7), ("Ra", "Radium", -226, 0.9), ("Ac", "Actinium", -227, 1.1), ("Th", "Thorium", 232.04, 1.3),
-        ("Pa", "Protactinium", 231.04, 1.5), ("U", "Uran", 238.03, 1.38), ("Np", "Neptunium", -237, 1.36), ("Pu", "Plutonium", -244, 1.28), ("Am", "Americium", -243, 1.3),
-        ("Cm", "Curium", -247, 1.3), ("Bk", "Berkelium", -247, 1.3), ("Cf", "Californium", -251, 1.3), ("Es", "Einsteinium", -252, 1.3), ("Fm", "Fermium", -257, 1.3),
-        ("Md", "Mendelevium", -258, 1.3), ("No", "Nobelium", -259, 1.3), ("Lr", "Lawrencium", -262, 0), ("Rf", "Rutherfordium", -267, 0), ("Db", "Dubnium", -268, 0),
-        ("Sg", "Seaborgium", -269, 0), ("Bh", "Bohrium", -270, 0), ("Hs", "Hassium", -269, 0), ("Mt", "Meitnerium", -278, 0), ("Ds", "Darmstadtium", -281, 0),
-        ("Rg", "Roentgenium", -282, 0), ("Cn", "Copernicium", -285, 0), ("Nh", "Nihonium", -286, 0), ("Fl", "Flerovium", -289, 0), ("Mc", "Moscovium", -290, 0),
-        ("Lv", "Livermorium", -293, 0), ("Ts", "Tenness", -294, 0), ("Og", "Oganesson", -294, 0),
+        ("Tl", "Thallium", 204.38, 1.62), ("Pb", "Blei", 207.2, 2.33), ("Bi", "Bismut", 208.98, 2.02), ("Po", "Polonium", 0, 2.0), ("At", "Astat", 0, 2.2),
+        ("Rn", "Radon", 0, 0), ("Fr", "Francium", 0, 0.7), ("Ra", "Radium", 0, 0.9), ("Ac", "Actinium", 0, 1.1), ("Th", "Thorium", 232.04, 1.3),
+        ("Pa", "Protactinium", 231.04, 1.5), ("U", "Uran", 238.03, 1.38), ("Np", "Neptunium", 0, 1.36), ("Pu", "Plutonium", 0, 1.28), ("Am", "Americium", 0, 1.3),
+        ("Cm", "Curium", 0, 1.3), ("Bk", "Berkelium", 0, 1.3), ("Cf", "Californium", 0, 1.3), ("Es", "Einsteinium", 0, 1.3), ("Fm", "Fermium", 0, 1.3),
+        ("Md", "Mendelevium", 0, 1.3), ("No", "Nobelium", 0, 1.3), ("Lr", "Lawrencium", 0, 0), ("Rf", "Rutherfordium", 0, 0), ("Db", "Dubnium", 0, 0),
+        ("Sg", "Seaborgium", 0, 0), ("Bh", "Bohrium", 0, 0), ("Hs", "Hassium", 0, 0), ("Mt", "Meitnerium", 0, 0), ("Ds", "Darmstadtium", 0, 0),
+        ("Rg", "Roentgenium", 0, 0), ("Cn", "Copernicium", 0, 0), ("Nh", "Nihonium", 0, 0), ("Fl", "Flerovium", 0, 0), ("Mc", "Moscovium", 0, 0),
+        ("Lv", "Livermorium", 0, 0), ("Ts", "Tenness", 0, 0), ("Og", "Oganesson", 0, 0),
     ];
 
     public static readonly IReadOnlyList<Element> Alle = Bauen();
@@ -71,7 +77,7 @@ public static class Elemente
         {
             var (s, n, m, en) = Daten[z - 1];
             var (p, g, block) = Lage(z);
-            l.Add(new Element(z, s, n, Math.Abs(m), m < 0, en > 0 ? en : null, p, g, block, Kategorie(z, g), Zustand(z)));
+            l.Add(new Element(z, s, n, m > 0 ? m : ElementDaten.Langlebigstes(z).Massenzahl, m == 0, en > 0 ? en : null, p, g, block, Kategorie(z, g), ElementDaten.Zustand(z, 298.15)));
         }
         return l;
     }
@@ -108,14 +114,6 @@ public static class Elemente
         if (z is 6 or 7 or 8 or 15 or 16 or 34) return "Nichtmetall";
         return "Metall";
     }
-
-    static string Zustand(int z) => z switch
-    {
-        1 or 2 or 7 or 8 or 9 or 10 or 17 or 18 or 36 or 54 or 86 => "gasförmig",
-        35 or 80 => "flüssig",
-        >= 100 => "unbekannt",
-        _ => "fest",
-    };
 
     // ---------- Elektronenkonfiguration ----------
     static readonly (int N, int L)[] Madelung = BaueMadelung();
@@ -188,11 +186,11 @@ public static class Elemente
     public static string Csv()
     {
         var de = CultureInfo.GetCultureInfo("de-DE");
-        var sb = new StringBuilder("Ordnungszahl;Symbol;Name;Atommasse (g/mol);Masse geschätzt;Elektronegativität;Periode;Gruppe;Block;Kategorie;Zustand bei 25 °C;Elektronenkonfiguration\r\n");
+        var sb = new StringBuilder("Ordnungszahl;Symbol;Name;Atommasse (g/mol);Masse geschätzt;Elektronegativität;Periode;Gruppe;Block;Kategorie;Zustand bei 25 °C;Elektronenkonfiguration;Vorhergesagte oder geschätzte Angaben\r\n");
         foreach (var e in Alle)
             sb.Append(e.Z).Append(';').Append(e.Symbol).Append(';').Append(e.Name).Append(';').Append(e.Masse.ToString("0.0####", de)).Append(';').Append(e.MasseGeschaetzt ? "ja" : "nein").Append(';')
               .Append(e.En?.ToString("0.00", de) ?? "").Append(';').Append(e.Periode).Append(';').Append(e.Gruppe?.ToString(CultureInfo.InvariantCulture) ?? "").Append(';').Append(e.Block).Append(';')
-              .Append(e.Kategorie).Append(';').Append(e.Zustand).Append(';').Append(e.Konfiguration).Append("\r\n");
+              .Append(e.Kategorie).Append(';').Append(e.Zustand).Append(';').Append(e.Konfiguration).Append(';').Append(string.Join(", ", new[] { e.EnVorhergesagt ? "Elektronegativität" : "", e.KonfigurationVorhergesagt ? "Elektronenkonfiguration" : "" }.Where(x => x.Length > 0))).Append("\r\n");
         return sb.ToString();
     }
 }

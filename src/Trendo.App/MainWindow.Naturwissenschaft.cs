@@ -122,7 +122,7 @@ public partial class MainWindow
         var b = NwRechne(e);
         if (b.Fehler is { } f) throw new ArgumentException(f);
         NwInsHeft(d, e);
-        _progMsg[NaturKey] = b.Aufgabe + ": " + b.Ergebnis + (b.Proben.Count == 0 || b.Proben.All(p => p.Ok) ? "" : " – Achtung: Probe nicht bestanden.");
+        Melde(NaturKey, d, MhKurz(b.Aufgabe + ": " + b.Ergebnis) + (b.Proben.Count == 0 || b.Proben.All(p => p.Ok) ? "" : " – Achtung: Probe nicht bestanden."));
     }
 
     void NwLoeschen(ProgramDocument d, int i)
@@ -151,6 +151,7 @@ public partial class MainWindow
     /// <summary>Einen Eintrag rechnen – immer frisch aus dem Kern.</summary>
     public static BlattEintrag NwRechne(JsonNode? e)
     {
+        if (Defekt(e)) return new BlattEintrag("Beschädigt", "Beschädigter Eintrag", [], "", "", [], EintragDefekt);
         using var zeit = Rechenzeit.Grenze(Rechenzeit.Standard); // T-0781: nie einfrieren
         var art = Js(e?["art"]); var ein = Js(e?["eingabe"]);
         try
@@ -192,9 +193,9 @@ public partial class MainWindow
                             new("Ordnungszahl, Periode, Gruppe, Block", $"Z = {el.Z}, Periode {el.Periode}, {(el.Gruppe is { } g ? "Gruppe " + g : "Lanthanoide/Actinoide")}, {el.Block}-Block"),
                             new("Art und Zustand bei 25 °C", $"{el.Kategorie}, {el.Zustand}"),
                             new("Atommasse", $"{el.MasseText} g/mol" + (el.MasseGeschaetzt ? " (Massenzahl des langlebigsten bekannten Isotops)" : " (IUPAC/CIAAW, gekürzt)")),
-                            new("Elektronegativität (Pauling)", el.En?.ToString("0.00", NwDe) ?? "keine gesicherte Angabe"),
-                            new("Schmelzpunkt, Siedepunkt", $"{NwGrad(ElementDaten.Werte(el.Z).Schmelz)}, {NwGrad(ElementDaten.Werte(el.Z).Siede)}"),
-                            new("Elektronenkonfiguration", Elemente.Hochgestellt(el.Konfiguration)),
+                            new("Elektronegativität (Pauling)", el.EnText ?? "keine gesicherte Angabe"),
+                            new(el.Z is 6 or 33 ? "Schmelzpunkt, Sublimation" : "Schmelzpunkt, Siedepunkt", $"{NwGrad(ElementDaten.Werte(el.Z).Schmelz)}, {NwGrad(ElementDaten.Werte(el.Z).Siede)}"),
+                            new("Elektronenkonfiguration", el.KonfigurationText),
                         ], $"{el.Name}: {el.MasseText} g/mol", "", [new Probe(ok, $"{(ok ? "✓" : "✗")} Molmasse des Elements aus der Formel „{el.Symbol}“ = Atommasse der Tabelle.")]);
                     }
                 default: throw new ArgumentException("Unbekannte Art des Eintrags.");

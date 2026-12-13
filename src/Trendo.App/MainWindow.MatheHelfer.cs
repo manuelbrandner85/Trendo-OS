@@ -99,6 +99,9 @@ public partial class MainWindow
         return d;
     }
 
+    /// <summary>Feld einer Rechnung oder eines Eintrags; bei beschädigten Einträgen leer.</summary>
+    static string MhFeld(JsonNode? r, string feld) => r is JsonObject o ? Js(o[feld]) : "";
+
     static string MhTitel(ProgramDocument d) => d.Text("title") is { Length: > 0 } t ? t : "Rechenblatt";
 
     public int MhAuswahl(ProgramDocument d) { var n = d.List("rechnungen").Count; return n == 0 ? -1 : Math.Clamp(_mhSel.GetValueOrDefault(d.Id, n - 1), 0, n - 1); }
@@ -111,7 +114,7 @@ public partial class MainWindow
     public (Loesung? L, string? Fehler) MhLoesung(ProgramDocument d, int i)
     {
         var r = d.List("rechnungen")[i];
-        var key = r?.ToJsonString() ?? "";
+        if (Defekt(r)) return (null, EintragDefekt); var key = r!.ToJsonString();
         if (_mhCache.TryGetValue(key, out var c)) return c;
         return MhMerken(key, MhRechneSicher(MhAuftrag(r)));
     }
@@ -156,7 +159,7 @@ public partial class MainWindow
     (Loesung? L, string? Fehler)? MhLoesungOderSpaeter(ProgramDocument d, int i)
     {
         var r = d.List("rechnungen")[i];
-        var key = r?.ToJsonString() ?? "";
+        if (Defekt(r)) return (null, EintragDefekt); var key = r!.ToJsonString();
         if (_mhCache.TryGetValue(key, out var c)) return c;
         if (_mhLaeuft.Contains(key)) return null;
         var auftrag = MhAuftrag(r);
@@ -194,7 +197,7 @@ public partial class MainWindow
         for (var i = 0; i < l.Count; i++)
         {
             var (s, err) = MhLoesung(d, i);
-            yield return s is not null ? BlattEintrag.Aus(s) : new BlattEintrag(Js(l[i]?["art"]), Js(l[i]?["eingabe"]), [], "", "", [], err);
+            yield return s is not null ? BlattEintrag.Aus(s) : new BlattEintrag(MhFeld(l[i], "art"), MhFeld(l[i], "eingabe"), [], "", "", [], err);
         }
     }
 
@@ -212,12 +215,12 @@ public partial class MainWindow
         var fassung = (d.Id, art, text);
         _mhNeueste[fassung] = gen;
         if (MhRechneKurz(auftrag) is { } schnell) { MhUebernehmen(d, e, text, schnell); return; }
-        _progMsg[MatheKey] = "Rechnet … (höchstens 3 Sekunden – du kannst weiterarbeiten)";
+        Melde(MatheKey, d, "Rechnet … (höchstens 3 Sekunden – du kannst weiterarbeiten)");
         _ = MhRechnenSpaeter(d, e, text, gen, fassung, auftrag);
     }
 
     /// <summary>Für Tests: läuft gerade eine Rechnung im Hintergrund?</summary>
-    public bool MhRechnetNoch => _mhSpaet > 0 || _mhLaeuft.Count > 0;
+    public bool MhRechnetNoch => _mhSpaet > 0 || _mhLaeuft.Count > 0 || _mhPlot is { Rechnet: true };
     int _mhSpaet;
 
     async Task MhRechnenSpaeter(ProgramDocument d, JsonObject e, string text, int gen, (string, string, string) fassung, MatheAuftrag auftrag)
@@ -231,16 +234,16 @@ public partial class MainWindow
             if (!ProgramDocs(MatheKey).Contains(d)) return;            // Dokument inzwischen geschlossen: nichts anfassen
             if (_mhNeueste.GetValueOrDefault(fassung) != gen)          // dieselbe Aufgabe wurde inzwischen neu abgeschickt: diese Fassung ist veraltet
             {
-                _progMsg[MatheKey] = $"Ältere Rechnung verworfen: „{(text.Length > 30 ? text[..30] + "…" : text)}“ wurde inzwischen neu abgeschickt – es gilt die neuere Fassung.";
+                Melde(MatheKey, d, $"Ältere Rechnung verworfen: „{(text.Length > 30 ? text[..30] + "…" : text)}“ wurde inzwischen neu abgeschickt – es gilt die neuere Fassung.");
                 if (CurrentView == MatheKey) Show(MatheKey);
                 return;
             }
             _mhNeueste.Remove(fassung);
             try { MhUebernehmen(d, e, text, res); }
-            catch (ArgumentException ex) { _progMsg[MatheKey] = ex.Message; }
+            catch (ArgumentException ex) { Melde(MatheKey, d, ex.Message); }
             if (CurrentView == MatheKey) Show(MatheKey);
         }
-        catch (Exception ex) when (ex is not OutOfMemoryException) { _progMsg[MatheKey] = "Das Ergebnis ließ sich nicht übernehmen: " + FriendlyError.Say(ex); }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { Melde(MatheKey, d, "Das Ergebnis ließ sich nicht übernehmen: " + FriendlyError.Say(ex)); }
         finally { _mhSpaet--; }
     }
 
@@ -254,7 +257,7 @@ public partial class MainWindow
         d.Edit("Rechnen: " + (text.Length > 30 ? text[..30] + "…" : text), x => { ((JsonArray)(x["rechnungen"] ??= new JsonArray())).Add(e); if (!neuGetippt) x["eingabe"] = ""; });
         if (!neuGetippt) _mhTyped.Remove(d.Id);
         _mhSel[d.Id] = d.List("rechnungen").Count - 1; _mhObj.Remove(d.Id);
-        _progMsg[MatheKey] = $"{MatheKern.ArtName(l.Art)}: {l.Ergebnis}" + (l.ProbeOk ? " – Probe bestanden." : l.Unsicher ? " – Achtung: Probe unsicher (gelb)." : " – Achtung: Probe nicht bestanden.");
+        Melde(MatheKey, d, $"{MatheKern.ArtName(l.Art)}: {l.Ergebnis}" + (l.ProbeOk ? " – Probe bestanden." : l.Unsicher ? " – Achtung: Probe unsicher (gelb)." : " – Achtung: Probe nicht bestanden."));
     }
 
     (Loesung? L, string? Fehler) MhPruefen(JsonObject e) => MhRechneSicher(MhAuftrag(e));
@@ -264,7 +267,7 @@ public partial class MainWindow
         var art = d.Text("art", "auto");
         var b = MhArten.FirstOrDefault(a => a.Id == art).Beispiel ?? MhArten[0].Beispiel;
         _mhTyped[d.Id] = b.Replace('−', '-');
-        _progMsg[MatheKey] = "Beispiel eingesetzt – mit Enter oder „Rechnen“ ausrechnen.";
+        Melde(MatheKey, d, "Beispiel eingesetzt – mit Enter oder „Rechnen“ ausrechnen.");
     }
 
     void MhLoeschen(ProgramDocument d, int i)
@@ -272,12 +275,13 @@ public partial class MainWindow
         if (i < 0) throw new ArgumentException("Es gibt noch keine Rechnung.");
         d.Edit("Rechnung löschen", x => ((JsonArray)x["rechnungen"]!).RemoveAt(i));
         _mhSel[d.Id] = Math.Max(0, i - 1);
-        _progMsg[MatheKey] = "Rechnung gelöscht – Rückgängig holt sie zurück.";
+        Melde(MatheKey, d, "Rechnung gelöscht – Rückgängig holt sie zurück.");
     }
 
     void MhKopie(ProgramDocument d, int i)
     {
         if (i < 0) throw new ArgumentException("Es gibt noch keine Rechnung.");
+        if (Defekt(d.List("rechnungen")[i])) throw new ArgumentException("Ein beschädigter Eintrag lässt sich nicht kopieren.");
         d.Edit("Rechnung kopieren", x => { var a = (JsonArray)x["rechnungen"]!; a.Insert(i + 1, a[i]!.DeepClone()); });
         _mhSel[d.Id] = i + 1;
     }
@@ -286,7 +290,7 @@ public partial class MainWindow
     {
         var n = d.List("rechnungen").Count; var j = i + richtung;
         if (i < 0 || j < 0 || j >= n) return;
-        d.Edit(richtung < 0 ? "Nach oben" : "Nach unten", x => { var a = (JsonArray)x["rechnungen"]!; var e = a[i]!.DeepClone(); a.RemoveAt(i); a.Insert(j, e); });
+        d.Edit(richtung < 0 ? "Nach oben" : "Nach unten", x => { var a = (JsonArray)x["rechnungen"]!; var e = a[i]; a.RemoveAt(i); a.Insert(j, e); });
         _mhSel[d.Id] = j;
     }
 
@@ -294,7 +298,8 @@ public partial class MainWindow
     public void MhAendern(ProgramDocument d, int i, string feld, string wert)
     {
         if (i < 0) return;
-        if (Js(d.List("rechnungen")[i]?[feld]) == wert) return;
+        if (Defekt(d.List("rechnungen")[i])) throw new ArgumentException("Ein beschädigter Eintrag lässt sich nicht ändern, nur löschen.");
+        if (MhFeld(d.List("rechnungen")[i], feld) == wert) return;
         d.Edit(feld switch { "art" => "Aufgabenart", "variable" => "Variable", "von" or "bis" => "Grenzen", _ => "Rechnung ändern" }, x => ((JsonArray)x["rechnungen"]!)[i]![feld] = wert);
     }
 
@@ -336,8 +341,8 @@ public partial class MainWindow
     {
         List<JsonObject> zeilen;
         try { zeilen = MhImportZeilen(pfad); }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException) { _progMsg[MatheKey] = FriendlyError.Say(ex); Show(MatheKey); return 0; }
-        _progMsg[MatheKey] = $"„{Path.GetFileName(pfad)}“: rechnet {zeilen.Count} Aufgabe(n) … (die Oberfläche bleibt bedienbar)";
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException) { Melde(MatheKey, d, FriendlyError.Say(ex)); Show(MatheKey); return 0; }
+        Melde(MatheKey, d, $"„{Path.GetFileName(pfad)}“: rechnet {zeilen.Count} Aufgabe(n) … (die Oberfläche bleibt bedienbar)");
         Show(MatheKey);
         _mhSpaet++;
         try
@@ -352,18 +357,18 @@ public partial class MainWindow
                     return res;
                 });
             }
-            catch (Exception ex) when (ex is not OutOfMemoryException) { _progMsg[MatheKey] = FriendlyError.Say(ex); Show(MatheKey); return 0; }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { Melde(MatheKey, d, FriendlyError.Say(ex)); if (CurrentView == MatheKey) Show(MatheKey); return 0; }
             if (!ProgramDocs(MatheKey).Contains(d)) return 0; // inzwischen geschlossen
             var neu = erg.Where(x => x.R.L is not null).ToList(); var uebergangen = erg.Count - neu.Count;
             foreach (var (e, r) in neu) MhMerken(e.ToJsonString(), r);
-            if (neu.Count == 0) { _progMsg[MatheKey] = "In der Datei steht keine Aufgabe, die der Mathe-Helfer rechnen kann (eine Aufgabe je Zeile, z. B. „3x + 7 = 22“)."; if (CurrentView == MatheKey) Show(MatheKey); return 0; }
+            if (neu.Count == 0) { Melde(MatheKey, d, "In der Datei steht keine Aufgabe, die der Mathe-Helfer rechnen kann (eine Aufgabe je Zeile, z. B. „3x + 7 = 22“)."); if (CurrentView == MatheKey) Show(MatheKey); return 0; }
             d.Edit("Aufgabenblatt einlesen", x => { var a = (JsonArray)(x["rechnungen"] ??= new JsonArray()); foreach (var (e, _) in neu) a.Add(e.DeepClone()); if (string.IsNullOrWhiteSpace(Js(x["title"]))) x["title"] = Path.GetFileNameWithoutExtension(pfad); });
             _mhSel[d.Id] = d.List("rechnungen").Count - neu.Count; _mhObj.Remove(d.Id);
-            _progMsg[MatheKey] = $"„{Path.GetFileName(pfad)}“: {neu.Count} Aufgabe(n) gerechnet" + (uebergangen > 0 ? $", {uebergangen} Zeile(n) übergangen (nicht verstanden)." : ".") + " Die Datei bleibt unverändert.";
+            Melde(MatheKey, d, $"„{Path.GetFileName(pfad)}“: {neu.Count} Aufgabe(n) gerechnet" + (uebergangen > 0 ? $", {uebergangen} Zeile(n) übergangen (nicht verstanden)." : ".") + " Die Datei bleibt unverändert.");
             if (CurrentView == MatheKey) Show(MatheKey);
             return neu.Count;
         }
-        catch (Exception ex) when (ex is not OutOfMemoryException) { _progMsg[MatheKey] = "Das Aufgabenblatt ließ sich nicht übernehmen: " + FriendlyError.Say(ex); return 0; }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { Melde(MatheKey, d, "Das Aufgabenblatt ließ sich nicht übernehmen: " + FriendlyError.Say(ex)); return 0; }
         finally { _mhSpaet--; }
     }
 
@@ -432,8 +437,8 @@ public partial class MainWindow
             arten.Children.Add(b);
         }
         // Eingabezeile
-        var box = new TextBox { Name = "mh-eingabe", Text = MhFeldtext(_mhTyped.GetValueOrDefault(d.Id) ?? d.Text("eingabe"), 2000), FontFamily = Mono, FontSize = 18, PlaceholderText = aktArt == "auto" ? "Funktion oder Aufgabe, z. B. f(x) = x² − 4 oder 3x + 7 = 22" : "Aufgabe, z. B. " + (MhArten.FirstOrDefault(a => a.Id == aktArt).Beispiel ?? MhArten[0].Beispiel), AcceptsReturn = false, MaxLength = 2000, IsReadOnly = d.ReadOnly };
-        Avalonia.Automation.AutomationProperties.SetName(box, "Eingabezeile");
+        var box = new TextBox { Name = "mh-eingabe", FontFamily = Mono, FontSize = 18, PlaceholderText = aktArt == "auto" ? "Funktion oder Aufgabe, z. B. f(x) = x² − 4 oder 3x + 7 = 22" : "Aufgabe, z. B. " + (MhArten.FirstOrDefault(a => a.Id == aktArt).Beispiel ?? MhArten[0].Beispiel), AcceptsReturn = false, MaxLength = 2000 };
+        Avalonia.Automation.AutomationProperties.SetName(box, "Eingabezeile"); FeldFuellen(box, _mhTyped.GetValueOrDefault(d.Id) ?? d.Text("eingabe"), d.ReadOnly);
         FlaechenFeld(box, null, () => { _mhTyped[d.Id] = box.Text ?? ""; MhEingabeSichern(d); }); // T-0829c: sofort im Dokument
         box.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; ProgramRun(MatheKey, () => MhEnter(d)); } };
         var los = new Button { Name = "mh-rechnen-zeile", Content = "Rechnen", Padding = new Thickness(16, 6), Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Stretch };
@@ -446,7 +451,7 @@ public partial class MainWindow
         {
             var b = new Button { Name = "mh-taste-" + (t switch { "²" => "hoch2", "³" => "hoch3", "^" => "hoch", "√(" => "wurzel", "π" => "pi", "·" => "mal", ":" => "geteilt", "(" => "auf", ")" => "zu", "=" => "gleich", ";" => "trenner", "e^" => "e-hoch", "[" => "eckig-auf", "]" => "eckig-zu", _ => t.TrimEnd('(') }), Content = t.TrimEnd('(') is { Length: > 0 } c && t.EndsWith('(') && t != "√(" ? c : t, FontSize = 13, MinWidth = 34, Padding = new Thickness(8, 3), Margin = new Thickness(0, 0, 4, 4), FontFamily = Mono };
             var ins = t;
-            b.Click += (_, _) => { var c0 = Math.Clamp(box.CaretIndex, 0, box.Text?.Length ?? 0); box.Text = (box.Text ?? "").Insert(c0, ins); box.CaretIndex = c0 + ins.Length; box.Focus(); };
+            b.Click += (_, _) => { if (box.IsReadOnly) return; var c0 = Math.Clamp(box.CaretIndex, 0, box.Text?.Length ?? 0); box.Text = (box.Text ?? "").Insert(c0, ins); box.CaretIndex = c0 + ins.Length; box.Focus(); };
             tasten.Children.Add(b);
         }
         // T-0784 (V10 „Einfach“): die Zeichentasten in einem Bereich mit Wort; T-0829c: überall zugeklappt als Knopf neben der Eingabezeile, damit die Graphfläche hoch bleibt
@@ -474,8 +479,6 @@ public partial class MainWindow
     /// <summary>T-0829c: sehr lange Texte nur gekürzt anzeigen (im Dokument bleiben sie vollständig) – sonst hielte allein das Zeichnen die Oberfläche an.</summary>
     static string MhKurz(string s) => s.Length <= 300 ? s : s[..300] + " …";
 
-    /// <summary>Text eines Eingabefelds: länger als das Feld erlaubt nur aus fremden Dateien – dann den Anfang zeigen. Im Dokument bleibt alles, bis jemand im Feld tippt.</summary>
-    static string MhFeldtext(string s, int max) => s.Length <= max * 2 ? s : s[..max];
 
     Control MhRechnungen(ProgramDocument d)
     {
@@ -485,10 +488,10 @@ public partial class MainWindow
         {
             var (l, err) = MhLoesungOderSpaeter(d, i) ?? (null, "Rechnet …");
             var ok = l?.ProbeOk ?? false;
-            var zeichen = new TextBlock { Text = err is not null ? "!" : ok ? "✓" : l!.Unsicher ? "?" : "✗", Foreground = err is not null || !ok ? (l is { Unsicher: false, ProbeOk: false } ? MhFalsch : MhWarn) : MhGut, FontSize = 14, FontWeight = FontWeight.SemiBold, Width = 18 };
+            var zeichen = new TextBlock { Text = err is not null ? "!" : ok ? "✓" : l!.Unsicher ? "?" : "✗", Foreground = Text, FontSize = 14, FontWeight = FontWeight.SemiBold, Width = 18 };
             var inhalt = new StackPanel { Spacing = 1, Children = {
-                new TextBlock { Text = MhKurz(Js(liste[i]?["eingabe"])), Foreground = Text, FontFamily = Mono, FontSize = 12.5, TextTrimming = TextTrimming.CharacterEllipsis },
-                new TextBlock { Text = err ?? l!.Ergebnis, Foreground = err is null ? PickedRim() : MhWarn, FontSize = 11.5, TextTrimming = TextTrimming.CharacterEllipsis },
+                new TextBlock { Text = Defekt(liste[i]) ? "Beschädigter Eintrag" : MhKurz(MhFeld(liste[i], "eingabe")), Foreground = Text, FontFamily = Mono, FontSize = 12.5, TextTrimming = TextTrimming.CharacterEllipsis },
+                new TextBlock { Text = err ?? MhKurz(l!.Ergebnis), Foreground = Text, FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis }, // volle Schriftfarbe: lesbar auch gewählt und beim Darüberfahren, in jedem Stil
             } };
             var b = new Button { Name = $"mh-zeile-{i}", HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch, Padding = new Thickness(8, 5),
                 Content = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Children = { zeichen, Pos(inhalt, 1) } } };
@@ -513,7 +516,7 @@ public partial class MainWindow
     {
         MenuItem M(string name, string text, Action a) { var m = new MenuItem { Name = name, Header = text }; m.Click += (_, _) => ProgramRun(MatheKey, a); return m; }
         return new ContextMenu { Items = {
-            M($"mh-ctx-eingabe-{i}", "In die Eingabezeile holen", () => { _mhTyped[d.Id] = Js(d.List("rechnungen")[i]?["eingabe"]); d.Set("art", Js(d.List("rechnungen")[i]?["art"]) is { Length: > 0 } a ? a : "auto", "Aufgabenart"); }),
+            M($"mh-ctx-eingabe-{i}", "In die Eingabezeile holen", () => { if (Defekt(d.List("rechnungen")[i])) throw new ArgumentException("Aus einem beschädigten Eintrag lässt sich nichts holen."); _mhTyped[d.Id] = Js(d.List("rechnungen")[i]?["eingabe"]); d.Set("art", Js(d.List("rechnungen")[i]?["art"]) is { Length: > 0 } a ? a : "auto", "Aufgabenart"); }),
             M($"mh-ctx-kopie-{i}", "Kopieren", () => MhKopie(d, i)),
             M($"mh-ctx-hoch-{i}", "Nach oben", () => MhVerschieben(d, i, -1)),
             M($"mh-ctx-loeschen-{i}", "Löschen", () => MhLoeschen(d, i)),
@@ -524,31 +527,38 @@ public partial class MainWindow
     {
         var (l, err) = MhLoesungOderSpaeter(d, i) ?? (null, "Rechnet … (höchstens 3 Sekunden, die Oberfläche bleibt bedienbar)");
         var sp = new StackPanel { Name = "mh-detail", Spacing = 10 };
+        if (Defekt(d.List("rechnungen")[i]))
+        {
+            var weg = new Button { Name = "mh-defekt-loeschen", Content = "Eintrag löschen", FontSize = 12, Padding = new Thickness(10, 4), IsEnabled = !d.ReadOnly }; weg.Click += (_, _) => ProgramRun(MatheKey, () => MhLoeschen(d, i));
+            sp.Children.Add(H("Beschädigter Eintrag", 15)); sp.Children.Add(P(EintragDefekt, MhWarn, 13)); sp.Children.Add(weg); return MhBereich(sp, "mh-detail-karte");
+        }
+        var lesart = new Lesart("mh-lesart", MatheKey, this, () => MhFeld(d.List("rechnungen").ElementAtOrDefault(i), "eingabe"), d.ReadOnly ? null : s => MhAendern(d, i, "eingabe", s));
         if (l is null)
         {
             sp.Children.Add(H(MhKurz(Js(d.List("rechnungen")[i]?["eingabe"])), 15));
-            sp.Children.Add(P("Diese Aufgabe kann der Mathe-Helfer nicht rechnen: " + err, MhWarn, 13));
+            sp.Children.Add(P("Diese Aufgabe kann der Mathe-Helfer nicht rechnen: " + err, MhWarn, 13)); sp.Children.Add(lesart);
             return MhBereich(sp, "mh-detail-karte");
         }
         sp.Children.Add(P(MatheKern.ArtName(l.Art) + (Js(d.List("rechnungen")[i]?["quelle"]) is { Length: > 0 } q ? " · aus " + q : ""), Muted, 11));
         sp.Children.Add(new TextBlock { Name = "mh-aufgabe", Text = l.Aufgabe, Foreground = Text, FontSize = 15, TextWrapping = TextWrapping.Wrap, FontWeight = FontWeight.SemiBold });
         sp.Children.Add(new Border { Padding = new Thickness(12, 8), CornerRadius = new CornerRadius(8), Background = Brush.Parse("#1AD4A017"), BorderBrush = Brush.Parse("#55D4A017"), BorderThickness = new Thickness(1),
             Child = new TextBlock { Name = "mh-ergebnis", Text = l.Ergebnis, Foreground = Text, FontSize = 20, FontWeight = FontWeight.SemiBold, FontFamily = Mono, TextWrapping = TextWrapping.Wrap } });
+        sp.Children.Add(lesart);
         // Lösungsweg
-        var weg = new StackPanel { Name = "mh-weg", Spacing = 6 };
+        var schritte = new StackPanel { Name = "mh-weg", Spacing = 6 };
         var nr = 0;
         foreach (var s in l.Schritte)
         {
             nr++;
-            weg.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("26,*"), Children = {
+            schritte.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("26,*"), Children = {
                 new TextBlock { Text = nr + ".", Foreground = PickedRim(), FontSize = 12.5, FontWeight = FontWeight.SemiBold },
                 Pos(new StackPanel { Spacing = 2, Children = {
                     new TextBlock { Text = s.Text, Foreground = Muted, FontSize = 12, TextWrapping = TextWrapping.Wrap },
                     new TextBlock { Text = s.Formel, Foreground = Text, FontSize = 13.5, FontFamily = Mono, TextWrapping = TextWrapping.Wrap },
                 } }, 1) } });
-            if (SchrittErklaerung.Zu(s.Text) is { } warum) ((StackPanel)((Grid)weg.Children[^1]).Children[1]).Children.Add(MhWarum(nr, warum));
+            if (SchrittErklaerung.Zu(s.Text) is { } warum) ((StackPanel)((Grid)schritte.Children[^1]).Children[1]).Children.Add(MhWarum(nr, warum));
         }
-        sp.Children.Add(new Expander { Name = "mh-weg-auf", Header = H($"Lösungsweg ({l.Schritte.Count} Schritte)", 13), IsExpanded = true, HorizontalAlignment = HorizontalAlignment.Stretch, Content = weg });
+        sp.Children.Add(new Expander { Name = "mh-weg-auf", Header = H($"Lösungsweg ({l.Schritte.Count} Schritte)", 13), IsExpanded = true, HorizontalAlignment = HorizontalAlignment.Stretch, Content = schritte });
         // Probe
         var probe = new StackPanel { Name = "mh-probe", Spacing = 3 };
         foreach (var p in l.Proben) probe.Children.Add(new TextBlock { Text = p.Text, Foreground = p.Unsicher ? MhWarn : p.Ok ? MhGut : MhFalsch, FontSize = 12, TextWrapping = TextWrapping.Wrap });
@@ -597,7 +607,7 @@ public partial class MainWindow
         sp.Children.Add(H("Rechenblatt", 13));
         sp.Children.Add(WiBox(d, "title", "mh-titel", "Titel (für den Export)", 200));
         var i = MhAuswahl(d);
-        if (i >= 0)
+        if (i >= 0 && !Defekt(d.List("rechnungen")[i]))
         {
             var r = d.List("rechnungen")[i];
             sp.Children.Add(H("Gewählte Rechnung", 13));
@@ -606,7 +616,7 @@ public partial class MainWindow
             sp.Children.Add(P("Aufgabenart", Muted, 11)); sp.Children.Add(art);
             TextBox Feld(string name, string feld, string label)
             {
-                var t = new TextBox { Name = name, Text = MhFeldtext(Js(r?[feld]), 100), PlaceholderText = label, MaxLength = 100, IsReadOnly = d.ReadOnly };
+                var t = new TextBox { Name = name, PlaceholderText = label, MaxLength = 100 }; FeldFuellen(t, MhFeld(r, feld), d.ReadOnly);
                 var schritt = new LaufenderSchritt(d, feld == "variable" ? "Variable" : "Grenzen");
                 FlaechenFeld(t, schritt, () => { var neu = (t.Text ?? "").Trim(); if (d.List("rechnungen").ElementAtOrDefault(i) is { } z && Js(z[feld]) != neu) schritt.Schreibe(x => ((JsonArray)x["rechnungen"]!)[i]![feld] = neu); });
                 t.LostFocus += (_, _) => MhRechnungAuffrischen(d); // nur Liste und Rechenweg, damit der Klick, der das Feld verlässt, ankommt

@@ -23,7 +23,8 @@ public static class Stoffmengen
         var i = 0; while (i < t.Length && (char.IsAsciiDigit(t[i]) || t[i] is ',' or '.')) i++;
         if (i == 0 || !double.TryParse(t[..i].Replace(',', '.'), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var v)) throw new FormatException($"„{t}“ ist keine Menge. Schreib z. B. 12,5 g oder 0,5 mol.");
         if (v <= 0) throw new FormatException("Eine Menge muss größer als 0 sein."); if (v > 1e12) throw new FormatException("Die Menge ist zu groß.");
-        return t[i..].Trim() switch
+        var einheit = t[i..].Trim(); if (molmasse <= 0 && einheit is ("" or "g" or "mg" or "kg")) throw new FormatException("Für Elektronen (e⁻) wird hier keine Masse gerechnet. Gib ihre Menge in mol oder mmol an.");
+        return einheit switch
         {
             "g" or "" => v / molmasse, "mg" => v / 1000 / molmasse, "kg" => v * 1000 / molmasse, "mol" => v, "mmol" => v / 1000,
             var e => throw new FormatException($"Einheit „{e}“ geht hier nicht – möglich sind g, mg, kg, mol und mmol."),
@@ -48,6 +49,7 @@ public static class Stoffmengen
             new("Begrenzender Stoff: der kleinste Wert", knapp.Count == bekannt.Count && bekannt.Count > 1 ? "Die Mengen passen genau zueinander." : string.Join(", ", knapp) + (bekannt.Count < links.Count ? " (Stoffe ohne Mengenangabe gelten als ausreichend vorhanden)" : "")),
             new("Entstehende Massen: m = Faktor · Umsatz · M", string.Join("; ", zeilen.Where(z => z.Produkt).Select(z => $"m({Chemie.Schoen(z.Stoff.Text)}) = {z.Faktor} · {Zahl(umsatz)} mol · {Chemie.G(z.Molmasse)} g/mol = {Zahl(z.Umgesetzt * z.Molmasse)} g"))),
         };
+        if (Schreibweise.Satz(string.Join("; ", bekannt.Select(i => mengen[links[i].F.Text]))) is { Length: > 0 } punkt) schritte.Insert(0, new("Hinweis zur Schreibweise", punkt)); // T-0829c2: „1.000 g“ ist nie stillschweigend 1 g
         var rest = zeilen.Where(z => z is { Produkt: false, Begrenzend: false, Rest: not null }).ToList();
         if (rest.Count > 0) schritte.Add(new Schritt("Übrig bleibt", string.Join("; ", rest.Select(z => $"{Chemie.Schoen(z.Stoff.Text)}: {Zahl(z.Rest!.Value * z.Molmasse)} g ({Zahl(z.Rest.Value)} mol)"))));
         double ein = zeilen.Where(z => !z.Produkt).Sum(z => z.Umgesetzt * z.Molmasse), aus = zeilen.Where(z => z.Produkt).Sum(z => z.Umgesetzt * z.Molmasse); var ok = Math.Abs(ein - aus) <= 1e-6 * Math.Max(ein, 1e-9);

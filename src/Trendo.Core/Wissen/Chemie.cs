@@ -34,9 +34,13 @@ public static class Chemie
 
     public static Formel Lies(string text)
     {
-        var t = (text ?? "").Trim().Replace(" ", "");
-        if (t.Length == 0) throw new FormatException("Bitte eine Summenformel eingeben, z. B. H2SO4.");
+        var t = (text ?? "").Trim();
         if (t.Length > 200) throw new FormatException("Die Formel ist zu lang.");
+        // T-0829c2: „H2O 5“ ist nicht H₂O₅ – eine Zahl nach einem Leerzeichen gehört nicht zum Element davor (eine Ladung wie „SO4 2-“ schon)
+        if (System.Text.RegularExpressions.Regex.Match(t, @"[A-Za-z0-9)\]]\s+([0-9]+)(?!\s*[0-9]*[+\-−]\s*$)(?=\s|$|[A-Za-z(\[])") is { Success: true } m)
+            throw new FormatException($"„{t}“: Was bedeutet die Zahl {m.Groups[1].Value} nach dem Leerzeichen? Als Index schreib sie direkt an das Element (H2O), als Anzahl davor (5 H2O).");
+        t = t.Replace(" ", "");
+        if (t.Length == 0) throw new FormatException("Bitte eine Summenformel eingeben, z. B. H2SO4.");
         // Ladung am Ende: ^2-, ^+, {3+}, „+“/„−“ nach ^
         var ladung = 0; string? anzeige = null;
         var dach = t.IndexOfAny(['^', '{']);

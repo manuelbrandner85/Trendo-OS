@@ -9,59 +9,69 @@ namespace Trendo.Core.Wissen;
 /// <param name="Siede">Siedepunkt in K.</param>
 /// <param name="Dichte">Dichte in g/cm³ bei Raumbedingungen (Gase bei 0 °C und Normaldruck).</param>
 /// <param name="Entdeckt">Jahr der Entdeckung; 0 = schon vor der Neuzeit bekannt.</param>
-public sealed record ElementWerte(double? Radius, double? Ionisierung, double? Schmelz, double? Siede, double? Dichte, int Entdeckt);
+/// <param name="EntdecktAuch">Abweichendes Jahr einer zweiten Quelle; 0 = keine Abweichung, −1 = als Material schon lange vorher genutzt.</param>
+public sealed record ElementWerte(double? Radius, double? Ionisierung, double? Schmelz, double? Siede, double? Dichte, int Entdeckt, int EntdecktAuch = 0)
+{
+    public string EntdecktText => Entdeckt == 0 ? "schon vor der Neuzeit bekannt" : Entdeckt.ToString(CultureInfo.InvariantCulture) + EntdecktAuch switch { 0 => "", < 0 => " als Element erkannt, als Material schon früher genutzt", var j => $" (andere Quelle: {j})" };
+}
 
 /// <summary>Ein Isotop: Massenzahl, Anteil im natürlichen Gemisch (%), Halbwertszeit in Sekunden (null = stabil bzw. kein Zerfall beobachtet), Zerfallsart.</summary>
 public sealed record Isotop(int Massenzahl, double? Anteil, double? Halbwertszeit, string Vorzeichen, string Zerfall)
 {
+    /// <summary>Langlebiger angeregter Kernzustand, geschrieben mit „m“ (Ta-180m).</summary>
+    public bool Angeregt { get; init; }
+    /// <summary>Halbwertszeit nur ungefähr bekannt: Messunsicherheit über 30 % oder zwei Auswertungen weichen um mehr als die Hälfte voneinander ab (oft nur wenige beobachtete Zerfälle).</summary>
+    public bool Unsicher { get; init; }
+    public string Kennung => Massenzahl.ToString(CultureInfo.InvariantCulture) + (Angeregt ? "m" : "");
     public bool Stabil => Halbwertszeit is null;
     /// <summary>Halbwertszeit in der passenden Einheit, z. B. „5.700 Jahre“ oder „2,01·10¹⁹ Jahre“.</summary>
-    public string HalbwertszeitText => Halbwertszeit is { } s ? Vorzeichen + ElementDaten.Dauer(s) : "stabil";
+    public string HalbwertszeitText => Halbwertszeit is { } s ? Vorzeichen + ElementDaten.Dauer(s) : Angeregt ? "kein Zerfall beobachtet" : "stabil";
 }
 
 /// <summary>T-0829c: Eigenschaften und Isotope der Elemente. Nur Zahlenwerte aus öffentlichen Quellen (abgerufen 13.12.2026), keine übernommenen Texte:
 /// <list type="bullet">
 /// <item>Kovalenter Radius: B. Cordero u. a., „Covalent radii revisited“, Dalton Trans. 2008, 2832 (Z = 1–96; bei Mn, Fe, Co der Wert für niedrigen Spin, bei C sp³).</item>
 /// <item>Erste Ionisierungsenergie: NIST Atomic Spectra Database (physics.nist.gov/asd), gerundet auf 0,001 eV; ab Z = 104 nur theoretische Werte, deshalb „unbekannt“.</item>
-/// <item>Schmelzpunkt, Siedepunkt, Dichte, Entdeckungsjahr: PubChem Periodic Table (pubchem.ncbi.nlm.nih.gov/periodic-table, gemeinfrei).
+/// <item>Entdeckungsjahr: PubChem, alle 118 am 13.12.2026 gegen die Royal Society of Chemistry (periodic-table.rsc.org) und die Wikipedia-Zeitleiste der Entdeckungen geprüft; weichen die Quellen voneinander ab, stehen beide Jahre da.</item>
+/// <item>Schmelzpunkt, Siedepunkt, Dichte: PubChem Periodic Table (pubchem.ncbi.nlm.nih.gov/periodic-table, gemeinfrei).
 /// Geschätzte Werte (At, Fr, Z ≥ 100; Dichte von At und Bk) sind weggelassen. Arsen und Kohlenstoff gehen bei Normaldruck direkt vom festen in den gasförmigen Zustand über.</item>
 /// <item>Isotope: IAEA LiveChart of Nuclides (nds.iaea.org, Grundzustände nach ENSDF). Alle natürlich vorkommenden mit Anteil, dazu die langlebigsten radioaktiven –
-/// keine vollständige Nuklidkarte; Tantal-180m (0,012 %, angeregter Zustand) fehlt deshalb.</item>
+/// keine vollständige Nuklidkarte. „?“ = unsichere Halbwertszeit, abgeglichen mit NUBASE2020 (Kondev u. a., Chin. Phys. C 45, 030001); Tantal-180m aus NUBASE2020.</item>
 /// </list></summary>
 public static class ElementDaten
 {
     // Ordnungszahl;Radius pm;Ionisierungsenergie eV;Schmelzpunkt K;Siedepunkt K;Dichte g/cm³;Entdeckungsjahr (leer = unbekannt)
     const string WerteText = """
         1;31;13.598;13.81;20.28;0.00008988;1766
-        2;28;24.587;0.95;4.22;0.0001785;1868
+        2;28;24.587;0.95;4.22;0.0001785;1868/1895
         3;128;5.392;453.65;1615;0.534;1817
-        4;96;9.323;1560;2744;1.85;1798
+        4;96;9.323;1560;2744;1.85;1798/1797
         5;84;8.298;2348;4273;2.37;1808
-        6;76;11.260;3823;4098;2.267;0
+        6;76;11.260;;3915;2.267;0
         7;71;14.534;63.15;77.36;0.0012506;1772
         8;66;13.618;54.36;90.2;0.001429;1774
-        9;57;17.423;53.53;85.03;0.001696;1670
+        9;57;17.423;53.53;85.03;0.001696;1886/1771
         10;58;21.565;24.56;27.07;0.0008999;1898
         11;166;5.139;370.95;1156;0.97;1807
-        12;141;7.646;923;1363;1.74;1808
-        13;121;5.986;933.437;2792;2.7;0
-        14;111;8.152;1687;3538;2.3296;1854
+        12;141;7.646;923;1363;1.74;1808/1755
+        13;121;5.986;933.437;2792;2.7;1825
+        14;111;8.152;1687;3538;2.3296;1824/1823
         15;107;10.487;317.3;553.65;1.82;1669
         16;105;10.360;388.36;717.75;2.067;0
         17;102;12.968;171.65;239.11;0.003214;1774
         18;106;15.760;83.8;87.3;0.0017837;1894
         19;203;4.341;336.53;1032;0.89;1807
-        20;176;6.113;1115;1757;1.54;0
+        20;176;6.113;1115;1757;1.54;1808
         21;170;6.561;1814;3109;2.99;1879
         22;160;6.828;1941;3560;4.5;1791
         23;153;6.746;2183;3680;6;1801
-        24;139;6.767;2180;2944;7.15;1797
+        24;139;6.767;2180;2944;7.15;1797/1798
         25;139;7.434;1519;2334;7.3;1774
         26;132;7.902;1811;3134;7.874;0
-        27;126;7.881;1768;3200;8.86;1735
+        27;126;7.881;1768;3200;8.86;1735/1739
         28;124;7.640;1728;3186;8.912;1751
         29;132;7.726;1357.77;2835;8.933;0
-        30;122;9.394;692.68;1180;7.134;1746
+        30;122;9.394;692.68;1180;7.134;1746/-1
         31;122;5.999;302.91;2477;5.91;1875
         32;120;7.899;1211.4;3106;5.323;1886
         33;119;9.789;1090;887;5.776;0
@@ -73,9 +83,9 @@ public static class ElementDaten
         39;190;6.217;1795;3618;4.47;1794
         40;175;6.634;2128;4682;6.52;1789
         41;164;6.759;2750;5017;8.57;1801
-        42;154;7.092;2896;4912;10.2;1778
+        42;154;7.092;2896;4912;10.2;1778/1781
         43;147;7.119;2430;4538;11;1937
-        44;146;7.361;2607;4423;12.1;1827
+        44;146;7.361;2607;4423;12.1;1844/1827
         45;142;7.459;2237;3968;12.4;1803
         46;139;8.337;1828.05;3236;12;1803
         47;145;7.576;1234.93;2435;10.501;0
@@ -83,7 +93,7 @@ public static class ElementDaten
         49;142;5.786;429.75;2345;7.31;1863
         50;139;7.344;505.08;2875;7.287;0
         51;139;8.608;903.78;1860;6.685;0
-        52;138;9.010;722.66;1261;6.232;1782
+        52;138;9.010;722.66;1261;6.232;1782/1783
         53;139;10.451;386.85;457.55;4.93;1811
         54;140;12.130;161.36;165.03;0.005887;1898
         55;244;3.894;301.59;944;1.93;1860
@@ -109,19 +119,19 @@ public static class ElementDaten
         75;151;7.834;3459;5869;20.8;1925
         76;144;8.438;3306;5285;22.57;1803
         77;141;8.967;2719;4701;22.42;1803
-        78;136;8.959;2041.55;4098;21.46;1735
+        78;136;8.959;2041.55;4098;21.46;1735/-1
         79;136;9.226;1337.33;3129;19.282;0
         80;132;10.438;234.32;629.88;13.5336;0
         81;145;6.108;577;1746;11.8;1861
         82;146;7.417;600.61;2022;11.342;0
-        83;148;7.286;544.55;1837;9.807;1753
+        83;148;7.286;544.55;1837;9.807;1753/-1
         84;140;8.418;527;1235;9.32;1898
         85;150;9.318;;;;1940
         86;150;10.748;202;211.45;0.00973;1900
         87;260;4.073;;;;1939
         88;221;5.278;973;1413;5;1898
         89;215;5.380;1324;3471;10.07;1899
-        90;206;6.307;2023;5061;11.72;1828
+        90;206;6.307;2023;5061;11.72;1828/1829
         91;200;5.890;1845;;15.37;1913
         92;196;6.194;1408;4404;18.95;1789
         93;190;6.266;917;4175;20.25;1940
@@ -131,22 +141,22 @@ public static class ElementDaten
         97;;6.198;1323;;;1949
         98;;6.282;1173;;;1950
         99;;6.368;1133;;;1952
-        100;;6.500;;;;1952
+        100;;6.500;;;;1952/1953
         101;;6.580;;;;1955
-        102;;6.626;;;;1957
-        103;;4.960;;;;1961
+        102;;6.626;;;;1957/1963
+        103;;4.960;;;;1961/1965
         104;;;;;;1964
-        105;;;;;;1967
+        105;;;;;;1967/1970
         106;;;;;;1974
-        107;;;;;;1976
+        107;;;;;;1981/1976
         108;;;;;;1984
         109;;;;;;1982
         110;;;;;;1994
         111;;;;;;1994
         112;;;;;;1996
         113;;;;;;2004
-        114;;;;;;1998
-        115;;;;;;2003
+        114;;;;;;1998/1999
+        115;;;;;;2003/2010
         116;;;;;;2000
         117;;;;;;2010
         118;;;;;;2006
@@ -173,7 +183,7 @@ public static class ElementDaten
         17|35:75.80:::,36::9.5081e+12::B-,37:24.20:::,38::2233.8::B-,39::3372::B-
         18|36:0.3336:::,37::3.025e+06::EC,38:0.0629:::,39::8.4573e+09::B-,40:99.6035:::,42::1.0382e+09::B-
         19|39:93.2581:::,40:0.0117:3.9383e+16::B-,41:6.7302:::,42::44478::B-,43::80280::B-,44::1327.8::B-
-        20|40:96.941:::,41::3.1368e+12::EC,42:0.647:::,43:0.135:::,44:2.086:::,45::1.405e+07::B-,46:0.004:::,47::3.9191e+05::B-,48:0.187:9.1515e+26::2B-
+        20|40:96.941:::,41::3.1368e+12::EC,42:0.647:::,43:0.135:::,44:2.086:::,45::1.405e+07::B-,46:0.004:::,47::3.9191e+05::B-,48:0.187:9.1515e+26:?:2B-
         21|45:100:::,46::7.2395e+06::B-,47::2.8937e+05::B-,48::1.5736e+05::B-
         22|44::1.865e+09::EC,45::11088::EC+B+,46:8.25:::,47:7.44:::,48:73.72:::,49:5.41:::,50:5.18:::,51::345.6::B-
         23|47::1956::EC+B+,48::1.3802e+06::EC+B+,49::2.8512e+07::EC,50:0.250:8.3626e+24::EC+B+,51:99.750:::
@@ -205,31 +215,31 @@ public static class ElementDaten
         49|109::14972::EC+B+,110::17712::EC+B+,111::2.4233e+05::EC,113:4.281:::,115:95.719:1.3917e+22::B-
         50|112:0.97:::,113::9.9438e+06::EC+B+,114:0.66:::,115:0.34:::,116:14.54:::,117:7.68:::,118:24.22:::,119:8.59:::,120:32.58:::,122:4.63:::,123::1.1163e+07::B-,124:5.79:::,126::6.8794e+12::B-
         51|121:57.21:::,123:42.79:::,124::5.2013e+06::B-,125::8.7052e+07::B-,126::1.067e+06::B-
-        52|118::5.184e+05::EC,120:0.09:::,121::1.6563e+06::EC+B+,122:2.55:::,123:0.89:2.9032e+24:GT:EC,124:4.74:::,125:7.07:::,126:18.84:::,128:31.74:2.4299e+32::2B-,130:34.08:2.493e+28:GT:2B-,132::2.7683e+05::B-
+        52|118::5.184e+05::EC,120:0.09:::,121::1.6563e+06::EC+B+,122:2.55:::,123:0.89:2.9032e+24:GT:EC,124:4.74:::,125:7.07:::,126:18.84:::,128:31.74:2.4299e+32:?:2B-,130:34.08:2.493e+28:GT:2B-,132::2.7683e+05::B-
         53|125::5.1328e+06::EC,126::1.1172e+06::EC+B+,127:100:::,129::4.9544e+14::B-
         54|122::72360::EC,124:0.095:5.0491e+21:GE:2B+,126:0.089:::,127::3.1403e+06::EC,128:1.910:::,129:26.401:::,130:4.071:::,131:21.232:::,132:26.909:::,133::4.5338e+05::B-,134:10.436:1.8303e+30:GT:2B-,136:8.857:6.8321e+28::2B-
-        55|133:100:::,134::6.5171e+07::B-,135::7.2581e+13::B-,137::9.4923e+08::B-
+        55|133:100:::,134::6.5171e+07::B-,135::7.2581e+13:?:B-,137::9.4923e+08::B-
         56|130:0.11:::,131::9.936e+05::EC+B+,132:0.10:9.4671e+28:GT:2B+,133::3.3296e+08::EC,134:2.42:::,135:6.59:::,136:7.85:::,137:11.23:::,138:71.70:::,140::1.1017e+06::B-
-        57|135::70200::EC+B+,137::1.8934e+12::EC,138:0.08881:3.2504e+18::EC+B+,139:99.91119:::,140::1.4503e+05::B-
+        57|135::70200::EC+B+,137::1.8934e+12:?:EC,138:0.08881:3.2504e+18::EC+B+,139:99.91119:::,140::1.4503e+05::B-
         58|136:0.186:::,138:0.251:1.3885e+24:GT:2EC,139::1.1891e+07::EC,140:88.449:::,141::2.8083e+06::B-,142:11.114:1.5778e+24:GT:,144::2.4616e+07::B-
         59|141:100:::,142::68832::B-,143::1.1724e+06::B-,145::21542::B-
         60|138::18144::EC+B+,140::2.9117e+05::EC,142:27.153:::,143:12.173:::,144:23.798:7.2265e+22::A,145:8.293:::,146:17.189:::,147::9.5299e+05::B-,148:5.756:::,150:5.638:2.8717e+26::2B-
         61|143::2.2896e+07::EC+B+,144::3.1363e+07::EC+B+,145::5.5856e+08::EC,146::1.7451e+08::EC,147::8.2786e+07::B-
-        62|144:3.08:::,145::2.9376e+07::EC,146::2.1459e+15::A,147:15.00:3.3861e+18::A,148:11.25:2.209e+23::A,149:13.82:::,150:7.37:::,151::2.8401e+09::B-,152:26.74:::,154:22.74:::
-        63|150::1.1645e+09::EC+B+,151:47.81:5.3647e+25:GE:A,152::4.2655e+08::EC+B+,153:52.19:::,154::2.7142e+08::B-
+        62|144:3.08:::,145::2.9376e+07::EC,146::2.1459e+15::A,147:15.00:3.3861e+18::A,148:11.25:2.209e+23:?:A,149:13.82:::,150:7.37:::,151::2.8401e+09::B-,152:26.74:::,154:22.74:::
+        63|150::1.1645e+09::EC+B+,151:47.81:5.3647e+25:GE?:A,152::4.2655e+08::EC+B+,153:52.19:::,154::2.7142e+08::B-
         64|148::2.2437e+09::A,150::5.6487e+13::A,152:0.20:3.4081e+21::A,153::2.0771e+07::EC,154:2.18:::,155:14.80:::,156:20.47:::,157:15.65:::,158:24.84:::,160:21.86:::
         65|157::2.2405e+09::EC,158::5.6802e+09::EC+B+,159:100:::,160::6.2467e+06::B-
-        66|154::9.4671e+13::A,156:0.056:::,158:0.095:::,159::1.2476e+07::EC,160:2.329:::,161:18.889:::,162:25.475:::,163:24.896:::,164:28.260:::,166::2.9376e+05::B-
+        66|154::9.4671e+13:?:A,156:0.056:::,158:0.095:::,159::1.2476e+07::EC,160:2.329:::,161:18.889:::,162:25.475:::,163:24.896:::,164:28.260:::,166::2.9376e+05::B-
         67|163::1.4422e+11::EC,165:100:::,166::96566::B-,167::11160::B-
         68|160::1.0289e+05::EC,162:0.139:::,164:1.601:::,166:33.503:::,167:22.869:::,168:26.978:::,169::8.1147e+05::B-,170:14.910:::,172::1.7748e+05::B-
         69|168::8.0438e+06::EC+B+,169:100:::,170::1.1111e+07::B-,171::6.0589e+07::B-
         70|166::2.0412e+05::EC,168:0.123:::,169::2.7664e+06::EC,170:2.982:::,171:14.086:::,172:21.686:::,173:16.103:::,174:32.025:::,175::3.6158e+05::B-,176:12.995:::
         71|171::7.1254e+05::EC+B+,173::4.3233e+07::EC,174::1.0445e+08::EC+B+,175:97.401:::,176:2.599:1.1865e+18::B-
         72|172::5.9011e+07::EC,174:0.16:6.3114e+22::A,175::6.048e+06::EC,176:5.26:::,177:18.60:::,178:27.28:::,179:13.62:::,180:35.08:::,182::2.8086e+14::B-
-        73|179::5.7434e+07::EC,181:99.98799:::,182::9.9135e+06::B-,183::4.4064e+05::B-
+        73|179::5.7434e+07::EC,180m:0.01201:::,181:99.98799:::,182::9.9135e+06::B-,183::4.4064e+05::B-
         74|180:0.12:5.6802e+25::A,181::1.0472e+07::EC,182:26.50:::,183:14.31:2.1143e+28:GE:A,184:30.64:::,185::6.4886e+06::B-,186:28.43:::,188::6.029e+06::B-
         75|183::6.048e+06::EC,184::3.0586e+06::EC+B+,185:37.40:::,186::3.2128e+05::B-,187:62.60:1.3664e+18::B-
-        76|184:0.02:1.7672e+21:GT:2B+,185::8.087e+06::EC,186:1.59:6.3114e+22::A,187:1.96:::,188:13.24:::,189:16.15:::,190:26.26:::,191::1.3306e+06::B-,192:40.78:::,194::1.8934e+08::B-
+        76|184:0.02:1.7672e+21:GT?:2B+,185::8.087e+06::EC,186:1.59:6.3114e+22:?:A,187:1.96:::,188:13.24:::,189:16.15:::,190:26.26:::,191::1.3306e+06::B-,192:40.78:::,194::1.8934e+08::B-
         77|189::1.1405e+06::EC,190::1.0178e+06::EC+B+,191:37.3:::,192::6.3788e+06::B-,193:62.7:::
         78|188::8.7782e+05::EC+B+,190:0.012:1.5684e+19::A,191::2.4451e+05::EC,192:0.782:::,193::1.5778e+09::EC,194:32.864:::,195:33.775:::,196:25.211:::,198:7.356:::
         79|195::1.6071e+07::EC,196::5.3282e+05::EC+B+,197:100:::,199::2.7121e+05::B-
@@ -249,45 +259,45 @@ public static class ElementDaten
         93|234::3.8016e+05::EC+B+,235::3.4223e+07::EC,236::4.8913e+12::EC,237::6.7658e+13::A,239::2.0356e+05::B-
         94|238::2.7675e+09::A,239::7.6084e+11::A,240::2.0704e+11::A,242::1.1771e+13::A,244::2.5656e+15::A
         95|239::42840::EC,240::1.8288e+05::EC,241::1.3652e+10::A,242::57636::B-,243::2.3239e+11::A
-        96|245::2.658e+11::A,246::1.4851e+11::A,247::4.9229e+14::A,248::1.0982e+13::A,250::2.6192e+11:AP:SF
+        96|245::2.658e+11::A,246::1.4851e+11::A,247::4.9229e+14::A,248::1.0982e+13::A,250::2.6192e+11:AP?:SF
         97|245::4.2768e+05::EC,246::1.5552e+05::EC+B+,247::4.3549e+10::A,248::2.8401e+08:GT:,249::2.8512e+07::B-
         98|248::2.8814e+07::A,249::1.1076e+10::A,250::4.1276e+08::A,251::2.8338e+10::A,252::8.3531e+07::A
         99|252::4.0755e+07::A,253::1.7686e+06::A,254::2.382e+07::A,255::3.4387e+06::B-,257::6.6528e+05::B-
         100|251::19080::EC+B+,252::91404::A,253::2.592e+05::EC,255::72252::A,257::8.6832e+06::A
         101|256::4662::EC,257::19872::EC,258::4.4496e+06::A,259::5760::SF,260::2.7475e+06::SF
         102|253::97.2::A,254::51.2::A,255::211.2::EC+B+,257::24.5::A,259::3480::A
-        103|260::180::A,261::2340::SF,262::14400:AP:SF,264::17640::SF,266::39600::SF
-        104|257::4.4::A,261::68::A,263::600::A,265::60::SF,267::4680::SF
-        105|262::35::A,266::1440::SF,267::4740::SF,268::1.008e+05::SF,270::54000::SF
-        106|263::1::A,265::14.4::SF,267::84::SF,269::130::A,271::96::A
-        107|267::14::A,270::60::A,272::10.5::A,274::44::A,278::1140::SF
-        108|268::0.4::A,269::13::A,270::7.6::A,273::0.51::A,278::1140::SF
-        109|270::0.48::A,274::0.44::A,276::0.69::A,278::4.5::A,282::66::A
-        110|277::0.0035::A,279::0.216::SF,280::0.007::SF,281::12::SF,282::66::A
-        111|279::0.09::A,280::4.4::A,281::15::SF,282::100::A,286::660::A
-        112|281::0.18::A,283::4.6::A,284::0.108::SF,285::33::A,286::660::A
-        113|282::0.07::A,284::0.97::A,285::0.93::A,286::9.5::A,290::2::A
-        114|286::0.166::A,287::0.4::A,288::0.64::A,289::2.4::A,290::19::EC+B+
-        115|287::0.037::A,288::0.17::A,289::0.296::A,290::0.65::A
-        116|290::0.0083::A,291::0.019::A,292::0.0128::A,293::0.095::A
-        117|293::0.021::A,294::0.051::A
-        118|294::0.00058::A
+        103|260::180::A,261::2340:?:SF,262::14400:AP:SF,264::17640:?:SF,266::39600:?:SF
+        104|257::4.4::A,261::68:?:A,263::600::A,265::60:?:SF,267::4680:?:SF
+        105|262::35::A,266::1440:?:SF,267::4740:?:SF,268::1.008e+05::SF,270::54000:?:SF
+        106|263::1::A,265::14.4:?:SF,267::84:?:SF,269::130:?:A,271::96:?:A
+        107|267::14:?:A,270::60:?:A,272::10.5::A,274::44:?:A,278::1140:?:SF
+        108|268::0.4:?:A,269::13:?:A,270::7.6:?:A,273::0.51:?:A,278::1140:?:SF
+        109|270::0.48:?:A,274::0.44:?:A,276::0.69::A,278::4.5:?:A,282::66:?:A
+        110|277::0.0035:?:A,279::0.216::SF,280::0.007:?:SF,281::12::SF,282::66:?:A
+        111|279::0.09:?:A,280::4.4::A,281::15::SF,282::100:?:A,286::660:?:A
+        112|281::0.18:?:A,283::4.6::A,284::0.108::SF,285::33::A,286::660:?:A
+        113|282::0.07:?:A,284::0.97::A,285::0.93:?:A,286::9.5:?:A,290::2:?:A
+        114|286::0.166::A,287::0.4::A,288::0.64::A,289::2.4::A,290::19:?:EC+B+
+        115|287::0.037:?:A,288::0.17::A,289::0.296::A,290::0.65:?:A
+        116|290::0.0083:?:A,291::0.019:?:A,292::0.0128:?:A,293::0.095:?:A
+        117|293::0.021::A,294::0.051:?:A
+        118|294::0.00058:?:A
         """;
 
     static readonly Lazy<ElementWerte[]> AlleWerte = new(() => [.. Zeilen(WerteText).Select(z =>
     {
         var t = z.Split(';');
-        return new ElementWerte(D(t[1]), D(t[2]), D(t[3]), D(t[4]), D(t[5]), int.Parse(t[6], CultureInfo.InvariantCulture));
+        var j = t[6].Split('/'); return new ElementWerte(D(t[1]), D(t[2]), D(t[3]), D(t[4]), D(t[5]), int.Parse(j[0], CultureInfo.InvariantCulture), j.Length > 1 ? int.Parse(j[1], CultureInfo.InvariantCulture) : 0);
     })]);
 
     static readonly Lazy<IReadOnlyList<Isotop>[]> AlleIsotope = new(() => [.. Zeilen(IsotopText).Select(z => (IReadOnlyList<Isotop>)[.. z[(z.IndexOf('|') + 1)..].Split(',').Select(x =>
     {
         var t = x.Split(':');
-        return new Isotop(int.Parse(t[0], CultureInfo.InvariantCulture), D(t[1]), D(t[2]), t[3] switch { "GT" => "> ", "GE" => "≥ ", "AP" => "≈ ", _ => "" }, t[4] switch
+        return new Isotop(int.Parse(t[0].TrimEnd('m'), CultureInfo.InvariantCulture), D(t[1]), D(t[2]), t[3].TrimEnd('?') switch { "GT" => "> ", "GE" => "≥ ", "AP" => "≈ ", _ => "" }, t[4] switch
         {
             "" => "", "A" => "α", "B-" => "β⁻", "B-A" => "β⁻ und α", "2B-" => "doppelter β⁻", "EC" => "Elektroneneinfang", "EC+B+" => "Elektroneneinfang/β⁺", "2EC" => "doppelter Elektroneneinfang",
             "2B+" => "doppelter β⁺", "SF" => "spontane Spaltung", _ => t[4],
-        });
+        }) { Angeregt = t[0].EndsWith('m'), Unsicher = t[3].EndsWith('?') };
     })])]);
 
     static string[] Zeilen(string s) => s.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
@@ -295,6 +305,18 @@ public static class ElementDaten
 
     public static ElementWerte Werte(int z) => AlleWerte.Value[z - 1];
     public static IReadOnlyList<Isotop> Isotope(int z) => AlleIsotope.Value[z - 1];
+    /// <summary>Isotop mit der längsten bekannten Halbwertszeit (stabile zuerst). Daraus kommt die Massenzahl der Elemente ohne Standard-Atomgewicht – es gibt keine zweite Liste.</summary>
+    public static Isotop Langlebigstes(int z) => Isotope(z).MaxBy(i => i.Halbwertszeit ?? double.PositiveInfinity)!;
+    /// <summary>Fermium und Mendelevium: nur berechnet, nie gemessen.</summary>
+    public static bool IonisierungVorhergesagt(int z) => z is 100 or 101;
+    /// <summary>Besonderheit bei Normaldruck, die zwei nackte Zahlen falsch verstehen ließen; sonst leer.</summary>
+    public static string Phasenhinweis(int z) => z switch
+    {
+        2 => "Helium bleibt bei Normaldruck flüssig bis zum absoluten Nullpunkt; fest wird es nur unter hohem Druck.",
+        6 => "Kohlenstoff (Graphit) schmilzt bei Normaldruck nicht. Er geht bei rund 3642 °C direkt in Gas über (Sublimation).",
+        33 => "Arsen geht bei Normaldruck direkt vom festen in den gasförmigen Zustand über. Der Schmelzpunkt gilt nur unter Druck.",
+        _ => "",
+    };
 
     static readonly CultureInfo De = CultureInfo.GetCultureInfo("de-DE");
 
@@ -314,7 +336,7 @@ public static class ElementDaten
     public static string Zustand(int z, double kelvin)
     {
         var w = Werte(z);
-        if (z == 6) return kelvin < 3915 ? "fest" : "gasförmig"; // Graphit sublimiert bei Normaldruck (rund 3915 K); der Schmelzpunkt der Tabelle gilt nur unter Druck
+        if (z == 6) return kelvin < 3915 ? "fest" : "gasförmig"; // Graphit sublimiert bei Normaldruck (rund 3915 K) und schmilzt nur unter Druck
         if (z == 2) return kelvin < w.Siede ? "flüssig" : "gasförmig"; // Helium wird bei Normaldruck nie fest; der Schmelzpunkt gilt nur unter hohem Druck
         if (w.Siede is { } b && kelvin >= b) return "gasförmig";
         if (w.Schmelz is { } m) return kelvin < m ? "fest" : w.Siede is { } b2 ? (b2 <= m ? "fest" : "flüssig") : "unbekannt";

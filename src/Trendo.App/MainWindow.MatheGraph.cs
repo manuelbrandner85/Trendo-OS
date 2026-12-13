@@ -29,7 +29,7 @@ public partial class MainWindow
     /// <summary>Bedienelement, das nach dem Neuzeichnen wieder den Fokus bekommt.</summary>
     string? _mhFokus;
     readonly HashSet<string> _mhBlattOffen = [];
-    FunctionPlotView? _mhPlot;
+    FunctionPlotView? _mhPlot; StackPanel? _mhAlgebraListe;
     readonly Dictionary<string, TextBlock> _mhTexte = [];
     TextBlock? _mhSicht;
     (string Json, GraphWelt Welt)? _mhWelt;
@@ -41,8 +41,8 @@ public partial class MainWindow
     /// <summary>Textfeld, das jeden Tastendruck sofort ins Dokument schreibt – ein Rückgängig-Schritt je Eingabe, kein Neuaufbau beim Verlassen.</summary>
     static TextBox WiBox(ProgramDocument d, string key, string name, string label, int max = 2000, bool mehrzeilig = false, Action<string>? live = null)
     {
-        var t = new TextBox { Name = name, Text = MhFeldtext(d.Text(key), max), PlaceholderText = label, MaxLength = max, IsReadOnly = d.ReadOnly, AcceptsReturn = mehrzeilig, TextWrapping = mehrzeilig ? TextWrapping.Wrap : TextWrapping.NoWrap, MinHeight = mehrzeilig ? 80 : 0 };
-        AutomationProperties.SetName(t, label); var schritt = new LaufenderSchritt(d, label);
+        var t = new TextBox { Name = name, PlaceholderText = label, MaxLength = max, AcceptsReturn = mehrzeilig, TextWrapping = mehrzeilig ? TextWrapping.Wrap : TextWrapping.NoWrap, MinHeight = mehrzeilig ? 80 : 0 };
+        AutomationProperties.SetName(t, label); FeldFuellen(t, d.Text(key), d.ReadOnly); var schritt = new LaufenderSchritt(d, label);
         FlaechenFeld(t, schritt, () => { var neu = t.Text ?? ""; if (neu != d.Text(key)) schritt.Schreibe(x => x[key] = neu); live?.Invoke(neu); });
         return t;
     }
@@ -136,7 +136,7 @@ public partial class MainWindow
         if (s.Length != 2 || text.Contains(';')) throw new ArgumentException("Das lässt sich nicht zeichnen. Beispiele: f(x) = x² − 4, A = (1; 2), Kreis(A; 3) oder eine Gleichung in x.");
         var a = GraphWelt.Eingabe(s[0], namen, immer: true); var b = GraphWelt.Eingabe(s[1], a is null ? namen : [.. namen, a.Name], immer: true);
         if (a is not { Art: "funktion" } || b is not { Art: "funktion" } || a.Def.Contains('y') || b.Def.Contains('y')) throw new ArgumentException("Beide Seiten einer Gleichung lassen sich nur zeichnen, wenn allein x vorkommt, z. B. x² = 2x + 3.");
-        MhFestlegen(d, [a, b]); _progMsg[MatheKey] = $"{a.Name} ist die linke, {b.Name} die rechte Seite. Wo sich die Kurven schneiden, liegen die Lösungen.";
+        MhFestlegen(d, [a, b]); Melde(MatheKey, d, $"{a.Name} ist die linke, {b.Name} die rechte Seite. Wo sich die Kurven schneiden, liegen die Lösungen.");
     }
 
     /// <summary>Objekte anlegen oder (bei gleichem Namen) ersetzen – mit fehlenden Reglern, ein Rückgängig-Schritt. Was der Kern nicht versteht, wird nicht angelegt.</summary>
@@ -160,14 +160,14 @@ public partial class MainWindow
         });
         if (eingabe) _mhTyped.Remove(d.Id); foreach (var o in alle) MhEntwurfSetzen(d, o.Name + ".def", null);
         _mhObj[d.Id] = neu[0].Name; var regler = alle.Where(o => !neu.Contains(o)).Select(o => o.Name).ToList();
-        _progMsg[MatheKey] = welt[neu[0].Name].Anzeige + (regler.Count == 0 ? "" : $" – Schieberegler {string.Join(", ", regler)} angelegt.");
+        Melde(MatheKey, d, MhKurz(welt[neu[0].Name].Anzeige) + (regler.Count == 0 ? "" : $" – Schieberegler {string.Join(", ", regler)} angelegt."));
     }
 
     public void MhObjektLoeschen(ProgramDocument d, string name)
     {
         var vorher = MhWelt(d); d.Edit("Gelöscht: " + name, x => ((JsonArray)x["objekte"]!).Remove(MhKnoten(x, name))); _mhObj.Remove(d.Id); foreach (var feld in new[] { "def", "min", "max", "schritt" }) MhEntwurfSetzen(d, name + "." + feld, null);
         var w = MhWelt(d); var offen = MhObjekte(d).Where(o => w[o.Name].Fehler is not null && vorher[o.Name].Fehler is null).Select(o => o.Name).ToList();
-        _progMsg[MatheKey] = $"{name} gelöscht" + (offen.Count > 0 ? $". Noch gebraucht von: {string.Join(", ", offen)}. Rückgängig holt {name} zurück." : " – Rückgängig holt es zurück.");
+        Melde(MatheKey, d, $"{name} gelöscht" + (offen.Count > 0 ? $". Noch gebraucht von: {string.Join(", ", offen)}. Rückgängig holt {name} zurück." : " – Rückgängig holt es zurück."));
     }
 
     void MhHolen(ProgramDocument d, string name)
@@ -213,7 +213,7 @@ public partial class MainWindow
 
     Control MhWorkspace(ProgramDocument d)
     {
-        MhEingabeSichern(d); _mhTexte.Clear(); _mhSicht = null; _mhPlotDoc = d.Id; var fokus = _mhFokus ?? (_mhPlot is { IsFocused: true } ? "mh-flaeche" : null); _mhFokus = null;
+        MeldungPruefen(MatheKey, d); MhEingabeSichern(d); _mhTexte.Clear(); _mhSicht = null; _mhPlotDoc = d.Id; var fokus = _mhFokus ?? (_mhPlot is { IsFocused: true } ? "mh-flaeche" : null); _mhFokus = null;
         var welt = MhWelt(d); var gew = MhGewaehlt(d);
         var rs = new StackPanel(); if (_mhFoto.TryGetValue(d.Id, out var foto)) rs.Children.Add(MhFotoKarte(d, foto));
         rs.Children.Add(gew is not null ? MhObjektBereich(d, welt, gew) : d.List("rechnungen").Count > 0 ? _mhDetailHost = new ContentControl { Content = MhDetail(d, MhAuswahl(d)), HorizontalContentAlignment = HorizontalAlignment.Stretch } : MhLeer());
@@ -225,7 +225,7 @@ public partial class MainWindow
         var unten = new Grid { ColumnDefinitions = { S(4.2, 190, 320), Luft(), S(10, 240), Luft(), S(5.6, 230, 440) },
             Children = { MhRolle("mh-links", new StackPanel { Children = { MhAlgebra(d, welt, gew), (_mhListeHost = new ContentControl { Content = MhRechnungen(d), HorizontalContentAlignment = HorizontalAlignment.Stretch }) } }), Pos(MhFlaeche(d, welt, gew), 2), Pos(MhRolle("mh-rechts", rs), 4) } };
         Grid.SetRow(unten, 2);
-        var flaeche = new Grid { Name = "mh-arbeitsflaeche", RowDefinitions = new RowDefinitions("Auto,8,*"), Children = { MhEingabeBereich(d), unten } };
+        var flaeche = new Grid { Name = "mh-arbeitsflaeche", RowDefinitions = new RowDefinitions("Auto,8,*"), Children = { MhEingabeBereich(d), unten } }; MeldungBeimAbloesen(MatheKey, flaeche);
         BueroFileDrop(flaeche, MatheKey, BueroExt(MhImportEndungen), "ein Aufgabenblatt (.txt, .md, .csv oder .tex)", (dd, files) => _ = MhImportAsync(dd, files[0]));
         if (fokus is not null) flaeche.AttachedToVisualTree += (_, _) => _ui.Post(() =>
         {
@@ -241,7 +241,7 @@ public partial class MainWindow
         {
             Name = "mh-flaeche", StartBlick = MhStart(d), Grund = Color.Parse(C("#15171B", "#FFFFFF")), Schrift = Color.Parse(C("#ECEDEF", "#1F2328")), Gedaempft = Color.Parse(C("#A9ADB5", "#57606A")),
         };
-        pv.SetzeBlick(MhBlick(d), melden: false); pv.Zeige(MhPlotObjekte(d, welt, ThemeIsLight), gew);
+        pv.SetzeBlick(MhBlick(d), melden: false); pv.Zeige(MhPlotObjekte(d, welt, ThemeIsLight), gew); pv.Abgelesen = () => { if (_mhPlot == pv) MhStellenZeigen(); };
         pv.Gewaehltes = n => { if (n != MhGewaehlt(d)) MhWaehleObjekt(d, n); };
         pv.BlickGeaendert = b => { MhBlickMerken(d, b); MhStellenZeigen(); };
         pv.Entfernen = n => ProgramRun(MatheKey, () => MhObjektLoeschen(d, n));
@@ -277,18 +277,20 @@ public partial class MainWindow
     void MhLive(ProgramDocument d)
     {
         if (_mhPlotDoc != d.Id) return; var welt = MhWelt(d);
-        foreach (var (n, t) in _mhTexte) t.Text = welt[n].Fehler ?? welt[n].Anzeige;
+        foreach (var (n, t) in _mhTexte) t.Text = MhListe(welt[n].Fehler ?? welt[n].Anzeige);
         _mhPlot?.Zeige(MhPlotObjekte(d, welt, ThemeIsLight), MhGewaehlt(d)); MhStellenZeigen();
     }
 
     // ---------- Algebra-Liste ----------
+    static string MhListe(string s) => s.Length <= 160 ? s : s[..160] + " …"; // in der schmalen Liste reicht der Anfang, alles steht rechts im Feld
+
     Control MhAlgebra(ProgramDocument d, GraphWelt welt, string? gew)
     {
         var objekte = MhObjektKnoten(d).ToList(); var liste = new StackPanel { Name = "mh-algebra", Spacing = 2, Focusable = true }; AutomationProperties.SetName(liste, "Algebra-Liste");
-        foreach (var n in objekte)
+        void Zeile(JsonObject n)
         {
             var (name, art) = (Js(n["name"]), Js(n["art"])); var w = welt[name]; var an = n["sichtbar"].AsBool(true); var farbe = new SolidColorBrush(MhFarbe(MhFarbNr(n), ThemeIsLight));
-            var text = new TextBlock { Text = w.Fehler is null ? w.Anzeige : $"{w.Anzeige}\n{w.Fehler}", Foreground = w.Fehler is null ? Text : MhWarn, FontFamily = Mono, FontSize = 13, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center }; _mhTexte[name] = text;
+            var text = new TextBlock { Text = w.Fehler is null ? MhListe(w.Anzeige) : $"{MhListe(w.Anzeige)}\n{w.Fehler}", Foreground = w.Fehler is null ? Text : MhWarn, FontFamily = Mono, FontSize = 13, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center }; _mhTexte[name] = text;
             var zeile = new Button { Name = "mh-obj-" + name, Content = text, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, Padding = new Thickness(8, 5), Background = Brushes.Transparent, BorderThickness = new Thickness(1), BorderBrush = Brushes.Transparent };
             AutomationProperties.SetName(zeile, w.Anzeige + (w.Fehler is null ? "" : ". " + w.Fehler)); if (name == gew) QuietGold(zeile);
             zeile.Click += (_, _) => MhWaehleObjekt(d, name == MhGewaehlt(d) ? null : name);
@@ -305,6 +307,15 @@ public partial class MainWindow
             if (art == "regler" && w.Zahl is { } v) block.Children.Add(MhRegler(d, MhObjekt(n), v));
             liste.Children.Add(block);
         }
+        // Lange Listen kommen stückweise dazu: so bleibt die Oberfläche auch mit sehr vielen Objekten bedienbar
+        const int Erste = 8, Stueck = 4; foreach (var n in objekte.Take(Erste)) Zeile(n); var fertig = Math.Min(Erste, objekte.Count); _mhAlgebraListe = liste;
+        void Weiter()
+        {
+            if (_mhAlgebraListe != liste) return; // Seite inzwischen neu aufgebaut
+            var jetzt = MhWelt(d); if (jetzt != welt) { welt = jetzt; var neuer = MhObjektKnoten(d).ToList(); if (neuer.Count == objekte.Count) objekte = neuer; }
+            foreach (var n in objekte.Skip(fertig).Take(Stueck)) Zeile(n); fertig = Math.Min(fertig + Stueck, objekte.Count); if (fertig < objekte.Count) _ui.Post(Weiter, DispatcherPriority.Background);
+        }
+        if (fertig < objekte.Count) _ui.Post(Weiter, DispatcherPriority.Background);
         liste.KeyDown += (_, e) => { if (e.Key == Key.Delete && MhGewaehlt(d) is { } g) { e.Handled = true; ProgramRun(MatheKey, () => MhObjektLoeschen(d, g)); } };
         var neu = new WrapPanel();
         foreach (var (id, label, vorlage) in new[] { ("funktion", "Funktion", "(x) = "), ("punkt", "Punkt", " = (1; 2)"), ("regler", "Regler", " = 1") })
@@ -360,6 +371,7 @@ public partial class MainWindow
         var zu = new Button { Name = "mh-objekt-zu", Content = "Fertig", FontSize = 12, Padding = new Thickness(10, 3), VerticalAlignment = VerticalAlignment.Top }; ToolTip.SetTip(zu, "Auswahl aufheben (Esc auf der Graphfläche)"); zu.Click += (_, _) => MhWaehleObjekt(d, null);
         sp.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { H((o.Art switch { "funktion" => "Funktion ", "punkt" => "Punkt ", "regler" => "Schieberegler ", "figur" => "Figur ", _ => "Wert " }) + name, 15), Pos(zu, 1) } });
         sp.Children.Add(MhDefFeld(d, o));
+        sp.Children.Add(new Lesart("mh-obj-lesart", MatheKey, this, () => MhObjekte(d).FirstOrDefault(x => x.Name == name)?.Def ?? "", d.ReadOnly ? null : s => MhObjektAendern(d, name, "Geändert: " + name, x => x["def"] = s)));
         if (w.Fehler is { } fehler) sp.Children.Add(P(fehler, MhWarn, 12));
         else if (o.Art != "funktion") sp.Children.Add(new TextBlock { Name = "mh-obj-wert", Text = w.Anzeige, Foreground = Text, FontFamily = Mono, FontSize = 13, TextWrapping = TextWrapping.Wrap });
         if (o.Art == "regler") sp.Children.Add(MhReglerBereich(d, o));
@@ -388,7 +400,7 @@ public partial class MainWindow
 
     Control MhDefFeld(ProgramDocument d, GraphObjekt o)
     {
-        var vor = o.Art == "funktion" ? $"{o.Name}(x) = " : $"{o.Name} = "; var feld = o.Name + ".def"; var def = new TextBox { Name = "mh-obj-def", Text = MhFeldtext(MhEntwurf(d, feld) ?? o.Def, 500), MaxLength = 500, IsReadOnly = d.ReadOnly, FontFamily = Mono, FontSize = 14 }; AutomationProperties.SetName(def, $"Festlegung von {o.Name}");
+        var vor = o.Art == "funktion" ? $"{o.Name}(x) = " : $"{o.Name} = "; var feld = o.Name + ".def"; var def = new TextBox { Name = "mh-obj-def", MaxLength = 500, FontFamily = Mono, FontSize = 14 }; AutomationProperties.SetName(def, $"Festlegung von {o.Name}"); FeldFuellen(def, MhEntwurf(d, feld) ?? o.Def, d.ReadOnly);
         var hinweis = P("", MhWarn, 12); hinweis.Name = "mh-obj-hinweis"; hinweis.IsVisible = false; var schritt = new LaufenderSchritt(d, "Geändert: " + o.Name);
         GraphObjekt Lies(string t)
         {
@@ -400,6 +412,7 @@ public partial class MainWindow
         // Verständliches gilt sofort (Graph folgt beim Tippen); Unfertiges bleibt als Entwurf gespeichert und wird nie verworfen
         void Pruefen()
         {
+            if (def.Classes.Contains("gekuerzt")) return; // nur der Anfang steht im Feld
             var t = (def.Text ?? "").Trim(); if (MhObjekte(d).FirstOrDefault(x => x.Name == o.Name) is not { } jetzt) return; string? fehler = null;
             if (t != jetzt.Def)
                 try { var neu = Lies(t); schritt.Schreibe(x => { var alt = MhKnoten(x, o.Name); var j = MhObjektJson(neu, MhFarbNr(alt)); j["sichtbar"] = alt["sichtbar"].AsBool(true); var a = (JsonArray)x["objekte"]!; a[a.IndexOf(alt)] = j; }); }
@@ -410,7 +423,7 @@ public partial class MainWindow
         FlaechenFeld(def, schritt, Pruefen);
         def.KeyDown += (_, e) =>
         {
-            if (e.Key != Key.Enter) return; e.Handled = true; _mhFokus = "mh-obj-def"; var t = (def.Text ?? "").Trim();
+            if (e.Key != Key.Enter) return; e.Handled = true; if (def.Classes.Contains("gekuerzt")) return; _mhFokus = "mh-obj-def"; var t = (def.Text ?? "").Trim();
             ProgramRun(MatheKey, () => { if (t != MhObjekte(d).First(x => x.Name == o.Name).Def) MhFestlegen(d, [Eingabe(t)], eingabe: false); });
             GraphObjekt Eingabe(string s) { try { return Lies(s); } catch (ArgumentException) when (s.Length > 0 && GraphWelt.Eingabe(vor + s, MhNamen(d)) is { } g && GraphWelt.FehlendeRegler(g, MhObjekte(d)).Count > 0) { MhEntwurfSetzen(d, feld, null); return g; } }
         };
@@ -466,9 +479,10 @@ public partial class MainWindow
     void MhStellenZeigen()
     {
         if (_mhSicht is not { } t || _mhPlot is not { } p) return;
-        var l = p.Stellen; var zeilen = l.Take(24).Select(s => s.S.Art == "schnittpunkt" ? $"Schnitt mit {s.Mit}  {s.S.Text}" : $"{s.S.Name}  {s.S.Text}").ToList();
-        if (l.Count > 24) zeilen.Add($"und {l.Count - 24} weitere – zoome hinein, um sie zu sehen");
-        t.Text = zeilen.Count == 0 ? "Keine Nullstellen, Extrema oder Polstellen in diesem Ausschnitt." : string.Join("\n", zeilen);
+        var l = p.Stellen; var mehr = Math.Max(0, l.Count - 24) + p.Weitere; var zeilen = l.Take(24).Select(s => s.S.Art == "schnittpunkt" ? $"Schnitt mit {s.Mit}  {s.S.Text}" : $"{s.S.Name}  {s.S.Text}").ToList();
+        if (mehr > 0) zeilen.Add($"und {mehr} weitere – zoome hinein, um sie zu sehen");
+        if (zeilen.Count == 0 && p.Hinweis.Length == 0) zeilen.Add("Keine Nullstellen, Extrema oder Polstellen in diesem Ausschnitt."); if (p.Hinweis.Length > 0) zeilen.Add(p.Hinweis);
+        t.Text = string.Join("\n", zeilen);
     }
 
     void MhPunktAufKurve(ProgramDocument d, string name, Func<double, double> f)
@@ -500,10 +514,18 @@ public partial class MainWindow
     /// <summary>Objekte der Graphfläche als Eintrag für PDF, LaTeX und Markdown: Festlegung und abgelesene Stellen im gespeicherten Ausschnitt.</summary>
     BlattEintrag? MhGraphEintrag(ProgramDocument d)
     {
-        var l = MhObjekte(d); if (l.Count == 0) return null; var welt = new GraphWelt(l); var b = MhBlick(d);
+        var l = MhObjekte(d); if (l.Count == 0) return null; var welt = MhWelt(d); var b = MhBlick(d); var (von, bis) = PlotRechner.Bereich(b); var uhr = System.Diagnostics.Stopwatch.StartNew();
+        string Ablesen(Term t)
+        {
+            if (PlotRechner.Vorhanden(t, b) is not { } u) // sichtbare Funktionen sind schon untersucht; für den Rest bleibt zusammen eine Zehntelsekunde, damit nichts stillsteht
+                try { using var zeit = Rechenzeit.Grenze(TimeSpan.FromMilliseconds(Math.Max(0, 100 - uhr.ElapsedMilliseconds))); u = PlotRechner.Untersuche(t, von, bis); }
+                catch (OperationCanceledException) { return "Funktion (Stellen nicht untersucht: blende sie auf der Graphfläche ein, warte kurz und exportiere noch einmal)"; }
+            var alle = u.Stellen.Where(p => p.X >= b.X0 - 1e-9 && p.X <= b.X1 + 1e-9).ToList(); var mehr = Math.Max(0, alle.Count - 12) + u.Weitere;
+            return string.Join("; ", alle.Take(12).Select(p => p.Name + " " + p.Text)) + (mehr > 0 ? $"; und {mehr} weitere" : "");
+        }
         var s = l.Select(o => (o, W: welt[o.Name])).Select(x =>
         {
-            var st = x.W.Term is { } t && x.W.Fehler is null ? string.Join("; ", FunktionsAnalyse.Untersuche(t, b.X0, b.X1).Take(12).Select(p => p.Name + " " + p.Text)) : "";
+            var st = x.W.Term is { } t && x.W.Fehler is null ? Ablesen(t) : "";
             return new Schritt(x.W.Fehler ?? (st.Length > 0 ? st : x.o.Art switch { "punkt" => "Punkt", "regler" => "Schieberegler", "figur" => "Figur", "wert" => "Wert", _ => "Funktion" }), x.W.Anzeige);
         }).ToList();
         return new BlattEintrag("Graphfläche", "Funktionen und Punkte", s, $"x von {GraphWelt.Rund(b.X0)} bis {GraphWelt.Rund(b.X1)}", "", []);
@@ -515,10 +537,24 @@ public partial class MainWindow
     {
         var obj = MhPlotObjekte(d, MhWelt(d), hell: true); if (obj.Count == 0) throw new ArgumentException("Auf der Graphfläche ist noch nichts zu sehen. Zeichne zuerst eine Funktion, z. B. f(x) = x² − 4.");
         var v = new FunctionPlotView { Grund = Colors.White, Schrift = Color.Parse("#1F2328"), Gedaempft = Color.Parse("#57606A"), Width = 1200, Height = 800 };
-        v.Measure(new Size(1200, 800)); v.Arrange(new Rect(0, 0, 1200, 800)); v.SetzeBlick(_mhPlot?.Blick ?? MhBlick(d), melden: false); v.Zeige(obj, MhGewaehlt(d));
+        v.Measure(new Size(1200, 800)); v.Arrange(new Rect(0, 0, 1200, 800)); v.SetzeBlick(_mhPlotDoc == d.Id && _mhPlot is { } p ? p.Blick : MhBlick(d), melden: false); v.Zeige(obj, MhGewaehlt(d));
+        if (v.Rechnet) _ = MhBildSpaeter(d, v); else MhBildSchreiben(d, v);
+    }
+
+    void MhBildSchreiben(ProgramDocument d, FunctionPlotView v)
+    {
         var ordner = WorkFolder("Mathe"); var stamm = DevStudio.SafeName(MhTitel(d)) + " Graph"; var ziel = Path.Combine(ordner, stamm + ".png"); for (var n = 2; File.Exists(ziel); n++) ziel = Path.Combine(ordner, $"{stamm} ({n}).png");
         using var bild = new RenderTargetBitmap(new PixelSize(2400, 1600), new Vector(192, 192)); bild.Render(v); bild.Save(ziel);
-        _progMsg[MatheKey] = "Exportiert: " + ziel;
+        Melde(MatheKey, d, "Exportiert: " + ziel + (v.Hinweis.StartsWith("Nicht alles", StringComparison.Ordinal) ? " – " + v.Hinweis : ""));
+    }
+
+    /// <summary>Braucht die Untersuchung der Kurven noch Zeit, wartet das Speichern im Hintergrund darauf. Wird das Dokument vorher geschlossen, entsteht kein Bild.</summary>
+    async Task MhBildSpaeter(ProgramDocument d, FunctionPlotView v)
+    {
+        Melde(MatheKey, d, "Untersucht die Kurven und speichert dann das Bild …"); _mhSpaet++;
+        try { await v.FertigAsync(); if (ProgramDocs(MatheKey).Contains(d)) MhBildSchreiben(d, v); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException) { Melde(MatheKey, d, "Das Bild ließ sich nicht speichern: " + FriendlyError.Say(ex)); }
+        finally { v.Anhalten(); _mhSpaet--; if (CurrentView == MatheKey) Show(MatheKey); }
     }
 
     // ---------- Aufgabe aus einem Foto ----------
@@ -528,7 +564,7 @@ public partial class MainWindow
 
     async Task MhFotoPick(ProgramDocument d)
     {
-        if (MhOcrFuerTests is null && ScanTesseract() is null) { _progMsg[MatheKey] = MhOhneOcr; Show(MatheKey); return; }
+        if (MhOcrFuerTests is null && ScanTesseract() is null) { Melde(MatheKey, d, MhOhneOcr); Show(MatheKey); return; }
         if (await PickMediaFile("mh-foto", "Foto oder Scan der Aufgabe", ["*.png", "*.jpg", "*.jpeg", "*.tif", "*.tiff", "*.bmp"]) is { } f) await MhFotoAsync(d, f);
     }
 
@@ -545,16 +581,17 @@ public partial class MainWindow
     /// <summary>Gedruckte Aufgabe aus einem Foto lesen. Das Erkannte wird nur angeboten – gerechnet wird erst, wenn die Person es geprüft und bestätigt hat.</summary>
     public async Task MhFotoAsync(ProgramDocument d, string bild)
     {
-        _progMsg[MatheKey] = "Liest das Foto …"; Show(MatheKey);
+        if (!ProgramDocs(MatheKey).Contains(d)) return; // während der Dateiauswahl geschlossen
+        Melde(MatheKey, d, "Liest das Foto …"); if (CurrentView == MatheKey) Show(MatheKey);
         try
         {
             var r = await MhFotoLesen(bild); if (!ProgramDocs(MatheKey).Contains(d)) return; // inzwischen geschlossen
-            if (!r.Ok) { _progMsg[MatheKey] = r.Meldung; return; }
+            if (!r.Ok) { Melde(MatheKey, d, r.Meldung); return; }
             var zeilen = FotoAufgaben.Zeilen(r.Text);
-            if (zeilen.Count == 0) { _progMsg[MatheKey] = "Auf dem Foto ist keine Rechnung zu erkennen. Am besten klappt es mit gedruckten Aufgaben, gerade und scharf fotografiert."; return; }
-            _mhFoto[d.Id] = [.. zeilen]; _progMsg[MatheKey] = $"{zeilen.Count} Zeile(n) erkannt. Wähle rechts eine aus und prüfe sie vor dem Rechnen.";
+            if (zeilen.Count == 0) { Melde(MatheKey, d, "Auf dem Foto ist keine Rechnung zu erkennen. Am besten klappt es mit gedruckten Aufgaben, gerade und scharf fotografiert."); return; }
+            _mhFoto[d.Id] = [.. zeilen]; Melde(MatheKey, d, $"{zeilen.Count} Zeile(n) erkannt. Wähle rechts eine aus und prüfe sie vor dem Rechnen.");
         }
-        catch (Exception ex) when (ex is IOException or InvalidOperationException or UnauthorizedAccessException or System.ComponentModel.Win32Exception) { _progMsg[MatheKey] = "Das Foto ließ sich nicht lesen: " + FriendlyError.Say(ex); }
+        catch (Exception ex) when (ex is IOException or InvalidOperationException or UnauthorizedAccessException or System.ComponentModel.Win32Exception) { Melde(MatheKey, d, "Das Foto ließ sich nicht lesen: " + FriendlyError.Say(ex)); }
         finally { if (CurrentView == MatheKey) Show(MatheKey); }
     }
 

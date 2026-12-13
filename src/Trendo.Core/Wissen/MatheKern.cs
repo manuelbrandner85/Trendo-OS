@@ -115,6 +115,7 @@ public static partial class MatheKern
         };
         // T-0781 (2. Prüfrunde): mehrdeutige Schreibweisen als erster Schritt zeigen
         var hinweise = TermLeser.Hinweise.ToList();
+        if (Schreibweise.Satz(eingabe) is { Length: > 0 } punkt) hinweise.Insert(0, punkt); // T-0829c2: „1.000“ ist nie stillschweigend 1
         // T-0798: Definitionsbereich bei Potenzen mit nicht ganzzahligem Exponenten ehrlich nennen (z. B. (x − 1)^(−0,99) nur für x > 1)
         if (art is not (MatheArt.Gleichungssystem or MatheArt.Bruchrechnen or MatheArt.Matrix or MatheArt.Statistik) && DefinitionsbereichPotenzen(eingabe, l.Variable) is { } db)
             l = l with { Schritte = [new Schritt("Definitionsbereich: " + db.Bedingung, db.Grund), .. l.Schritte] };
@@ -692,7 +693,7 @@ public static partial class MatheKern
         if (D.Wurzel() is { } w)
         {
             var x1 = mitte + faktor * w; var x2 = mitte - faktor * w;
-            schritte.Add(new Schritt((text ?? $"√({D}) = {w}") + " – zwei Lösungen", $"{x}₁ = {mitte} + {w} = {x1};  {x}₂ = {mitte} − {w} = {x2}".Replace("0 + ", "").Replace("0 − ", "−")));
+            schritte.Add(new Schritt((text ?? $"√({D}) = {w}") + " – zwei Lösungen", mitte.IstNull ? $"{x}₁ = {x1};  {x}₂ = {x2}" : $"{x}₁ = {mitte} + {w} = {x1};  {x}₂ = {mitte} − {w} = {x2}"));
             lsg.Add((x1.ToString(), x1, null, x1.AlsDouble())); lsg.Add((x2.ToString(), x2, null, x2.AlsDouble()));
             return;
         }

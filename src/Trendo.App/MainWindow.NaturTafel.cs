@@ -90,7 +90,7 @@ public partial class MainWindow
 
     Control NwWorkspace(ProgramDocument d)
     {
-        _nwDoc = d.Id; _nwZellen.Clear(); _nwSteckHost = null; _nwLegende = null; var fokus = _nwFokus; _nwFokus = null; var modus = d.Text("modus", "pse"); var pse = modus == "pse" || NwModi.All(m => m.Id != modus);
+        MeldungPruefen(NaturKey, d); _nwDoc = d.Id; _nwZellen.Clear(); _nwSteckHost = null; _nwLegende = null; var fokus = _nwFokus; _nwFokus = null; var modus = d.Text("modus", "pse"); var pse = modus == "pse" || NwModi.All(m => m.Id != modus);
         var tabs = new WrapPanel { Name = "nw-modi", LineSpacing = 4 };
         foreach (var (id, label) in NwModi)
         {
@@ -109,7 +109,7 @@ public partial class MainWindow
         var unten = new Grid { ColumnDefinitions = { new(10, GridUnitType.Star) { MinWidth = 380 }, new(Raster.A8, GridUnitType.Pixel), new(4, GridUnitType.Star) { MinWidth = 250, MaxWidth = 380 } },
             Children = { pse || modus == "physik" ? haupt : MhRolle("nw-mitte", new StackPanel { Children = { haupt } }), Pos(rechts, 2) } };
         Grid.SetRow(unten, 2); var kopf = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { tabs } }; if (pse) kopf.Children.Add(Pos(NwSuchfeld(d), 1));
-        var flaeche = new Grid { Name = "nw-workspace", RowDefinitions = new RowDefinitions("Auto,8,*"), Children = { kopf, unten } };
+        var flaeche = new Grid { Name = "nw-workspace", RowDefinitions = new RowDefinitions("Auto,8,*"), Children = { kopf, unten } }; MeldungBeimAbloesen(NaturKey, flaeche);
         if (fokus is not null) flaeche.AttachedToVisualTree += (_, _) => _ui.Post(() =>
         {
             if (flaeche.GetLogicalDescendants().OfType<Control>().FirstOrDefault(c => c.Name == fokus) is not { } c) return;
@@ -235,22 +235,22 @@ public partial class MainWindow
         void Zeile(string k, string v) => sp.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("128,*"), Children = { new TextBlock { Text = k, Foreground = Muted, FontSize = 12 }, Pos(new TextBlock { Text = v, Foreground = v == "unbekannt" ? Muted : Text, FontSize = 12.5, TextWrapping = TextWrapping.Wrap }, 1) } });
         static string Grad(double? k) => k is { } v ? $"{(v - 273.15).ToString("#,##0.#", NwDe)} °C ({v.ToString("#,##0.##", NwDe)} K)" : "unbekannt";
         Zeile("Ordnungszahl", e.Z.ToString(CultureInfo.InvariantCulture));
-        Zeile("Atommasse", e.MasseText + " g/mol" + (e.MasseGeschaetzt ? " (Massenzahl)" : ""));
+        Zeile("Atommasse", e.MasseText + " g/mol" + (e.MasseGeschaetzt ? " (Massenzahl des langlebigsten bekannten Isotops)" : ""));
         Zeile("Periode / Gruppe", $"{e.Periode} / {(e.Gruppe is { } g ? g.ToString(CultureInfo.InvariantCulture) : "ohne")} ({e.Block}-Block)");
         Zeile("Zustand (25 °C)", e.Zustand);
-        Zeile("Schmelzpunkt", Grad(w.Schmelz)); Zeile("Siedepunkt", Grad(w.Siede));
+        Zeile("Schmelzpunkt", Grad(w.Schmelz)); Zeile(e.Z is 6 or 33 ? "Sublimation" : "Siedepunkt", Grad(w.Siede)); if (ElementDaten.Phasenhinweis(e.Z) is { Length: > 0 } ph) sp.Children.Add(P(ph, Muted, 11.5));
         Zeile("Dichte", w.Dichte is { } di ? di.ToString(di < 0.01 ? "0.0000000" : "0.###", NwDe) + " g/cm³" : "unbekannt");
-        Zeile("Elektronegativität", e.En?.ToString("0.00", NwDe) ?? "unbekannt");
+        Zeile("Elektronegativität", e.EnText ?? "unbekannt");
         Zeile("Atomradius", w.Radius is { } ra ? ra.ToString("0", NwDe) + " pm (kovalent)" : "unbekannt");
-        Zeile("Ionisierungsenergie", w.Ionisierung is { } io ? io.ToString("0.000", NwDe) + " eV" : "unbekannt");
-        Zeile("Elektronen", Elemente.Hochgestellt(e.Konfiguration));
-        Zeile("Entdeckt", w.Entdeckt == 0 ? "schon vor der Neuzeit bekannt" : w.Entdeckt.ToString(CultureInfo.InvariantCulture));
+        Zeile("Ionisierungsenergie", w.Ionisierung is { } io ? io.ToString("0.000", NwDe) + " eV" + (ElementDaten.IonisierungVorhergesagt(e.Z) ? " (vorhergesagt)" : "") : "unbekannt");
+        Zeile("Elektronen", e.KonfigurationText);
+        Zeile("Entdeckt", w.EntdecktText);
         var heft = new Button { Name = "nw-el-heft", Content = "Ins Laborheft", Margin = new Thickness(0, 4, 6, 4), IsEnabled = !d.ReadOnly }; heft.Click += (_, _) => NwElementInsHeft(d, e);
         var mol = new Button { Name = "nw-el-molmasse", Content = "Molmasse mit diesem Element …", Margin = new Thickness(0, 4, 0, 4) }; mol.Click += (_, _) => NwAlsMolmasse(d, e.Symbol);
         sp.Children.Add(new WrapPanel { Children = { heft, mol } });
         sp.Children.Add(NwKlappe("nw-isotope-auf", $"Isotope von {e.Name}", NwIsotope(e)));
         sp.Children.Add(NwKlappe("nw-verbindungen-auf", $"Verbindungen mit {e.Name}", NwVerbindungen(e, d)));
-        sp.Children.Add(P("Quellen: Atommassen IUPAC/CIAAW (2021, Änderungen 2024), Elektronegativität nach Pauling, Radien Cordero u. a. 2008, Ionisierungsenergien NIST, Schmelz- und Siedepunkte, Dichten und Jahre PubChem, Isotope IAEA.", Muted, 11));
+        sp.Children.Add(P("Quellen: Atommassen IUPAC/CIAAW (2021, Änderungen 2024), Elektronegativität nach Pauling, Radien Cordero u. a. 2008, Ionisierungsenergien NIST, Schmelz- und Siedepunkte, Dichten PubChem, Entdeckungsjahre PubChem und Royal Society of Chemistry, Isotope IAEA und NUBASE2020.", Muted, 11));
         return MhBereich(sp, "nw-steckbrief-karte");
     }
 
@@ -264,8 +264,8 @@ public partial class MainWindow
             r++;
         }
         Zeile("Isotop", "Häufigkeit", "Halbwertszeit", Muted);
-        foreach (var i in ElementDaten.Isotope(e.Z)) Zeile($"{e.Symbol}-{i.Massenzahl}", i.Anteil is { } a ? a.ToString("0.####", NwDe) + " %" : "–", i.HalbwertszeitText + (i.Zerfall.Length > 0 ? $" ({i.Zerfall})" : ""), Text);
-        return new StackPanel { Spacing = 6, Children = { g, P("Alle natürlichen Isotope mit Häufigkeit und die langlebigsten radioaktiven. Keine vollständige Nuklidkarte.", Muted, 11) } };
+        foreach (var i in ElementDaten.Isotope(e.Z)) Zeile($"{e.Symbol}-{i.Kennung}", i.Anteil is { } a ? a.ToString("0.####", NwDe) + " %" : "–", i.HalbwertszeitText + (i.Zerfall.Length > 0 ? $" ({i.Zerfall})" : "") + (i.Unsicher ? ", unsicher" : ""), Text);
+        return new StackPanel { Spacing = 6, Children = { g, P("Alle natürlichen Isotope mit Häufigkeit und die langlebigsten radioaktiven. Keine vollständige Nuklidkarte. „unsicher“: Die Messungen weichen stark voneinander ab, oft wurden nur wenige Zerfälle beobachtet.", Muted, 11) } };
     }
 
     Control NwVerbindungen(Element e, ProgramDocument d)
@@ -317,11 +317,15 @@ public partial class MainWindow
     Control NwLive(ProgramDocument d, string feld, string name, string platz, string erklaerung, Func<string, BlattEintrag> rechne, Control? dazu = null)
     {
         var holder = new ContentControl { Name = name + "-ergebnis", HorizontalContentAlignment = HorizontalAlignment.Stretch };
-        void Zeige(string s) => holder.Content = s.Trim().Length == 0 ? P("Noch keine Eingabe.", Muted, 12) : NwErgebnis(rechne(s), name + "-live");
+        var lesart = NwLesart(d, feld, name);
+        void Zeige(string s) { lesart.Neu(); holder.Content = s.Trim().Length == 0 ? P("Noch keine Eingabe.", Muted, 12) : NwErgebnis(rechne(s), name + "-live"); }
         var box = NwFeld(d, feld, name, platz, Zeige); Zeige(d.Text(feld));
-        var sp = new StackPanel { Spacing = 8, Children = { P(erklaerung, Muted, 12), box, holder } }; if (dazu is not null) sp.Children.Add(dazu);
+        var sp = new StackPanel { Spacing = 8, Children = { P(erklaerung, Muted, 12), box, lesart, holder } }; if (dazu is not null) sp.Children.Add(dazu);
         return MhBereich(sp, name + "-karte");
     }
+
+    /// <summary>Mehrdeutiger Punkt in einem Eingabefeld der Ansicht.</summary>
+    Lesart NwLesart(ProgramDocument d, string feld, string name) => new(name + "-lesart", NaturKey, this, () => d.Text(feld), d.ReadOnly ? null : s => d.Set(feld, s, "Zahl lesen"));
 
     Control NwMolmasse(ProgramDocument d) => NwLive(d, "molEingabe", "nw-mol", "Summenformel, z. B. Ca(OH)2 oder CuSO4·5H2O", "Summenformel eintippen – Groß- und Kleinschreibung zählt (Co = Cobalt, CO = Kohlenstoffmonoxid). Klammern, eckige Klammern und Kristallwasser (·5H2O) gehen.",
         s => NwRechne(NwEintrag("molmasse", s)));
@@ -343,8 +347,10 @@ public partial class MainWindow
     {
         var felder = new StackPanel { Name = "nw-st-mengen", Spacing = 6 }; var tabelle = new ContentControl { Name = "nw-st-tabelle", HorizontalContentAlignment = HorizontalAlignment.Stretch };
         var holder = new ContentControl { Name = "nw-st-ergebnis", HorizontalContentAlignment = HorizontalAlignment.Stretch }; string? stoffe = null;
+        var lesart = new Lesart("nw-st-lesart", NaturKey, this, () => string.Join("; ", NwMengen(d.Data["stMengen"]).Values), d.ReadOnly ? null : _ => d.Edit("Zahl lesen", x => { if (x["stMengen"] is JsonObject o) foreach (var k in o.Select(p => p.Key).ToList()) o[k] = Schreibweise.AlsTausend(Js(o[k])); }));
         void Rechne()
         {
+            lesart.Neu();
             tabelle.Content = null; var mengen = NwMengen(d.Data["stMengen"]);
             if (mengen.Values.Any(v => v.Trim().Length > 0)) try { using var zeit = Rechenzeit.Grenze(Rechenzeit.Standard); tabelle.Content = NwMengenTabelle(Stoffmengen.Rechne(d.Text("rxEingabe"), mengen)); } catch (Exception e) when (NwRechenfehler(e)) { } // die Meldung steht im Ergebnis darunter
             holder.Content = NwErgebnis(NwRechne(NwMengenEintrag(d)), "nw-st-live");
@@ -370,7 +376,7 @@ public partial class MainWindow
             Rechne();
         }
         var box = NwFeld(d, "rxEingabe", "nw-st-gleichung", "z. B. Fe + O2 -> Fe2O3", Felder); Felder(d.Text("rxEingabe"));
-        return MhBereich(new StackPanel { Spacing = 8, Children = { P("Reaktion eingeben und für die Ausgangsstoffe Mengen eintragen (g, mg, kg, mol, mmol). Trendo zeigt, welcher Stoff begrenzt, was entsteht und was übrig bleibt. Rein rechnerisch, ohne Aussage darüber, ob oder wie eine Reaktion abläuft.", Muted, 12), box, felder, tabelle, holder } }, "nw-st-karte");
+        return MhBereich(new StackPanel { Spacing = 8, Children = { P("Reaktion eingeben und für die Ausgangsstoffe Mengen eintragen (g, mg, kg, mol, mmol). Trendo zeigt, welcher Stoff begrenzt, was entsteht und was übrig bleibt. Rein rechnerisch, ohne Aussage darüber, ob oder wie eine Reaktion abläuft.", Muted, 12), box, felder, lesart, tabelle, holder } }, "nw-st-karte");
     }
     static JsonObject NwMengenEintrag(ProgramDocument d)
     {
@@ -407,13 +413,14 @@ public partial class MainWindow
         }
         var bekannt = string.Join("; ", f.Groessen.Where(g => g.Zeichen != d.Text("phGesucht")).Select(g => $"{g.Zeichen} = … {g.Einheit}" + (g.Konstante is { } k ? $" (Vorgabe {k})" : "")));
         var holder = new ContentControl { Name = "nw-ph-ergebnis", HorizontalContentAlignment = HorizontalAlignment.Stretch };
-        void Zeige() => holder.Content = NwErgebnis(NwRechne(NwEintrag("physik", d.Text("phWerte"), f.Id, d.Text("phGesucht"), d.Text("phZiel"))), "nw-ph-live");
+        var lesart = NwLesart(d, "phWerte", "nw-ph");
+        void Zeige() { lesart.Neu(); holder.Content = NwErgebnis(NwRechne(NwEintrag("physik", d.Text("phWerte"), f.Id, d.Text("phGesucht"), d.Text("phZiel"))), "nw-ph-live"); }
         var werte = NwFeld(d, "phWerte", "nw-ph-werte", "bekannte Werte, z. B. " + bekannt, _ => Zeige());
         var ziel = NwFeld(d, "phZiel", "nw-ph-ziel", "Einheit des Ergebnisses (leer = " + (f.Groessen.FirstOrDefault(g => g.Zeichen == d.Text("phGesucht"))?.Einheit ?? "SI") + ")", _ => Zeige()); ziel.FontSize = 14;
         Zeige();
         var rechnung = MhBereich(new StackPanel { Spacing = 8, Children = {
             P("Formel", Muted, 12), wahl, P("Gesucht ist …", Muted, 12), gesucht,
-            P("Gegeben (Werte mit Einheit; Unsicherheit mit ±; mehrere mit „;“ trennen): " + bekannt, Muted, 12), werte, ziel, holder,
+            P("Gegeben (Werte mit Einheit; Unsicherheit mit ±; mehrere mit „;“ trennen): " + bekannt, Muted, 12), werte, lesart, ziel, holder,
         } }, "nw-ph-karte");
         return new Grid { ColumnDefinitions = { new(4, GridUnitType.Star) { MinWidth = 180, MaxWidth = 300 }, new(Raster.A8, GridUnitType.Pixel), new(8, GridUnitType.Star) }, Children = { NwFormelliste(d, f), Pos(MhRolle("nw-mitte", new StackPanel { Children = { rechnung } }), 2) } };
     }
@@ -480,11 +487,12 @@ public partial class MainWindow
         var sel = NwAuswahl(d); var liste = new StackPanel { Name = "nw-heft-liste", Spacing = 3, Focusable = true };
         for (var i = 0; i < l.Count; i++)
         {
-            var b = NwGerechnet(l[i]); var istNotiz = Js(l[i]?["art"]) == "notiz"; var ok = b.Fehler is null && b.Proben.All(p => p.Ok);
-            var zeilen = new StackPanel { Children = { new TextBlock { Text = istNotiz ? NwNotizZeile(Js(l[i]?["eingabe"])) : b.Aufgabe, Foreground = Text, FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis } } };
-            if (!istNotiz) zeilen.Children.Add(new TextBlock { Text = b.Fehler ?? b.Ergebnis, Foreground = b.Fehler is null ? Muted : MhWarn, FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis });
+            var b = NwGerechnet(l[i]); var istNotiz = MhFeld(l[i], "art") == "notiz"; var ok = b.Fehler is null && b.Proben.All(p => p.Ok);
+            var zeilen = new StackPanel { Children = { new TextBlock { Text = istNotiz ? NwNotizZeile(MhFeld(l[i], "eingabe")) : MhKurz(b.Aufgabe), Foreground = Text, FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis } } };
+            if (!istNotiz) zeilen.Children.Add(new TextBlock { Text = MhKurz(b.Fehler ?? b.Ergebnis), Foreground = Text, FontSize = 12, // volle Schriftfarbe: in jedem Stil lesbar, auch gewählt und beim Darüberfahren; Fehler trägt das Zeichen links
+                TextTrimming = TextTrimming.CharacterEllipsis });
             var zeile = new Button { Name = $"nw-heft-{i}", HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch, Padding = new Thickness(8, 4),
-                Content = new Grid { ColumnDefinitions = new ColumnDefinitions("20,*"), Children = { new TextBlock { Text = istNotiz ? "¶" : ok ? "✓" : "!", Foreground = istNotiz ? Muted : ok ? MhGut : MhWarn, FontWeight = FontWeight.SemiBold }, Pos(zeilen, 1) } } };
+                Content = new Grid { ColumnDefinitions = new ColumnDefinitions("20,*"), Children = { new TextBlock { Text = istNotiz ? "¶" : ok ? "✓" : "!", Foreground = Text, FontWeight = FontWeight.SemiBold }, Pos(zeilen, 1) } } };
             AutomationProperties.SetName(zeile, $"Eintrag {i + 1}: {(istNotiz ? "Notiz" : b.Aufgabe)}"); if (i == sel) QuietGold(zeile);
             var k = i; zeile.Click += (_, _) => { _nwSel[d.Id] = k; _nwFokus = $"nw-heft-{k}"; Show(NaturKey); };
             zeile.ContextMenu = new ContextMenu { Items = { NwMenu($"nw-heft-ctx-hoch-{i}", "Nach oben", () => ProgramRun(NaturKey, () => { _nwSel[d.Id] = k; NwVerschieben(d, -1); })), NwMenu($"nw-heft-ctx-runter-{i}", "Nach unten", () => ProgramRun(NaturKey, () => { _nwSel[d.Id] = k; NwVerschieben(d, 1); })),
@@ -493,9 +501,17 @@ public partial class MainWindow
         }
         liste.KeyDown += (_, e) => { if (e.Key == Key.Delete) { e.Handled = true; ProgramRun(NaturKey, () => NwLoeschen(d, NwAuswahl(d))); } };
         sp.Children.Add(liste);
-        if (sel >= 0 && Js(l[sel]?["art"]) == "notiz") sp.Children.Add(NwNotizFeld(d, sel, (liste.Children[sel] as Button)?.Content as Grid));
-        else if (sel >= 0) sp.Children.Add(new Expander { Name = "nw-heft-detail", Header = H("Rechenweg des gewählten Eintrags", 13), IsExpanded = true, HorizontalAlignment = HorizontalAlignment.Stretch, Content = NwErgebnis(NwGerechnet(l[sel]), "nw-heft-weg") });
+        if (sel >= 0 && MhFeld(l[sel], "art") == "notiz") sp.Children.Add(NwNotizFeld(d, sel, (liste.Children[sel] as Button)?.Content as Grid));
+        else if (sel >= 0) sp.Children.Add(new Expander { Name = "nw-heft-detail", Header = H("Rechenweg des gewählten Eintrags", 13), IsExpanded = true, HorizontalAlignment = HorizontalAlignment.Stretch, Content = new StackPanel { Spacing = 6, Children = { NwHeftLesart(d, sel), NwErgebnis(NwGerechnet(l[sel]), "nw-heft-weg") } } });
         return MhBereich(sp, "nw-heft-karte");
+    }
+    Lesart NwHeftLesart(ProgramDocument d, int i)
+    {
+        JsonObject? Ich(JsonObject x) => (x["eintraege"] as JsonArray)?.ElementAtOrDefault(i) as JsonObject;
+        return new("nw-heft-lesart", NaturKey, this, () => Ich(d.Data) is { } e ? string.Join("; ", [Js(e["eingabe"]), .. NwMengen(e["mengen"]).Values]) : "", d.ReadOnly ? null : _ => d.Edit("Zahl lesen", x =>
+        {
+            if (Ich(x) is not { } e) return; e["eingabe"] = Schreibweise.AlsTausend(Js(e["eingabe"])); if (e["mengen"] is JsonObject o) foreach (var k in o.Select(p => p.Key).ToList()) o[k] = Schreibweise.AlsTausend(Js(o[k]));
+        }));
     }
     static string NwNotizZeile(string t) => t.Split('\n').Select(x => x.Trim()).FirstOrDefault(x => x.Length > 0) is { } z ? z.Length > 200 ? z[..200] + " …" : z : "Leere Notiz";
 

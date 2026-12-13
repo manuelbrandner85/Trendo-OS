@@ -318,6 +318,8 @@ public static partial class MatheKern
         MWert Lies()
         {
             var zu = s.IndexOf(']', i); if (zu < 0) throw new FormatException("Die eckige Klammer „]“ fehlt.");
+            if (s[(i + 1)..zu] is var innen && innen.Split(';').All(z => z.Trim().Any(char.IsWhiteSpace) is false) && KommaZahlen().Matches(innen) is { Count: > 0 } kommas)
+                TermLeser.Hinweis($"„{kommas[0].Value}“ wurde als eine Dezimalzahl gelesen. Einträge trennst du mit Leerzeichen: [{innen.Replace(',', ' ').Trim()}].");
             var zeilen = s[(i + 1)..zu].Split(';').Select(z => z.Replace(", ", " ").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(Zahlwort1).ToArray()).ToList(); i = zu + 1;
             if (zeilen.Any(z => z.Length == 0)) throw new FormatException("In der Matrix ist eine Zeile leer.");
             if (zeilen.Any(z => z.Length != zeilen[0].Length)) throw new FormatException("Jede Zeile der Matrix braucht gleich viele Einträge.");
@@ -326,6 +328,8 @@ public static partial class MatheKern
             return new(m, false);
         }
     }
+
+    [global::System.Text.RegularExpressions.GeneratedRegex("[0-9]+,[0-9]+")] private static partial global::System.Text.RegularExpressions.Regex KommaZahlen();
 
     // ---------- Statistik ----------
     static bool IstDatenliste(string s) { var t = s.Split([';', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries); return t.Length >= 3 && t.All(x => Bruch.TryLies(x, out _)); }

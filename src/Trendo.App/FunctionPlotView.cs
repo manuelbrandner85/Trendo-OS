@@ -4,6 +4,7 @@ using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Threading;
 using Trendo.Core.Wissen;
 
 namespace Trendo.App;
@@ -42,7 +43,20 @@ public sealed class FunctionPlotView : Control, IWorkSurface
     /// <summary>Abgelesene Stellen der gewählten Funktion und Schnittpunkte mit den anderen sichtbaren Funktionen im Ausschnitt.</summary>
     public IReadOnlyList<(Stelle S, string Mit)> Stellen { get; private set; } = [];
 
-    readonly Dictionary<(string, double, double), IReadOnlyList<Stelle>> _stellenCache = [];
+    /// <summary>Gefundene Stellen der gewählten Funktion, die wegen der Menge nicht in <see cref="Stellen"/> stehen.</summary>
+    public int Weitere { get; private set; }
+    /// <summary>Satz für die Liste „Ablesen“, wenn noch gerechnet wird oder nicht alles untersucht werden konnte; sonst leer.</summary>
+    public string Hinweis { get; private set; } = "";
+    /// <summary>Im Hintergrund wird noch untersucht.</summary>
+    public bool Rechnet { get; private set; }
+    /// <summary>Neue abgelesene Stellen oder neuer Hinweis.</summary>
+    public Action? Abgelesen;
+
+    /// <summary>Fertige Linien je Funktion mit dem Schlüssel des Terms. Solange ein neuer Ausschnitt gerechnet wird, steht die vorige Linie an ihrer richtigen Stelle.</summary>
+    readonly Dictionary<string, (string Schluessel, Kurvenbild Bild)> _bilder = [];
+    readonly Dictionary<string, (Kurvenbild Bild, PlotBlick Blick, Size Groesse, int Nr, StreamGeometry Geo, Point? Name)> _linien = [];
+    CancellationTokenSource? _stopp; Task _arbeit = Task.CompletedTask; int _lauf; bool? _da; TaskCompletionSource? _fertig;
+    string _zuletzt = "";
     Point? _ziehAb; PlotBlick _ziehBlick; string? _punkt; bool _bewegt; (double X, double Y) _punktNeu; Point? _maus; bool _tastatur;
 
     public FunctionPlotView()
@@ -51,6 +65,15 @@ public sealed class FunctionPlotView : Control, IWorkSurface
     }
 
     public void Zeige(IReadOnlyList<PlotObjekt> objekte, string? gewaehlt) { Objekte = objekte; Gewaehlt = gewaehlt; Lesen(); InvalidateVisual(); }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e) { base.OnAttachedToVisualTree(e); _da = true; Lesen(); }
+    /// <summary>Dokument gewechselt oder geschlossen: Die Arbeit im Hintergrund endet, ein spätes Ergebnis kommt nirgends mehr an.</summary>
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e) { base.OnDetachedFromVisualTree(e); _da = false; Anhalten(); }
+
+    public void Anhalten() { _lauf++; _stopp?.Cancel(); _stopp = null; Rechnet = false; _fertig?.TrySetResult(); _fertig = null; }
+
+    /// <summary>Endet, wenn zum aktuellen Ausschnitt nichts mehr im Hintergrund gerechnet wird.</summary>
+    public Task FertigAsync() => Rechnet ? (_fertig ??= new(TaskCreationOptions.RunContinuationsAsynchronously)).Task : Task.CompletedTask;
 
     public void SetzeBlick(PlotBlick b, bool melden = true)
     {
@@ -86,11 +109,32 @@ public sealed class FunctionPlotView : Control, IWorkSurface
         {
             if (o.Wert.Punkt is { } q) p.Add(q);
             foreach (var e in o.Wert.Ecken) { p.Add((e.X - o.Wert.Radius, e.Y - o.Wert.Radius)); p.Add((e.X + o.Wert.Radius, e.Y + o.Wert.Radius)); }
-            if (o.Wert.Term is not { } t) continue;
-            var st = FunktionsAnalyse.Untersuche(t, -50, 50).Where(s => s.Art is not "rand").OrderBy(s => Math.Abs(s.X)).Take(5).ToList();
-            foreach (var s in st) p.Add((s.X, double.IsFinite(s.Y) ? s.Y : 0));
-            foreach (var b in Objekte) if (b != o && b.Wert.Term is { } u) foreach (var s in FunktionsAnalyse.Schnitt(t, u, -50, 50, out _).OrderBy(s => Math.Abs(s.X)).Take(4)) p.Add((s.X, s.Y));
         }
+        var l = Auftraege(); var paare = new List<(Kurvenauftrag A, Kurvenauftrag B)>();
+        for (var i = 1; i < l.Count; i++) for (var j = l.Count <= 8 ? 0 : i - 1; j < i; j++) paare.Add(l.Count <= 8 ? (l[j], l[i]) : (l[0], l[i])); // viele Funktionen: nur Schnittpunkte mit der ersten (gewählten)
+        List<(double X, double Y)> Suchen(CancellationToken stopp)
+        {
+            var r = new List<(double X, double Y)>();
+            try
+            {
+                using var zeit = Rechenzeit.Grenze(PlotRechner.Zeit / 2, stopp);
+                foreach (var a in l) foreach (var s in PlotRechner.Untersuche(a.Term, -50, 50).Stellen.Where(s => s.Art is not ("rand" or "unsicher")).OrderBy(s => Math.Abs(s.X)).Take(5)) r.Add((s.X, double.IsFinite(s.Y) ? s.Y : 0));
+                foreach (var (a, b) in paare) foreach (var s in PlotRechner.Schnitt(a, b, -50, 50).OrderBy(s => Math.Abs(s.X)).Take(4)) r.Add((s.X, s.Y));
+            }
+            catch (OperationCanceledException) { } // was bis dahin gefunden ist, gilt
+            return r;
+        }
+        if (Klein(l)) { p.AddRange(Suchen(default)); Einpassen(p); return; }
+        Anhalten(); var lauf = _lauf; var quelle = _stopp = new(); var wartet = _arbeit; Melden(true, "Sucht den passenden Ausschnitt …");
+        _arbeit = Task.Run(async () =>
+        {
+            await wartet; var r = Suchen(quelle.Token);
+            Dispatcher.UIThread.Post(() => { if (lauf != _lauf) return; _zuletzt = ""; p.AddRange(r); Einpassen(p); if (lauf == _lauf) Lesen(); });
+        });
+    }
+
+    void Einpassen(List<(double X, double Y)> p)
+    {
         double x0 = p.Min(a => a.X), x1 = p.Max(a => a.X), y0 = p.Min(a => a.Y), y1 = p.Max(a => a.Y);
         double bx = Math.Max(4, (x1 - x0) * 1.3), by = Math.Max(4, (y1 - y0) * 1.3), m = (x0 + x1) / 2;
         // gleicher Maßstab, solange beide Richtungen ähnlich groß sind; sonst wird y gestaucht, damit die Kurve zu sehen ist
@@ -99,21 +143,77 @@ public sealed class FunctionPlotView : Control, IWorkSurface
     }
 
     // ---------- Ablesen ----------
-    IReadOnlyList<Stelle> StellenVon(Term t)
-    {
-        var rand = (Blick.X1 - Blick.X0) * 0.02; var k = (t.Schluessel, Blick.X0, Blick.X1);
-        if (_stellenCache.TryGetValue(k, out var s)) return s;
-        if (_stellenCache.Count > 200) _stellenCache.Clear();
-        return _stellenCache[k] = FunktionsAnalyse.Untersuche(t, Blick.X0 - rand, Blick.X1 + rand);
-    }
+    /// <summary>Sichtbare Funktionen, die gewählte zuerst.</summary>
+    List<Kurvenauftrag> Auftraege() => [.. Objekte.Where(o => o.Wert is { Term: not null, F: not null }).OrderBy(o => o.Name == Gewaehlt ? 0 : 1).Select(o => new Kurvenauftrag(o.Name, o.Wert.Term!, o.Wert.F!))];
 
+    /// <summary>Wenige kleine Terme rechnet die Oberfläche selbst (dann folgt die Kurve dem Ziehen ohne Verzug), alles andere der Hintergrund.</summary>
+    static bool Klein(List<Kurvenauftrag> l) => l.Count <= 6 && l.Sum(a => a.Term.Groesse) <= 160;
+
+    int Abschnitte => W <= 500 ? 1000 : W <= 1000 ? 2000 : 4000;
+
+    void Melden(bool rechnet, string hinweis) { Rechnet = rechnet; Hinweis = hinweis; if (!rechnet) { _fertig?.TrySetResult(); _fertig = null; } InvalidateVisual(); Abgelesen?.Invoke(); }
+
+    /// <summary>Linien und Stellen zum aktuellen Stand holen: aus dem Zwischenspeicher, kurz selbst gerechnet oder im Hintergrund mit gemeinsamer Zeitgrenze.</summary>
     void Lesen()
     {
-        if (Objekte.FirstOrDefault(o => o.Name == Gewaehlt) is not { Wert.Term: { } t } g) { Stellen = []; return; }
-        var l = StellenVon(t).Select(s => (s, "")).ToList();
-        foreach (var o in Objekte)
-            if (o != g && o.Wert.Term is { } u) l.AddRange(FunktionsAnalyse.Schnitt(t, u, Blick.X0, Blick.X1, out _).Select(s => (s, o.Name)));
-        Stellen = l;
+        if (_da == false || _da is null && Bounds.Width < 1) return; // abgelöst oder noch ohne Größe: gerechnet wird beim Anzeigen
+        var l = Auftraege(); var (blick, n) = (Blick, Abschnitte); var (von, bis) = PlotRechner.Bereich(blick); var mitWahl = l.Count > 0 && l[0].Name == Gewaehlt;
+        var stand = $"{blick}|{n}|{Gewaehlt}|{string.Join("|", l.Select(a => a.Name + a.Schluessel))}"; if (stand == _zuletzt && Rechnet) return; // dieselbe Arbeit läuft schon
+        Anhalten(); _zuletzt = stand; var lauf = _lauf;
+        foreach (var k in _bilder.Keys.Where(k => l.All(a => a.Name != k || a.Schluessel != _bilder[k].Schluessel)).ToList()) _bilder.Remove(k);
+        var fehlt = false; var schnitte = new List<(Stelle, string)>(); Untersuchung? eigene = null;
+        void Zeigen()
+        {
+            var alle = (eigene?.Stellen ?? []).Where(s => s.X >= blick.X0 - 1e-9 && s.X <= blick.X1 + 1e-9).Select(s => (s, "")).Concat(schnitte.Where(s => s.Item1.X >= blick.X0 && s.Item1.X <= blick.X1)).ToList();
+            Stellen = alle; Weitere = eigene?.WeitereBei.Count(x => x >= blick.X0 && x <= blick.X1) ?? 0; InvalidateVisual();
+        }
+        // 1. was schon gerechnet ist, steht sofort da
+        foreach (var a in l) if (PlotRechner.Vorhanden(a, blick, n) is { } b) _bilder[a.Name] = (a.Schluessel, b); else fehlt = true;
+        if (mitWahl) { eigene = PlotRechner.Vorhanden(l[0].Term, blick); foreach (var a in l.Skip(1)) if (PlotRechner.Vorhanden(l[0], a, blick) is { } s) schnitte.AddRange(s.Select(x => (x, a.Name))); else fehlt = true; }
+        // 2. Kleines rechnet die Oberfläche selbst, höchstens 60 ms
+        if (fehlt && Klein(l))
+            try
+            {
+                using var zeit = Rechenzeit.Grenze(TimeSpan.FromMilliseconds(60)); var neu = new List<(Stelle, string)>();
+                foreach (var a in l) _bilder[a.Name] = (a.Schluessel, PlotRechner.Bild(a, blick, n));
+                if (mitWahl) { eigene = PlotRechner.Untersuche(l[0].Term, von, bis); foreach (var a in l.Skip(1)) neu.AddRange(PlotRechner.Schnitt(l[0], a, von, bis).Select(x => (x, a.Name))); schnitte = neu; }
+                fehlt = false;
+            }
+            catch (OperationCanceledException) { }
+        Zeigen(); if (!fehlt) { Melden(false, eigene?.Hinweis ?? ""); return; }
+        // 3. der Rest im Hintergrund, Funktion für Funktion; es rechnet immer nur ein Auftrag je Graphfläche
+        var quelle = _stopp = new(); var stopp = quelle.Token; var wartet = _arbeit; Melden(true, "Wird untersucht …");
+        void An(Action a) => Dispatcher.UIThread.Post(() => { if (lauf == _lauf) a(); });
+        _arbeit = Task.Run(async () =>
+        {
+            await wartet; var offen = new List<string>(); string? fehler = null;
+            try
+            {
+                var ende = DateTime.UtcNow + PlotRechner.Zeit; TimeSpan Rest() => ende - DateTime.UtcNow is { Ticks: > 0 } r ? r : TimeSpan.Zero;
+                foreach (var a in l)
+                {
+                    Kurvenbild? b = null;
+                    try { using var zeit = Rechenzeit.Grenze(Rest(), stopp); b = PlotRechner.Bild(a, blick, n); }
+                    catch (OperationCanceledException) when (!stopp.IsCancellationRequested)
+                    {
+                        offen.Add(a.Name); try { using var zeit = Rechenzeit.Grenze(TimeSpan.FromMilliseconds(300), stopp); b = PlotRechner.Bild(a, blick, n, untersuchen: false); } catch (OperationCanceledException) when (!stopp.IsCancellationRequested) { }
+                    }
+                    if (b is not null) An(() => { _bilder[a.Name] = (a.Schluessel, b); if (mitWahl && a == l[0]) { eigene = b.U; Zeigen(); Abgelesen?.Invoke(); } else InvalidateVisual(); });
+                }
+                if (mitWahl)
+                {
+                    var neu = new List<(Stelle, string)>();
+                    foreach (var a in l.Skip(1))
+                        try { using var zeit = Rechenzeit.Grenze(Rest(), stopp); neu.AddRange(PlotRechner.Schnitt(l[0], a, von, bis).Select(x => (x, a.Name))); }
+                        catch (OperationCanceledException) when (!stopp.IsCancellationRequested) { if (!offen.Contains(a.Name)) offen.Add(a.Name); }
+                    An(() => { schnitte = neu; Zeigen(); });
+                }
+            }
+            catch (OperationCanceledException) { return; } // Ausschnitt geändert oder Dokument geschlossen
+            catch (Exception ex) when (ex is ArithmeticException or ArgumentException or InvalidOperationException) { fehler = ex.Message; }
+            An(() => Melden(false, fehler is not null ? "Nicht alles untersucht: " + fehler
+                : offen.Count > 0 ? $"Nicht alles untersucht: Für {string.Join(", ", offen.Take(6))}{(offen.Count > 6 ? $" und {offen.Count - 6} weitere" : "")} reichte die Zeit nicht. Blende Funktionen aus oder zoome hinein." : eigene?.Hinweis ?? ""));
+        });
     }
 
     // ---------- Zeichnen ----------
@@ -171,6 +271,10 @@ public sealed class FunctionPlotView : Control, IWorkSurface
         Marken(g);
         foreach (var o in Objekte) if (o.Wert.Punkt is { } p) Punkt(g, o, p);
         Ablesen(g);
+        if (Rechnet || Hinweis.StartsWith("Nicht alles", StringComparison.Ordinal))
+        {
+            var t = T(Rechnet ? Hinweis : "Nicht alles untersucht", 11.5, schrift); var r = new Rect(8, Ho - t.Height - 10, t.Width + 12, t.Height + 4); g.DrawRectangle(new SolidColorBrush(Grund, 0.92), null, new RoundedRect(r, 4)); g.DrawText(t, new(r.X + 6, r.Y + 2));
+        }
         if (IsFocused && _tastatur) g.DrawRectangle(new Pen(new SolidColorBrush(Schrift, 0.9), 2), new Rect(1, 1, W - 2, Ho - 2));
     }
 
@@ -200,44 +304,14 @@ public sealed class FunctionPlotView : Control, IWorkSurface
 
     void Kurve(DrawingContext g, PlotObjekt o, int nr)
     {
-        if (o.Wert.F is not { } f || o.Wert.Term is not { } term) return;
+        if (!_bilder.TryGetValue(o.Name, out var eintrag)) return; var bild = eintrag.Bild;
         var farbe = new SolidColorBrush(o.Farbe); var dick = o.Name == Gewaehlt ? 3.2 : 2.2; var pen = new Pen(farbe, dick, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
-        var st = StellenVon(term); var bruch = st.Where(s => s.Art is "polstelle" or "luecke").Select(s => s.X).Order().ToArray(); var bi = 0;
-        double y0 = Y0, y1 = Y1, sp = y1 - y0; var n = (int)Math.Min(4000, W * 2);
-        var geo = new StreamGeometry(); Point? beschr = null;
-        using (var c = geo.Open())
-        {
-            var offen = false; var letzt = double.NaN;
-            void Punkt(double x, double y)
-            {
-                if (!double.IsFinite(y)) { if (offen) c.EndFigure(false); offen = false; letzt = y; return; }
-                var weit = y > y1 + sp * 2 || y < y0 - sp * 2; var p = Pixel(x, Math.Clamp(y, y0 - sp * 2, y1 + sp * 2));
-                if (weit && (!double.IsFinite(letzt) || letzt > y1 + sp * 2 || letzt < y0 - sp * 2)) { if (offen) c.EndFigure(false); offen = false; letzt = y; return; }
-                if (!offen) { c.BeginFigure(p, false); offen = true; if (double.IsFinite(letzt)) c.LineTo(p); } else c.LineTo(p);
-                letzt = y;
-                if (p.Y > 24 && p.Y < Ho - 24 && p.X > W * 0.12 && p.X < W * (0.93 - 0.05 * (nr % 4))) beschr = p;
-            }
-            for (var i = 0; i <= n; i++)
-            {
-                var x = Blick.X0 + (Blick.X1 - Blick.X0) * i / n;
-                if (bi < bruch.Length && bruch[bi] <= x)
-                {
-                    // Polstelle oder Lücke: Ast links beenden und rechts davon neu beginnen, damit keine Verbindungslinie entsteht
-                    var b = bruch[bi]; var eps = Math.Max(1e-9, (Blick.X1 - Blick.X0) * 1e-7);
-                    Punkt(b - eps, f(b - eps)); if (offen) c.EndFigure(false); offen = false; letzt = double.NaN;
-                    while (bi < bruch.Length && bruch[bi] <= x) bi++;
-                    Punkt(b + eps, f(b + eps));
-                    if (x <= b) continue;
-                }
-                Punkt(x, f(x));
-            }
-            if (offen) c.EndFigure(false);
-        }
-        g.DrawGeometry(null, pen, geo);
+        if (!_linien.TryGetValue(o.Name, out var l) || !ReferenceEquals(l.Bild, bild) || l.Blick != Blick || l.Groesse != Bounds.Size || l.Nr != nr) { var (neu, name) = Linie(bild, nr); _linien[o.Name] = l = (bild, Blick, Bounds.Size, nr, neu, name); }
+        g.DrawGeometry(null, pen, l.Geo); var beschr = l.Name;
         var asym = new Pen(new SolidColorBrush(o.Farbe, 0.55), 1.2, new DashStyle([5, 4], 0));
-        foreach (var s in st)
+        foreach (var s in bild.U?.Stellen ?? [])
         {
-            if (s.Art == "polstelle") { var x = Pixel(s.X, 0).X; g.DrawLine(asym, new(x, 0), new(x, Ho)); }
+            if (s.Art is "polstelle" or "randpol") { var x = Pixel(s.X, 0).X; g.DrawLine(asym, new(x, 0), new(x, Ho)); } // nur wo die Kurve ins Unbegrenzte geht; ein Sprung bekommt keine Linie
             else if (s.Art == "luecke") g.DrawEllipse(new SolidColorBrush(Grund), new Pen(farbe, 2), Pixel(s.X, s.Y), 4.5, 4.5);
         }
         if (beschr is { } q)
@@ -247,6 +321,39 @@ public sealed class FunctionPlotView : Control, IWorkSurface
             p = new Point(feld.X + 2, feld.Y); _namen.Add(feld);
             g.FillRectangle(new SolidColorBrush(Grund, 0.7), feld); g.DrawText(t, p);
         }
+    }
+
+    /// <summary>Linie in Pixeln aus den fertigen Abtastpunkten; NaN trennt. Punkte, die auf der Verbindung ihrer Nachbarn liegen, fallen weg.</summary>
+    (StreamGeometry, Point?) Linie(Kurvenbild bild, int nr)
+    {
+        double y0 = Y0, y1 = Y1, sp = y1 - y0; var geo = new StreamGeometry(); Point? beschr = null;
+        using (var c = geo.Open())
+        {
+            var offen = false; double letzt = double.NaN; Point an = default, wart = default, vor = default; var wartet = false;
+            void Ende() { if (!offen) return; if (wartet) c.LineTo(wart); c.EndFigure(false); offen = wartet = false; }
+            void Strich(Point p)
+            {
+                if (wartet)
+                {
+                    var d = p - an; var lg = Math.Sqrt(d.X * d.X + d.Y * d.Y); var ab = lg < 1e-9 ? double.MaxValue : Math.Abs(d.X * (wart.Y - an.Y) - d.Y * (wart.X - an.X)) / lg;
+                    if (ab > 0.05 || lg > 24 || (wart.Y - an.Y) * (p.Y - wart.Y) < 0) { c.LineTo(wart); an = wart; }
+                }
+                wart = p; wartet = true;
+            }
+            for (var i = 0; i < bild.Xs.Length; i++)
+            {
+                double x = bild.Xs[i], y = bild.Ys[i];
+                if (!double.IsFinite(y)) { Ende(); letzt = y; continue; }
+                if (bild.U is null && double.IsFinite(letzt) && Math.Abs(y - letzt) > sp / 3) { Ende(); letzt = double.NaN; } // nicht untersucht: keine Verbindung über einen möglichen Sprung behaupten
+                var weit = y > y1 + sp * 2 || y < y0 - sp * 2; var p = Pixel(x, Math.Clamp(y, y0 - sp * 2, y1 + sp * 2));
+                if (weit && (!double.IsFinite(letzt) || letzt > y1 + sp * 2 || letzt < y0 - sp * 2)) { Ende(); letzt = y; vor = p; continue; }
+                if (!offen) { offen = true; wartet = false; if (double.IsFinite(letzt)) { c.BeginFigure(vor, false); an = vor; Strich(p); } else { c.BeginFigure(p, false); an = p; } } else Strich(p); // von weit außerhalb kommend: ab dort zeichnen
+                letzt = y;
+                if (p.Y > 24 && p.Y < Ho - 24 && p.X > W * 0.12 && p.X < W * (0.93 - 0.05 * (nr % 4))) beschr = p;
+            }
+            Ende();
+        }
+        return (geo, beschr);
     }
 
     /// <summary>Nullstellen, Extrema, Achsen- und Schnittpunkte der gewählten Funktion als kleine Marken; beschriftet, solange es übersichtlich bleibt.</summary>
@@ -260,7 +367,7 @@ public sealed class FunctionPlotView : Control, IWorkSurface
             if (s.Art != "luecke") g.DrawEllipse(farbe, new Pen(new SolidColorBrush(Grund), 1.5), p, 4.5, 4.5);
             if (sicht.Count > 14) continue;
             var kurz = s.Art switch { "nullstelle" => "Nullstelle ", "hochpunkt" => "Hochpunkt ", "tiefpunkt" => "Tiefpunkt ", "schnittpunkt" => "Schnittpunkt ", "luecke" => "Lücke ", _ => "" };
-            var t = T($"{kurz}({GraphWelt.Rund(s.X)} | {GraphWelt.Rund(s.Y)})", 11.5, text);
+            var t = T($"{kurz}({s.XText} | {s.YText})", 11.5, text);
             foreach (var an in new[] { new Point(p.X + 8, p.Y - 20), new(p.X + 8, p.Y + 6), new(p.X - t.Width - 8, p.Y - 20), new(p.X - t.Width - 8, p.Y + 6) })
             {
                 var r = new Rect(an, new Size(t.Width + 4, t.Height)); if (r.X < 2 || r.Right > W - 2 || r.Y < 2 || r.Bottom > Ho - 2 || belegt.Any(b => b.Intersects(r))) continue;
@@ -411,13 +518,13 @@ public sealed class FunctionPlotView : Control, IWorkSurface
 
     protected override void OnGotFocus(FocusChangedEventArgs e) { base.OnGotFocus(e); _tastatur = e.NavigationMethod is NavigationMethod.Tab or NavigationMethod.Directional; InvalidateVisual(); }
     protected override void OnLostFocus(FocusChangedEventArgs e) { base.OnLostFocus(e); _tastatur = false; InvalidateVisual(); }
-    protected override void OnSizeChanged(SizeChangedEventArgs e) { base.OnSizeChanged(e); InvalidateVisual(); }
+    protected override void OnSizeChanged(SizeChangedEventArgs e) { base.OnSizeChanged(e); Lesen(); InvalidateVisual(); }
 
     protected override AutomationPeer OnCreateAutomationPeer() => new Beschreibung(this);
 
     /// <summary>Für Bildschirmleser: Ausschnitt, Objekte und abgelesene Stellen als Text.</summary>
     public string Vorlesetext() => $"Graphfläche, x von {GraphWelt.Rund(Blick.X0)} bis {GraphWelt.Rund(Blick.X1)}, y von {GraphWelt.Rund(Y0)} bis {GraphWelt.Rund(Y1)}. "
-        + (Objekte.Count == 0 ? "Noch leer." : string.Join("; ", Objekte.Select(o => o.Wert.Anzeige)) + ".") + (Stellen.Count == 0 ? "" : $" {Gewaehlt}: " + string.Join("; ", Stellen.Take(12).Select(s => s.S.Name + " " + s.S.Text)) + ".");
+        + (Objekte.Count == 0 ? "Noch leer." : string.Join("; ", Objekte.Select(o => o.Wert.Anzeige)) + ".") + (Stellen.Count == 0 ? "" : $" {Gewaehlt}: " + string.Join("; ", Stellen.Take(12).Select(s => s.S.Name + " " + s.S.Text)) + (Stellen.Count + Weitere is > 12 and var m ? $"; und {m - 12} weitere" : "") + ".") + (Hinweis.Length == 0 ? "" : " " + Hinweis);
 
     sealed class Beschreibung(FunctionPlotView v) : ControlAutomationPeer(v)
     {
