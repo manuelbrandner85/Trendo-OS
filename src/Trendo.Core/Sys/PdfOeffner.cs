@@ -57,6 +57,7 @@ public static class PdfOeffner
             var t = new Thread(() => { try { d = D(); } catch (Exception e) { f = System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(e); } }, 256 << 20) { IsBackground = true, Name = "PDF lesen" };
             t.Start(); t.Join(); f?.Throw(); return d!;
         }
+        var offen = false;
         try
         {
             // „Import“ lässt den Seitenbaum unberührt – so kann das Modell geprüft werden, bevor PDFsharp ihn (rekursiv) einebnet
@@ -67,9 +68,15 @@ public static class PdfOeffner
                 if (mode == PdfDocumentOpenMode.Import) { _ = d.PageCount; var r = d; d = null; return r; }
             }
             finally { d?.Dispose(); }
-            return Lesen(mode);
+            offen = true; return Lesen(mode);
         }
-        catch (PdfReaderException e) when (IstPasswort(e)) { throw; }
+        // T-0829e2 (W4): genau sagen, welches Passwort fehlt – das Öffnen-Passwort erlaubt nur das Lesen
+        catch (PdfReaderException e) when (IstPasswort(e))
+        {
+            throw new PdfReaderException(offen
+                ? $"„{name}“ lässt sich {(password is null ? "ohne Passwort" : "mit diesem Passwort")} nur lesen. Zum Ändern und zum Entfernen des Schutzes ist das Besitzer-Passwort nötig (auch Rechte- oder Master-Passwort genannt). Es kann anders lauten als das Passwort zum Öffnen."
+                : password is null ? $"„{name}“ ist mit einem Passwort geschützt." : $"Das Passwort für „{name}“ stimmt nicht.", e);
+        }
         catch (PdfNichtLesbarException) { throw; }
         catch (Exception e) when (e is not OutOfMemoryException) { throw new PdfNichtLesbarException($"„{name}“ ist beschädigt oder keine gültige PDF-Datei.", e); }
     }

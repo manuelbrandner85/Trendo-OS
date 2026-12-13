@@ -49,7 +49,7 @@ public class T0829eVertraege_Ui
             Click(w, "prog-first-step"); Assert.Single(MainWindow.ConOf(d).Vertraege); Assert.Equal("Neuer Vertrag", V<TextBox>(w, "con-f-name").Text);
             // Vollständig von Hand eintragen: alles zieht ohne Umschalten nach
             TypeInto(w, "con-f-name", "Stromvertrag"); TypeInto(w, "con-f-beginn", "1.1.2026"); TypeInto(w, "con-f-laufzeit", "12"); TypeInto(w, "con-f-frist", "6"); Waehle(w, "con-f-einheit", Vertraege.Einheiten.Single(x => x.Item1 == "wochen").Item2); TypeInto(w, "con-f-kosten", "80");
-            Assert.StartsWith("Spätestens kündigen bis 19.11.2026 (in 3 Tagen)", Txt(w, "con-stand-text")); Assert.Equal("19.11.2026", Txt(w, "con-fakt-bis")); Assert.Equal("31.12.2026", Txt(w, "con-fakt-ende")); Assert.Equal("960,00 €", Txt(w, "con-fakt-jahr"));
+            Assert.StartsWith("Die Kündigung muss bis 19.11.2026 (in 3 Tagen) beim Anbieter sein", Txt(w, "con-stand-text")); Assert.Equal("19.11.2026", Txt(w, "con-fakt-bis")); Assert.Equal("31.12.2026", Txt(w, "con-fakt-ende")); Assert.Equal("960,00 €", Txt(w, "con-fakt-jahr"));
             Assert.Contains("19.11.2026", Txt(w, "con-row-0-text")); Assert.Contains("Stromvertrag", AutomationProperties.GetName(V<Button>(w, "con-row-0"))); Assert.Contains("1", w.Find<Border>("con-kpi-red").GetLogicalDescendants().OfType<TextBlock>().Select(t => t.Text));
         }
         finally { Zu(w); }

@@ -50,7 +50,7 @@ public static partial class PdfTools
     /// <summary>Teilen nach Bereichen wie PDFsam „Split by page ranges“: „1-3; 4-6; 7-z“ – jede Gruppe (durch Semikolon oder Zeilenumbruch getrennt)
     /// wird eine eigene Datei name-teil1.pdf, name-teil2.pdf … Innerhalb einer Gruppe gilt die Seitenangabe von <see cref="ParsePages"/>.</summary>
     /// <param name="created">T-0774: bekommt jede neue Datei vor dem Schreiben (KI-Lauf: bei einem Fehler wird genau diese zurückgenommen).</param>
-    public static List<string> SplitRanges(string input, string outDir, string ranges, AuditLog? audit = null, Action<string>? created = null)
+    public static List<string> SplitRanges(string input, string outDir, string ranges, AuditLog? audit = null, Action<string>? created = null, List<string>? verlust = null)
     {
         var groups = ranges.Split([';', '\n', '|'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         if (groups.Length == 0) throw new ArgumentException("Bitte Bereiche angeben, z. B. „1-3; 4-6; 7-z“.");
@@ -62,9 +62,8 @@ public static partial class PdfTools
         {
             using var t = new PdfDocument(); var um = new PdfUebernahme(t);
             foreach (var i in lists[k]) um.Seite(src, i);
-            um.Verknuepfen();
             var f = Free(Path.Combine(outDir, $"{stem}-teil{k + 1}.pdf"));
-            Guard(f, input); created?.Invoke(f); SchreibenGeprueft(t, f, []); files.Add(f);
+            Guard(f, input); created?.Invoke(f); Abschluss(um, t, f, verlust); files.Add(f);
         }
         audit?.Append("app", "pdf.split.ranges", $"{Path.GetFileName(input)} → {files.Count} Dateien");
         return files;
@@ -115,26 +114,24 @@ public static partial class PdfTools
         return XColor.FromArgb((int)Math.Round(Math.Clamp(alpha, 0, 1) * 255), r, g, b);
     }
 
-    static void EachPage(PdfDocument d, string? spec, Action<PdfPage, XGraphics, int> draw)
+    static void EachPage(PdfDocument d, string? spec, Action<XGraphics, double, double> draw)
     {
         foreach (var i in ParsePages(spec ?? "", d.PageCount).Distinct())
         {
-            var p = d.Pages[i];
-            using var g = XGraphics.FromPdfPage(p, XGraphicsPdfPageOptions.Append);
-            draw(p, g, i);
+            AufSeite(d.Pages[i], draw);
         }
     }
 
     /// <summary>Wasserzeichen wie bei PDF24: Text schräg (<paramref name="angle"/> Grad) mittig über die Seite, halbdurchsichtig.
-    /// Schriftgröße 0 = passend zur Seitenbreite. Seiten nach <see cref="ParsePages"/> (leer = alle).</summary>
+    /// Schriftgröße 0 = passend zur Seite; auch eine gewählte Größe wird nie größer, als die Seite ganz zeigen kann. Seiten nach <see cref="ParsePages"/> (leer = alle).</summary>
     public static void Watermark(string input, string output, string text, double opacity = 0.18, double size = 0, double angle = -45, string color = "#C00000", string? spec = null, AuditLog? audit = null)
     {
         if (string.IsNullOrWhiteSpace(text)) throw new ArgumentException("Bitte einen Text für das Wasserzeichen eingeben.");
-        EditCopy(input, output, d => EachPage(d, spec, (p, g, _) =>
+        EditCopy(input, output, d => EachPage(d, spec, (g, w, h) =>
         {
-            var w = p.Width.Point; var h = p.Height.Point;
-            var diag = Math.Sqrt(w * w + h * h);
-            var fs = size > 0 ? size : Math.Clamp(diag * 0.75 / Math.Max(4, text.Length) * 1.7, 12, 160);
+            var probe = g.MeasureString(text, new XFont("Arial", 100, XFontStyleEx.Bold)); // Breite und Höhe wachsen mit der Schriftgröße
+            var passt = 100 * Passt(probe.Width, probe.Height, angle, w * 0.94, h * 0.94);
+            var fs = Math.Max(1, Math.Min(passt, size > 0 ? size : 160));
             var font = new XFont("Arial", fs, XFontStyleEx.Bold);
             g.TranslateTransform(w / 2, h / 2); g.RotateTransform(angle);
             var sz = g.MeasureString(text, font);
@@ -159,12 +156,14 @@ public static partial class PdfTools
     {
         if (string.IsNullOrWhiteSpace(text)) throw new ArgumentException("Bitte einen Text für den Stempel eingeben.");
         var day = (date ?? DateTime.Now).ToString("dd.MM.yyyy", CultureInfo.InvariantCulture);
-        EditCopy(input, output, d => EachPage(d, spec, (p, g, _) =>
+        EditCopy(input, output, d => EachPage(d, spec, (g, pw, ph) =>
         {
-            var font = new XFont("Arial", 18, XFontStyleEx.Bold); var small = new XFont("Arial", 9);
-            var t = g.MeasureString(text.ToUpperInvariant(), font); var sd = g.MeasureString(day, small);
+            var font = new XFont("Arial", 18, XFontStyleEx.Bold); var small = new XFont("Arial", 9); var rand = Math.Min(28, pw / 12);
+            var t = g.MeasureString(text.ToUpperInvariant(), font);
+            if (t.Width + 20 > pw - 2 * rand) { font = new XFont("Arial", Math.Max(1, 18 * (pw - 2 * rand - 20) / t.Width), XFontStyleEx.Bold); t = g.MeasureString(text.ToUpperInvariant(), font); } // langer Text: kleiner statt abgeschnitten
+            var sd = g.MeasureString(day, small);
             var w = Math.Max(t.Width, withDate ? sd.Width : 0) + 20; var h = t.Height + (withDate ? sd.Height + 2 : 0) + 12;
-            var (x, y) = At(position, p.Width.Point, p.Height.Point, w, h, 28);
+            var (x, y) = At(position, pw, ph, w, h, rand);
             var pen = new XPen(Rgb(color, 0.9), 2.2);
             g.DrawRoundedRectangle(pen, new XSolidBrush(XColor.FromArgb(30, 255, 255, 255)), x, y, w, h, 8, 8);
             var brush = new XSolidBrush(Rgb(color, 0.9));
@@ -187,13 +186,14 @@ public static partial class PdfTools
             var first = skipFirst ? 1 : 0; var total = d.PageCount - first + start - 1;
             for (var i = first; i < d.PageCount; i++)
             {
-                var p = d.Pages[i];
-                using var g = XGraphics.FromPdfPage(p, XGraphicsPdfPageOptions.Append);
-                var font = new XFont("Arial", Math.Clamp(size, 6, 36));
                 var label = PageLabel(format, i - first + start, total);
-                var sz = g.MeasureString(label, font);
-                var (x, y) = At(position, p.Width.Point, p.Height.Point, sz.Width, sz.Height, 24);
-                g.DrawString(label, font, XBrushes.Black, x, y + sz.Height * 0.8);
+                AufSeite(d.Pages[i], (g, pw, ph) =>
+                {
+                    var font = new XFont("Arial", Math.Clamp(size, 6, 36)); var rand = Math.Min(24, pw / 12); var sz = g.MeasureString(label, font);
+                    if (sz.Width > pw - 2 * rand) { font = new XFont("Arial", Math.Max(1, font.Size * (pw - 2 * rand) / sz.Width)); sz = g.MeasureString(label, font); }
+                    var (x, y) = At(position, pw, ph, sz.Width, sz.Height, rand);
+                    g.DrawString(label, font, XBrushes.Black, x, y + sz.Height * 0.8);
+                });
                 count++;
             }
         });
@@ -408,7 +408,7 @@ public static partial class PdfTools
     /// <see cref="SchreibenGeprueft"/>, dass wirklich nichts übrig ist; sonst gibt es keine Datei.
     /// Seiten ohne Balken bleiben unverändert (Text bleibt dort suchbar). <paramref name="render"/> liefert das PNG einer Seite (0-basiert, dpi).
     /// Gibt die Zahl der geschwärzten Seiten zurück.</summary>
-    public static int Redact(string input, string output, IReadOnlyList<RedactBox> boxes, Func<int, int, byte[]> render, int dpi = 150, string? password = null, AuditLog? audit = null)
+    public static int Redact(string input, string output, IReadOnlyList<RedactBox> boxes, Func<int, int, byte[]> render, int dpi = 150, string? password = null, AuditLog? audit = null, List<string>? verlust = null)
     {
         if (boxes.Count == 0) throw new ArgumentException("Bitte zuerst Bereiche zum Schwärzen markieren.");
         if (boxes.Any(b => b.W <= 0 || b.H <= 0)) throw new ArgumentException("Ein Balken hat keine Fläche.");
@@ -422,6 +422,7 @@ public static partial class PdfTools
             for (var i = 0; i < src.PageCount; i++)
             {
                 if (!pages.Contains(i)) { um.Seite(src, i); continue; }
+                um.Geschwaerzt(src, i);
                 // Das Bild zeigt genau das, was die Person beim Ziehen gesehen hat – darum gilt seine Größe, nicht die der Seitenangaben
                 var px = PngCodec.Decode(render(i, dpi));
                 double s = dpi / 72.0, pw = px.W / s, ph = px.H / s;
@@ -441,8 +442,7 @@ public static partial class PdfTools
                 g.DrawImage(img, 0, 0, pw, ph);
                 if (PdfUebernahme.Wert(src.Pages[i].Elements["/UserUnit"]) is PdfReal or PdfInteger) np.Elements["/UserUnit"] = PdfUebernahme.Wert(src.Pages[i].Elements["/UserUnit"])!.Clone();
             }
-            um.Verknuepfen();
-            SchreibenGeprueft(target, output, pages, PdfUebernahme.NurDort(src, pages));
+            Abschluss(um, target, output, verlust, pages, PdfUebernahme.NurDort(src, pages));
         }
         finally { foreach (var f in tmp) try { File.Delete(f); } catch (IOException) { } }
         audit?.Append("app", "pdf.redact", $"{pages.Count} Seiten {Path.GetFileName(output)}");

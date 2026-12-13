@@ -57,11 +57,32 @@ public sealed class VertragsOrdner
         try { return Geordnet(o.Deserialize<VertragsOrdner>(O) ?? new()); } catch (Exception e) when (e is JsonException or InvalidOperationException or NotSupportedException) { return new(); }
     }
 
+    /// <summary>T-0829e2 (W6): Wie <see cref="FromJson"/>, aber ein Wert, der nicht passt, wird gemeldet statt übergangen. Alles, was den Ordner ändert, liest ihn so –
+    /// sonst würde die nächste Änderung die unlesbaren Verträge überschreiben.</summary>
+    public static VertragsOrdner Streng(JsonNode? n)
+    {
+        if (n is null) return new(); if (n is not JsonObject o) throw Kaputt("");
+        VertragsOrdner r; try { r = o.Deserialize<VertragsOrdner>(O)!; } catch (Exception e) when (e is JsonException or InvalidOperationException or NotSupportedException or FormatException) { throw Kaputt((e as JsonException)?.Path ?? "", e); }
+        var falsch = r.Vertraege?.FindIndex(v => v is not null && v.Kosten is < 0 or > MaxKosten) ?? -1;
+        return falsch < 0 ? Geordnet(r) : throw Kaputt($"$.vertraege[{falsch}].kosten");
+    }
+
+    /// <summary>Lässt sich der gespeicherte Vertragsordner vollständig lesen? Sonst <see cref="BizDatenException"/> mit der Stelle; die Datei bleibt dann unverändert.</summary>
+    public static void DatenPruefen(JsonObject daten) => _ = Streng(daten["ordner"]);
+
+    static BizDatenException Kaputt(string pfad, Exception? e = null)
+    {
+        var m = System.Text.RegularExpressions.Regex.Match(pfad, @"^\$\.vertraege\[(\d+)\](?:\.(\w+))?"); var wo = "";
+        if (m.Success) wo = $" bei Vertrag {int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture) + 1}" + (m.Groups[2].Success ? $" (Angabe „{m.Groups[2].Value}“)" : "");
+        else if (pfad.TrimStart('$', '.') is { Length: > 0 } f) wo = $" bei der Angabe „{f}“";
+        return new($"Die Daten im Vertragsordner sind{wo} beschädigt.", e);
+    }
+
     /// <summary>Gespeicherte Ordner können beschädigt oder von Hand geändert sein: fehlende Texte, doppelte Kennungen und unsinnige Beträge dürfen weder abstürzen
     /// noch zwei Verträge verwechseln. Gültige Angaben bleiben unverändert.</summary>
     static VertragsOrdner Geordnet(VertragsOrdner o)
     {
-        o.Vertraege = [.. (o.Vertraege ?? []).Where(v => v is not null).Take(MaxVertraege)]; o.VorlaufTage = Math.Clamp(o.VorlaufTage, 0, 365);
+        o.Vertraege = [.. (o.Vertraege ?? []).Where(v => v is not null)]; o.VorlaufTage = Math.Clamp(o.VorlaufTage, 0, 365);
         var ids = new HashSet<string>(StringComparer.Ordinal);
         for (var i = 0; i < o.Vertraege.Count; i++)
         {
@@ -73,7 +94,6 @@ public sealed class VertragsOrdner
         }
         return o;
     }
-    public const int MaxVertraege = 2000;
     public const decimal MaxKosten = 100_000_000m;
 }
 
@@ -93,12 +113,14 @@ public static class Vertraege
 
     public static DateTime? Datum(string s) =>
         DateTime.TryParseExact((s ?? "").Trim(), ["yyyy-MM-dd", "dd.MM.yyyy", "d.M.yyyy", "dd.MM.yy"], De, DateTimeStyles.None, out var d) ? d.Date : null;
-    /// <summary>Betrag wie getippt: „12,50“, „1.234,50“, „12.50“, „12 €“. Null, wenn es kein Betrag von 0 bis <see cref="VertragsOrdner.MaxKosten"/> ist.</summary>
+    /// <summary>Betrag wie getippt: „12,50“, „1.234,50“, „12.50“, „12 €“. Null, wenn es kein Betrag von 0 bis <see cref="VertragsOrdner.MaxKosten"/> ist oder sich nicht
+    /// eindeutig lesen lässt („12.5555“, „1.2.3“) – dann fragt die Oberfläche nach, statt etwas anderes einzutragen.</summary>
     public static decimal? Betrag(string s)
     {
         s = (s ?? "").Replace("€", "").Trim(); if (s.Length is 0 or > 24) return null;
-        var punkt = s.LastIndexOf('.'); if (punkt >= 0 && !s.Contains(',') && s.Length - punkt - 1 is (1 or 2)) s = s.Remove(punkt, 1).Insert(punkt, ",");
-        return decimal.TryParse(s, NumberStyles.AllowDecimalPoint | NumberStyles.AllowThousands, De, out var d) && d is >= 0 and <= VertragsOrdner.MaxKosten ? Math.Round(d, 2) : null;
+        if (!System.Text.RegularExpressions.Regex.IsMatch(s, @"^([0-9]+|[1-9][0-9]{0,2}(\.[0-9]{3})+)(,[0-9]{0,2})?$"))
+            { if (!System.Text.RegularExpressions.Regex.IsMatch(s, @"^[0-9]+\.[0-9]{1,2}$")) return null; s = s.Replace('.', ','); }
+        return decimal.TryParse(s, NumberStyles.AllowDecimalPoint | NumberStyles.AllowThousands, De, out var d) && d <= VertragsOrdner.MaxKosten ? d : null;
     }
     public static string Iso(DateTime d) => d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
     public static string Text(DateTime d) => d.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture);
@@ -211,12 +233,12 @@ public static class Vertraege
         var bis = KuendigenBis(ende.Value, v.FristWert, v.FristEinheit); var tage = (int)(bis - heute).TotalDays;
         var ampel = tage <= 14 ? "rot" : tage <= 60 ? "gelb" : "gruen";
         var when = tage == 0 ? "heute" : tage == 1 ? "morgen" : $"in {tage} Tagen";
-        return new(ende, bis, tage, ampel, $"Spätestens kündigen bis {Text(bis)} ({when}) – dann endet er am {Text(ende.Value)}");
+        return new(ende, bis, tage, ampel, $"Die Kündigung muss bis {Text(bis)} ({when}) beim Anbieter sein – dann endet er am {Text(ende.Value)}");
     }
 
     /// <summary>Kosten auf einen Monat umgerechnet (einmalige Kosten zählen nicht).</summary>
-    public static decimal ProMonat(Vertrag v) => Intervalle.FirstOrDefault(i => i.Id == v.Intervall).Monate is var m and > 0 ? Math.Round(v.Kosten / m, 2) : 0m;
-    public static decimal ProJahr(Vertrag v) => Intervalle.FirstOrDefault(i => i.Id == v.Intervall).Monate is var m and > 0 ? Math.Round(v.Kosten * 12m / m, 2) : 0m;
+    public static decimal ProMonat(Vertrag v) => Intervalle.FirstOrDefault(i => i.Id == v.Intervall).Monate is var m and > 0 ? Math.Round(v.Kosten / m, 2, MidpointRounding.AwayFromZero) : 0m;
+    public static decimal ProJahr(Vertrag v) => Intervalle.FirstOrDefault(i => i.Id == v.Intervall).Monate is var m and > 0 ? Math.Round(v.Kosten * 12m / m, 2, MidpointRounding.AwayFromZero) : 0m;
 
     /// <summary>Laufende Verträge (nicht gekündigt oder Ende noch nicht erreicht).</summary>
     public static bool Laeuft(Vertrag v, DateTime heute) => Schluss(v) is not { } e || e >= heute.Date;
@@ -318,7 +340,7 @@ public static class Vertraege
             var notes = $"Vertrag: {v.Name} bei {v.Anbieter}" + (v.Kundennummer.Trim().Length > 0 ? $", Kundennummer {v.Kundennummer.Trim()}" : "") +
                         $"\nDie Kündigung muss bis {Text(bis)} beim Anbieter sein – dann endet der Vertrag am {Text(ende)}.";
             events.Add(new CalEvent($"vertrag-{(v.Id.Length > 0 ? v.Id : Guid.NewGuid().ToString("N")[..8])}-{bis:yyyyMMdd}@vertraege", bis, bis.AddDays(1),
-                $"Kündigen bis heute: {v.Name}", "", notes, AllDay: true, RemindMin: vorlaufTage * 24 * 60));
+                $"Kündigung muss heute beim Anbieter sein: {v.Name}", "", notes, AllDay: true, RemindMin: vorlaufTage * 24 * 60));
         }
         if (events.Count == 0) throw new InvalidOperationException("Kein laufender Vertrag mit Kündigungsfrist – nichts zu erinnern.");
         return Sys.Ics.Export(events);
@@ -333,7 +355,7 @@ public static class Vertraege
         var nr = v.Kundennummer.Trim().Length > 0 ? v.Kundennummer.Trim() : "[Vertragsnummer]";
         var zum = s.Ende is { } e && s.Ampel != "grau" ? $"fristgerecht zum {Text(e)}, hilfsweise zum nächstmöglichen Zeitpunkt" : "fristgerecht zum nächstmöglichen Zeitpunkt";
         var body = t.Body.Replace("fristgerecht zum nächstmöglichen Zeitpunkt", zum);
-        body += "\n\nBitte senden Sie mir keine Angebote zur Vertragsverlängerung und widerrufen Sie eine erteilte Einzugsermächtigung zum Vertragsende.";
+        body += "\n\nHiermit widerrufe ich eine erteilte Einzugsermächtigung (SEPA-Lastschriftmandat) zum Vertragsende. Bitte senden Sie mir keine Angebote zur Vertragsverlängerung.";
         var recipient = string.Join("\n", new[] { v.Anbieter.Trim(), v.Anschrift.Trim() }.Where(x => x.Length > 0));
         var d = new LetterDraft
         {

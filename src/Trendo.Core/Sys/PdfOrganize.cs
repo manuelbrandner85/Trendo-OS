@@ -9,7 +9,7 @@ public static partial class PdfTools
 {
     /// <summary>Seiten ordnen (Masterprompt 131): neue PDF aus einer frei geordneten Seitenliste – Seiten aus mehreren Dateien, je Seite gedreht,
     /// leere Seiten in der Größe der Seite davor (sonst A4). Die Vorlagen bleiben unverändert. Gibt die Seitenzahl zurück.</summary>
-    public static int Rearrange(IReadOnlyList<PageOp> ops, string output, string? password = null, string? passwordFile = null, AuditLog? audit = null)
+    public static int Rearrange(IReadOnlyList<PageOp> ops, string output, string? password = null, string? passwordFile = null, AuditLog? audit = null, List<string>? verlust = null)
     {
         if (ops.Count == 0) throw new ArgumentException("Es muss mindestens eine Seite übrig bleiben.");
         if (ops.Any(o => o.Rotate % 90 != 0)) throw new ArgumentException("Drehen geht nur in Vierteln: 90, 180 oder 270 Grad.");
@@ -25,7 +25,7 @@ public static partial class PdfTools
                 PdfPage page;
                 if (o.Page < 0)
                 {
-                    page = target.AddPage();
+                    page = target.AddPage(); um.LeereSeite();
                     if (target.PageCount > 1) { var prev = target.Pages[target.PageCount - 2]; page.Width = prev.Width; page.Height = prev.Height; } else page.Size = PdfSharp.PageSize.A4;
                 }
                 else
@@ -36,7 +36,7 @@ public static partial class PdfTools
                 page.Rotate = (((page.Rotate + o.Rotate) % 360) + 360) % 360;
             }
             var n = target.PageCount;
-            um.Verknuepfen(); SchreibenGeprueft(target, output, []);
+            Abschluss(um, target, output, verlust);
             audit?.Append("app", "pdf.organize", $"{string.Join(", ", files.Select(Path.GetFileName))} → {Path.GetFileName(output)} ({n} Seiten)");
             return n;
         }
