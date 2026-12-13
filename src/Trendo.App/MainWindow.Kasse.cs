@@ -102,7 +102,7 @@ public partial class MainWindow
                 Content = new Grid { RowDefinitions = new RowDefinitions("*,Auto,Auto"), Children = {
                     new TextBlock { Text = p.Label, Foreground = Brushes.White, FontSize = 14, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap, MaxLines = 2 },
                     Row1(new TextBlock { Text = Eu(CashRegister.Gross(p.Price, small)) + " €", Foreground = GoldText(), FontSize = 18, FontWeight = FontWeight.Bold }, 1),
-                    Row1(new TextBlock { Text = free > 0 ? $"{free:0.##} vorrätig" + (inCart > 0 ? $" · {inCart:0.##} im Korb" : "") : "nicht vorrätig", Foreground = Brush.Parse(free > 0 ? "#9FE3BC" : "#F0A08F"), FontSize = 11 }, 2) } } };
+                    Row1(new TextBlock { Text = free > 0 ? $"{free:0.##} vorrätig" + (inCart > 0 ? $" · {inCart:0.##} im Korb" : "") : "nicht vorrätig", Foreground = Brush.Parse(free > 0 ? "#9FE3BC" : "#F0A08F"), FontSize = 11 }, 2) } } }.BehaeltFarbe();
             b.Click += (_, _) => { CartAdd(name, 1); Show(V); }; Hover(b);
             tiles.Children.Add(new Border { Margin = new Thickness(0, 0, 10, 10), CornerRadius = new CornerRadius(14), BoxShadow = BoxShadows.Parse("0 6 16 -6 #88000000"), Child = b });
         }

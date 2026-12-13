@@ -1,3 +1,4 @@
+using Avalonia.Controls;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text;
@@ -141,6 +142,8 @@ public partial class MainWindow
 
     static readonly HashSet<string> CiErlaubt = [.. CiFields.Select(f => f.Key), "kind", "notes", "tags", "collections", "files"];
 
+    static string CiGrenze(CiteKit.Source s, string key, string? value) => CiPasst((value ?? "").Trim(), key is "notes" or "files" or "tags" or "collections" ? CiMaxNotiz : CiMaxFeld, CiName(key, s.Kind), Js(CiJson(s)[key]).Length);
+
     /// <summary>Ein Feld einer Quelle ändern. Eine Eingabe am Stück ist ein Rückgängig-Schritt (<paramref name="schritt"/>).</summary>
     static long CiSetze(ProgramDocument d, string id, string key, string value, long schritt)
     {
@@ -149,7 +152,7 @@ public partial class MainWindow
         if (!CiErlaubt.Contains(key)) throw new ArgumentException("Unbekanntes Feld.");
         if (key == "kind" && CiteKit.Kinds.All(k => k.Id != value)) throw new ArgumentException("Art: Buch, Buchbeitrag, Artikel oder Webseite.");
         var o = CiJson(list[i]);
-        var v = CiPasst((value ?? "").Trim(), key is "notes" or "files" or "tags" or "collections" ? CiMaxNotiz : CiMaxFeld, CiName(key, list[i].Kind), Js(o[key]).Length);
+        var v = CiGrenze(list[i], key, value);
         if (key == "accessed" && v.Length > 0 && CiteKit.Date(v) is { } dt) v = dt.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         o[key] = v; var neu = CiSource(o); if (neu == list[i]) return schritt;
         list[i] = CiteKit.SameFacts(neu, list[i]) ? neu : neu with { Origin = CiteKit.Edited(neu.Origin) };
@@ -177,13 +180,27 @@ public partial class MainWindow
 
     /// <summary>Angefangenes Zitat einer Quelle. Es steht im Dokument, damit nichts Getipptes verloren geht.</summary>
     static string CiEntwurf(ProgramDocument d, string id, string feld) => (d.Data["drafts"] as JsonObject)?[id] is JsonObject o ? Js(o[feld]) : "";
+    static string CiEntwurfGrenze(ProgramDocument d, string id, string feld, string v) => CiPasst(v, feld == "text" ? CiMaxZitat : CiMaxFeld, feld switch { "text" => "Zitat", "page" => "Seite", _ => "Notiz zum Zitat" }, CiEntwurf(d, id, feld).Length);
     static long CiEntwurfSetzen(ProgramDocument d, string id, string feld, string v, long schritt)
     {
-        CiPasst(v, feld == "text" ? CiMaxZitat : CiMaxFeld, feld switch { "text" => "Zitat", "page" => "Seite", _ => "Notiz zum Zitat" }, CiEntwurf(d, id, feld).Length);
+        CiEntwurfGrenze(d, id, feld, v);
         return d.EditWeiter("Zitat geschrieben", x =>
     {
         if (x["drafts"] is not JsonObject all) x["drafts"] = all = []; if (all[id] is not JsonObject o) all[id] = o = []; o[feld] = v;
     }, schritt);
+    }
+
+    /// <summary>T-0829f3: Feld mit einer Grenze. Ein Wechsel, der es wegnähme, fragt vorher nach; <paramref name="stand"/> ist der Text im Dokument (zum Verwerfen).</summary>
+    void CiPruefen(TextBox t, ProgramDocument d, string? id, Action<string> grenze, Func<string> stand, bool sammlung = false)
+    {
+        var v = CiS(d); bool Da() => id is null || CiteSources(d).Any(s => s.Id == id);
+        EingabePruefen(t, CiteKey, d, x => Da() ? EingabeSatz(() => grenze(x)) : null, Sicht, () => { var alt = Da() ? stand() : ""; if (BueroAnzeigen.TryGetValue(t, out var f)) f(alt); else t.Text = alt; });
+        (string, Action) Sicht()
+        {
+            if (sammlung) { var f = v.Filter; return (f, () => v.Filter = f); }
+            if (id is null) return ("", () => { });
+            var (sel, tab, eins) = (v.Sel, v.Tab, v.Eins); return ($"{sel} {tab} {eins?.Id}", () => (v.Sel, v.Tab, v.Eins) = (sel, tab, eins));
+        }
     }
 
     static List<CiteKit.Source> CiGleiche(ProgramDocument d, string id) => CiteKit.Duplicates(CiteSources(d)).FirstOrDefault(g => g.Any(s => s.Id == id)) ?? [];

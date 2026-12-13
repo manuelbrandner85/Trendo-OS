@@ -316,7 +316,7 @@ public sealed class ProgramDocument
         try
         {
             string text; using (var reader = new StreamReader(new MemoryStream(bytes), System.Text.Encoding.UTF8, detectEncodingFromByteOrderMarks: true)) text = reader.ReadToEnd();
-            root = JsonNode.Parse(text) as JsonObject ?? throw new InvalidDataException();
+            root = JsonNode.Parse(text, documentOptions: new() { AllowDuplicateProperties = false }) as JsonObject ?? throw new InvalidDataException(); // T-0829f3: doppelter Schlüssel = beschädigt, sonst käme später eine englische Meldung
             if (root["format"] is not JsonValue fv || !fv.TryGetValue<string>(out var format) || format != "tdoc") throw Fail(LoadProblem.Foreign, "Diese Datei ist keine Projektdatei.");
             version = root["version"] is JsonValue vv && vv.TryGetValue<int>(out var n) ? n : 1; // ältere Dateien ohne Angabe gelten als Fassung 1
             studio = (string?)root["studio"] ?? ""; title = (string?)root["title"] ?? System.IO.Path.GetFileNameWithoutExtension(path);

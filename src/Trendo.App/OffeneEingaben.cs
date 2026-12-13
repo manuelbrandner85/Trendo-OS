@@ -141,6 +141,7 @@ public partial class MainWindow
         if (fehler is not null) _eingabeFrisch = feld;
         if (_eingabeLauf > 0 || _befehl > 0) return; // der laufende Befehl meldet und zeichnet selbst
         if (fehler is null) { if (_eingabeNeu is not null) NachKlick(EingabeZeigen); return; }
+        if (!Programs.ContainsKey(key)) { Toast(Trendo.Core.FriendlyError.From(fehler).Sentence); return; } // T-0830: Seiten außerhalb der Hülle haben keine Meldungszeile; der Text bleibt im Feld
         NachKlick(() =>
         {
             if (!feld.IsAttachedToVisualTree() || CurrentView != key || _progErr.TryGetValue(key, out var da) && da.Error.Sentence == Trendo.Core.FriendlyError.From(fehler).Sentence) return; // schon gemeldet
@@ -153,11 +154,22 @@ public partial class MainWindow
     {
         var key = CurrentView; var m = new EingabeStand(feld, feld.Text ?? "", feld.CaretIndex, feld.SelectionStart, feld.SelectionEnd, fokus, key, dokument);
         if (_eingabeLauf > 0) { try { uebernehmen(); } catch (Exception e) when (OffeneEingaben.AlsMeldung(e)) { } return; }
-        _abloesen = true; _eingabeSchlecht = null; bool schlecht;
-        try { uebernehmen(); } finally { _abloesen = false; schlecht = _eingabeSchlechtAbgeloest; _eingabeSchlechtAbgeloest = false; }
+        _abloesen = true; _eingabeSchlecht = null; bool schlecht; _abloesenDok = ProgramActive(key)?.Id == dokument ? null : ProgramDocs(key).FirstOrDefault(x => x.Id == dokument)?.Title;
+        try { uebernehmen(); }
+        catch (Exception e) when (OffeneEingaben.AlsMeldung(e)) { Toast(Trendo.Core.FriendlyError.From(e).Sentence); } // Seiten außerhalb der Hülle
+        finally { _abloesen = false; _abloesenDok = null; schlecht = _eingabeSchlechtAbgeloest; _eingabeSchlechtAbgeloest = false; }
         if (schlecht) _ui.Post(() => EingabeZurueck(m, true));
     }
-    bool _eingabeSchlechtAbgeloest;
+    bool _eingabeSchlechtAbgeloest; string? _abloesenDok;
+
+    /// <summary>T-0830: Die Meldung gehört zu einem Dokument, das gleich nicht mehr vorn ist: Sie nennt es beim Namen.</summary>
+    static Trendo.Core.FriendlyError FehlerIn(Trendo.Core.FriendlyError f, string titel) => f.Sentence.StartsWith("In „", StringComparison.Ordinal) ? f : f with { Sentence = $"In „{titel}“ wurde eine Angabe nicht übernommen: {f.Sentence}" };
+    void ReiterWechsel(string key, int index)
+    {
+        EingabenFuersSichern();
+        if (index != _progActive.GetValueOrDefault(key) && ProgramActive(key) is { } alt && _progErr.TryGetValue(key, out var e) && _progMsg.GetValueOrDefault(key) == e.Error.Sentence) { var f = FehlerIn(e.Error, alt.Title); _progErr[key] = (f, null); _progMsg[key] = f.Sentence; }
+        _progActive[key] = index; Show(key);
+    }
 
     /// <summary>Dokument schließen. Passt eine offene Eingabe nicht, kommt erst eine Rückfrage; die zweite Aufforderung schließt ohne sie.</summary>
     void ProgramZu(string key, ProgramDocument d)
@@ -193,7 +205,7 @@ public partial class MainWindow
         _eingabeFrage[key] = ("fenster", satz, () => EingabeOhne(Close), feld); Show(key); EingabeZurueck(feld, true);
         return true;
     }
-    protected override void OnClosing(WindowClosingEventArgs e) { if (!e.Cancel && EingabeVorSchliessen(e.CloseReason, e.IsProgrammatic)) { e.Cancel = true; return; } base.OnClosing(e); }
+    protected override void OnClosing(WindowClosingEventArgs e) { if (!e.Cancel && SchliessenHaelt(e.CloseReason, e.IsProgrammatic)) { e.Cancel = true; return; } base.OnClosing(e); }
 
     /// <summary>Geändert, ohne die Seite neu zu zeichnen: Speicherstand anzeigen und bald von selbst speichern.</summary>
     void ProgramGeaendert(string key, ProgramDocument d)

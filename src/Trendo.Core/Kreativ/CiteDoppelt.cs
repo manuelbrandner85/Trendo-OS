@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text;
 using System.Text.RegularExpressions;
 
 namespace Trendo.Core.Kreativ;
@@ -25,19 +26,28 @@ public static partial class CiteKit
         var z = "978" + t[..9]; var sum = 0; for (var i = 0; i < 12; i++) sum += (z[i] - '0') * (i % 2 == 0 ? 1 : 3); return z + (10 - sum % 10) % 10;
     }
 
+    [GeneratedRegex(@"^(\d{2,9})–(\d{1,8})$", RegexOptions.CultureInvariant)] private static partial Regex KurzeSeitenRx();
+    /// <summary>„2“, „2.“, „2. Aufl.“, „2nd ed.“ – nur die Nummer. Mit einem Zusatz („2., überarbeitete Auflage“) bleibt es eine eigene Angabe.</summary>
+    [GeneratedRegex(@"^\s*(\d{1,4})\s*(?:\.|st|nd|rd|th)?\s*(?:Aufl(?:\.|age)?|ed(?:\.|ition)?)?\s*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)] private static partial Regex AuflageRx();
+
     /// <summary>Vergleichswerte einer Quelle, einmal berechnet.</summary>
     sealed class Merkmale
     {
-        public readonly string Art, Doi, Isbn, Url, Titel, Jahr, Werk, Band, Heft, Seiten, Auflage; public readonly (string Nach, string Vor)[] Personen, Hrsg; public readonly bool MehrP, MehrH;
+        public readonly string Art, Doi, Isbn, Url, Titel, TitelU, Jahr, Werk, WerkU, Band, Heft, Seiten, Auflage; public readonly (string Nach, string NachU, string Vor, string VorU)[] Personen, Hrsg; public readonly bool MehrP, MehrH;
         public Merkmale(Source s)
         {
             static string N(string v) => NormTitle(v).Replace(" ", "");
-            Art = s.Kind; Doi = NormDoi(s.Doi); Isbn = NormIsbn(s.Isbn); Url = NormUrl(s.Url); Titel = NormTitle(s.Title); Jahr = N(s.Year); Werk = NormTitle(s.Journal); Band = N(s.Volume); Heft = N(s.Issue);
-            Seiten = PageRange(s.Pages).Replace(" ", "").ToLowerInvariant(); Auflage = Edition(s.Edition).Length == 0 ? "" : N(s.Edition);
+            Art = s.Kind; Doi = NormDoi(s.Doi); Isbn = NormIsbn(s.Isbn); Url = NormUrl(s.Url); Titel = NormTitle(s.Title); TitelU = NormTitle(Umlaute(s.Title)); Jahr = N(s.Year); Werk = NormTitle(s.Journal); WerkU = NormTitle(Umlaute(s.Journal)); Band = N(s.Volume); Heft = N(s.Issue);
+            Seiten = SeitenGanz(PageRange(s.Pages).Replace(" ", "").ToLowerInvariant()); Auflage = AuflageRx().Match(s.Edition) is { Success: true } a ? a.Groups[1].Value.TrimStart('0') is "1" or "" ? "" : a.Groups[1].Value.TrimStart('0') : N(s.Edition);
             (Personen, MehrP) = P(s.Authors); (Hrsg, MehrH) = P(s.Editors);
-            static ((string, string)[], bool) P(string v) { var l = People(v); return ([.. l.Where(p => !IsMore(p)).Select(p => (N(p.Last), N(p.First)))], l.Any(IsMore)); }
+            static ((string, string, string, string)[], bool) P(string v) { var l = People(v); return ([.. l.Where(p => !IsMore(p)).Select(p => (N(p.Last), N(Umlaute(p.Last)), N(p.First), N(Umlaute(p.First))))], l.Any(IsMore)); }
         }
-        public string Alles => string.Join('\u001F', Art, Doi, Isbn, Url, Titel, Jahr, Werk, Band, Heft, Seiten, Auflage, string.Join('|', Personen), MehrP, string.Join('|', Hrsg), MehrH);
+        /// <summary>„Müller“ und „Mueller“: zweite Vergleichsform mit ausgeschriebenen Umlauten. „Muller“ erkennt weiter die erste.</summary>
+        static string Umlaute(string v) => v.Normalize(NormalizationForm.FormC).Replace("ä", "ae").Replace("ö", "oe").Replace("ü", "ue").Replace("Ä", "Ae").Replace("Ö", "Oe").Replace("Ü", "Ue");
+        /// <summary>„1234–45“ meint 1234–1245.</summary>
+        static string SeitenGanz(string s) => KurzeSeitenRx().Match(s) is { Success: true } m && m.Groups[1].Value is var von && m.Groups[2].Value is var bis && bis.Length < von.Length && string.CompareOrdinal(von[..^bis.Length] + bis, von) > 0 ? von + "–" + von[..^bis.Length] + bis : s;
+
+        public string Alles => string.Join('\u001F', Art, Doi, Isbn, Url, Titel, TitelU, Jahr, Werk, WerkU, Band, Heft, Seiten, Auflage, string.Join('|', Personen), MehrP, string.Join('|', Hrsg), MehrH);
 
         static bool Passt(string a, string b) => a.Length == 0 || b.Length == 0 || a == b;
         /// <summary>„Z. Gartenbau“ und „Zeitschrift für Gartenbau“: jedes Wort der kürzeren Form beginnt, der Reihe nach, ein Wort der längeren.</summary>
@@ -48,16 +58,17 @@ public static partial class CiteKit
         }
         /// <summary>Nur die erste Seite angegeben passt zum ganzen Bereich.</summary>
         static bool SeitenPasst(string a, string b) => Passt(a, b) || a.StartsWith(b + "–", StringComparison.Ordinal) || b.StartsWith(a + "–", StringComparison.Ordinal);
-        static bool PersonenPasst((string Nach, string Vor)[] a, bool mehrA, (string Nach, string Vor)[] b, bool mehrB)
+        static bool PersonenPasst((string Nach, string NachU, string Vor, string VorU)[] a, bool mehrA, (string Nach, string NachU, string Vor, string VorU)[] b, bool mehrB)
         {
             if (a.Length == 0 || b.Length == 0) return true; if (a.Length != b.Length && !(a.Length < b.Length ? mehrA : mehrB)) return false;
             for (var i = 0; i < Math.Min(a.Length, b.Length); i++)
-                if (a[i].Nach != b[i].Nach || a[i].Vor.Length > 0 && b[i].Vor.Length > 0 && a[i].Vor[0] != b[i].Vor[0] || a[i].Vor.Length > 2 && b[i].Vor.Length > 2 && !a[i].Vor.StartsWith(b[i].Vor[..3], StringComparison.Ordinal)) return false; // „E.“ passt zu „Erika“, „Eva“ nicht
+                if (a[i].Nach != b[i].Nach && a[i].NachU != b[i].NachU || !Vorname(a[i].Vor, b[i].Vor) && !Vorname(a[i].VorU, b[i].VorU)) return false;
             return true;
+            static bool Vorname(string x, string y) => x.Length == 0 || y.Length == 0 || x[0] == y[0] && (x.Length < 3 || y.Length < 3 || x.StartsWith(y[..3], StringComparison.Ordinal)); // „E.“ passt zu „Erika“, „Eva“ nicht
         }
 
         public bool Widerspricht(Merkmale o) => !(Passt(Doi, o.Doi) && Passt(Isbn, o.Isbn) && Passt(Jahr, o.Jahr) && Passt(Band, o.Band) && Passt(Heft, o.Heft) && Passt(Auflage, o.Auflage) && SeitenPasst(Seiten, o.Seiten)
-            && (Art != o.Art || WerkPasst(Werk, o.Werk)) && PersonenPasst(Personen, MehrP, o.Personen, o.MehrP) && PersonenPasst(Hrsg, MehrH, o.Hrsg, o.MehrH));
+            && (Art != o.Art || WerkPasst(Werk, o.Werk) || WerkPasst(WerkU, o.WerkU)) && PersonenPasst(Personen, MehrP, o.Personen, o.MehrP) && PersonenPasst(Hrsg, MehrH, o.Hrsg, o.MehrH));
 
         /// <summary>Dieselbe Quelle? Ein gleicher Titel allein reicht nicht: Dazu muss Person, Jahr, Werk oder Seite stimmen.</summary>
         public bool Doppelt(Merkmale o)
@@ -65,7 +76,7 @@ public static partial class CiteKit
             if (Widerspricht(o)) return false;
             if (Doi.Length > 0 && Doi == o.Doi || Url.Length > 0 && Url == o.Url || Isbn.Length > 0 && Isbn == o.Isbn && Art == "buch" && o.Art == "buch") return true; // die ISBN eines Sammelbands teilen sich viele Beiträge
             static bool G(string a, string b) => a.Length > 0 && a == b;
-            return Titel.Length > 3 && Titel == o.Titel && Art == o.Art && (G(Jahr, o.Jahr) || Personen.Length > 0 && o.Personen.Length > 0 || Hrsg.Length > 0 && o.Hrsg.Length > 0 || Werk.Length > 0 && o.Werk.Length > 0 || G(Seiten, o.Seiten));
+            return Titel.Length > 3 && (Titel == o.Titel || TitelU == o.TitelU) && Art == o.Art && (G(Jahr, o.Jahr) || Personen.Length > 0 && o.Personen.Length > 0 || Hrsg.Length > 0 && o.Hrsg.Length > 0 || Werk.Length > 0 && o.Werk.Length > 0 || G(Seiten, o.Seiten));
         }
     }
 
@@ -79,7 +90,7 @@ public static partial class CiteKit
             var m = new Merkmale(s); var alles = m.Alles;
             // wortgleiche Einträge in einem Schritt – auch bei tausenden gleichen Titeln schnell
             if (gleich.TryGetValue(alles, out var at) && m.Doppelt(m)) { gruppen[at].L.Add(s); continue; }
-            var schluessel = new List<string>(4); if (m.Doi.Length > 0) schluessel.Add("d" + m.Doi); if (m.Isbn.Length > 0) schluessel.Add("i" + m.Isbn); if (m.Url.Length > 0) schluessel.Add("u" + m.Url); if (m.Titel.Length > 3) schluessel.Add("t" + m.Titel);
+            var schluessel = new List<string>(4); if (m.Doi.Length > 0) schluessel.Add("d" + m.Doi); if (m.Isbn.Length > 0) schluessel.Add("i" + m.Isbn); if (m.Url.Length > 0) schluessel.Add("u" + m.Url); if (m.Titel.Length > 3) { schluessel.Add("t" + m.Titel); if (m.TitelU != m.Titel) schluessel.Add("t" + m.TitelU); }
             var ziel = -1;
             foreach (var k in schluessel) if (nach.TryGetValue(k, out var l)) foreach (var g in l) if ((ziel < 0 || g < ziel) && gruppen[g].M.TrueForAll(m.Doppelt)) { ziel = g; break; }
             if (ziel < 0) { ziel = gruppen.Count; gruppen.Add(([], [])); }

@@ -176,7 +176,7 @@ public partial class MainWindow
             liste = T29List(new ListBox { Name = "cite-list", ItemsSource = zeilen, Background = Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(0) }); AutomationProperties.SetName(liste, "Quellen");
             liste.ItemTemplate = new FuncDataTemplate<CiZeile>((z, _) => z is null ? new Panel() : CiZeileBild(z));
             liste.Styles.Add(new Avalonia.Styling.Style(x => Avalonia.Styling.Selectors.OfType<ListBoxItem>(x)) { Setters = { new Avalonia.Styling.Setter(PaddingProperty, new Thickness(8, 5)) } });
-            liste.SelectionChanged += (_, _) => { if (still || liste.SelectedItem is not CiZeile z || z.Id == v.Sel) return; EingabenFuersSichern(); v.Sel = z.Id; Rechts(); };
+            liste.SelectionChanged += (_, _) => { if (still || liste.SelectedItem is not CiZeile z || z.Id == v.Sel) return; EingabenFuersSichern(); v.Sel = z.Id; var frage = _wechselFrage.ContainsKey(CiteKey); if (EingabeHaeltWechsel(CiteKey, nachKlick: true)) return; if (frage) SeiteNeu(CiteKey); else Rechts(); }; // T-0829f3: eine beantwortete Frage verschwindet
             liste.AddHandler(InputElement.KeyDownEvent, (_, e) => { if (e.Key == Key.Delete && v.Sel is { } id && CiteSources(d).Any(s => s.Id == id)) { e.Handled = true; _ciFokus = "cite-list"; ProgramRun(CiteKey, () => CiteRemove(d, id)); } }, RoutingStrategies.Tunnel);
             var kopf = new Grid { ColumnDefinitions = new ColumnDefinitions(CiSpalten), Margin = new Thickness(9, 0, 9, 4) }; var c = 0;
             foreach (var (id, label) in CiteKit.SortKeys)
@@ -308,14 +308,17 @@ public partial class MainWindow
     }
 
     /// <summary>Kurzes Eingabefeld, dessen Text mit Eingabetaste, beim Verlassen und vor dem Speichern übernommen wird. Esc verwirft.</summary>
-    TextBox CiKurz(string name, string label, string hint, string start, Action<string> nimm)
+    TextBox CiKurz(ProgramDocument d, string? quelle, string name, string label, string hint, string start, Action<string> nimm)
     {
         var t = new TextBox { Name = name, Text = start, PlaceholderText = hint, FontSize = Schrift.Text }; AutomationProperties.SetName(t, label); var fertig = start;
         // T-0829f2: Lehnt Trendo den Text ab, gilt er nicht als übernommen und bleibt im Feld
         void Nimm(bool neu) { var x = (t.Text ?? "").Trim(); if (x == fertig || x.Length == 0) return; var vorher = fertig; fertig = x; try { nimm(x); } catch { fertig = vorher; throw; } if (neu) SeiteNeu(CiteKey); }
         t.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; _ciFokus = name; EingabeVerlassen(t, () => Nimm(true)); } else if (e.Key == Key.Escape) { t.Text = start; e.Handled = true; } };
         t.LostFocus += (_, _) => { if (t.IsAttachedToVisualTree() && !OffeneEingaben.FokusImMenue(t)) EingabeVerlassen(t, () => Nimm(true)); };
-        OffeneEingaben.Anmelden(t, _ => Nimm(false));
+        OffeneEingaben.Anmelden(t, _ => Nimm(false), () => t.Text = start); var fokus = false; t.GotFocus += (_, _) => fokus = true; t.LostFocus += (_, _) => fokus = false;
+        // T-0829f3: Nimmt das Neuzeichnen das Feld weg, gilt der Text trotzdem; passt er nicht, steht er danach wieder da
+        t.DetachedFromVisualTree += (_, _) => { if ((t.Text ?? "").Trim() is { Length: > 0 } x && x != fertig) EingabeAbloesen(t, d.Id, fokus, () => DokNimm(CiteKey, () => { Nimm(false); SeiteNeu(CiteKey); })); };
+        CiPruefen(t, d, quelle, x => { if (x.Trim() is { Length: > 0 } y && y != start) CiPasst(y, CiMaxName, name == "cite-tag-new" ? "Schlagwort" : "Sammlung"); }, () => start, name == "cite-col-rename");
         return t;
     }
 
@@ -324,10 +327,10 @@ public partial class MainWindow
         var v = CiS(d); var sp = new StackPanel { Spacing = Raster.A8 };
         if (v.Filter.StartsWith("s:", StringComparison.Ordinal))
         {
-            var alt = v.Filter[2..]; sp.Children.Add(ImgFeld("Gewählte Sammlung", CiKurz("cite-col-rename", "Sammlung umbenennen", "Name", alt, n => CiteCollectionRename(d, alt, n))));
+            var alt = v.Filter[2..]; sp.Children.Add(ImgFeld("Gewählte Sammlung", CiKurz(d, null, "cite-col-rename", "Sammlung umbenennen", "Name", alt, n => CiteCollectionRename(d, alt, n))));
             sp.Children.Add(CiLinks(T29Btn("cite-col-remove", "Sammlung auflösen", () => ProgramRun(CiteKey, () => CiteCollectionRename(d, alt, null)), "Die Quellen bleiben erhalten")));
         }
-        sp.Children.Add(CiKurz("cite-col-new", "Neue Sammlung", "Neue Sammlung", "", n => CiteCollectionAdd(d, n)));
+        sp.Children.Add(CiKurz(d, null, "cite-col-new", "Neue Sammlung", "Neue Sammlung", "", n => CiteCollectionAdd(d, n)));
         return sp;
     }
     static Button CiLinks(Button b) { b.HorizontalAlignment = HorizontalAlignment.Left; return b; }
@@ -378,7 +381,7 @@ public partial class MainWindow
                 var zeigen = key == "kind" ? CiteKit.Kinds.FirstOrDefault(k => k.Id == wert).Label ?? wert : key == "accessed" && CiteKit.Date(wert) is { } dt ? dt.ToString("dd.MM.yyyy", De) : wert;
                 if (zeigen.Length > 600) zeigen = KreativSafe.Cut(zeigen, 600) + $" … ({wert.Length.ToString("N0", De)} Zeichen)"; // nur die Anzeige; übernommen wird der ganze Wert
                 var r = new RadioButton { Name = $"cite-m-{key}-{i++}", GroupName = "cite-m-" + key, IsChecked = wahl[key] == wert, MinHeight = 28, Content = new TextBlock { Text = zeigen, TextWrapping = TextWrapping.Wrap, FontSize = Schrift.Text, Foreground = Text } };
-                AutomationProperties.SetName(r, label + ": " + zeigen); r.IsCheckedChanged += (_, _) => { if (r.IsChecked == true) wahl[key] = wert; }; feld.Children.Add(r);
+                AutomationProperties.SetName(r, label + ": " + zeigen); r.IsCheckedChanged += (_, _) => { if (r.IsChecked != true || wahl[key] == wert) return; if (NurPersonSperre(CiteKey, "Was gilt beim Zusammenführen")) UiThread.Post(() => SeiteNeu(CiteKey)); else wahl[key] = wert; }; feld.Children.Add(r); // T-0829f3: Claude entscheidet das nicht für die Person
             }
             sp.Children.Add(ImgFeld(label, feld));
         }
@@ -396,7 +399,8 @@ public partial class MainWindow
     /// <summary>Feld der Quelle: schreibt beim Tippen mit (1 s Pause, Verlassen, vor jedem Befehl) und rührt die Seite nicht an.</summary>
     TextBox CiFeld(ProgramDocument d, string id, string key, string name, string label, string hint, string wert, Action danach, bool multi = false)
     {
-        long schritt = 0; var t = BueroBox(name, wert, hint, w => { if (CiteSources(d).All(s => s.Id != id)) return; schritt = CiSetze(d, id, key, w, schritt); danach(); }, multi);
+        long schritt = 0; var t = BueroBox(name, wert, hint, w => DokNimm(CiteKey, () => { if (CiteSources(d).All(s => s.Id != id)) return; schritt = CiSetze(d, id, key, w, schritt); danach(); }), multi);
+        CiteKit.Source Jetzt() => CiteSources(d).First(s => s.Id == id); CiPruefen(t, d, id, x => CiGrenze(Jetzt(), key, x), () => Js(CiJson(Jetzt())[key]));
         t.FontSize = Schrift.Text; AutomationProperties.SetName(t, label); ToolTip.SetTip(t, hint.Length > 0 ? hint : label); if (!multi) OnEnter(t, () => EingabenFuersSichern()); return t;
     }
 
@@ -430,7 +434,7 @@ public partial class MainWindow
             if (q.Page.Length == 0) text.Children.Add(T29Text(null, "⚠ ohne Seitenangabe", T29Warn)); if (q.Note.Length > 0) text.Children.Add(T29Text(null, q.Note, CiteKit.KiMarke(q.Note) ? T29Warn : null)); text.Children.Add(c);
             sp.Children.Add(new Border { Background = T29Inner, CornerRadius = new CornerRadius(Raster.EckeKlein), Padding = new Thickness(Raster.A12, Raster.A8, Raster.A4, Raster.A8), Child = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 4, Children = { text, Pos(x, 1) } } });
         }
-        TextBox E(string feld, string name, string label, string hint, bool multi = false) { long s = 0; var t = BueroBox(name, CiEntwurf(d, id, feld), hint, w => { if (CiteSources(d).All(y => y.Id != id)) return; s = CiEntwurfSetzen(d, id, feld, w, s); ProgramGeaendert(CiteKey, d); }, multi); t.FontSize = Schrift.Text; AutomationProperties.SetName(t, label); return t; }
+        TextBox E(string feld, string name, string label, string hint, bool multi = false) { long s = 0; var t = BueroBox(name, CiEntwurf(d, id, feld), hint, w => DokNimm(CiteKey, () => { if (CiteSources(d).All(y => y.Id != id)) return; s = CiEntwurfSetzen(d, id, feld, w, s); ProgramGeaendert(CiteKey, d); }), multi); CiPruefen(t, d, id, x => CiEntwurfGrenze(d, id, feld, x), () => CiEntwurf(d, id, feld)); t.FontSize = Schrift.Text; AutomationProperties.SetName(t, label); return t; }
         var qt = E("text", "cite-q-text", "Zitat", "Wörtliches Zitat", true); var qp = E("page", "cite-q-page", "Seite", "Seite"); var qn = E("note", "cite-q-note", "Notiz zum Zitat", "Notiz (freiwillig)");
         sp.Children.Add(ImgFeld("Neues Zitat", qt)); sp.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("80,*"), ColumnSpacing = Raster.A8, Children = { qp, Pos(qn, 1) } });
         sp.Children.Add(CiLinks(T29Btn("cite-q-add", "Zitat hinzufügen", () => { _ciFokus = "cite-q-text"; ProgramRun(CiteKey, () => CiteAddQuote(d, id, qt.Text ?? "", qp.Text ?? "", qn.Text ?? "")); })));
@@ -448,7 +452,7 @@ public partial class MainWindow
             var x = T29IconBtn("cite-tag-del-" + i++, $"Schlagwort {t} entfernen", T29Cross, () => ProgramRun(CiteKey, () => CiteTag(d, id, t, false)), 8); x.Width = x.Height = 22; x.MinHeight = 0;
             tags.Children.Add(new Border { Background = T29Inner, BorderBrush = Edge, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(Raster.EckeKlein), Padding = new Thickness(8, 1, 2, 1), Margin = new Thickness(0, 0, 4, 4), Child = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { new TextBlock { Text = t, Foreground = Text, FontSize = Schrift.Text, VerticalAlignment = VerticalAlignment.Center, MaxWidth = 220, TextTrimming = TextTrimming.CharacterEllipsis }, x } } });
         }
-        sp.Children.Add(ImgFeld("Schlagwörter", new StackPanel { Spacing = 4, Children = { tags, CiKurz("cite-tag-new", "Neues Schlagwort", "Schlagwort, dann Eingabetaste", "", t => CiteTag(d, id, t, true)) } }));
+        sp.Children.Add(ImgFeld("Schlagwörter", new StackPanel { Spacing = 4, Children = { tags, CiKurz(d, id, "cite-tag-new", "Neues Schlagwort", "Schlagwort, dann Eingabetaste", "", t => CiteTag(d, id, t, true)) } }));
         var cols = CiSammlungen(d, CiteSources(d)); var box = new StackPanel { Name = "cite-in", Spacing = 0 }; i = 0;
         foreach (var c in cols)
         {

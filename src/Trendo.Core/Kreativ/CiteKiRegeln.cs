@@ -44,6 +44,7 @@ public static partial class CiteKit
             var old = had.GetValueOrDefault(s.Id);
             if (old is null ? own.Contains(OwnKey(s)) : own.Contains(OwnKey(old, s))) continue;
             if (s.Files != (old?.Files ?? "")) return "Anhänge legst nur du selbst an.";
+            if (s.Notes != (old?.Notes ?? "") && s.Notes.StartsWith(old?.Notes ?? "", StringComparison.Ordinal) && BehauptetPruefung(s.Notes[(old?.Notes ?? "").Length..])) return "Dass du etwas geprüft hast, trägst nur du selbst ein." + nichts;
             if (s.Notes != (old?.Notes ?? "") && !KiNotiz(s.Notes, old?.Notes ?? "")) return "Deine Notizen bleiben: Die KI darf nur etwas anhängen, und ihr Zusatz muss mit „KI:“ beginnen." + nichts;
             if (s.Url != (old?.Url ?? "") && s.Url.Trim().Length > 0 && !Regex.IsMatch(s.Url.Trim(), @"^https?://\S+$", RegexOptions.IgnoreCase)) return "Eine Adresse von der KI muss mit http:// oder https:// beginnen." + nichts;
             if (old is null ? Facts(s with { Kind = "buch", Accessed = "" }) == empty && s.Origin.Length == 0 : Facts(s) == Facts(old) && s.Origin == old.Origin) continue;
@@ -57,6 +58,8 @@ public static partial class CiteKit
         foreach (var q in quotesAfter)
         {
             if (vorher.TryGetValue(q.Id, out var o) && o == q || quotesBefore.Contains(q) || own.Contains(OwnKey(q))) continue;
+            if (Versteckt(q.Text) || Versteckt(q.Page)) return "Das Zitat der KI enthält unsichtbare Zeichen." + nichts;
+            if (BehauptetPruefung(q.Note)) return "Dass du etwas geprüft hast, trägst nur du selbst ein." + nichts;
             if (!KiMarke(q.Note) || Versteckt(q.Note)) return "Ein Zitat von der KI muss so gekennzeichnet sein (Notiz beginnt mit „KI:“)." + nichts;
             if (!da.Contains(q.SourceId)) return "Ein Zitat braucht eine Quelle aus dieser Liste." + nichts;
         }
@@ -70,8 +73,20 @@ public static partial class CiteKit
     /// <summary>Steht in dieser Notiz etwas, das nicht als Zeile der KI gekennzeichnet ist?</summary>
     static bool NotizDerPerson(string notes) => Lines(notes).Any(l => !KiMarke(l));
 
-    /// <summary>Unsichtbare Zeichen (weiches Trennzeichen, Schreibrichtung, Steuerzeichen) – damit ließe sich ein Wort an der Prüfung vorbeischmuggeln oder anders anzeigen.</summary>
-    static bool Versteckt(string t) => t.Any(c => c is not ('\n' or '\r' or '\t' or '‍') && char.GetUnicodeCategory(c) is UnicodeCategory.Format or UnicodeCategory.Control or UnicodeCategory.PrivateUse or UnicodeCategory.OtherNotAssigned);
+    /// <summary>Unsichtbare Zeichen (weiches Trennzeichen, Nullbreite, Schreibrichtung, Steuerzeichen) – damit ließe sich ein Wort an der Prüfung vorbeischmuggeln oder anders anzeigen. Der Verbinder ist nur in zusammengesetzten Emojis erlaubt.</summary>
+    static bool Versteckt(string t)
+    {
+        for (var i = 0; i < t.Length; i++)
+            if (t[i] is '\n' or '\r' or '\t') continue;
+            else if (t[i] == '\u200D' && i > 0 && (char.IsLowSurrogate(t[i - 1]) || t[i - 1] == '\uFE0F' || char.GetUnicodeCategory(t[i - 1]) == UnicodeCategory.OtherSymbol)) continue;
+            else if (char.GetUnicodeCategory(t[i]) is UnicodeCategory.Format or UnicodeCategory.Control or UnicodeCategory.PrivateUse or UnicodeCategory.OtherNotAssigned) return true;
+        return false;
+    }
+
+    /// <summary>Behauptet dieser Zusatz, die Person habe etwas geprüft? Sachliche Sätze über Prüfungen („die Klinik hat geprüft“) sind erlaubt.</summary>
+    [GeneratedRegex(@"(?:von\s+dir|durch\s+dich|von\s+hand|vo[nm]\s+(?:der\s+)?(?:nutzer|person|mensch)\w*)[\s,:]+(?:\w+\s+){0,2}(?:geprüft|bestätigt|kontrolliert|verifiziert|freigegeben|abgeglichen)|(?:geprüft|bestätigt|kontrolliert|verifiziert|freigegeben|abgeglichen)[\s,:]+(?:von\s+dir|durch\s+dich|vo[nm]\s+(?:der\s+)?(?:nutzer|person|mensch)|am\s+\d)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex PruefungRx();
+    static bool BehauptetPruefung(string t) => PruefungRx().IsMatch(t.Normalize(NormalizationForm.FormKC));
 
     /// <summary>Wörter, mit denen eine Herkunft etwas behauptet, das die KI nicht behaupten darf.</summary>
     [GeneratedRegex(@"gepr|bestätig|verifizier|kontrollier|abgeglichen|freigegeben|crossref|abgerufen|eingelesen|gelesen am|sicher recherchieren|sha-?256|von dir|von hand|handeingabe|eigene eingabe", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]

@@ -64,7 +64,7 @@ public partial class MainWindow
             var cc = c;
             var b = new Button { Name = "rs-mark-" + (c == "grün" ? "gruen" : c), Padding = new Thickness(10, 4), Margin = new Thickness(0, 0, 6, 0), CornerRadius = new CornerRadius(14),
                 Background = Brush.Parse(MarkColor(c, 0x55)), BorderBrush = Brush.Parse(MarkColor(c)), BorderThickness = new Thickness(1.5),
-                Content = new TextBlock { Text = char.ToUpperInvariant(c[0]) + c[1..], Foreground = Brushes.White, FontSize = 12, FontWeight = FontWeight.SemiBold } };
+                Content = new TextBlock { Text = char.ToUpperInvariant(c[0]) + c[1..], Foreground = Brushes.White, FontSize = 12, FontWeight = FontWeight.SemiBold } }.BehaeltFarbe();
             ToolTip.SetTip(b, $"Auswahl {c} markieren");
             b.Click += (_, _) => ResearchMark(cc, note.Text ?? "");
             bar.Children.Add(b);
