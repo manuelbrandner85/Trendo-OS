@@ -396,7 +396,16 @@ public sealed partial class GraphWelt
         {
             case Var: return x => x;
             case Summe s: { var g = s.Glieder.Select(U).ToArray(); return x => { var r = 0.0; foreach (var h in g) r += h(x); return r; }; }
-            case Produkt p: { var g = p.Faktoren.Select(U).ToArray(); return x => { var r = 1.0; foreach (var h in g) r *= h(x); return r; }; }
+            case Produkt p:
+                {
+                    var g = p.Faktoren.Select(U).ToArray(); Func<double, Messwert>? genau = null;
+                    return x =>
+                    {
+                        var r = 1.0; var rand = false; foreach (var h in g) { var v = h(x); rand |= Math.Abs(v) is > 1e300 or < 1e-300; r *= v; }
+                        // T-0829c4: ∞·0 heißt hier meist nur, dass die Faktoren einzeln zu groß und zu klein sind (Ableitung von tanh): mit getrennter Größenordnung nachrechnen
+                        if (!rand) return r; var m = (genau ??= Messung.Uebersetze(p))(x); return !m.Definiert ? r : Math.Abs(m.W) <= Messung.Winzig ? 0 : m.W;
+                    };
+                }
             case Potenz w:
                 {
                     var b = U(w.Basis);

@@ -41,7 +41,15 @@ public static class Messung
             case Konst k: { var m = new Messwert(k.Wert, Math.Abs(k.Wert) * U, 0); return _ => m; }
             case Var v: return v.Name == "x" ? x => new(x, Math.Abs(x) * U, 1) : throw new ArgumentException($"Für „{v.Name}“ fehlt ein Wert.");
             case Summe s: { var g = s.Glieder.Select(M).ToArray(); return x => { var r = new Messwert(0, 0, 0); foreach (var h in g) { r = Plus(r, h(x)); if (r.Art >= Wertart.Undefiniert) return r; } return r; }; }
-            case Produkt p: { var g = p.Faktoren.Select(M).ToArray(); return x => { var r = new Messwert(1, 0, 0); foreach (var h in g) { r = Mal(r, h(x)); if (r.Art == Wertart.Undefiniert) return r; } return r; }; }
+            case Produkt p: { 
+                    var g = p.Faktoren.Select(M).ToArray(); Func<double, Skala>? genau = null;
+                    return x =>
+                    {
+                        var r = new Messwert(1, 0, 0); var rand = false;
+                        foreach (var h in g) { var m = h(x); rand |= m.Art == Wertart.Gross || Math.Abs(m.W) is > 1e140 or > 0 and < 1e-140; r = Mal(r, m); if (r.Art == Wertart.Undefiniert) return r; }
+                        return rand && Zurueck((genau ??= Sk(p))(x)) is { } s ? s : r;
+                    };
+                }
             case Potenz w:
                 {
                     var b = M(w.Basis);
@@ -53,6 +61,54 @@ public static class Messung
                 }
             case Fkt f: { var a = M(f.Argument); var n = f.Name; return x => Funktion(n, a(x)); }
             default: return _ => Undef;
+        }
+    }
+
+    // ---------- Sehr große und sehr kleine Faktoren ----------
+    /// <summary>T-0829c4: Wert M·e^S. Mit abgetrennter Größenordnung lässt sich e^(2u)/(e^(2u) + 1)² auch dort rechnen, wo Zähler und Nenner einzeln keine Gleitkommazahl mehr sind.</summary>
+    readonly record struct Skala(double S, Messwert M);
+
+    static Skala Norm(double s, in Messwert m)
+    {
+        if (!m.Definiert || m.W == 0) return new(s, m); var k = Math.Log(Math.Abs(m.W)); return new(s + k, Mit(m, -k));
+    }
+
+    /// <summary>m·e^k, in zwei Schritten, damit e^k selbst nicht überläuft.</summary>
+    static Messwert Mit(in Messwert m, double k) { var f = Math.Exp(k / 2); return new(m.W * f * f, m.E * f * f + Math.Abs(m.W * f * f) * U * (2 + Math.Abs(k)), m.D * f * f); }
+
+    /// <summary>Zurück zum gewöhnlichen Wert; null, wenn auch so nichts Sicheres herauskommt.</summary>
+    static Messwert? Zurueck(in Skala s)
+    {
+        if (!s.M.Definiert || double.IsNaN(s.S)) return null; if (s.M.W == 0) return Mit(s.M, s.S) is var n && double.IsFinite(n.E) ? n : null;
+        var k = s.S + Math.Log(Math.Abs(s.M.W)); if (k > 709.7) return Gross(Math.Sign(s.M.W) * double.PositiveInfinity);
+        var m = Mit(s.M, s.S); return k < -744 || m.W == 0 ? new(Math.Sign(s.M.W) * Winzig, s.M.Zeichen != 0 ? 0 : Winzig, 0) : m;
+    }
+
+    static Func<double, Skala> Sk(Term t)
+    {
+        switch (t)
+        {
+            case Produkt p: { var g = p.Faktoren.Select(Sk).ToArray(); return x => { var r = new Skala(0, new(1, 0, 0)); foreach (var h in g) { var m = h(x); r = Norm(r.S + m.S, Mal(r.M, m.M)); if (!r.M.Definiert) return r; } return r; }; }
+            case Summe s:
+                {
+                    var g = s.Glieder.Select(Sk).ToArray();
+                    return x =>
+                    {
+                        var m = new Skala[g.Length]; var hoch = double.NegativeInfinity; for (var i = 0; i < g.Length; i++) { m[i] = g[i](x); if (!m[i].M.Definiert) return m[i]; if (m[i].M.W != 0 || m[i].M.E != 0 || m[i].M.D != 0) hoch = Math.Max(hoch, m[i].S); }
+                        var r = new Messwert(0, 0, 0); if (double.IsNegativeInfinity(hoch)) return new(0, r); foreach (var h in m) r = Plus(r, Mit(h.M, Math.Min(0, h.S - hoch))); return Norm(hoch, r);
+                    };
+                }
+            case Potenz { Exponent: var h } w when !h.Enthaelt("x") && Auswertung.Wert(h) is var ev && double.IsFinite(ev):
+                {
+                    var b = Sk(w.Basis); var q = Auswertung.Exakt(h); var ganz = q is { IstGanz: true }; var ungerade = q is { IstGanz: false } r && r.N % 2 == 1; var gerade = q is { } z && z.Z % 2 == 0;
+                    return x => { var m = b(x); return Norm(m.S * ev, HochFest(m.M, ev, ganz, ungerade, gerade, 80 * U)); };
+                }
+            case Potenz w when !w.Basis.Enthaelt("x") && Auswertung.Wert(w.Basis) is > 0 and < double.PositiveInfinity and var basis:
+                {
+                    var e = M(w.Exponent); var l = Math.Log(basis);
+                    return x => { var m = e(x); if (!m.Definiert) return new(0, m); var el = Math.Abs(l) * m.E + U * (8 + 2 * Math.Abs(m.W * l)); return new(m.W * l, new(1, el < 0.5 ? el * 1.4 : Math.Exp(el), m.D * l)); };
+                }
+            default: { var f = M(t); return x => Norm(0, f(x)); }
         }
     }
 
@@ -92,7 +148,7 @@ public static class Messung
         var w = ev == 2 ? a * a : ev == -1 ? 1 / a : Math.Pow(a, ev); if (a == 0) return new(0, b.E == 0 ? 0 : Math.Pow(b.E, ev), ev == 1 ? b.D : ev > 1 ? 0 : double.NaN);
         if (double.IsInfinity(w)) return Gross(Zeichen(b.W) * w); if (w == 0) return new(Zeichen(b.W) * Winzig, b.Zeichen != 0 ? 0 : Winzig, 0);
         var e = b.E < 0.01 * a ? Math.Abs(ev) * w * (b.E / a) * 1.2 : ev > 0 ? Math.Max(Math.Pow(a + b.E, ev) - w, w) : a > b.E ? Math.Pow(a - b.E, ev) - w : double.PositiveInfinity;
-        var z = Zeichen(b.W); return new(z * w, e + w * genau, z * ev * w / b.W * b.D);
+        var z = Zeichen(b.W); return new(z * w, e + w * genau, z * ev * w * (b.D / b.W)); // erst b.D/b.W: w/b.W wäre bei sehr großem b schon 0
     }
 
     static Messwert HochVariabel(in Messwert b, in Messwert e)
