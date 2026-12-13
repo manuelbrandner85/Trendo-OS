@@ -45,23 +45,20 @@ public static partial class PdfTools
     private static partial Regex SpecPart();
 
     static PdfDocument OpenImport(string path, string? password = null) =>
-        password is null ? PdfReader.Open(path, PdfDocumentOpenMode.Import) : PdfReader.Open(path, password, PdfDocumentOpenMode.Import);
+        PdfOeffner.Open(path, PdfDocumentOpenMode.Import, password);
 
     static PdfDocument OpenModify(string path, string? password = null) =>
-        password is null ? PdfReader.Open(path, PdfDocumentOpenMode.Modify) : PdfReader.Open(path, password, PdfDocumentOpenMode.Modify);
+        PdfOeffner.Open(path, PdfDocumentOpenMode.Modify, password);
 
-    /// <summary>Vorlage nach <paramref name="output"/> kopieren und dort bearbeiten; bricht die Bearbeitung ab, bleibt keine halbe Datei liegen.</summary>
+    /// <summary>Vorlage im Speicher bearbeiten und als <paramref name="output"/> ablegen; bricht die Bearbeitung ab, entsteht keine Datei.</summary>
     static void EditCopy(string input, string output, Action<PdfDocument> edit)
     {
         Guard(output, input);
-        File.Copy(input, output, true);
-        try
-        {
-            using var d = OpenModify(output);
-            edit(d);
-            Save(d, output);
-        }
-        catch { try { File.Delete(output); } catch (IOException) { } throw; }
+        using var d = OpenModify(input);
+        edit(d);
+        using var z = AtomicFile.Zwischen(output);
+        Save(d, z.Path);
+        SafeFile.Move(z.Path, output);
     }
 
     /// <summary>Jede Seite braucht ein /Resources-Wörterbuch (PDF 1.7, 7.7.3.3) – leere Seiten von PDFsharp haben keins, qpdf --check warnt sonst.</summary>
@@ -86,19 +83,11 @@ public static partial class PdfTools
         try
         {
             using var d = OpenImport(path, password);
-            var enc = HasEncryptDictionary(path);
-            return new(d.PageCount, enc, false, string.IsNullOrWhiteSpace(d.Info.Title) ? null : d.Info.Title,
+            return new(d.PageCount, PdfOeffner.Verschluesselt(path), false, string.IsNullOrWhiteSpace(d.Info.Title) ? null : d.Info.Title,
                 d.Pages.Cast<PdfPage>().Select(p => (p.Width.Point, p.Height.Point)).ToList());
         }
-        catch (PdfReaderException e) when (e.Message.Contains("password", StringComparison.OrdinalIgnoreCase) || e.Message.Contains("Passwort", StringComparison.OrdinalIgnoreCase))
+        catch (PdfReaderException e) when (PdfOeffner.IstPasswort(e))
         { return new(0, true, true, null, []); }
-    }
-
-    /// <summary>Verschlüsselt ist eine PDF, wenn ihr Trailer bzw. Querverweis-Stream auf ein /Encrypt-Wörterbuch zeigt (beide liegen unkomprimiert vor).</summary>
-    static bool HasEncryptDictionary(string path)
-    {
-        var bytes = File.ReadAllBytes(path);
-        return System.Text.Encoding.Latin1.GetString(bytes).Contains("/Encrypt", StringComparison.Ordinal);
     }
 
     /// <summary>Dateien in Reihenfolge zusammenfügen (qpdf --empty --pages a.pdf b.pdf --).</summary>
@@ -106,14 +95,14 @@ public static partial class PdfTools
     {
         if (inputs.Count < 2) throw new ArgumentException("Bitte mindestens zwei PDF-Dateien wählen.");
         Guard(output, [.. inputs]);
-        using var target = new PdfDocument();
-        foreach (var f in inputs)
+        using var target = new PdfDocument(); var um = new PdfUebernahme(target); var offen = new List<PdfDocument>(); int count;
+        try
         {
-            using var src = OpenImport(f);
-            foreach (var p in src.Pages) target.AddPage(p);
+            foreach (var f in inputs) { var src = OpenImport(f); offen.Add(src); for (var i = 0; i < src.PageCount; i++) um.Seite(src, i); }
+            um.Verknuepfen(); count = target.PageCount;
+            SchreibenGeprueft(target, output, [], null, um);
         }
-        var count = target.PageCount;
-        Save(target, output);
+        finally { foreach (var d in offen) d.Dispose(); }
         audit?.Append("app", "pdf.merge", $"{inputs.Count} Dateien → {Path.GetFileName(output)} ({count} Seiten)");
         return count;
     }
@@ -124,12 +113,26 @@ public static partial class PdfTools
         Guard(output, input);
         using var src = OpenImport(input);
         var pages = ParsePages(spec, src.PageCount);
-        using var target = new PdfDocument();
-        foreach (var i in pages) target.AddPage(src.Pages[i]);
+        using var target = new PdfDocument(); var um = new PdfUebernahme(target);
+        foreach (var i in pages) um.Seite(src, i);
+        um.Verknuepfen();
         var count = target.PageCount;
-        Save(target, output);
+        SchreibenGeprueft(target, output, [], null, um);
         audit?.Append("app", "pdf.pages", $"{Path.GetFileName(input)} [{spec}] → {Path.GetFileName(output)}");
         return count;
+    }
+
+    /// <summary>Mehrere Dateien erzeugen: scheitert eine, verschwinden die eben geschriebenen wieder (nur diese) und ein dafür angelegter, noch leerer Ordner.</summary>
+    static void OderNichts(string outDir, List<string> files, Action schreiben)
+    {
+        var neu = !Directory.Exists(outDir); Directory.CreateDirectory(outDir);
+        try { schreiben(); }
+        catch
+        {
+            foreach (var f in files) try { File.Delete(f); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+            if (neu) try { Directory.Delete(outDir); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // nur wenn leer
+            throw;
+        }
     }
 
     /// <summary>In Dateien zu je <paramref name="every"/> Seiten teilen (qpdf --split-pages=n). Ergebnis: name-01.pdf, name-02.pdf …</summary>
@@ -137,20 +140,20 @@ public static partial class PdfTools
     public static List<string> Split(string input, string outDir, int every = 1, AuditLog? audit = null, Action<string>? created = null)
     {
         if (every < 1) throw new ArgumentException("Mindestens eine Seite je Datei.");
-        Directory.CreateDirectory(outDir);
         using var src = OpenImport(input);
         var stem = Path.GetFileNameWithoutExtension(input);
         var parts = (src.PageCount + every - 1) / every;
         var digits = Math.Max(2, parts.ToString(CultureInfo.InvariantCulture).Length);
         var files = new List<string>();
-        for (var k = 0; k < parts; k++)
+        OderNichts(outDir, files, () => { for (var k = 0; k < parts; k++)
         {
-            using var t = new PdfDocument();
-            for (var i = k * every; i < Math.Min(src.PageCount, (k + 1) * every); i++) t.AddPage(src.Pages[i]);
+            using var t = new PdfDocument(); var um = new PdfUebernahme(t);
+            for (var i = k * every; i < Math.Min(src.PageCount, (k + 1) * every); i++) um.Seite(src, i);
+            um.Verknuepfen();
             // T-0774 (PW-12): freier Name wie bei SplitRanges – ein zweites Teilen überschreibt nie die Teile eines früheren Laufs
             var f = Free(Path.Combine(outDir, $"{stem}-{(k + 1).ToString(CultureInfo.InvariantCulture).PadLeft(digits, '0')}.pdf"));
-            Guard(f, input); created?.Invoke(f); Save(t, f); files.Add(f);
-        }
+            Guard(f, input); created?.Invoke(f); SchreibenGeprueft(t, f, [], null, um); files.Add(f);
+        } });
         audit?.Append("app", "pdf.split", $"{Path.GetFileName(input)} → {files.Count} Dateien");
         return files;
     }
@@ -184,6 +187,7 @@ public static partial class PdfTools
     {
         Guard(output, input);
         using var d = OpenModify(input, password);
+        if (!PdfOeffner.Verschluesselt(input)) throw new InvalidOperationException($"„{Path.GetFileName(input)}“ hat kein Passwort – es gibt nichts zu entfernen.");
         d.SecurityHandler.SetEncryption(PdfDefaultEncryption.None);
         Save(d, output);
         audit?.Append("app", "pdf.decrypt", Path.GetFileName(output));
@@ -256,7 +260,7 @@ public static partial class PdfTools
     /// <summary>Anmerkungen einer Seite: Art und Text (zum Prüfen und Anzeigen).</summary>
     public static List<(string Kind, string? Text)> Annotations(string path, int pageIndex)
     {
-        using var d = PdfReader.Open(path, PdfDocumentOpenMode.Import);
+        using var d = OpenImport(path);
         if (d.Pages[pageIndex].Elements.GetObject("/Annots") is not PdfArray arr) return [];
         return arr.Elements.Select(e => (e as PdfReference)?.Value as PdfDictionary ?? e as PdfDictionary).Where(x => x is not null)
             .Select(x => (x!.Elements.GetName("/Subtype").TrimStart('/'), x.Elements.GetString("/Contents") is { Length: > 0 } s ? s : null)).ToList();
@@ -266,7 +270,7 @@ public static partial class PdfTools
     /// <summary>Formularfelder: Name, Art (Text, Ankreuzfeld, Auswahl) und aktueller Wert.</summary>
     public static List<Field> Fields(string path)
     {
-        using var d = PdfReader.Open(path, PdfDocumentOpenMode.Import);
+        using var d = OpenImport(path);
         var list = new List<Field>();
         if (d.AcroForm is null) return list;
         void Walk(PdfAcroField.PdfAcroFieldCollection fields)

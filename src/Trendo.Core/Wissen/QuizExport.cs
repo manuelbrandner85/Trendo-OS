@@ -166,7 +166,7 @@ public static class QuizPdf
         {
             if (q.BildDaten(id) is not { } daten) return;
             MemoryStream? ms = null;
-            XImage img; try { ms = new MemoryStream(QuizBild.Bytes(daten)); img = XImage.FromStream(ms); } catch (Exception e) when (e is InvalidDataException or InvalidOperationException or NotSupportedException or ArgumentException) { Line("(Bild lässt sich nicht drucken)", F(8.5), grey, x); return; }
+            XImage img; try { ms = new MemoryStream(QuizBild.Bytes(daten)); img = Sys.PdfOeffner.Bild(ms); } catch (Exception e) when (e is InvalidDataException or InvalidOperationException or NotSupportedException or ArgumentException) { Line("(Bild lässt sich nicht drucken)", F(8.5), grey, x); return; }
             using (ms) using (img)
             {
                 var k = Math.Min(maxW / img.PixelWidth, maxH / img.PixelHeight); double w = img.PixelWidth * k, h = img.PixelHeight * k;
@@ -180,7 +180,7 @@ public static class QuizPdf
             foreach (var (name, id) in bilder)
             {
                 if (q.BildDaten(id) is not { } daten) continue;
-                MemoryStream? ms = null; XImage img; try { ms = new MemoryStream(QuizBild.Bytes(daten)); img = XImage.FromStream(ms); } catch (Exception e) when (e is InvalidDataException or InvalidOperationException or NotSupportedException or ArgumentException) { ms?.Dispose(); continue; }
+                MemoryStream? ms = null; XImage img; try { ms = new MemoryStream(QuizBild.Bytes(daten)); img = Sys.PdfOeffner.Bild(ms); } catch (Exception e) when (e is InvalidDataException or InvalidOperationException or NotSupportedException or ArgumentException) { ms?.Dispose(); continue; }
                 using (ms) using (img)
                 {
                     var k = Math.Min(24.0 / img.PixelWidth, h / img.PixelHeight); if (x + 26 > Left + Width) { y += h + Lh(f) + 2; x = Left + 6; offen = false; }

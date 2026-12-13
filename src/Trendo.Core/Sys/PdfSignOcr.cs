@@ -19,7 +19,7 @@ public static partial class PdfTools
             if (pageIndex < 0 || pageIndex >= d.PageCount) throw new ArgumentException("Diese Seite gibt es nicht.");
             var page = d.Pages[pageIndex];
             using var g = XGraphics.FromPdfPage(page, XGraphicsPdfPageOptions.Append);
-            using var img = XImage.FromFile(image);
+            using var img = Sys.PdfOeffner.Bild(image);
             g.DrawImage(img, x, yTop, width, height);
         });
         audit?.Append("app", "pdf.sign", $"S.{pageIndex + 1} {Path.GetFileName(output)}");

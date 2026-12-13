@@ -32,7 +32,7 @@ public static class RechnungPdf
         if (!string.IsNullOrWhiteSpace(logo) && File.Exists(logo) && Path.GetExtension(logo).ToLowerInvariant() is ".png" or ".jpg" or ".jpeg")
             try
             {
-                using var img = XImage.FromFile(logo);
+                using var img = Sys.PdfOeffner.Bild(logo);
                 var h = 18.0; var w = Math.Min(50, h * img.PixelWidth / Math.Max(1, img.PixelHeight)); h = w * img.PixelHeight / Math.Max(1, img.PixelWidth);
                 pdf.G.DrawImage(img, (190 - w) * Mm, 12 * Mm, w * Mm, h * Mm);
             }

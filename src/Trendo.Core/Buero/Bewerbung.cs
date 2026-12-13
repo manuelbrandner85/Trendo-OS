@@ -545,7 +545,7 @@ public static class Mappe
         using var doc = new PdfDocument(); var page = doc.AddPage(); page.Width = XUnit.FromMillimeter(210); page.Height = XUnit.FromMillimeter(297);
         using (var g = XGraphics.FromPdfPage(page))
         {
-            using var img = XImage.FromFile(Freigegeben(image));
+            using var img = Sys.PdfOeffner.Bild(Freigegeben(image));
             var s = Math.Min(180.0 / img.PixelWidth, 267.0 / img.PixelHeight); var w = img.PixelWidth * s; var h = img.PixelHeight * s;
             g.DrawImage(img, (210 - w) / 2 * Mm, (297 - h) / 2 * Mm, w * Mm, h * Mm);
         }

@@ -19,7 +19,7 @@ public static partial class PdfTools
         try
         {
             foreach (var f in files) src[f] = OpenImport(f, string.Equals(f, passwordFile, StringComparison.OrdinalIgnoreCase) ? password : null);
-            using var target = new PdfDocument();
+            using var target = new PdfDocument(); var um = new PdfUebernahme(target);
             foreach (var o in ops)
             {
                 PdfPage page;
@@ -31,12 +31,12 @@ public static partial class PdfTools
                 else
                 {
                     var d = src[o.File]; if (o.Page >= d.PageCount) throw new ArgumentException($"Seite {o.Page + 1} gibt es in {Path.GetFileName(o.File)} nicht.");
-                    page = target.AddPage(d.Pages[o.Page]);
+                    page = um.Seite(d, o.Page);
                 }
                 page.Rotate = (((page.Rotate + o.Rotate) % 360) + 360) % 360;
             }
             var n = target.PageCount;
-            Save(target, output);
+            um.Verknuepfen(); SchreibenGeprueft(target, output, [], null, um);
             audit?.Append("app", "pdf.organize", $"{string.Join(", ", files.Select(Path.GetFileName))} → {Path.GetFileName(output)} ({n} Seiten)");
             return n;
         }

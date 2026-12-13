@@ -459,7 +459,7 @@ public static class ComicExport
                 DrawPage(g, book, i, f =>
                 {
                     if (images.TryGetValue(f, out var x)) return x;
-                    try { x = KreativSafe.LocalFile(f, KreativSafe.MaxImageBytes) && Path.GetExtension(f).ToLowerInvariant() is ".png" or ".jpg" or ".jpeg" ? XImage.FromFile(f) : null; }
+                    try { x = KreativSafe.LocalFile(f, KreativSafe.MaxImageBytes) && Path.GetExtension(f).ToLowerInvariant() is ".png" or ".jpg" or ".jpeg" ? Sys.PdfOeffner.Bild(f) : null; }
                     catch (Exception e) when (e is InvalidOperationException or IOException or ArgumentException or NotSupportedException) { x = null; }
                     return images[f] = x;
                 });
@@ -490,7 +490,7 @@ public static class ComicExport
         if (page.HasArt && page.Art is { } art && PaintDoc.FromJson(art) is { } pd && pd.Layers.Any(l => l.Visible && !l.Px.IsEmpty()))
         {
             using var ms = new MemoryStream(PngCodec.Encode(pd.Composite(false)));
-            using var ai = XImage.FromStream(ms);
+            using var ai = Sys.PdfOeffner.Bild(ms);
             g.DrawImage(ai, 0, 0, ComicBook.PageW, ComicBook.PageH);
         }
         for (var i = 0; i < page.Panels.Count; i++)

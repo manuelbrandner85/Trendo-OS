@@ -5,7 +5,7 @@ using System.Text;
 namespace Trendo.Core.Wissen;
 
 /// <summary>T-0781 Mathe-Helfer: Art der Aufgabe.</summary>
-public enum MatheArt { Automatisch, Vereinfachen, Ausmultiplizieren, Faktorisieren, Gleichung, Gleichungssystem, Bruchrechnen, Ableiten, Integrieren }
+public enum MatheArt { Automatisch, Vereinfachen, Ausmultiplizieren, Faktorisieren, Gleichung, Gleichungssystem, Bruchrechnen, Ableiten, Integrieren, Matrix, Statistik }
 
 /// <summary>Ein Schritt des Lösungswegs: was gemacht wird (Text) und die Rechnung (Formel).</summary>
 public sealed record Schritt(string Text, string Formel);
@@ -38,14 +38,14 @@ public static partial class MatheKern
     public static string ArtName(MatheArt a) => a switch
     {
         MatheArt.Automatisch => "Automatisch", MatheArt.Vereinfachen => "Vereinfachen", MatheArt.Ausmultiplizieren => "Ausmultiplizieren", MatheArt.Faktorisieren => "Faktorisieren",
-        MatheArt.Gleichung => "Gleichung lösen", MatheArt.Gleichungssystem => "Gleichungssystem", MatheArt.Bruchrechnen => "Bruchrechnen", MatheArt.Ableiten => "Ableiten", MatheArt.Integrieren => "Integrieren",
+        MatheArt.Gleichung => "Gleichung lösen", MatheArt.Gleichungssystem => "Gleichungssystem", MatheArt.Bruchrechnen => "Bruchrechnen", MatheArt.Ableiten => "Ableiten", MatheArt.Integrieren => "Integrieren", MatheArt.Matrix => "Matrix und Vektor", MatheArt.Statistik => "Statistik",
         _ => a.ToString(),
     };
 
     public static readonly IReadOnlyDictionary<string, MatheArt> ArtVonId = new Dictionary<string, MatheArt>(StringComparer.OrdinalIgnoreCase)
     {
         ["auto"] = MatheArt.Automatisch, ["vereinfachen"] = MatheArt.Vereinfachen, ["ausmultiplizieren"] = MatheArt.Ausmultiplizieren, ["faktorisieren"] = MatheArt.Faktorisieren,
-        ["gleichung"] = MatheArt.Gleichung, ["system"] = MatheArt.Gleichungssystem, ["bruch"] = MatheArt.Bruchrechnen, ["ableiten"] = MatheArt.Ableiten, ["integrieren"] = MatheArt.Integrieren,
+        ["gleichung"] = MatheArt.Gleichung, ["system"] = MatheArt.Gleichungssystem, ["bruch"] = MatheArt.Bruchrechnen, ["ableiten"] = MatheArt.Ableiten, ["integrieren"] = MatheArt.Integrieren, ["matrix"] = MatheArt.Matrix, ["statistik"] = MatheArt.Statistik,
     };
     public static string IdVon(MatheArt a) => ArtVonId.First(kv => kv.Value == a).Key;
 
@@ -57,6 +57,8 @@ public static partial class MatheKern
     {
         var s = Vorbereiten(eingabe);
         if (s.Contains('∫')) return MatheArt.Integrieren;
+        if (s.Contains('[') && s.Contains(']') || s.StartsWith("det", StringComparison.OrdinalIgnoreCase)) return MatheArt.Matrix;
+        if (IstDatenliste(s)) return MatheArt.Statistik;
         var teile = Gleichungen(s);
         if (teile.Count > 1) return MatheArt.Gleichungssystem;
         if (s.Contains('=')) return MatheArt.Gleichung;
@@ -73,7 +75,11 @@ public static partial class MatheKern
         _ => false,
     };
 
-    static string Vorbereiten(string s) => s.Trim().Replace("≔", "=").Replace("==", "=");
+    /// <summary>T-0829c: Längengrenzen vor dem Lesen – 1000 Messwerte passen hinein, für alles andere reichen 5000 Zeichen.</summary>
+    const int MaxEingabe = 20_000, MaxAufgabe = 5_000;
+    static FormatException ZuLang(int max) => new($"Die Eingabe ist zu lang (höchstens {max} Zeichen).");
+
+    static string Vorbereiten(string s) => s.Length > MaxEingabe ? throw ZuLang(MaxEingabe) : s.Trim().Replace("≔", "=").Replace("==", "=");
 
     static List<string> Gleichungen(string s) => [.. s.Split([';', '\n', '\r'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Where(x => x.Length > 0)];
 
@@ -81,11 +87,18 @@ public static partial class MatheKern
     /// <param name="zeit">Zeitgrenze (Standard 3 s); die Oberfläche versucht es zuerst mit 0,1 s und rechnet sonst im Hintergrund weiter.</param>
     public static Loesung Rechne(MatheAuftrag a, TimeSpan? zeit = null)
     {
+        try { return RechneInnen(a, zeit); }
+        catch (FormatException e) when (e.Message.Length > 400) { throw new FormatException(e.Message[..400] + " …", e); } // T-0829c: Meldungen nennen die Eingabe – lange kürzen
+    }
+
+    static Loesung RechneInnen(MatheAuftrag a, TimeSpan? zeit)
+    {
         using var grenze = Rechenzeit.Grenze(zeit ?? Rechenzeit.Standard); // Gegenprüfung T-0781: nie einfrieren
         var eingabe = Vorbereiten(a.Eingabe ?? "");
         if (eingabe.Length == 0) throw new FormatException("Bitte eine Aufgabe eingeben.");
         TermLeser.HinweiseLeeren();
         var art = a.Art == MatheArt.Automatisch ? Erkenne(eingabe) : a.Art;
+        if (art != MatheArt.Statistik && eingabe.Length > MaxAufgabe) throw ZuLang(MaxAufgabe);
         var l = art switch
         {
             MatheArt.Vereinfachen => Vereinfachen(eingabe, false),
@@ -96,12 +109,15 @@ public static partial class MatheKern
             MatheArt.Bruchrechnen => Bruchrechnen(eingabe),
             MatheArt.Ableiten => Ableiten(eingabe, a.Variable),
             MatheArt.Integrieren => Integrieren(eingabe, a.Variable, a.Von, a.Bis),
+            MatheArt.Matrix => Matrix(eingabe),
+            MatheArt.Statistik => Statistik(eingabe),
             _ => throw new ArgumentException("Unbekannte Aufgabenart."),
         };
         // T-0781 (2. Prüfrunde): mehrdeutige Schreibweisen als erster Schritt zeigen
         var hinweise = TermLeser.Hinweise.ToList();
+        if (Schreibweise.Satz(eingabe) is { Length: > 0 } punkt) hinweise.Insert(0, punkt); // T-0829c2: „1.000“ ist nie stillschweigend 1
         // T-0798: Definitionsbereich bei Potenzen mit nicht ganzzahligem Exponenten ehrlich nennen (z. B. (x − 1)^(−0,99) nur für x > 1)
-        if (art is not (MatheArt.Gleichungssystem or MatheArt.Bruchrechnen) && DefinitionsbereichPotenzen(eingabe, l.Variable) is { } db)
+        if (art is not (MatheArt.Gleichungssystem or MatheArt.Bruchrechnen or MatheArt.Matrix or MatheArt.Statistik) && DefinitionsbereichPotenzen(eingabe, l.Variable) is { } db)
             l = l with { Schritte = [new Schritt("Definitionsbereich: " + db.Bedingung, db.Grund), .. l.Schritte] };
         return hinweise.Count == 0 ? l : l with { Schritte = [.. hinweise.Select(h => new Schritt("Hinweis zur Schreibweise", h)), .. l.Schritte] };
     }
@@ -677,7 +693,7 @@ public static partial class MatheKern
         if (D.Wurzel() is { } w)
         {
             var x1 = mitte + faktor * w; var x2 = mitte - faktor * w;
-            schritte.Add(new Schritt((text ?? $"√({D}) = {w}") + " – zwei Lösungen", $"{x}₁ = {mitte} + {w} = {x1};  {x}₂ = {mitte} − {w} = {x2}".Replace("0 + ", "").Replace("0 − ", "−")));
+            schritte.Add(new Schritt((text ?? $"√({D}) = {w}") + " – zwei Lösungen", mitte.IstNull ? $"{x}₁ = {x1};  {x}₂ = {x2}" : $"{x}₁ = {mitte} + {w} = {x1};  {x}₂ = {mitte} − {w} = {x2}"));
             lsg.Add((x1.ToString(), x1, null, x1.AlsDouble())); lsg.Add((x2.ToString(), x2, null, x2.AlsDouble()));
             return;
         }
@@ -999,6 +1015,9 @@ public static partial class MatheKern
             f.Variablen().All(v => v == x) ? TermText.Eingabe(f).Replace("(" + x + ")", "(x)") + ";" + TermText.Eingabe(erg) : "", x);
     }
 
+    /// <summary>T-0829c: Ableitung als Term (ohne Lösungsweg), z. B. für f'(x) in der Graphfläche.</summary>
+    public static Term Ableitung(Term f, string x) { using var grenze = Rechenzeit.Grenze(Rechenzeit.Standard); return V(Abl(f, x, [], 99)); }
+
     /// <summary>Gegenrechnung: Differenzenquotient (f(x+h) − f(x−h))/2h an Probestellen – unabhängig von den Ableitungsregeln.</summary>
     static Probe ProbeAbleitung(Term f, Term df, string x)
     {
@@ -1115,6 +1134,7 @@ public static partial class MatheKern
                 }
             default: throw new ArgumentException("Diesen Ausdruck kann der Mathe-Helfer nicht ableiten.");
         }
+        Term.Begrenzt(roh, Term.MaxArbeit);
         if (merken)
         {
             var kurz = V(roh);
