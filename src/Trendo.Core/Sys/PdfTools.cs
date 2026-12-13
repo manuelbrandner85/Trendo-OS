@@ -120,25 +120,37 @@ public static partial class PdfTools
         return count;
     }
 
+    /// <summary>Mehrere Dateien erzeugen: scheitert eine, verschwinden die eben geschriebenen wieder (nur diese) und ein dafür angelegter, noch leerer Ordner.</summary>
+    static void OderNichts(string outDir, List<string> files, Action schreiben)
+    {
+        var neu = !Directory.Exists(outDir); Directory.CreateDirectory(outDir);
+        try { schreiben(); }
+        catch
+        {
+            foreach (var f in files) try { File.Delete(f); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+            if (neu) try { Directory.Delete(outDir); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // nur wenn leer
+            throw;
+        }
+    }
+
     /// <summary>In Dateien zu je <paramref name="every"/> Seiten teilen (qpdf --split-pages=n). Ergebnis: name-01.pdf, name-02.pdf …</summary>
     /// <param name="created">T-0774: bekommt jede neue Datei vor dem Schreiben.</param>
     public static List<string> Split(string input, string outDir, int every = 1, AuditLog? audit = null, Action<string>? created = null, List<string>? verlust = null)
     {
         if (every < 1) throw new ArgumentException("Mindestens eine Seite je Datei.");
-        Directory.CreateDirectory(outDir);
         using var src = OpenImport(input);
         var stem = Path.GetFileNameWithoutExtension(input);
         var parts = (src.PageCount + every - 1) / every;
         var digits = Math.Max(2, parts.ToString(CultureInfo.InvariantCulture).Length);
         var files = new List<string>();
-        for (var k = 0; k < parts; k++)
+        OderNichts(outDir, files, () => { for (var k = 0; k < parts; k++)
         {
             using var t = new PdfDocument(); var um = new PdfUebernahme(t);
             for (var i = k * every; i < Math.Min(src.PageCount, (k + 1) * every); i++) um.Seite(src, i);
             // T-0774 (PW-12): freier Name wie bei SplitRanges – ein zweites Teilen überschreibt nie die Teile eines früheren Laufs
             var f = Free(Path.Combine(outDir, $"{stem}-{(k + 1).ToString(CultureInfo.InvariantCulture).PadLeft(digits, '0')}.pdf"));
             Guard(f, input); created?.Invoke(f); Abschluss(um, t, f, verlust); files.Add(f);
-        }
+        } });
         audit?.Append("app", "pdf.split", $"{Path.GetFileName(input)} → {files.Count} Dateien");
         return files;
     }

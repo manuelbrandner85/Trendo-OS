@@ -10,8 +10,7 @@ sealed partial class PdfUebernahme
 {
     readonly List<(PdfPage Seite, PdfDocument Doc, Feld F)> _formular = [];
     readonly List<(PdfDocument Doc, int Nr)> _folge = []; bool _leere;
-    readonly Dictionary<PdfObject, PdfObject> _kopien = new(ReferenceEqualityComparer.Instance), _ebenen = new(ReferenceEqualityComparer.Instance);
-    readonly HashSet<PdfObject> _gepaart = new(ReferenceEqualityComparer.Instance);
+    readonly Dictionary<PdfObject, PdfObject> _kopien = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>Formularfeld zu einer Anmerkung: Stelle in /Annots, ob die Anmerkung selbst das Feld ist, und der Weg vom Feld bis zur Wurzel.</summary>
     /// <paramref name="Geerbt"/>: was die Anzeige von einem Knoten darüber bekommen hat.
@@ -64,8 +63,8 @@ sealed partial class PdfUebernahme
     public void Abschliessen()
     {
         var quellen = _folge.Select(x => x.Doc).Distinct().ToList(); Verknuepfen();
-        if (schwaerzen) { Ebenen(quellen); foreach (var d in quellen) Verlust.AddRange(PdfBestand.Von(d).Verlust(new(true, Schwaerzen: true))); if (_ohneAussehen > 0) Verlust.Add(_ohneAussehen == 1 ? "Inhalt von 1 ausgefüllten Formularfeld, weil die PDF kein Aussehen dafür enthält" : $"Inhalt von {_ohneAussehen} ausgefüllten Formularfeldern, weil die PDF kein Aussehen dafür enthält"); return; }
-        Formular(); Lesezeichen(quellen); Anlagen(quellen); Ebenen(quellen);
+        if (schwaerzen) { foreach (var d in quellen) Verlust.AddRange(PdfBestand.Von(d).Verlust(new(true, Schwaerzen: true))); if (_quellen.Values.Any(q => q.Medien)) Verlust.Add("eingebettete Filme, Töne und 3D-Modelle (das Vorschaubild bleibt)"); if (_ohneAussehen > 0) Verlust.Add(_ohneAussehen == 1 ? "Inhalt von 1 ausgefüllten Formularfeld, weil die PDF kein Aussehen dafür enthält" : $"Inhalt von {_ohneAussehen} ausgefüllten Formularfeldern, weil die PDF kein Aussehen dafür enthält"); return; }
+        Formular(); Lesezeichen(quellen); Anlagen(quellen);
         if (_ohneWert > 0) Verlust.Add(_ohneWert == 1 ? "Eintrag eines Formularfelds, das es auch auf einer fehlenden Seite gibt (sichtbar bleibt er)" : $"Einträge von {_ohneWert} Formularfeldern, die es auch auf fehlenden Seiten gibt (sichtbar bleiben sie)");
         foreach (var d in quellen)
         {
@@ -296,45 +295,5 @@ sealed partial class PdfUebernahme
             var baum = new PdfDictionary(ziel); baum.Elements["/Names"] = liste; var namen = new PdfDictionary(ziel); namen.Elements["/EmbeddedFiles"] = baum; ziel.Internals.Catalog.Elements["/Names"] = namen;
         }
         if (zugehoerig.Elements.Count > 0) ziel.Internals.Catalog.Elements["/AF"] = zugehoerig;
-    }
-
-    // ---------- Ebenen ----------
-
-    /// <summary>Alte und neue Seite im Gleichschritt durchgehen und die Ebenen einander zuordnen.</summary>
-    void EbenenPaaren(PdfPage alt, PdfPage neu)
-    {
-        var st = new Stack<(PdfItem? A, PdfItem? N)>(); foreach (var k in new[] { "/Resources", "/Contents", "/Annots" }) st.Push((alt.Elements[k], neu.Elements[k]));
-        while (st.TryPop(out var x))
-        {
-            if (Wert(x.A) is PdfDictionary a && Wert(x.N) is PdfDictionary n)
-            {
-                if (!_gepaart.Add(a)) continue;
-                if (a.Elements.GetName("/Type") == "/OCG" && n.Reference is not null) _ebenen.TryAdd(a, n);
-                foreach (var (k, v) in a.Elements) if (n.Elements[k] is { } w) st.Push((v, w));
-            }
-            else if (Wert(x.A) is PdfArray aa && Wert(x.N) is PdfArray na && _gepaart.Add(aa)) for (var i = 0; i < Math.Min(aa.Elements.Count, na.Elements.Count); i++) st.Push((aa.Elements[i], na.Elements[i]));
-        }
-    }
-
-    /// <summary>Ausgeblendete Ebenen bleiben ausgeblendet – ohne diese Angaben würden sie plötzlich sichtbar.</summary>
-    void Ebenen(List<PdfDocument> quellen)
-    {
-        if (_ebenen.Count == 0) return;
-        var alle = new PdfArray(ziel); var aus = new PdfArray(ziel); var folge = new PdfArray(ziel);
-        foreach (var d in quellen)
-        {
-            if (Wert(d.Internals.Catalog.Elements["/OCProperties"]) is not PdfDictionary p || Wert(p.Elements["/OCGs"]) is not PdfArray ocgs) continue;
-            var sicht = Wert(p.Elements["/D"]) as PdfDictionary;
-            HashSet<PdfObject> Menge(string k) => new((Wert(sicht?.Elements[k]) as PdfArray)?.Elements.Select(Wert).OfType<PdfObject>() ?? [], ReferenceEqualityComparer.Instance);
-            var an = Menge("/ON"); var weg = Menge("/OFF"); var grundAus = sicht?.Elements.GetName("/BaseState") == "/OFF";
-            foreach (var o in ocgs.Elements.Select(Wert).OfType<PdfObject>())
-            {
-                if (!_ebenen.TryGetValue(o, out var n)) continue;
-                alle.Elements.Add(n.Reference!); folge.Elements.Add(n.Reference!); if (weg.Contains(o) || grundAus && !an.Contains(o)) aus.Elements.Add(n.Reference!);
-            }
-        }
-        if (alle.Elements.Count == 0) return;
-        var anzeige = new PdfDictionary(ziel); anzeige.Elements["/Order"] = folge; anzeige.Elements["/OFF"] = aus;
-        var oc = new PdfDictionary(ziel); oc.Elements["/OCGs"] = alle; oc.Elements["/D"] = anzeige; ziel.Internals.Catalog.Elements["/OCProperties"] = oc;
     }
 }

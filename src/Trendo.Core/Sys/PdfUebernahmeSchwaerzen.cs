@@ -18,11 +18,15 @@ sealed partial class PdfUebernahme
 
     sealed partial class Quelle
     {
+        /// <summary>Gab es Filme, Töne oder 3D-Modelle auf einer Seite? Beim Schwärzen bleibt davon nur das Vorschaubild.</summary>
+        public bool Medien;
+
         /// <summary>Anmerkung auf das Sichtbare beschränken: von einem Feld bleibt nur Lage und gezeigtes Aussehen, Verstecktes und Dateianhänge werden zur leeren Hülle, Skripte entfallen.</summary>
         void Schlicht(PdfDictionary a)
         {
             var e = a.Elements; var art = e.GetName("/Subtype"); var feld = art == "/Widget" || e.ContainsKey("/FT"); var versteckt = (e.GetInteger("/F") & (2 | 32)) != 0 || EbeneAus(e["/OC"]); // Hidden, NoView, ausgeblendete Ebene
-            if (feld || art is "/FileAttachment" or "/Popup" || versteckt)
+            var medium = art is "/RichMedia" or "/Screen" or "/Movie" or "/Sound" or "/3D"; if (medium && !versteckt) Medien = true;
+            if (feld || medium || art is "/FileAttachment" or "/Popup" || versteckt)
             {
                 PdfItem? bild = null;
                 if (!versteckt && Wert((Wert(e["/AP"]) as PdfDictionary)?.Elements["/N"]) is PdfDictionary n) // bei Ankreuz- und Optionsfeldern gilt nur der gezeigte Zustand
@@ -56,7 +60,8 @@ sealed partial class PdfUebernahme
                 if (Wert(d?.Elements["/BaseState"]) is PdfName { Value: "/OFF" }) Nehmen(p?.Elements["/OCGs"], true);
                 Nehmen(d?.Elements["/ON"], false); Nehmen(d?.Elements["/OFF"], true);
             }
-            return _aus.Contains(e) || (Wert(e.Elements["/OCGs"]) switch { PdfArray a => a.Elements.Select(Wert).OfType<PdfObject>().Any(_aus.Contains), PdfDictionary x => _aus.Contains(x), _ => false });
+            return Aus(e) || (Wert(e.Elements["/OCGs"]) switch { PdfArray a => a.Elements.Select(Wert).OfType<PdfObject>().Any(Aus), PdfDictionary x => Aus(x), _ => false });
+            bool Aus(PdfObject x) => _aus!.Contains(x) || x is PdfDictionary g && Wert((Wert((Wert(g.Elements["/Usage"]) as PdfDictionary)?.Elements["/View"]) as PdfDictionary)?.Elements["/ViewState"]) is PdfName { Value: "/OFF" }; // gilt beim Ansehen auch so
             void Nehmen(PdfItem? l, bool aus) { if (Wert(l) is PdfArray a) foreach (var x in a.Elements.Select(Wert).OfType<PdfObject>()) if (aus) _aus!.Add(x); else _aus!.Remove(x); }
         }
     }

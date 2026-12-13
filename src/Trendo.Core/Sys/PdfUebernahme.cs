@@ -14,18 +14,21 @@ sealed partial class PdfUebernahme(PdfDocument ziel, bool schwaerzen = false)
 {
     readonly Dictionary<PdfDocument, Quelle> _quellen = new(ReferenceEqualityComparer.Instance);
     readonly Dictionary<(PdfDocument, int), PdfPage> _erste = [];
-    readonly List<(PdfPage Seite, PdfDocument Doc, Verweis V)> _links = [];
+    readonly List<(PdfDictionary Anmerkung, PdfDocument Doc, Verweis V)> _links = [];
 
     sealed record Verweis(int Annot, int Seite, List<PdfItem> Rest);
+
+    Quelle Von(PdfDocument src) => _quellen.TryGetValue(src, out var q) ? q : _quellen[src] = new Quelle(src, schwaerzen);
 
     /// <summary>Seite <paramref name="i"/> (0-basiert) anhängen.</summary>
     public PdfPage Seite(PdfDocument src, int i)
     {
-        if (!_quellen.TryGetValue(src, out var q)) _quellen[src] = q = new Quelle(src, schwaerzen);
-        var (links, felder) = q.Vorbereiten(i); var alt = src.Pages[i]; var neu = ziel.AddPage(alt);
+        var (links, felder) = Von(src).Vorbereiten(i); var alt = src.Pages[i]; var neu = ziel.AddPage(alt);
         if (Wert(alt.Elements["/UserUnit"]) is PdfReal or PdfInteger) neu.Elements["/UserUnit"] = Wert(alt.Elements["/UserUnit"])!.Clone(); // PDFsharp übernimmt den Maßstab nicht
-        _erste.TryAdd((src, i), neu); _links.AddRange(links.Select(l => (neu, src, l))); _formular.AddRange(felder.Select(f => (neu, src, f))); _folge.Add((src, i));
-        if (src.Internals.Catalog.Elements.ContainsKey("/OCProperties")) EbenenPaaren(alt, neu);
+        _erste.TryAdd((src, i), neu); _formular.AddRange(felder.Select(f => (neu, src, f))); _folge.Add((src, i));
+        // die Anmerkung selbst merken: ihr Platz in der Liste stimmt nicht mehr, sobald Formularfelder herausgenommen sind
+        if (Wert(neu.Elements["/Annots"]) is PdfArray an) foreach (var l in links) if (l.Annot < an.Elements.Count && Wert(an.Elements[l.Annot]) is PdfDictionary a) _links.Add((a, src, l));
+        if (!schwaerzen && src.Internals.Catalog.Elements.ContainsKey("/OCProperties")) EbenenPaaren(alt, neu);
         if (schwaerzen) Festschreiben(neu);
         return neu;
     }
@@ -36,9 +39,9 @@ sealed partial class PdfUebernahme(PdfDocument ziel, bool schwaerzen = false)
         foreach (var (d, q) in _quellen) // fehlen Seiten und war ein Inhalt nicht lesbar, ist nicht sicher, was davon zu ihnen gehört
             if (q.Unlesbar is { } i && (schwaerzen || !Alle(d)))
                 throw new PdfNichtLesbarException($"Seite {i + 1}{(d.Tag is string f ? $" von „{f}“" : "")} enthält Daten, die Trendo nicht lesen kann (beschädigt oder ungewöhnlich gepackt). Deshalb lässt sich nicht ausschließen, dass etwas von den entfernten Stellen unsichtbar erhalten bleibt. Es wurde keine Datei erstellt, das Original ist unverändert.");
-        foreach (var (seite, doc, v) in _links)
-            if (_erste.TryGetValue((doc, v.Seite), out var z) && Wert(seite.Elements["/Annots"]) is PdfArray a && v.Annot < a.Elements.Count && Wert(a.Elements[v.Annot]) is PdfDictionary link)
-                link.Elements["/Dest"] = new PdfArray(ziel, [z.Reference!, .. v.Rest.Select(r => r.Clone())]);
+        foreach (var (link, doc, v) in _links)
+            if (_erste.TryGetValue((doc, v.Seite), out var z)) link.Elements["/Dest"] = new PdfArray(ziel, [z.Reference!, .. v.Rest.Select(r => r.Clone())]);
+        if (!schwaerzen) Ebenen();
     }
 
     /// <summary>Anmerkung oder Formularfeld (ein Notizfenster zählt nicht, es hängt an seiner Notiz).</summary>
@@ -231,7 +234,7 @@ sealed partial class PdfUebernahme(PdfDocument ziel, bool schwaerzen = false)
 
     static readonly HashSet<string> Entpackbar = new(StringComparer.Ordinal) { "/FlateDecode", "/Fl", "/LZWDecode", "/LZW", "/ASCIIHexDecode", "/AHx", "/ASCII85Decode", "/A85" };
 
-    /// <summary>Entpackter Datenstrom; null, wenn ein Filter nicht unterstützt ist oder die Daten kaputt sind.</summary>
+    /// <summary>Entpackter Datenstrom; null, wenn ein Filter nicht unterstützt ist oder die Daten kaputt sind. Leer ist ein gültiges Ergebnis (leere Seite, Leerzeichen einer gezeichneten Schrift).</summary>
     internal static byte[]? Entpackt(PdfDictionary d)
     {
         if (d.Stream is null) return [];
@@ -244,12 +247,37 @@ sealed partial class PdfUebernahme(PdfDocument ziel, bool schwaerzen = false)
                 var art = Wort(filter[i]) ?? "?"; var p = i < angaben.Count ? angaben[i] as PdfDictionary : null;
                 if (art is "/RunLengthDecode" or "/RL") { if (Laufweiten(b) is not { } l) return null; b = l; }
                 else if (art == "/Crypt") { if (Wort(p?.Elements["/Name"]) is not (null or "/Identity")) return null; } // Identity: nicht verschlüsselt
-                else if (Entpackbar.Contains(art)) { if (b.Length == 0) continue; if (art is "/FlateDecode" or "/Fl" && ZuGross(b)) return null; b = PdfSharp.Pdf.Filters.Filtering.Decode(b, art, new PdfSharp.Pdf.Filters.FilterParms(p)); if (b is not { Length: > 0 }) return null; }
+                else if (Entpackbar.Contains(art)) { if (LeerGepackt(b, art)) { b = []; continue; } if (art is "/ASCIIHexDecode" or "/AHx" && b.TakeWhile(x => x != '>').Any(x => x > 32 && !char.IsAsciiHexDigit((char)x))) return null; if (art is "/FlateDecode" or "/Fl" && ZuGross(b)) return null; b = PdfSharp.Pdf.Filters.Filtering.Decode(b, art, new PdfSharp.Pdf.Filters.FilterParms(p)); if (b is not { Length: > 0 }) return null; }
                 else return null;
             }
             return b;
         }
         catch (Exception e) when (e is not OutOfMemoryException) { return null; }
+    }
+
+    /// <summary>Steht hier richtig gepackt „nichts“? PDFsharp liefert dafür dasselbe wie für kaputte Daten, deshalb wird es vorher erkannt.</summary>
+    static bool LeerGepackt(byte[] b, string art)
+    {
+        if (b.All(x => x <= 32)) return true;
+        var p = 0; int Bits(int n, bool hoch = false) { var v = 0; for (var i = 0; i < n; i++, p++) { if (p >= b.Length * 8) return -1; var bit = b[p >> 3] >> (hoch ? 7 - (p & 7) : p & 7) & 1; v = hoch ? v << 1 | bit : v | bit << i; } return v; }
+        switch (art)
+        {
+            case "/ASCIIHexDecode" or "/AHx": return b.SkipWhile(x => x <= 32).First() == '>';
+            case "/ASCII85Decode" or "/A85": return Encoding.Latin1.GetString([.. b.Where(x => x > 32)]) is "~>" or "<~~>";
+            case "/LZWDecode" or "/LZW": var c = Bits(9, true); if (c == 256) c = Bits(9, true); return c == 257; // Anfang, Ende
+            default: // RFC 1950/1951: Kopf, dann nur Blöcke ohne Inhalt
+                if (b.Length < 2 || (b[0] & 15) != 8 || (b[0] << 8 | b[1]) % 31 != 0 || (b[1] & 32) != 0) return false;
+                p = 16;
+                while (true)
+                {
+                    int letzter = Bits(1), typ = Bits(2);
+                    if (typ == 0) { p = p + 7 & ~7; if (Bits(16) != 0 || Bits(16) != 0xFFFF) return false; }
+                    else if (typ == 1) { if (Bits(7) != 0) return false; }
+                    else if (typ == 2) { using var z = new System.IO.Compression.ZLibStream(new MemoryStream(b), System.IO.Compression.CompressionMode.Decompress); return z.ReadByte() < 0 && b.AsSpan().TrimEnd("\r\n "u8).EndsWith((byte[])[0, 0, 0, 1]); } // eigene Tabellen: Ende und Prüfsumme von „nichts“
+                    else return false;
+                    if (letzter == 1) return true;
+                }
+        }
     }
 
     /// <summary>RunLengthDecode (ISO 32000, 7.4.5); null = beschädigt oder unsinnig groß.</summary>

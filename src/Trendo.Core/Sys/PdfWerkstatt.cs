@@ -54,17 +54,16 @@ public static partial class PdfTools
     {
         var groups = ranges.Split([';', '\n', '|'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         if (groups.Length == 0) throw new ArgumentException("Bitte Bereiche angeben, z. B. „1-3; 4-6; 7-z“.");
-        Directory.CreateDirectory(outDir);
         using var src = OpenImport(input);
         var lists = groups.Select(g => ParsePages(g, src.PageCount)).ToList(); // erst alle prüfen, dann schreiben
         var stem = Path.GetFileNameWithoutExtension(input); var files = new List<string>();
-        for (var k = 0; k < lists.Count; k++)
+        OderNichts(outDir, files, () => { for (var k = 0; k < lists.Count; k++)
         {
             using var t = new PdfDocument(); var um = new PdfUebernahme(t);
             foreach (var i in lists[k]) um.Seite(src, i);
             var f = Free(Path.Combine(outDir, $"{stem}-teil{k + 1}.pdf"));
             Guard(f, input); created?.Invoke(f); Abschluss(um, t, f, verlust); files.Add(f);
-        }
+        } });
         audit?.Append("app", "pdf.split.ranges", $"{Path.GetFileName(input)} → {files.Count} Dateien");
         return files;
     }
@@ -416,12 +415,12 @@ public static partial class PdfTools
         using var src = OpenImport(input, password);
         if (boxes.Any(b => b.Page < 0 || b.Page >= src.PageCount)) throw new ArgumentException("Ein Balken liegt auf einer Seite, die es nicht gibt.");
         using var target = new PdfDocument(); var um = new PdfUebernahme(target, schwaerzen: true); um.Quelldatei(src);
-        var pages = boxes.Select(b => b.Page).ToHashSet(); var tmp = new List<string>();
+        var pages = boxes.Select(b => b.Page).ToHashSet(); var tmp = new List<string>(); var alsBild = new HashSet<int>(pages); // dazu Seiten mit ausgeblendeten Ebenen
         try
         {
             for (var i = 0; i < src.PageCount; i++)
             {
-                if (!pages.Contains(i)) { um.Seite(src, i); continue; }
+                if (!pages.Contains(i)) { if (!um.Verstecktes(src, i)) { um.Seite(src, i); continue; } alsBild.Add(i); }
                 // Das Bild zeigt genau das, was die Person beim Ziehen gesehen hat – darum gilt seine Größe, nicht die der Seitenangaben
                 var px = PngCodec.Decode(render(i, dpi));
                 double s = dpi / 72.0, pw = px.W / s, ph = px.H / s;
@@ -442,7 +441,8 @@ public static partial class PdfTools
                 g.DrawImage(img, 0, 0, pw, ph);
                 if (PdfUebernahme.Wert(src.Pages[i].Elements["/UserUnit"]) is PdfReal or PdfInteger) np.Elements["/UserUnit"] = PdfUebernahme.Wert(src.Pages[i].Elements["/UserUnit"])!.Clone();
             }
-            Abschluss(um, target, output, verlust, pages, PdfUebernahme.NurDort(src, pages));
+            Abschluss(um, target, output, verlust, alsBild, PdfUebernahme.NurDort(src, alsBild));
+            if (alsBild.Except(pages).Order().Select(i => i + 1).ToList() is { Count: > 0 } mit) verlust?.Add($"Text auf {(mit.Count == 1 ? "Seite" : "den Seiten")} {string.Join(", ", mit)}, weil dort ausgeblendete Ebenen liegen (die ganze Seite ist jetzt nur noch Bild, der versteckte Inhalt ist entfernt)");
         }
         finally { foreach (var f in tmp) try { File.Delete(f); } catch (IOException) { } }
         audit?.Append("app", "pdf.redact", $"{pages.Count} Seiten {Path.GetFileName(output)}");
