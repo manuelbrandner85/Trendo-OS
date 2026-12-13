@@ -53,7 +53,8 @@ sealed partial class PdfUebernahme
                 if (Wert(d?.Elements["/BaseState"]) is PdfName { Value: "/OFF" }) Nehmen(p?.Elements["/OCGs"], true);
                 Nehmen(d?.Elements["/ON"], false); Nehmen(d?.Elements["/OFF"], true);
             }
-            return _aus.Contains(e) || (Wert(e.Elements["/OCGs"]) switch { PdfArray a => a.Elements.Select(Wert).OfType<PdfObject>().Any(_aus.Contains), PdfDictionary x => _aus.Contains(x), _ => false });
+            return Aus(e) || (Wert(e.Elements["/OCGs"]) switch { PdfArray a => a.Elements.Select(Wert).OfType<PdfObject>().Any(Aus), PdfDictionary x => Aus(x), _ => false });
+            bool Aus(PdfObject x) => _aus!.Contains(x) || x is PdfDictionary g && Wert((Wert((Wert(g.Elements["/Usage"]) as PdfDictionary)?.Elements["/View"]) as PdfDictionary)?.Elements["/ViewState"]) is PdfName { Value: "/OFF" }; // gilt beim Ansehen auch so
             void Nehmen(PdfItem? l, bool aus) { if (Wert(l) is PdfArray a) foreach (var x in a.Elements.Select(Wert).OfType<PdfObject>()) if (aus) _aus!.Add(x); else _aus!.Remove(x); }
         }
     }
