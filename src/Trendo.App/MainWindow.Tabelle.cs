@@ -50,7 +50,7 @@ public partial class MainWindow
 
     public void SheetOpen(string path)
     {
-        SheetDocument = SheetFiles.Open(path); SheetIndex = 0; ResetSheetState();
+        SheetDocument = SheetFiles.Open(path); SheetIndex = 0; ResetSheetState(); _shAusCsv = CsvSpalten.AlsText(ActiveSheet).Count > 0;
         SheetPath = Path.GetExtension(path).ToLowerInvariant() is ".xlsx" or ".ods" ? path : null; SheetDirty = false;
         _shMsg = $"Geöffnet: {Path.GetFileName(path)}"; RememberSheetRecent(path);
         ImportGuardSet("tabelle", path, SheetDocument.Import); // T-0682
@@ -339,11 +339,11 @@ public partial class MainWindow
     // ---------- Innenleben ----------
     private void ResetSheetState()
     {
-        _shUndo.Clear(); _shRedo.Clear(); _shActive = _shAnchor = (0, 0); _shTop = _shLeft = 0; SheetStartVisible = false;
+        _shAusCsv = false; _shCsvAus = false; _shUndo.Clear(); _shRedo.Clear(); _shActive = _shAnchor = (0, 0); _shTop = _shLeft = 0; SheetStartVisible = false;
         _shCalc = new SheetCalc(SheetDocument);
     }
 
-    private void AfterDocSwap() { SheetIndex = Math.Min(SheetIndex, SheetDocument.Sheets.Count - 1); _shCalc = new SheetCalc(SheetDocument); SheetDirty = true; if (SheetGrid is { } g) { g.Doc = SheetDocument; g.Sheet = ActiveSheet; g.Calc = _shCalc; g.InvalidateVisual(); } RefreshSheetChrome(); }
+    private void AfterDocSwap() { SheetIndex = Math.Min(SheetIndex, SheetDocument.Sheets.Count - 1); _shCalc = new SheetCalc(SheetDocument); SheetDirty = true; if (SheetGrid is { } g) { g.Doc = SheetDocument; g.Sheet = ActiveSheet; g.Calc = _shCalc; g.InvalidateVisual(); } SheetCsvHinweis(); RefreshSheetChrome(); }
 
     private void SheetSnapshot() { _shUndo.Add(SheetDocument.Clone()); if (_shUndo.Count > 100) _shUndo.RemoveAt(0); _shRedo.Clear(); }
 
@@ -462,7 +462,38 @@ public partial class MainWindow
     }
 
     // ---------- Oberfläche ----------
-    private Control SheetPageView() => WithRecovery("tabelle", SheetDirty, SheetPageCore());
+    private Control SheetPageView() => WithRecovery("tabelle", SheetDirty, SheetMitCsvHinweis(SheetPageCore()));
+
+    /// <summary>Ob die offene Datei eine CSV mit Text-Spalten war, der Platz für den Hinweis und ob er ausgeblendet ist.</summary>
+    bool _shAusCsv; ContentControl? _shCsv; bool _shCsvAus;
+    /// <summary>T-0829c9: Hinweis über der Tabelle, welche CSV-Spalten Text geworden sind. Bleibt stehen, bis jede Spalte „Als Zahl“ ist oder der Hinweis ausgeblendet wird; Rückgängig bringt ihn zurück.</summary>
+    Control SheetMitCsvHinweis(Control page)
+    {
+        _shCsv = null; if (SheetStartVisible || !_shAusCsv) return page;
+        _shCsv = new ContentControl { [DockPanel.DockProperty] = Avalonia.Controls.Dock.Top }; SheetCsvHinweis(); return new DockPanel { Children = { _shCsv, page } };
+    }
+
+    void SheetCsvHinweis()
+    {
+        if (_shCsv is not { } ort) return; var spalten = !_shCsvAus ? CsvSpalten.AlsText(ActiveSheet) : []; if (spalten.Count == 0) { ort.Content = null; return; }
+        Button B(string name, string label, string tip, Action go)
+        {
+            var b = new Button { Name = name, Content = label, Padding = new Thickness(10, 3), Margin = new Thickness(0, 2, 6, 2), Focusable = false }; ToolTip.SetTip(b, tip); Avalonia.Automation.AutomationProperties.SetName(b, tip);
+            b.Click += (_, _) => { go(); Show("tabelle"); }; return b;
+        }
+        var knoepfe = new WrapPanel { Children = { new TextBlock { Name = "tabelle-csv-text", Text = CsvSpalten.Meldung(spalten), Foreground = Text, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 2, 14, 2) } } };
+        foreach (var c in spalten) { var n = Addr.Col(c); knoepfe.Children.Add(B("tabelle-csv-zahl-" + n, spalten.Count == 1 ? "Als Zahl" : $"{n} als Zahl", $"Spalte {n} als Zahl übernehmen: Sie zählt in Summen mit, führende Nullen fallen weg. Rückgängig mit Strg+Z.", () => SheetCsvAlsZahl(c))); }
+        if (spalten.Count > 1) knoepfe.Children.Add(B("tabelle-csv-zahl-alle", "Alle als Zahl", "Alle genannten Spalten als Zahl übernehmen. Rückgängig mit Strg+Z.", () => SheetCsvAlsZahl([.. spalten])));
+        knoepfe.Children.Add(B("tabelle-csv-aus", "Ausblenden", "Hinweis ausblenden, die Spalten bleiben Text", () => _shCsvAus = true));
+        ort.Content = new Border { Name = "tabelle-csv-hinweis", Background = Brush.Parse("#1AF5A524"), BorderBrush = Brush.Parse("#66F5A524"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Padding = new Thickness(10, 3), Margin = new Thickness(0, 0, 0, 4), Child = knoepfe };
+    }
+
+    /// <summary>CSV-Spalten wieder als Zahl rechnen lassen – ein Rückgängig-Schritt.</summary>
+    public void SheetCsvAlsZahl(params int[] spalten)
+    {
+        SheetSnapshot(); foreach (var c in spalten) CsvSpalten.AlsZahl(ActiveSheet, c); SheetChanged(); SheetCsvHinweis();
+        _shMsg = (spalten.Length == 1 ? $"Spalte {Addr.Col(spalten[0])} zählt" : $"{spalten.Length} Spalten zählen") + " jetzt als Zahl mit.";
+    }
     private Control SheetPageCore() => new Border { Name = "tabelle-page-root", Background = PageSurface, CornerRadius = new CornerRadius(10), Padding = new Thickness(10), Child = SheetStartVisible ? SheetStartPage() : SheetShell() };
 
     /// <summary>G1: Startseite mit „Neu“, Vorlagen, Zuletzt geöffnet und Öffnen.</summary>
@@ -858,7 +889,7 @@ public partial class MainWindow
         _shOverlay.Children.Add(_shListBtn);
         ShowSheetPrompt();
         var host = new Panel { Children = { grid, charts, _shOverlay } };
-        return new Border { Child = host, BorderBrush = Edge, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6), ClipToBounds = true, MinHeight = 320 };
+        return new Border { Child = host, BorderBrush = Edge, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6), ClipToBounds = true, MinHeight = _shAusCsv ? 180 : 320 }; // mit CSV-Hinweis weniger, sonst verdeckt das Gitter Formelleiste und Blattreiter
     }
 
     private void OpenEditor(string? first)

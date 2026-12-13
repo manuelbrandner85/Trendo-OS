@@ -914,8 +914,8 @@ public static class SheetFiles
         var sep = CsvTrenner(text);
         if (text.StartsWith("sep=", StringComparison.OrdinalIgnoreCase) && text.Length > 4) text = text.IndexOf('\n') is >= 0 and var ende ? text[(ende + 1)..] : ""; // Hinweiszeile anderer Tabellenprogramme
         var doc = new SheetDoc(); var sh = doc.Sheets[0]; sh.Name = Path.GetFileNameWithoutExtension(path) is { Length: > 0 and <= 31 } n && n.IndexOfAny(['[', ']', '*', '?', '/', '\\', ':']) < 0 ? n : "Tabelle1";
-        int r = 0, c = 0; var cell = new StringBuilder(); var quoted = false;
-        void Put() { if (cell.Length > 0) { var w = cell[0] == '=' ? "'" + cell : cell.ToString(); sh.Set(r, c, w); if (SheetFormat.Kennziffer(w)) sh.GetOrAdd(r, c).Format = NumFmt.Text; } cell.Clear(); } // T-0829c8: 01067 bleibt 01067
+        int r = 0, c = 0; var cell = new StringBuilder(); var quoted = false; var felder = new List<int>();
+        void Put() { if (cell.Length > 0) sh.Set(r, c, cell[0] == '=' ? "'" + cell : cell.ToString()); cell.Clear(); }
         for (var i = 0; i < text.Length; i++)
         {
             var ch = text[i];
@@ -923,10 +923,10 @@ public static class SheetFiles
             if (ch == '"' && cell.Length == 0) { quoted = true; continue; }
             if (ch == sep && sep != '\0') { Put(); c++; continue; }
             if (ch == '\r') continue;
-            if (ch == '\n') { Put(); r++; c = 0; if (r >= Addr.MaxRows) break; continue; }
+            if (ch == '\n') { Put(); felder.Add(c + 1); r++; c = 0; if (r >= Addr.MaxRows) break; continue; }
             var weiter = sep == '\0' ? Bis(text, i + 1, ['\r', '\n']) : Bis(text, i + 1, [sep, '\r', '\n']); cell.Append(text, i, weiter - i); i = weiter - 1;
         }
-        Put();
+        Put(); felder.Add(c + 1); CsvSpalten.Anwenden(sh, felder); // T-0829c9: je Spalte, ob 01067 Text ist oder 05 eine Menge
         return doc;
     }
 

@@ -25,12 +25,12 @@ public class T0829c8Tests
     [InlineData("01067")] [InlineData("0170 1234567")] [InlineData("01701234567")] [InlineData("007")] [InlineData("00")] [InlineData("+49 0170 123")] [InlineData("+49 170 1234567")]
     public void NullBleibt(string wert)
     {
-        var doc = Lies(Encoding.UTF8.GetBytes("Nr;Wert\n1;" + wert + "\n2;\"" + wert + "\"")); var s = doc.Sheets[0]; var calc = new SheetCalc(doc);
+        var doc = Lies(Encoding.UTF8.GetBytes("Nr;Rufnummer\n1;" + wert + "\n2;\"" + wert + "\"")); var s = doc.Sheets[0]; var calc = new SheetCalc(doc);
         var (p, x) = (Datei(), Datei(".xlsx"));
         try
         {
             foreach (var r in new[] { 1, 2 }) { Assert.Equal(CellValue.K.Text, calc.Value(s, r, 1).Kind); Assert.Equal(wert, calc.Display(s, r, 1)); Assert.Equal(wert, s.Raw(r, 1)); }
-            SheetFiles.WriteCsv(doc, s, p); Assert.Equal($"Nr;Wert\r\n1;{wert}\r\n2;{wert}\r\n", File.ReadAllText(p)); Assert.Equal(wert, SheetFiles.ReadCsv(p).Sheets[0].Raw(1, 1));
+            SheetFiles.WriteCsv(doc, s, p); Assert.Equal($"Nr;Rufnummer\r\n1;{wert}\r\n2;{wert}\r\n", File.ReadAllText(p)); Assert.Equal(wert, SheetFiles.ReadCsv(p).Sheets[0].Raw(1, 1));
             SheetFiles.WriteXlsx(doc, x); var z = SheetFiles.ReadXlsx(x); Assert.Equal(wert, new SheetCalc(z).Display(z.Sheets[0], 1, 1)); Assert.Equal(CellValue.K.Text, new SheetCalc(z).Value(z.Sheets[0], 1, 1).Kind);
         }
         finally { File.Delete(p); File.Delete(x); }

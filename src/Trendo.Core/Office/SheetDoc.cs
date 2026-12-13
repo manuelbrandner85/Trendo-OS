@@ -84,6 +84,8 @@ public sealed class Cell
     public bool Shrink { get; set; }
     /// <summary>T-0701: Rahmen je Seite mit Linienart und Farbe. Null = nur <see cref="Border"/> (dünn rundum) oder kein Rahmen.</summary>
     public CellBorders? Borders { get; set; }
+    /// <summary>T-0829c9: beim Öffnen einer CSV als Kennziffer erkannt und darum Text (für die Meldung mit „Als Zahl“). Wird nicht gespeichert.</summary>
+    public bool AusCsv { get; set; }
     public bool IsFormula => Raw.StartsWith('=') && Raw.Length > 1;
     public bool HasLook => Bold || Fill is not null || Border || Format != NumFmt.Standard || Unlocked || NumCode is not null || Italic || Underline is not null || Strike || FontColor is not null
         || FontSize is not null || FontName is not null || HAlign is not null || VAlign is not null || Wrap || Indent != 0 || Rotation != 0 || Shrink || Borders is not null;
@@ -93,7 +95,7 @@ public sealed class Cell
     /// <summary>Inhalt, Notiz und Aussehen einer anderen Zelle übernehmen.</summary>
     public void CopyFrom(Cell o)
     {
-        Raw = o.Raw; Note = o.Note; Format = o.Format; NumCode = o.NumCode; Bold = o.Bold; Italic = o.Italic; Underline = o.Underline; Strike = o.Strike; FontColor = o.FontColor; FontSize = o.FontSize; FontName = o.FontName;
+        Raw = o.Raw; Note = o.Note; Format = o.Format; AusCsv = o.AusCsv; NumCode = o.NumCode; Bold = o.Bold; Italic = o.Italic; Underline = o.Underline; Strike = o.Strike; FontColor = o.FontColor; FontSize = o.FontSize; FontName = o.FontName;
         Fill = o.Fill; Border = o.Border; Borders = o.Borders; HAlign = o.HAlign; VAlign = o.VAlign; Wrap = o.Wrap; Indent = o.Indent; Rotation = o.Rotation; Shrink = o.Shrink; Unlocked = o.Unlocked;
     }
 }
