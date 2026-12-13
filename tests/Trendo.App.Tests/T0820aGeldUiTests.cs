@@ -432,9 +432,10 @@ public class T0820aGeld_Ui
             Assert.Contains("Stück", w.Find<TextBlock>("pr-breakeven").Text);
             Assert.False(string.IsNullOrWhiteSpace(w.Find<TextBlock>("pr-ampel-text").Text));
             // unsinniger Wert: Meldung, nichts übernommen
-            var vorher = d.Data.ToJsonString();
+            var vorher = d.Data.ToJsonString(); var skonto = w.Find<TextBox>("pr-f-skonto").Text!;
             Tippe(w, "pr-f-skonto", "60");
             Assert.Equal(vorher, d.Data.ToJsonString()); Assert.Contains("Skonto", w.ProgramMessage(PK));
+            Assert.Equal("60", w.Find<TextBox>("pr-f-skonto").Text); Tippe(w, "pr-f-skonto", skonto); Assert.Equal(vorher, d.Data.ToJsonString()); // T-0830: bleibt stehen und hält den Export auf, bis es verbessert ist
             // Staffel
             w.Find<TextBox>("pr-staffel-ab").Text = "50"; w.Find<TextBox>("pr-staffel-nachlass").Text = "5"; Tap(w, "pr-staffel-add");
             Assert.Single(MainWindow.PrAktiv(d)!.Staffel); Assert.NotNull(w.TryFind<Grid>("pr-staffeln"));

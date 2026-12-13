@@ -182,7 +182,7 @@ public partial class MainWindow
     void EingabenUebernehmen(bool schliessen, bool verlassen = false)
     {
         var (feld, fehler) = EingabenLauf(schliessen, verlassen);
-        if (fehler is not null) { _eingabeSchlecht = feld is null ? null : feld with { Fokus = true }; ExceptionDispatchInfo.Throw(fehler); } // T-0830: der Cursor gehört in das Feld, das die Meldung meint
+        if (fehler is not null) Ablehnen(feld, fehler);
         EingabeZeigen();
     }
 
@@ -191,9 +191,17 @@ public partial class MainWindow
     EingabeStand? EingabenVorBefehl()
     {
         var (feld, fehler) = EingabenLauf(true, false); if (fehler is null) return null;
-        if (feld is { Fokus: false } && feld.Feld != _eingabeFrisch) return feld;
-        _eingabeSchlecht = feld is null ? null : feld with { Fokus = true }; ExceptionDispatchInfo.Throw(fehler); return null;
+        if (feld is not null && (Gemeldet(feld) || !feld.Fokus && feld.Feld != _eingabeFrisch)) return feld;
+        Ablehnen(feld, fehler); return null;
     }
+
+    /// <summary>Vor Rückgängig und Wiederholen: auch das Feld, das erst beim Verlassen übernimmt. Eine schon gemeldete falsche Eingabe hält nichts mehr auf.</summary>
+    void EingabenVorRueckgaengig() { var (feld, fehler) = EingabenLauf(true, true); if (fehler is not null && !(feld is not null && Gemeldet(feld))) Ablehnen(feld, fehler); }
+
+    /// <summary>Der Befehl läuft nicht. Der Cursor gehört in das Feld, das die Meldung meint (T-0830).</summary>
+    void Ablehnen(EingabeStand? feld, Exception fehler) { _eingabeSchlecht = feld is null ? null : feld with { Fokus = true }; _gemeldet = feld; ExceptionDispatchInfo.Throw(fehler); }
+    EingabeStand? _gemeldet;
+    bool Gemeldet(EingabeStand f) => _gemeldet is { } g && (g.Feld.Name, g.Nr, g.Text, g.Key, g.Dokument) == (f.Feld.Name, f.Nr, f.Text, f.Key, f.Dokument);
     TextBox? _eingabeFrisch;
 
     /// <summary>Für Autosichern, Menü und Pausen beim Tippen: übernimmt still, was passt. Was nicht passt, bleibt unverändert im Feld stehen und hält das Sichern des übrigen Stands nicht auf.</summary>
@@ -224,7 +232,7 @@ public partial class MainWindow
         NachKlick(() =>
         {
             if (!feld.IsAttachedToVisualTree() || CurrentView != key || _progErr.TryGetValue(key, out var da) && da.Error.Sentence == Trendo.Core.FriendlyError.From(fehler).Sentence) return; // schon gemeldet
-            var m = EingabeMerken(FocusManager?.GetFocusedElement() as Control); ProgramRun(key, () => ExceptionDispatchInfo.Throw(fehler)); EingabeZurueck(m, false);
+            var m = EingabeMerken(FocusManager?.GetFocusedElement() as Control); _gemeldet = EingabeMerken(feld); _eingabeFrisch = null; ProgramRun(key, () => ExceptionDispatchInfo.Throw(fehler)); EingabeZurueck(m, false); // wer woanders weiterschreibt, behält dort den Cursor
         });
     }
 

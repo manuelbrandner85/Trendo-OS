@@ -111,6 +111,21 @@ public class T0830Felder_Ui
         finally { w.Close(); }
     }
 
+    [AvaloniaFact(DisplayName = "T-0830 (4) Eine gemeldete ungültige Angabe hält nicht fest: im nächsten Feld bleibt der Cursor, Strg+Z wirkt beim zweiten Mal, Speichern weist sie weiter ab")]
+    public void Haelt_nicht_fest()
+    {
+        var (w, _, _) = Ui.Open(); w.Width = 1600; w.Height = 1000;
+        try
+        {
+            const string key = MainWindow.BookingKey; var d = w.ProgramNew(key, "beispiel"); d.Edit("Titel", x => x["t0830"] = 1); w.Show(key); Settle(); var t = V<TextBox>(w, "bk-f-email"); t.BringIntoView(); t.Focus(); t.SelectAll(); w.KeyTextInput("abc"); Settle();
+            var anderes = w.GetVisualDescendants().OfType<TextBox>().First(x => x.Name?.StartsWith("bk-f-", StringComparison.Ordinal) == true && x.Name != "bk-f-email" && x.IsEffectivelyVisible).Name!; V<TextBox>(w, anderes).Focus(); Settle();
+            Assert.Contains("E-Mail", w.ProgramMessage(key)); Assert.Equal(anderes, (w.FocusManager?.GetFocusedElement() as TextBox)?.Name);
+            t = V<TextBox>(w, "bk-f-email"); t.Focus(); t.Text = "abcd"; Settle(); V<Button>(w, "prog-undo").Press(); Settle(); Assert.NotNull(d.Data["t0830"]); Assert.NotNull(w.ProgramError(key));
+            V<Button>(w, "prog-undo").Press(); Settle(); Assert.Null(d.Data["t0830"]); Assert.Equal("abcd", V<TextBox>(w, "bk-f-email").Text); Taste(w, PhysicalKey.S); Assert.Null(d.Path); Assert.Contains("E-Mail", w.ProgramMessage(key));
+        }
+        finally { w.Close(); }
+    }
+
     [AvaloniaFact(DisplayName = "T-0830 (4) Reiterwechsel mit einer ungültigen Angabe: die Meldung nennt das Dokument, in dem sie steht")]
     public void Reiter()
     {

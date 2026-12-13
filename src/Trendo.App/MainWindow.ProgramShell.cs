@@ -815,8 +815,8 @@ public partial class MainWindow
                 switch (e.Key)
                 {
                     case Key.S when d is not null: ProgramRun(key, () => ProgramSave(key)); e.Handled = true; break;
-                    case Key.Z when d is not null: ProgramRun(key, () => { EingabenUebernehmen(true, true); ModelsUndoGuard(key); d.Undo(); }); e.Handled = true; break;
-                    case Key.Y when d is not null: ProgramRun(key, () => { EingabenUebernehmen(true, true); ModelsUndoGuard(key); d.Redo(); }); e.Handled = true; break;
+                    case Key.Z when d is not null: ProgramRun(key, () => { EingabenVorRueckgaengig(); ModelsUndoGuard(key); d.Undo(); }); e.Handled = true; break;
+                    case Key.Y when d is not null: ProgramRun(key, () => { EingabenVorRueckgaengig(); ModelsUndoGuard(key); d.Redo(); }); e.Handled = true; break;
                     case Key.N: ProgramRun(key, () => ProgramNew(key)); e.Handled = true; break;
                     case Key.W when d is not null: ProgramZu(key, d); e.Handled = true; break;
                 }
@@ -1390,8 +1390,8 @@ public partial class MainWindow
         Action doSave = () => ProgramRun(key, () => ProgramSave(key));
         Action doSaveAs = () => _ = ProgramSaveAsPick(key);
         Action doClose = () => ProgramZu(key, d);
-        Action doUndo = () => ProgramRun(key, () => { EingabenUebernehmen(true, true); ModelsUndoGuard(key); if (!d.Undo()) throw new InvalidOperationException("Es gibt nichts rückgängig zu machen."); });
-        Action doRedo = () => ProgramRun(key, () => { EingabenUebernehmen(true, true); ModelsUndoGuard(key); if (!d.Redo()) throw new InvalidOperationException("Es gibt nichts zu wiederholen."); });
+        Action doUndo = () => ProgramRun(key, () => { EingabenVorRueckgaengig(); ModelsUndoGuard(key); if (!d.Undo()) throw new InvalidOperationException("Es gibt nichts rückgängig zu machen."); });
+        Action doRedo = () => ProgramRun(key, () => { EingabenVorRueckgaengig(); ModelsUndoGuard(key); if (!d.Redo()) throw new InvalidOperationException("Es gibt nichts zu wiederholen."); });
         Action CmdRun(ProgramCmd c) => () => ProgramRun(key, () => c.Run(d));
         Action ExportRun(ProgramExport x) => () => ProgramRun(key, () =>
         {
