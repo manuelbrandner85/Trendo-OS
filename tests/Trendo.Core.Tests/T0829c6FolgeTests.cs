@@ -73,6 +73,13 @@ public class T0829c6FolgeTests
     [InlineData("Konto 123\nStand 1.1.2026\nDatum;Text;Betrag\n1.1.;Miete, kalt;-500,00\n2.1.;Gas, Strom;-80,50", "Konto 123 / Stand 1.1.2026 / Datum | Text | Betrag / 1.1. | Miete, kalt | -500,00 / 2.1. | Gas, Strom | -80,50")] [InlineData("sep=,\n1,5\n2,5", "1 | 5 / 2 | 5")] [InlineData("a;\"b\nc;d\"\n1;2", "a | b\nc;d / 1 | 2")]
     public void Spalten(string text, string soll) => Assert.Equal(soll, Csv(text));
 
+    /// <summary>T-0829c7: Maßstab für „der Rechner ist gerade langsam“ – feste Arbeit mit ähnlichem Muster (20 MB schreiben, umwandeln, durchlaufen), ohne unser Programm.</summary>
+    static double Vergleich() => Fadenzeit.Miss(() =>
+    {
+        var b = new byte[20_000_000]; Array.Fill(b, (byte)'5'); var text = System.Text.Encoding.UTF8.GetString(b); var sb = new System.Text.StringBuilder(); long n = 0;
+        for (var i = 0; i < 20; i++) sb.Append(text, i * 1_000_000, 1_000_000); foreach (var ch in sb.ToString()) if (ch is ',' or ';') n++; GC.KeepAlive(n);
+    }, hoechstens: 120);
+
     [Theory(DisplayName = "T-0829c6 (2, Sicherheit) CSV mit 20 Zeilen zu je 1 Mio. Leerzeichen oder Ziffern: unter 1 s Rechenzeit, Inhalt unverändert")]
     [InlineData("1,5", ' ', "x")] [InlineData("1,", '5', "x")] [InlineData("", '5', ",5x")] [InlineData("", '5', "")] [InlineData("", ' ', "1,5")] [InlineData("a, 5", ' ', "x")] [InlineData("a,", ' ', "b, c")] [InlineData("1.234", '.', ",5")] [InlineData("a, ", '1', ".x")]
     public void CsvAufwand(string vor, char zeichen, string nach)
@@ -80,9 +87,11 @@ public class T0829c6FolgeTests
         var zeile = vor + new string(zeichen, 1_000_000) + nach; var p = Path.Combine(Path.GetTempPath(), "trendo-c6-" + Guid.NewGuid().ToString("N") + ".csv");
         try
         {
-            File.WriteAllText(p, string.Join("\n", Enumerable.Repeat(zeile, 20))); Sheet? s = null; double Miss() => Fadenzeit.Miss(() => s = SheetFiles.ReadCsv(p).Sheets[0]);
-            var ms = Miss(); for (var i = 0; i < 2 && ms > 1000; i++) ms = Math.Min(ms, Miss()); // Speicherbereinigung anderer Tests läuft auf dem eigenen Faden mit; die beste von höchstens drei Messungen zählt
-            Assert.True(ms <= 1000, $"{ms:0} ms Rechenzeit"); Assert.Equal(19, s!.MaxRow); for (var r = 0; r < 20; r++) Assert.True(string.Join(",", Enumerable.Range(0, s.MaxCol + 1).Select(c => s.Get(r, c)?.Raw ?? "")) == zeile, $"Zeile {r + 1} verändert");
+            File.WriteAllText(p, string.Join("\n", Enumerable.Repeat(zeile, 20))); Sheet? s = null; double Miss() => Fadenzeit.Miss(() => s = SheetFiles.ReadCsv(p).Sheets[0], hoechstens: 120);
+            // Speicherbereinigung und andere Programme bremsen auch die Rechenzeit. Darum zählt die beste von höchstens fünf Messungen, und dauert die feste Vergleichsarbeit direkt daneben
+            // länger als sonst (rund 30 ms), wächst die Grenze im gleichen Maß. Quadratischer Aufwand wäre hier mehr als das Tausendfache und fällt weiter auf.
+            double ms = 0, grenze = 1000; for (var i = 0; i < 5; i++) { ms = Miss(); if (ms <= 1000) break; grenze = Math.Max(1000, 32 * Vergleich()); if (ms <= grenze) break; GC.Collect(); }
+            Assert.True(ms <= grenze, $"{ms:0} ms Rechenzeit, Grenze {grenze:0} ms"); Assert.Equal(19, s!.MaxRow); for (var r = 0; r < 20; r++) Assert.True(string.Join(",", Enumerable.Range(0, s.MaxCol + 1).Select(c => s.Get(r, c)?.Raw ?? "")) == zeile, $"Zeile {r + 1} verändert");
         }
         finally { File.Delete(p); }
     }

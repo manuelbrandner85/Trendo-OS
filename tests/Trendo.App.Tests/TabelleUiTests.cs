@@ -80,6 +80,9 @@ public class T0228_TrendoTabelleUi
         // Ausfüllen
         w.SheetSetCell("D1", "Mo"); w.SheetSelect("D1:D5"); w.SheetFill();
         Assert.Equal(["Mo", "Di", "Mi", "Do", "Fr"], Enumerable.Range(0, 5).Select(r => w.ActiveSheet.Raw(r, 3)));
+        // T-0829c7: Postleitzahlen als Text behalten die führende Null auch in den ausgefüllten Zellen
+        w.SheetSelect("E1"); w.SheetFormatSelection(NumFmt.Text); w.SheetSetCell("E1", "01067"); w.SheetSelect("E1:E3"); w.SheetFill();
+        Assert.Equal(["01067", "01068", "01069"], new[] { w.SheetDisplay("E1"), w.SheetDisplay("E2"), w.SheetDisplay("E3") });
         // Kopieren/Einfügen verschiebt Bezüge
         w.SheetSetCell("C2", "=B2*2"); w.SheetSelect("C2");
         var grid = w.Find<SheetGridView>("tabelle-grid");

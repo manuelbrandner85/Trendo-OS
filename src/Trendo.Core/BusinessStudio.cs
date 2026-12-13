@@ -101,7 +101,7 @@ public static class BusinessStudio
         sb.AppendLine("## Idee").AppendLine($"- Problem: {i.Problem}").AppendLine($"- Für wen: {i.Audience}").AppendLine($"- Lösung: {i.Solution}").AppendLine($"- Modell: {m.Name} – {m.How}").AppendLine();
         sb.AppendLine("## Zahlen pro Monat");
         sb.AppendLine(string.Create(c, $"- Preis: {i.Price:C} · Kosten je Verkauf: {i.VariableCost:C} · Feste Kosten: {i.FixedCostMonth:C}"));
-        sb.AppendLine(string.Create(c, $"- Geschätzte Verkäufe: {i.CustomersMonth:0} · Gewinn: {ProfitMonth(i):C} · Stundenlohn: {HourlyWage(i):C}"));
+        sb.AppendLine(string.Create(c, $"- Geschätzte Verkäufe: {i.CustomersMonth:0} · Gewinn: {Geld.Runden(ProfitMonth(i)):C} · Stundenlohn: {Geld.Runden(HourlyWage(i)):C}"));
         var be = BreakEven(i); sb.AppendLine(be is null ? "- Gewinnschwelle: nicht erreichbar" : $"- Gewinnschwelle: {be:0} Verkäufe pro Monat").AppendLine();
         sb.AppendLine($"## Bewertung: {v.Score}/100 → {v.Decision}");
         foreach (var p in v.Parts) sb.AppendLine($"- {p.Label}: {p.Points}/{p.Max} – {p.Why}");

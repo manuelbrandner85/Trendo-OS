@@ -204,7 +204,7 @@ public sealed partial class SheetCalc(SheetDoc doc)
                 case "ROUND": Need(1, 2); return CellValue.Num(RoundTo(N(0), a.Count > 1 ? (int)N(1) : 0, MidpointRounding.AwayFromZero));
                 case "ROUNDUP": Need(1, 2); return CellValue.Num(RoundDir(N(0), a.Count > 1 ? (int)N(1) : 0, up: true));
                 case "ROUNDDOWN": Need(1, 2); return CellValue.Num(RoundDir(N(0), a.Count > 1 ? (int)N(1) : 0, up: false));
-                case "INT": Need(1, 1); return CellValue.Num(Math.Floor(N(0)));
+                case "INT": Need(1, 1); return CellValue.Num(RoundTo(N(0), 0, MidpointRounding.ToNegativeInfinity));
                 case "ABS": Need(1, 1); return CellValue.Num(Math.Abs(N(0)));
                 case "SQRT": { Need(1, 1); var x = N(0); return x < 0 ? CellValue.Err("#ZAHL!") : CellValue.Num(Math.Sqrt(x)); }
                 case "POWER": Need(2, 2); return CellValue.Num(Math.Pow(N(0), N(1)));
@@ -353,11 +353,15 @@ public static class SheetFormat
     /// gerechnet wird deshalb mit 15 gültigen Stellen dezimal. <paramref name="m"/> null = vom Nullpunkt weg aufrunden.</summary>
     internal static double Stellen(double x, int digits, MidpointRounding? m = MidpointRounding.AwayFromZero)
     {
-        if (x == 0 || !double.IsFinite(x)) return x; var g = Math.Pow(10, Math.Abs((double)digits)); if (double.IsInfinity(g)) return digits > 0 ? x : 0;
+        if (x == 0 || !double.IsFinite(x)) return x; var g = Math.Pow(10, Math.Abs((double)digits)); if (double.IsInfinity(g)) return digits > 0 ? x : m is null ? double.NaN : 0; // aufrunden auf 10⁴⁰⁰ geht nicht: #ZAHL!
         var y = digits >= 0 ? x * g : x / g; if (Math.Abs(y) >= 1L << 53) return x;
+        if ((Math.Abs(y) < 1e-20) && (m is null or MidpointRounding.ToNegativeInfinity)) return m is not null && y > 0 ? 0 : Math.Sign(y) * (digits >= 0 ? 1 / g : g); // als Dezimalzahl wäre 10⁻⁴⁰ schon 0
         var z = Math.Abs(y) < 1e14 ? (double)(m is { } r ? Math.Round((decimal)y, r) : y < 0 ? Math.Floor((decimal)y) : Math.Ceiling((decimal)y)) : m is { } q ? Math.Round(y, q) : y < 0 ? Math.Floor(y) : Math.Ceiling(y);
         return z == 0 ? 0 : digits >= 0 ? z / g : z * g;
     }
+
+    /// <summary>T-0829c7: Rechenreste der Gleitkommazahl entfernen (15 gültige Stellen), in jeder Größenordnung.</summary>
+    internal static double Glatt(double x) => double.IsFinite(x) ? double.Parse(x.ToString("E14", CultureInfo.InvariantCulture), CultureInfo.InvariantCulture) : x;
 
     static string SafeDate(double x, string fmt) { try { return FromSerial(x).ToString(fmt, De); } catch (ArgumentOutOfRangeException) { return "###"; } }
 

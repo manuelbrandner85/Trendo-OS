@@ -400,7 +400,7 @@ public static partial class Rechnungen
     static (Kunde? Kunde, List<ERechnungZeile> Zeilen, string Referenz) ERechnungTeile(RechnungsBuch b, Vorgang v)
     {
         var k = b.Kunden.FirstOrDefault(x => x.Id == v.KundeId && x.Id.Length > 0);
-        var lines = v.Positionen.Select(p => new ERechnungZeile(p.Text, p.Menge, p.Einheit, Math.Round(p.Preis * (1 - p.Rabatt / 100m), 4), PosNetto(p), v.Kleinunternehmer ? 0 : p.Ust)).ToList();
+        var lines = v.Positionen.Select(p => new ERechnungZeile(p.Text, p.Menge, p.Einheit, p.Preis, PosNetto(p), v.Kleinunternehmer ? 0 : p.Ust, p.Rabatt)).ToList();
         var reference = k?.Referenz.Trim() is { Length: > 0 } r ? r : v.Referenz.Trim().Length > 0 ? v.Referenz.Trim() : v.KundeNummer.Trim().Length > 0 ? v.KundeNummer : v.Herkunft;
         return (k, lines, reference);
     }

@@ -68,8 +68,8 @@ public static class TypstDoc
         {
             sb.Append("#table(columns: (auto, 1fr, auto, auto), align: (right, left, right, right),\n  [*Menge*], [*Artikel*], [*Einzelpreis*], [*Summe*],\n");
             foreach (var (q, item, price) in list)
-                sb.Append($"  [{q.ToString("0.##", de)}], [{Escape(item)}], [{Escape(price.ToString("N2", de))} €], [{Escape((q * price).ToString("N2", de))} €],\n");
-            sb.Append(")\n\n#align(right)[*Gesamt: ").Append(Escape(list.Sum(r => r.Qty * r.Price).ToString("N2", de))).Append(" €*]\n");
+                sb.Append($"  [{q.ToString("0.##", de)}], [{Escape(item)}], [{Escape(price.ToString("N2", de))} €], [{Escape(Geld.Runden(q * price).ToString("N2", de))} €],\n");
+            sb.Append(")\n\n#align(right)[*Gesamt: ").Append(Escape(list.Sum(r => Geld.Runden(r.Qty * r.Price)).ToString("N2", de))).Append(" €*]\n");
         }
         return sb.ToString();
     }

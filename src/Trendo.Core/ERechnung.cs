@@ -5,8 +5,8 @@ using s2industries.ZUGFeRD;
 namespace Trendo.Core;
 
 /// <summary>Anschrift und Kennungen einer Partei für die E-Rechnung (Name, Straße, PLZ, Ort, Land, USt-IdNr. oder Steuernummer, E-Mail).</summary>
-/// <summary>T-0675: Position der E-Rechnung mit Einheit und Steuersatz (Netto-Einzelpreis nach Rabatt, Netto-Gesamt gerundet).</summary>
-public sealed record ERechnungZeile(string Text, decimal Menge, string Einheit, decimal NettoEinzel, decimal NettoGesamt, decimal Ust);
+/// <summary>T-0675: Position der E-Rechnung mit Einheit und Steuersatz (Netto-Einzelpreis vor Rabatt, Netto-Gesamt nach Rabatt und gerundet, Rabatt in Prozent als Positionsnachlass EN 16931 BG-27).</summary>
+public sealed record ERechnungZeile(string Text, decimal Menge, string Einheit, decimal NettoEinzel, decimal NettoGesamt, decimal Ust, decimal Rabatt = 0);
 
 public sealed record ERechnungPartei(string Name, string Street, string Zip, string City, string Country = "DE", string VatId = "", string TaxNumber = "", string Email = "");
 
@@ -158,8 +158,14 @@ public static partial class ERechnung
         if (buyer.VatId.Length > 0) d.AddBuyerTaxRegistration(buyer.VatId, TaxRegistrationSchemeID.VA);
         TaxCategoryCodes Cat(decimal rate) => smallBusiness || rate == 0 ? TaxCategoryCodes.E : TaxCategoryCodes.S;
         foreach (var l in lines)
-            d.AddTradeLineItem(name: l.Text, netUnitPrice: l.NettoEinzel, unitCode: Unit(l.Einheit), billedQuantity: l.Menge, lineTotalAmount: l.NettoGesamt,
+        {
+            var item = d.AddTradeLineItem(name: l.Text, netUnitPrice: l.NettoEinzel, unitCode: Unit(l.Einheit), billedQuantity: l.Menge, lineTotalAmount: l.NettoGesamt,
                 taxType: TaxTypes.VAT, categoryCode: Cat(l.Ust), taxPercent: smallBusiness ? 0 : l.Ust);
+            // T-0829c7: Rabatt als Positionsnachlass statt im gerundeten Einzelpreis – Menge × Preis − Nachlass = Zeilensumme. Bei negativer Menge mindert er die Gutschrift, also Zuschlag
+            var voll = Geld.Runden(l.Menge * l.NettoEinzel); var nachlass = l.Rabatt == 0 ? 0 : voll - l.NettoGesamt;
+            if (nachlass > 0) item.AddSpecifiedTradeAllowance(CurrencyCodes.EUR, Math.Abs(voll), nachlass, Math.Abs(l.Rabatt), "Rabatt", AllowanceReasonCodes.Discount);
+            else if (nachlass < 0) item.AddSpecifiedTradeCharge(CurrencyCodes.EUR, Math.Abs(voll), -nachlass, Math.Abs(l.Rabatt), "Rabatt");
+        }
         decimal net = 0, tax = 0;
         foreach (var g in lines.GroupBy(l => smallBusiness ? 0 : l.Ust).OrderByDescending(g => g.Key))
         {
@@ -194,7 +200,7 @@ public static partial class ERechnung
         return new Gelesen(d.InvoiceNo ?? "", Day(d.InvoiceDate) ?? default, Day(d.ActualDeliveryDate), d.Seller?.Name ?? "", taxId, d.Buyer?.Name ?? "", d.ReferenceOrderNo ?? "", iban,
             d.TaxBasisAmount ?? d.LineTotalAmount ?? 0m, d.TaxTotalAmount ?? 0m, d.GrandTotalAmount ?? 0m,
             [.. d.GetApplicableTradeTaxes().Select(t => (t.Percent, t.BasisAmount, t.TaxAmount))],
-            [.. d.TradeLineItems.Select(l => new ERechnungZeile(l.Name ?? "", l.BilledQuantity, l.UnitCode?.ToString() ?? "", (decimal?)l.NetUnitPrice ?? 0m, (decimal?)l.LineTotalAmount ?? 0m, l.TaxPercent))],
+            [.. d.TradeLineItems.Select(l => new ERechnungZeile(l.Name ?? "", l.BilledQuantity, l.UnitCode?.ToString() ?? "", (decimal?)l.NetUnitPrice ?? 0m, (decimal?)l.LineTotalAmount ?? 0m, l.TaxPercent, l.GetSpecifiedTradeAllowances()?.FirstOrDefault()?.ChargePercentage ?? l.GetSpecifiedTradeCharges()?.FirstOrDefault()?.ChargePercentage ?? 0))],
             d.Profile.ToString());
     }
 

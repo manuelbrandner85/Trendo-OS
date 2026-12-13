@@ -390,7 +390,7 @@ public sealed partial class Shop
     /// <summary>T-0753 M3: jede Zelle wird gegen Formel-Einschleusung entschärft (OWASP, <see cref="Kreativ.ClassifierBatch.Safe"/>; reine Zahlen bleiben).</summary>
     static string Cell(string raw) { var s = raw.StartsWith('\'') ? "'" + raw : Kreativ.ClassifierBatch.Safe(raw); return s.IndexOfAny([',', '"', '\n', '\r']) >= 0 ? "\"" + s.Replace("\"", "\"\"") + "\"" : s; }
     static string Row(IEnumerable<string> cells) => string.Join(',', cells.Select(Cell)) + "\n";
-    static string Num(double d) => d.ToString("0.00", Inv);
+    static string Num(double d) => Geld.Runden(d).ToString("0.00", Inv);
 
     /// <summary>„Kaffee Bohne süß“ → „kaffee-bohne-suess“ (Shopify-Handle).</summary>
     public static string Handle(string name)

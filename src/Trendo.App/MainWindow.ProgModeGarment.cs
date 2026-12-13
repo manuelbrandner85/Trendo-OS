@@ -204,7 +204,7 @@ public partial class MainWindow
             var nest = GarmentProduction.Nest(g, fabric.WidthCm);
             var meters = nest.LengthCm / 100;
             sp.Children.Add(H("Zuschnitt auf der Stoffbahn", 13));
-            sp.Children.Add(new TextBlock { Name = "garment-nest-facts", Text = $"{meters:0.00} m Stoff · Ausnutzung {nest.Efficiency * 100:0} % · Stoffkosten {meters * fabric.PricePerM:0.00} €", Foreground = Text, FontSize = 12.5 });
+            sp.Children.Add(new TextBlock { Name = "garment-nest-facts", Text = $"{meters:0.00} m Stoff · Ausnutzung {nest.Efficiency * 100:0} % · Stoffkosten {Geld.Runden(meters * fabric.PricePerM):0.00} €", Foreground = Text, FontSize = 12.5 });
             sp.Children.Add(GarmentNestCanvas(g, nest, fabric.WidthCm));
         }
         catch (Exception e) when (e is ArgumentException or InvalidOperationException) { sp.Children.Add(P("Zuschnitt nicht möglich: " + Trendo.Core.FriendlyError.Say(e), Brush.Parse("#FACC15"), 12)); }

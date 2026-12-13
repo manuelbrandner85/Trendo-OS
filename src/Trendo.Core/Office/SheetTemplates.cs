@@ -73,6 +73,8 @@ public static class SheetSeries
 
     static System.Numerics.BigInteger? GanzeNummer(string v) => v.Trim() is { Length: >= 12 and <= 60 } t && t.TrimStart('-') is { Length: > 0 } z && z.All(char.IsAsciiDigit) && t.Length - z.Length <= 1 ? System.Numerics.BigInteger.Parse(t, CultureInfo.InvariantCulture) : null;
 
+    static string MitNullen(System.Numerics.BigInteger n, int breite) => n.Sign < 0 ? n.ToString(CultureInfo.InvariantCulture) : n.ToString(CultureInfo.InvariantCulture).PadLeft(breite, '0');
+
     /// <summary>Setzt die Reihe aus den gegebenen Startwerten um <paramref name="count"/> weitere Werte fort.</summary>
     public static IReadOnlyList<string> Continue(IReadOnlyList<string> seed, int count)
     {
@@ -89,6 +91,12 @@ public static class SheetSeries
             }
         }
         var nums = seed.Select(v => SheetFormat.TryNumber(v, out var d) ? d : (double?)null).ToList();
+        if (seed.All(v => v.Trim() is { Length: > 0 and <= 60 } t && t.All(char.IsAsciiDigit)) && seed.Any(v => v.Trim() is ['0', _, ..])) // T-0829c7: Postleitzahl 01067 → 01068
+        {
+            var z = seed.Select(v => System.Numerics.BigInteger.Parse(v.Trim(), CultureInfo.InvariantCulture)).ToList(); var step = z.Count > 1 ? z[^1] - z[^2] : 1; var breite = seed[^1].Trim().Length;
+            for (var k = 1; k <= count; k++) res.Add(MitNullen(z[^1] + step * k, breite));
+            return res;
+        }
         if (seed.All(v => GanzeNummer(v) is not null)) // T-0829c6: auch über 15 Stellen genau
         {
             var z = seed.Select(v => GanzeNummer(v)!.Value).ToList(); var step = z.Count > 1 ? z[^1] - z[^2] : 1;
@@ -115,11 +123,11 @@ public static class SheetSeries
             return res;
         }
         // „Raum 1“ → „Raum 2“
-        var last = seed[^1]; var j = last.Length; while (j > 0 && char.IsDigit(last[j - 1])) j--;
+        var last = seed[^1]; var j = last.Length; while (j > 0 && char.IsAsciiDigit(last[j - 1])) j--;
         if (j < last.Length && j > 0)
         {
-            var n = long.Parse(last[j..], CultureInfo.InvariantCulture);
-            for (var k = 1; k <= count; k++) res.Add(last[..j] + (n + k).ToString(CultureInfo.InvariantCulture));
+            var n = System.Numerics.BigInteger.Parse(last[j..], CultureInfo.InvariantCulture);
+            for (var k = 1; k <= count; k++) res.Add(last[..j] + MitNullen(n + k, last.Length - j));
             return res;
         }
         for (var k = 0; k < count; k++) res.Add(seed[k % seed.Count]);

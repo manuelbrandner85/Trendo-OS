@@ -873,10 +873,19 @@ public static class SheetFiles
         double Anteil(char t) => zeilen.Count(x => x.Contains(t)) / (double)zeilen.Count;
         var best = new[] { ';', '\t' }.Select(t => (T: t, A: Anteil(t), N: zeilen.Sum(x => x.Count(y => y == t)))).OrderByDescending(x => x.A).ThenByDescending(x => x.N).First();
         if (best.A >= 0.5) return best.T;
+        // T-0829c7: langer Vorspann, wenige Buchungen – mindestens zwei Zeilen hintereinander mit gleich vielen Semikolons oder Tabulatoren sind eine Tabelle
+        bool Gewoehnlich(string x) => KommaZahl.IsMatch(Zeilenende(x)) && x.Count(y => y == ',') == 1 || KommaMitAbstand(x);
+        int Lauf(char t)
+        {
+            int laengster = 0, lauf = 0, vorher = 0;
+            foreach (var x in zeilen) { var n = t == ',' && Gewoehnlich(x) ? 0 : x.Count(y => y == t); lauf = n == 0 ? 0 : n == vorher ? lauf + 1 : 1; vorher = n; laengster = Math.Max(laengster, lauf); }
+            return laengster;
+        }
+        var (semikolon, tabulator) = (Lauf(';'), Lauf('\t')); if (Math.Max(semikolon, tabulator) is >= 2 and var l && l * 2 > Lauf(',')) return tabulator > semikolon ? '\t' : ';';
         var mit = zeilen.Where(x => x.Contains(',')).ToList(); if (mit.Count * 2 < zeilen.Count) return best.N > 0 && mit.Count == 0 && zeilen[0].Contains(best.T) ? best.T : '\0';
         if (mit.Any(x => x.Contains("\u0001,") || x.Contains(",\u0001"))) return ',';
         // jedes Komma steht in einer Zahl: „19,99“, „1.234,50 €“, „Brot 2,50“
-        if (mit.All(x => x.Count(y => y == ',') == 1 && KommaZahl.IsMatch(Zeilenende(x)))) return '\0';
+        if (mit.Any(x => KommaZahl.IsMatch(Zeilenende(x))) && mit.All(Gewoehnlich)) return '\0'; // auch gemischt mit „Müller, Hans“
         // nach jedem Komma ein Leerzeichen: Fließtext, außer alle Zeilen sind gleich gebaut und haben mehr als zwei Spalten oder Zahlen
         if (mit.All(x => KommaMitAbstand(x)))
         {
@@ -888,7 +897,8 @@ public static class SheetFiles
 
     public static SheetDoc ReadCsv(string path)
     {
-        var text = File.ReadAllText(path, Encoding.UTF8);
+        // T-0829c7: UTF-8, UTF-16 mit Kennung, sonst Windows-1252 – so speichern ältere deutsche Programme. Beschädigtes UTF-8 mit Kennung wird trotzdem gelesen
+        string text; try { text = Sys.TextFileCodec.Decode(File.ReadAllBytes(path)).Text; } catch (DecoderFallbackException) { text = File.ReadAllText(path, Encoding.UTF8); }
         var sep = CsvTrenner(text);
         if (text.StartsWith("sep=", StringComparison.OrdinalIgnoreCase) && text.Length > 4) text = text.IndexOf('\n') is >= 0 and var ende ? text[(ende + 1)..] : ""; // Hinweiszeile anderer Tabellenprogramme
         var doc = new SheetDoc(); var sh = doc.Sheets[0]; sh.Name = Path.GetFileNameWithoutExtension(path) is { Length: > 0 and <= 31 } n && n.IndexOfAny(['[', ']', '*', '?', '/', '\\', ':']) < 0 ? n : "Tabelle1";

@@ -8,7 +8,7 @@ namespace Trendo.Core;
 /// <summary>SPEC-11: Geld & Business – Einnahmen/Ausgaben, Monats- und Jahresübersicht (EÜR-artig), Mehrwertsteuer, CSV-Import/-Export, Rechnungen.</summary>
 public sealed record Entry(DateOnly Date, string Text, decimal Amount, string Category = "Sonstiges", decimal VatRate = 0m)
 {
-    public decimal Net => VatRate == 0 ? Amount : Math.Round(Amount / (1 + VatRate / 100m), 2);
+    public decimal Net => VatRate == 0 ? Amount : Geld.Runden(Amount / (1 + VatRate / 100m));
     public decimal Vat => Amount - Net;
 }
 public sealed record MonthSum(int Year, int Month, decimal Income, decimal Expenses) { public decimal Result => Income + Expenses; }

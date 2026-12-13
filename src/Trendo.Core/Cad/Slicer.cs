@@ -118,7 +118,7 @@ public static class Slicer
         var mat = st.Mat; var grams = (volume + support) / 1000 * mat.Density;
         var meters = (volume + support) / (Math.PI * 0.875 * 0.875) / 1000;
         var seconds = wall / st.WallSpeed + fill / st.InfillSpeed + support / (st.LineWidth * st.Layer) / st.InfillSpeed + moves * 5.0 / st.Travel + layers * 1.5;
-        return new(layers, Math.Round(wall), Math.Round(fill), Math.Round(meters, 2), Math.Round(grams, 1), Math.Round(grams / 1000 * mat.EuroPerKg, 2), TimeSpan.FromSeconds(Math.Round(seconds)), Math.Round(support / 1000 * mat.Density, 1));
+        return new(layers, Math.Round(wall), Math.Round(fill), Math.Round(meters, 2), Math.Round(grams, 1), Geld.Runden(grams / 1000 * mat.EuroPerKg), TimeSpan.FromSeconds(Math.Round(seconds)), Math.Round(support / 1000 * mat.Density, 1));
     }
 
     /// <summary>Stützvolumen (mm³): Fläche jedes steiler als 45° überhängenden Dreiecks, senkrecht auf die Platte projiziert, mal Höhe.</summary>

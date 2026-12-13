@@ -172,8 +172,9 @@ public partial class MainWindow
                 }
                 continue;
             }
+            var alsText = s.Get(seedCells[^1].Item1, seedCells[^1].Item2)?.Format == NumFmt.Text; // T-0829c7: 01067 als Text → 01068 als Text
             var next = SheetSeries.Continue(seed, total);
-            for (var n = 0; n < next.Count; n++) { var (rr, cc) = down ? (t + seed.Count + n, k) : (k, l + seed.Count + n); WriteCell(rr, cc, next[n]); }
+            for (var n = 0; n < next.Count; n++) { var (rr, cc) = down ? (t + seed.Count + n, k) : (k, l + seed.Count + n); if (alsText) s.GetOrAdd(rr, cc).Format = NumFmt.Text; WriteCell(rr, cc, next[n]); }
         }
         SheetChanged(); _shMsg = "Ausgefüllt.";
     }
