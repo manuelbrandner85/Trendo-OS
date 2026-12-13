@@ -873,10 +873,19 @@ public static class SheetFiles
         double Anteil(char t) => zeilen.Count(x => x.Contains(t)) / (double)zeilen.Count;
         var best = new[] { ';', '\t' }.Select(t => (T: t, A: Anteil(t), N: zeilen.Sum(x => x.Count(y => y == t)))).OrderByDescending(x => x.A).ThenByDescending(x => x.N).First();
         if (best.A >= 0.5) return best.T;
+        // T-0829c7: langer Vorspann, wenige Buchungen – mindestens zwei Zeilen hintereinander mit gleich vielen Semikolons oder Tabulatoren sind eine Tabelle
+        bool Gewoehnlich(string x) => KommaZahl.IsMatch(Zeilenende(x)) && x.Count(y => y == ',') == 1 || KommaMitAbstand(x);
+        int Lauf(char t)
+        {
+            int laengster = 0, lauf = 0, vorher = 0;
+            foreach (var x in zeilen) { var n = t == ',' && Gewoehnlich(x) ? 0 : x.Count(y => y == t); lauf = n == 0 ? 0 : n == vorher ? lauf + 1 : 1; vorher = n; laengster = Math.Max(laengster, lauf); }
+            return laengster;
+        }
+        var (semikolon, tabulator) = (Lauf(';'), Lauf('\t')); if (Math.Max(semikolon, tabulator) is >= 2 and var l && l * 2 > Lauf(',')) return tabulator > semikolon ? '\t' : ';';
         var mit = zeilen.Where(x => x.Contains(',')).ToList(); if (mit.Count * 2 < zeilen.Count) return best.N > 0 && mit.Count == 0 && zeilen[0].Contains(best.T) ? best.T : '\0';
         if (mit.Any(x => x.Contains("\u0001,") || x.Contains(",\u0001"))) return ',';
         // jedes Komma steht in einer Zahl: „19,99“, „1.234,50 €“, „Brot 2,50“
-        if (mit.All(x => x.Count(y => y == ',') == 1 && KommaZahl.IsMatch(Zeilenende(x)))) return '\0';
+        if (mit.Any(x => KommaZahl.IsMatch(Zeilenende(x))) && mit.All(Gewoehnlich)) return '\0'; // auch gemischt mit „Müller, Hans“
         // nach jedem Komma ein Leerzeichen: Fließtext, außer alle Zeilen sind gleich gebaut und haben mehr als zwei Spalten oder Zahlen
         if (mit.All(x => KommaMitAbstand(x)))
         {
@@ -886,13 +895,26 @@ public static class SheetFiles
         return ',';
     }
 
+    /// <summary>T-0829c8: Beschädigtes UTF-8 ohne Kennung: gibt es mehr gültige Mehrbytefolgen als kaputte Stellen, ist es trotzdem UTF-8 und nicht Windows-1252.</summary>
+    static bool UeberwiegendUtf8(ReadOnlySpan<byte> b)
+    {
+        int gut = 0, kaputt = 0;
+        while (b.IndexOfAnyExceptInRange((byte)0, (byte)127) is >= 0 and var i)
+        {
+            b = b[i..]; if (Rune.DecodeFromUtf8(b, out _, out var n) == System.Buffers.OperationStatus.Done) gut++; else kaputt++;
+            b = b[n..];
+        }
+        return gut > kaputt;
+    }
+
     public static SheetDoc ReadCsv(string path)
     {
-        var text = File.ReadAllText(path, Encoding.UTF8);
+        // T-0829c7: UTF-8, UTF-16 mit Kennung, sonst Windows-1252 – so speichern ältere deutsche Programme. Beschädigtes UTF-8 mit Kennung wird trotzdem gelesen
+        var bytes = File.ReadAllBytes(path); string text; try { var (t, art) = Sys.TextFileCodec.Decode(bytes); text = art.Encoding.StartsWith("ANSI", StringComparison.Ordinal) && UeberwiegendUtf8(bytes) ? Encoding.UTF8.GetString(bytes) : t; } catch (DecoderFallbackException) { text = File.ReadAllText(path, Encoding.UTF8); }
         var sep = CsvTrenner(text);
         if (text.StartsWith("sep=", StringComparison.OrdinalIgnoreCase) && text.Length > 4) text = text.IndexOf('\n') is >= 0 and var ende ? text[(ende + 1)..] : ""; // Hinweiszeile anderer Tabellenprogramme
         var doc = new SheetDoc(); var sh = doc.Sheets[0]; sh.Name = Path.GetFileNameWithoutExtension(path) is { Length: > 0 and <= 31 } n && n.IndexOfAny(['[', ']', '*', '?', '/', '\\', ':']) < 0 ? n : "Tabelle1";
-        int r = 0, c = 0; var cell = new StringBuilder(); var quoted = false;
+        int r = 0, c = 0; var cell = new StringBuilder(); var quoted = false; var felder = new List<int>();
         void Put() { if (cell.Length > 0) sh.Set(r, c, cell[0] == '=' ? "'" + cell : cell.ToString()); cell.Clear(); }
         for (var i = 0; i < text.Length; i++)
         {
@@ -901,10 +923,10 @@ public static class SheetFiles
             if (ch == '"' && cell.Length == 0) { quoted = true; continue; }
             if (ch == sep && sep != '\0') { Put(); c++; continue; }
             if (ch == '\r') continue;
-            if (ch == '\n') { Put(); r++; c = 0; if (r >= Addr.MaxRows) break; continue; }
+            if (ch == '\n') { Put(); felder.Add(c + 1); r++; c = 0; if (r >= Addr.MaxRows) break; continue; }
             var weiter = sep == '\0' ? Bis(text, i + 1, ['\r', '\n']) : Bis(text, i + 1, [sep, '\r', '\n']); cell.Append(text, i, weiter - i); i = weiter - 1;
         }
-        Put();
+        Put(); felder.Add(c + 1); CsvSpalten.Anwenden(sh, felder); // T-0829c9: je Spalte, ob 01067 Text ist oder 05 eine Menge
         return doc;
     }
 

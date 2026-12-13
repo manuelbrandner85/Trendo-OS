@@ -192,7 +192,7 @@ static class MoneyFields
         var read = File.ReadAllText(full).Replace("\r\n", "\n");
         var verdict = BusinessStudio.Evaluate(idea);
         var ok = read == text && read.Contains(verdict.Decision, StringComparison.Ordinal) && read.Contains(idea.Name, StringComparison.Ordinal);
-        var profit = BusinessStudio.ProfitMonth(idea).ToString("N2", De) + " €";
+        var profit = Geld.Runden(BusinessStudio.ProfitMonth(idea)).ToString("N2", De) + " €";
         var preview = idea.Name + ": " + verdict.Decision + " (" + verdict.Score + "/100). Gewinn im Monat " + profit + ". Nicht gebucht.";
         return new(true, [new ProducedFile(relative, "md", true)],
             [new QaResult("geschaeft.bauplan", ok, ok ? "Der Bauplan entspricht der Bewertung aus deinen Zahlen." : "Der Bauplan stimmt nicht mit der Bewertung überein.", "EUR", profit, "BusinessStudio.Blueprint")],

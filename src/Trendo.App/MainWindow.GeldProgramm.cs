@@ -428,7 +428,7 @@ public partial class MainWindow
             check.Children.Clear();
             if (x.Art != "rechnung") return;
             foreach (var c in Rechnungen.Pruefen(b, x))
-                check.Children.Add(new TextBlock { Text = (c.Ok ? "✓ " : "✗ ") + c.Text + (c.Ok ? "" : " – " + c.Hinweis), Foreground = Brush.Parse(c.Ok ? "#2FBF71" : "#F0644B"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap });
+                check.Children.Add(new TextBlock { Text = (c.Id == "erechnung" ? "⚠ " : c.Ok ? "✓ " : "✗ ") + c.Text + (c.Ok ? "" : " – " + c.Hinweis), Foreground = Brush.Parse(c.Id == "erechnung" ? "#E0A030" : c.Ok ? "#2FBF71" : "#F0644B"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap });
         };
         _geldLive();
         sp.Children.Add(sums);
@@ -506,7 +506,7 @@ public partial class MainWindow
     {
         var b = GeldBuch(); var v = b.Vorgaenge.First(x => x.Id == id);
         var miss = Rechnungen.ERechnungFehlend(b, v, xrechnung);
-        if (miss.Count > 0) { _geldMsg = "⚠ Für die " + (xrechnung ? "XRechnung" : "E-Rechnung") + " fehlt noch: " + string.Join(" ", miss); Say(_geldMsg, "finanzen"); return null; }
+        if (miss.Count > 0) { _geldMsg = "⚠ Für die " + (xrechnung ? "XRechnung" : "E-Rechnung") + " noch zu klären: " + string.Join(" ", miss); Say(_geldMsg, "finanzen"); return null; }
         try
         {
             string f; ERechnung.Gelesen back;

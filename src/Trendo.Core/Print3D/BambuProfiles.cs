@@ -176,7 +176,7 @@ public sealed record SliceInfo(bool HasGcode, int Seconds, double Grams, double 
     }
 
     /// <summary>Kosten in Euro aus Gramm und Spulenpreis (Euro je Kilogramm).</summary>
-    public double Euro(double euroPerKg) => Math.Round(Grams / 1000.0 * euroPerKg, 2);
+    public double Euro(double euroPerKg) => Geld.Runden(Grams / 1000.0 * euroPerKg);
     public string DurationText => Seconds <= 0 ? "unbekannt" : Seconds >= 3600 ? $"{Seconds / 3600} h {Seconds % 3600 / 60:00} min" : $"{Math.Max(1, Seconds / 60)} min";
 }
 

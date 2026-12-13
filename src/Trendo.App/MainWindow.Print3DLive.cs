@@ -352,7 +352,7 @@ public partial class MainWindow
         if (PrintSliceInfo is { Seconds: > 0 } i) return (i.DurationText, $"{i.Grams:0.#} g", $"{i.Euro(price):0.00} €", "Genau gerechnet von Bambu Studio für dieses Druckermodell.");
         if (PrintEstimate is { } e)
         {
-            var euro = e.Grams / 1000 * price;
+            var euro = Geld.Runden(e.Grams / 1000 * price);
             return ($"ca. {(int)e.Time.TotalHours} h {e.Time.Minutes:00} min", $"ca. {e.Grams:0.#} g", $"ca. {euro:0.00} €", "Schätzung – genau nach „Für den Drucker vorbereiten“.");
         }
         return ("–", "–", "–", "Erscheint, sobald ein Modell auf der Platte liegt.");

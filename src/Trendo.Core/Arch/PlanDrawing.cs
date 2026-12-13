@@ -381,7 +381,7 @@ public static class PlanDrawing
         sb.Append($"\n- Bodenbelag (ohne Fliesen): {n.Floor.ToString("0.00", De)} m² → **{n.FloorPacks} Pakete** à 2,2 m² (10 % Verschnitt)\n");
         sb.Append($"- Farbe für Wände und Decken: {n.Walls.ToString("0.00", De)} m², 2 Anstriche → **{n.PaintLiters.ToString("0.0", De)} l** = {n.PaintBuckets} Eimer à 10 l\n");
         sb.Append($"- Sockelleisten: **{n.SkirtingMeters.ToString("0.00", De)} m** (Türen abgezogen)\n");
-        sb.Append($"- Geschätzte Kosten: **{cost.ToString("0.00", De)} €** (Farbe {bucketPrice} €/Eimer, Boden {packPrice} €/Paket, Leiste {skirtingPerM} €/m)\n");
+        sb.Append($"- Geschätzte Kosten: **{Geld.Runden(cost).ToString("0.00", De)} €** (Farbe {bucketPrice} €/Eimer, Boden {packPrice} €/Paket, Leiste {skirtingPerM} €/m)\n");
         foreach (var r in p.Rooms.Where(r => r.Floor == "fliesen" && r.Kind != "keller"))
         {
             var (tiles, packs, grout) = Interior.Tiles(p.Figures(r).Area, 30, 60, 3, 10, 1.44);
