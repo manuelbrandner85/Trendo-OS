@@ -83,6 +83,7 @@ public class T0228_TrendoTabelleUi
         // T-0829c7: Postleitzahlen als Text behalten die führende Null auch in den ausgefüllten Zellen
         w.SheetSelect("E1"); w.SheetFormatSelection(NumFmt.Text); w.SheetSetCell("E1", "01067"); w.SheetSelect("E1:E3"); w.SheetFill();
         Assert.Equal(["01067", "01068", "01069"], new[] { w.SheetDisplay("E1"), w.SheetDisplay("E2"), w.SheetDisplay("E3") });
+        w.SheetSetCell("F1", "+49 0170"); w.SheetSelect("F1:F2"); w.SheetFill(); Assert.Equal(("+49 0170", "+49 0171"), (w.SheetDisplay("F1"), w.SheetDisplay("F2"))); // T-0829c8
         // Kopieren/Einfügen verschiebt Bezüge
         w.SheetSetCell("C2", "=B2*2"); w.SheetSelect("C2");
         var grid = w.Find<SheetGridView>("tabelle-grid");

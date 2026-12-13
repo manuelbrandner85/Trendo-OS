@@ -895,15 +895,27 @@ public static class SheetFiles
         return ',';
     }
 
+    /// <summary>T-0829c8: Beschädigtes UTF-8 ohne Kennung: gibt es mehr gültige Mehrbytefolgen als kaputte Stellen, ist es trotzdem UTF-8 und nicht Windows-1252.</summary>
+    static bool UeberwiegendUtf8(ReadOnlySpan<byte> b)
+    {
+        int gut = 0, kaputt = 0;
+        while (b.IndexOfAnyExceptInRange((byte)0, (byte)127) is >= 0 and var i)
+        {
+            b = b[i..]; if (Rune.DecodeFromUtf8(b, out _, out var n) == System.Buffers.OperationStatus.Done) gut++; else kaputt++;
+            b = b[n..];
+        }
+        return gut > kaputt;
+    }
+
     public static SheetDoc ReadCsv(string path)
     {
         // T-0829c7: UTF-8, UTF-16 mit Kennung, sonst Windows-1252 – so speichern ältere deutsche Programme. Beschädigtes UTF-8 mit Kennung wird trotzdem gelesen
-        string text; try { text = Sys.TextFileCodec.Decode(File.ReadAllBytes(path)).Text; } catch (DecoderFallbackException) { text = File.ReadAllText(path, Encoding.UTF8); }
+        var bytes = File.ReadAllBytes(path); string text; try { var (t, art) = Sys.TextFileCodec.Decode(bytes); text = art.Encoding.StartsWith("ANSI", StringComparison.Ordinal) && UeberwiegendUtf8(bytes) ? Encoding.UTF8.GetString(bytes) : t; } catch (DecoderFallbackException) { text = File.ReadAllText(path, Encoding.UTF8); }
         var sep = CsvTrenner(text);
         if (text.StartsWith("sep=", StringComparison.OrdinalIgnoreCase) && text.Length > 4) text = text.IndexOf('\n') is >= 0 and var ende ? text[(ende + 1)..] : ""; // Hinweiszeile anderer Tabellenprogramme
         var doc = new SheetDoc(); var sh = doc.Sheets[0]; sh.Name = Path.GetFileNameWithoutExtension(path) is { Length: > 0 and <= 31 } n && n.IndexOfAny(['[', ']', '*', '?', '/', '\\', ':']) < 0 ? n : "Tabelle1";
         int r = 0, c = 0; var cell = new StringBuilder(); var quoted = false;
-        void Put() { if (cell.Length > 0) sh.Set(r, c, cell[0] == '=' ? "'" + cell : cell.ToString()); cell.Clear(); }
+        void Put() { if (cell.Length > 0) { var w = cell[0] == '=' ? "'" + cell : cell.ToString(); sh.Set(r, c, w); if (SheetFormat.Kennziffer(w)) sh.GetOrAdd(r, c).Format = NumFmt.Text; } cell.Clear(); } // T-0829c8: 01067 bleibt 01067
         for (var i = 0; i < text.Length; i++)
         {
             var ch = text[i];

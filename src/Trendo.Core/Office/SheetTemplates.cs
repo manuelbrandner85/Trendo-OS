@@ -73,6 +73,9 @@ public static class SheetSeries
 
     static System.Numerics.BigInteger? GanzeNummer(string v) => v.Trim() is { Length: >= 12 and <= 60 } t && t.TrimStart('-') is { Length: > 0 } z && z.All(char.IsAsciiDigit) && t.Length - z.Length <= 1 ? System.Numerics.BigInteger.Parse(t, CultureInfo.InvariantCulture) : null;
 
+    /// <summary>Tage weiterzählen; über den 31.12.9999 und den 1.1.0001 hinaus bleibt der letzte Tag stehen.</summary>
+    static DateTime Tag(DateTime d, long tage) => tage > (DateTime.MaxValue.Date - d).Days ? DateTime.MaxValue.Date : tage < -(d - DateTime.MinValue).Days ? DateTime.MinValue : d.AddDays(tage);
+
     static string MitNullen(System.Numerics.BigInteger n, int breite) => n.Sign < 0 ? n.ToString(CultureInfo.InvariantCulture) : n.ToString(CultureInfo.InvariantCulture).PadLeft(breite, '0');
 
     /// <summary>Setzt die Reihe aus den gegebenen Startwerten um <paramref name="count"/> weitere Werte fort.</summary>
@@ -103,6 +106,7 @@ public static class SheetSeries
             for (var k = 1; k <= count; k++) res.Add((z[^1] + step * k).ToString(CultureInfo.InvariantCulture));
             return res;
         }
+        if (seed.Any(SheetFormat.Kennziffer)) nums = [null]; // T-0829c8: „+49 0170“ und „0170 123“ sind keine Zahlen
         if (nums.All(n => n is { } d && (d == 0 || Math.Abs(d) is >= 1e-4 and < 1e15))) // dezimal gerechnet: 0,1 · 0,2 · 0,3 ohne Rechenrest
         {
             var z = nums.Select(n => (decimal)n!.Value).ToList(); var step = z.Count > 1 ? z[^1] - z[^2] : 1;
@@ -115,19 +119,21 @@ public static class SheetSeries
             for (var k = 1; k <= count; k++) res.Add(step == 0 ? seed[^1].Trim() : SheetFormat.Voll(nums[^1]!.Value + step * k));
             return res;
         }
-        var dates = seed.Select(v => DateTime.TryParseExact(v.Trim(), ["dd.MM.yyyy", "d.M.yyyy"], CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) ? d : (DateTime?)null).ToList();
+        var dates = seed.Select(v => DateTime.TryParseExact(v.Trim(), ["dd.MM.yyyy", "d.M.yyyy", "yyyy-MM-dd"], CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) ? d : (DateTime?)null).ToList();
         if (dates.All(d => d is not null))
         {
             var step = dates.Count > 1 ? (dates[^1]!.Value - dates[^2]!.Value).Days : 1;
-            for (var k = 1; k <= count; k++) res.Add(dates[^1]!.Value.AddDays(step * k).ToString("dd.MM.yyyy", CultureInfo.InvariantCulture));
+            for (var k = 1; k <= count; k++) res.Add(Tag(dates[^1]!.Value, (long)step * k).ToString(seed[^1].Contains('-') ? "yyyy-MM-dd" : "dd.MM.yyyy", CultureInfo.InvariantCulture));
             return res;
         }
-        // „Raum 1“ → „Raum 2“
-        var last = seed[^1]; var j = last.Length; while (j > 0 && char.IsAsciiDigit(last[j - 1])) j--;
+        // „Raum 1“ → „Raum 2“, „Raum 001; Raum 003“ → „Raum 005“
+        static int Ziffern(string s) { var i = s.Length; while (i > 0 && char.IsAsciiDigit(s[i - 1])) i--; return i; }
+        var last = seed[^1]; var j = Ziffern(last);
         if (j < last.Length && j > 0)
         {
             var n = System.Numerics.BigInteger.Parse(last[j..], CultureInfo.InvariantCulture);
-            for (var k = 1; k <= count; k++) res.Add(last[..j] + MitNullen(n + k, last.Length - j));
+            System.Numerics.BigInteger schritt = 1; if (seed.Count > 1 && seed[^2] is var vor && Ziffern(vor) == j && j < vor.Length && vor[..j] == last[..j]) schritt = n - System.Numerics.BigInteger.Parse(vor[j..], CultureInfo.InvariantCulture);
+            for (var k = 1; k <= count; k++) res.Add(last[..j] + MitNullen(System.Numerics.BigInteger.Abs(n + schritt * k), last.Length - j)); // nie „Raum -1“
             return res;
         }
         for (var k = 0; k < count; k++) res.Add(seed[k % seed.Count]);

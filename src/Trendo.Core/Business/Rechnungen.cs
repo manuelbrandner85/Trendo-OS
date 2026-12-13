@@ -263,6 +263,7 @@ public static partial class Rechnungen
         else if (v.Positionen.Any(p => p.Ust == 0)) Add("befreiung", "Hinweis auf die Steuerbefreiung bei 0 %", v.Befreiung.Trim().Length > 0, "Bei 0 % den Grund angeben (z. B. „Steuerfreie Leistung nach § 4 Nr. … UStG“).");
         Add("betrag", "Entgelt und Steuerbetrag je Satz", s.JeSatz.Count > 0, "Positionen mit Preis eintragen.");
         if (v.Positionen.Any(p => p.Preis < 0 || p.Rabatt is < 0 or > 100) && v.Art != "storno") r.Add(new("werte", "Preise und Rabatte gültig", false, "Preis nicht negativ, Rabatt zwischen 0 und 100 %."));
+        if (v.Art == "rechnung" && v.Entwurf) foreach (var x in ERechnung.ZuGenau(ERechnungTeile(b, v).Zeilen)) r.Add(new("erechnung", x, true, "")); // T-0829c8: vor dem Festschreiben sagen, danach ist der Preis fest
         if (klein) r.Add(new("klein", $"Kleinbetragsrechnung bis {Kleinbetrag:0} € (§ 33 UStDV) – Kunde, Nummer und Steuernummer nicht vorgeschrieben", true, ""));
         return r;
     }
@@ -410,7 +411,8 @@ public static partial class Rechnungen
     {
         if (v.Art != "rechnung" || v.Entwurf) return ["E-Rechnung gibt es für festgeschriebene Rechnungen."];
         var (k, lines, reference) = ERechnungTeile(b, v);
-        return ERechnung.CheckDetailed(v.Nummer, Verkaeufer(b.Firma), Kaeufer(v, k), b.Firma.Iban, reference, lines, v.Kleinunternehmer, v.Befreiung, xrechnung);
+        var fehlt = ERechnung.CheckDetailed(v.Nummer, Verkaeufer(b.Firma), Kaeufer(v, k), b.Firma.Iban, reference, lines, v.Kleinunternehmer, v.Befreiung, xrechnung);
+        var genau = ERechnung.ZuGenau(lines); return [.. fehlt.Except(genau), .. genau.Select(x => x + " Diese Rechnung ist festgeschrieben: dafür stornieren und neu schreiben.")];
     }
 
     /// <summary>E-Rechnung über den vorhandenen ERechnung-Kern – mit Steuersatz, Einheit und Rabatt je Position.

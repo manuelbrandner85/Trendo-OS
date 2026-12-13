@@ -131,6 +131,24 @@ public static partial class ERechnung
         if (xrechnung ? !IbanValid(iban) : iban.Trim().Length > 0 && !IbanValid(iban)) e.Add("IBAN fehlt oder ist ungültig.");
         if (xrechnung && string.IsNullOrWhiteSpace(buyerReference)) e.Add("Käuferreferenz fehlt (bei Behörden die Leitweg-ID, sonst z. B. Bestellnummer oder Kundennummer).");
         if (!smallBusiness && lines.Any(l => l.Ust == 0) && string.IsNullOrWhiteSpace(exemptionReason)) e.Add("Bei 0 % fehlt der Befreiungsgrund.");
+        e.AddRange(ZuGenau(lines));
+        return e;
+    }
+
+    /// <summary>T-0829c8: Die Datei trägt Preis und Menge mit 4, den Rabatt mit 2 Nachkommastellen. Genauere Werte würden still gerundet – darum ein Hinweis mit Vorschlag je Wert.</summary>
+    public static IReadOnlyList<string> ZuGenau(IEnumerable<ERechnungZeile> lines)
+    {
+        var de = System.Globalization.CultureInfo.GetCultureInfo("de-DE"); string Z(decimal x) => x.ToString("0.############################", de); string E(decimal x) => x.ToString("N2", de) + " €"; var e = new List<string>();
+        foreach (var l in lines)
+        {
+            var (m, p, r) = (Math.Round(l.Menge, 4, MidpointRounding.AwayFromZero), Math.Round(l.NettoEinzel, 4, MidpointRounding.AwayFromZero), Math.Round(l.Rabatt, 2, MidpointRounding.AwayFromZero));
+            if (m == l.Menge && p == l.NettoEinzel && r == l.Rabatt) continue;
+            var was = new List<string>(); var gerundet = new List<string>();
+            if (p != l.NettoEinzel) { was.Add($"Preis {Z(l.NettoEinzel)} € (höchstens 4 Nachkommastellen)"); gerundet.Add($"Preis {Z(p)} €"); }
+            if (r != l.Rabatt) { was.Add($"Rabatt {Z(l.Rabatt)} % (höchstens 2 Nachkommastellen)"); gerundet.Add($"Rabatt {Z(r)} %"); }
+            if (m != l.Menge) { was.Add($"Menge {Z(l.Menge)} (höchstens 4 Nachkommastellen)"); gerundet.Add($"Menge {Z(m)}"); }
+            e.Add($"Position „{l.Text}“: {string.Join(" und ", was)} ist für die E-Rechnung zu genau. Vorschlag: {string.Join(", ", gerundet)}, die Zeile ergibt dann {E(Geld.Runden(m * p * (1 - r / 100m)))} statt {E(l.NettoGesamt)}. Oder als Pauschale ohne Rabatt: Menge {(l.NettoGesamt < 0 ? "-1" : "1")}, Preis {E(Math.Abs(l.NettoGesamt))}.");
+        }
         return e;
     }
 

@@ -89,7 +89,7 @@ public class T0829c6FolgeTests
         {
             File.WriteAllText(p, string.Join("\n", Enumerable.Repeat(zeile, 20))); Sheet? s = null; double Miss() => Fadenzeit.Miss(() => s = SheetFiles.ReadCsv(p).Sheets[0], hoechstens: 120);
             // Speicherbereinigung und andere Programme bremsen auch die Rechenzeit. Darum zählt die beste von höchstens fünf Messungen, und dauert die feste Vergleichsarbeit direkt daneben
-            // länger als sonst (rund 30 ms), wächst die Grenze im gleichen Maß. Quadratischer Aufwand wäre hier mehr als das Tausendfache und fällt weiter auf.
+            // länger als sonst (rund 30 ms), wächst die Grenze im gleichen Maß. Quadratischer Aufwand wären bei 1 Mio. Zeichen rund 10¹² Schritte je Zeile, also Minuten: Das fällt weiter auf, spätestens an der Wanduhr (120 s).
             double ms = 0, grenze = 1000; for (var i = 0; i < 5; i++) { ms = Miss(); if (ms <= 1000) break; grenze = Math.Max(1000, 32 * Vergleich()); if (ms <= grenze) break; GC.Collect(); }
             Assert.True(ms <= grenze, $"{ms:0} ms Rechenzeit, Grenze {grenze:0} ms"); Assert.Equal(19, s!.MaxRow); for (var r = 0; r < 20; r++) Assert.True(string.Join(",", Enumerable.Range(0, s.MaxCol + 1).Select(c => s.Get(r, c)?.Raw ?? "")) == zeile, $"Zeile {r + 1} verändert");
         }

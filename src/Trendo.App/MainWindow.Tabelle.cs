@@ -355,6 +355,7 @@ public partial class MainWindow
         var s = ActiveSheet;
         if (raw.Length == 0) { if (s.Get(r, c) is { } old) { old.Raw = ""; if (old.IsEmpty) s.Clear(r, c); } return; }
         var cell = s.GetOrAdd(r, c); cell.Raw = raw;
+        if (cell.Format == NumFmt.Standard && raw.Trim().IndexOfAny([' ', '\u00A0']) > 0 && SheetFormat.Kennziffer(raw)) cell.Format = NumFmt.Text; // T-0829c8: „+49 0170 …“ ist eine Telefonnummer, keine Zahl
         if (!cell.IsFormula && cell.Format == NumFmt.Standard && SheetCalc.Literal(raw).Suggest is { } f) cell.Format = f;
     }
 
