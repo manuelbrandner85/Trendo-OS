@@ -39,7 +39,7 @@ public static class LetterPdf
         List<string> Wrap(string text, XFont f, double widthMm)
         {
             var res = new List<string>(); var max = widthMm * Mm;
-            foreach (var para in text.Replace("\r", "").Split('\n'))
+            foreach (var para in Sys.Schriftsatz.Setzbar(text.Replace("\r", "")).Split('\n'))
             {
                 if (para.Length == 0) { res.Add(""); continue; }
                 var line = "";
@@ -73,7 +73,7 @@ public static class LetterPdf
         }
         void Text(XGraphics g, string t, XFont f, XColor c, double x, double y, double w, XStringFormat? fmt = null)
         {
-            var stuecke = Sys.Schriftsatz.Stuecke(t, f.FontFamily.Name); var ersatz = stuecke.Any(s => s.Familie != f.FontFamily.Name);
+            var stuecke = Sys.Schriftsatz.Stuecke(t, f.FontFamily.Name); t = string.Concat(stuecke.Select(s => s.Text)); var ersatz = stuecke.Any(s => s.Familie != f.FontFamily.Name);
             if (!ersatz) g.DrawString(t, f, new XSolidBrush(c), new XRect(x * Mm, y * Mm, w * Mm, 20 * Mm), fmt ?? XStringFormats.TopLeft);
             if (satz is null && !ersatz) return;
             var tw = Breite(t, f) / Mm; var tx = fmt?.Alignment switch { XStringAlignment.Far => x + w - tw, XStringAlignment.Center => x + (w - tw) / 2, _ => x };

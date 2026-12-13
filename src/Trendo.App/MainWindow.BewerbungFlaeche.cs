@@ -127,7 +127,7 @@ public partial class MainWindow
     {
         var view = CvView(d); var teile = new List<(string Name, Satz S)>();
         if (view == "mappe" && a.Deckblatt) teile.Add(("Deckblatt", CvSatz.Deckblatt(a.Cv, a.Stelle, Mappe.Inhalt(a))));
-        if (view is "mappe" or "anschreiben") teile.Add(("Anschreiben", CvSatz.Brief(a.Cv, a.Stelle, a.Anschreiben.Trim().Length > 0 ? a.Anschreiben : Anschreiben.Entwurf(a.Cv, a.Stelle), CvNow.Date)));
+        if (view is "mappe" or "anschreiben") teile.Add(("Anschreiben", CvSatz.Brief(a, CvNow.Date)));
         if (view is "mappe" or "lebenslauf") teile.Add(("Lebenslauf", CvSatz.Lebenslauf(a.Cv)));
         var sp = new StackPanel { Name = view switch { "anschreiben" => "cv-letter-preview", "mappe" => "cv-mappe-preview", _ => "cv-preview" }, Spacing = 26 };
         _cvBlaetter = []; var nr = 0;
@@ -281,7 +281,8 @@ public partial class MainWindow
                 var foto = new WrapPanel { Children = { KrBtn("cv-photo-add", p.Foto.Length > 0 ? "Foto wechseln …" : "Foto hinzufügen …", () => _ = CvPickPhoto(d), key: CvKey).Also(b => b.Margin = new Thickness(0, 0, 6, 0)) } };
                 if (p.Foto.Length > 0) foto.Children.Add(KrBtn("cv-photo-del", "Entfernen", () => CvChange(d, "Foto entfernt", x => x.Cv.Person.Foto = ""), key: CvKey));
                 sp.Children.Add(foto);
-                if (p.Foto.Length > 0) sp.Children.Add(P((File.Exists(p.Foto) ? "Foto: " : "Foto fehlt auf diesem Gerät: ") + Path.GetFileName(p.Foto), File.Exists(p.Foto) ? Muted : BueroWarn, 11));
+                var fotoGrund = Dokumentdatei.Grund(p.Foto, Trendo.Core.Business.SichererPfad.BildEndungen, out var fotoPfad); var fotoDa = fotoGrund is null && File.Exists(fotoPfad);
+                if (p.Foto.Length > 0) sp.Children.Add(P((fotoDa ? "Foto: " : fotoGrund is null ? "Foto fehlt auf diesem Gerät: " : "Foto wird nicht geöffnet: ") + Path.GetFileName(p.Foto) + (fotoGrund is null ? "" : ". " + fotoGrund), fotoDa ? Muted : BueroWarn, 11));
                 break;
             }
             case "profil": sp.Children.Add(Feld("cv-p-profil", "person.profil", "Zwei bis vier Sätze", "Wer bist du, was kannst du, was suchst du?", true)); break;
@@ -413,8 +414,8 @@ public partial class MainWindow
         var list = new SortierListe("cv-att") { Verschoben = (v, n) => ProgramRun(CvKey, () => CvChange(d, "Anlage verschoben", x => { var f = x.Anlagen[v]; x.Anlagen.RemoveAt(v); x.Anlagen.Insert(n, f); })) };
         for (var k = 0; k < a.Anlagen.Count; k++)
         {
-            var f = a.Anlagen[k]; var da = File.Exists(f); var name = Path.GetFileName(f);
-            list.Zeile(name, new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { new TextBlock { Text = (da ? "" : "fehlt: ") + name, Foreground = da ? Text : BueroWarn, FontSize = 12.5, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0), TextTrimming = TextTrimming.CharacterEllipsis },
+            var f = a.Anlagen[k]; var grund = Dokumentdatei.Grund(f, Mappe.AnlageEndungen, out var pfad); var da = grund is null && File.Exists(pfad); var name = Path.GetFileName(f);
+            list.Zeile(name, new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { new TextBlock { Text = (da ? "" : grund is null ? "fehlt: " : "wird nicht geöffnet: ") + name, [ToolTip.TipProperty] = grund, Foreground = da ? Text : BueroWarn, FontSize = 12.5, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0), TextTrimming = TextTrimming.CharacterEllipsis },
                 Pos(CvSymbol($"cv-att-{k}-del", CvKreuz, name + " entfernen", () => CvChange(d, "Anlage entfernt", x => x.Anlagen.Remove(f))), 1) } });
         }
         box.Children.Add(a.Anlagen.Count == 0 ? P("Noch keine Anlagen. Zeugnisse und Zertifikate als PDF oder Foto hinzufügen oder hierher ziehen.", Muted, 12) : list);
@@ -454,7 +455,7 @@ public partial class MainWindow
             sw.Children.Add(b);
         }
         sp.Children.Add(BueroLabeled("Farbe", sw));
-        var eigen = BueroBox("cv-accent-eigen", cv.Akzent, "#RRGGBB", v => { if (KartenKit.IsHex(v.Trim())) CvTouch(d, "Farbe", x => x.Cv.Akzent = v.Trim().ToUpperInvariant()); else _progMsg[CvKey] = "Farbe bitte als #RRGGBB angeben, z. B. #1F5FA8."; }, width: 110);
+        var eigen = BueroBox("cv-accent-eigen", cv.Akzent, "#RRGGBB", v => { if (KartenKit.IsHex(v.Trim())) CvTouch(d, "Farbe", x => x.Cv.Akzent = v.Trim().ToUpperInvariant()); else ProgramRun(CvKey, () => throw new FormatException("Farbe bitte als #RRGGBB angeben, z. B. #1F5FA8.")); }, width: 110);
         eigen.HorizontalAlignment = HorizontalAlignment.Left; AutomationProperties.SetName(eigen, "Eigene Farbe"); sp.Children.Add(BueroLabeled("Eigene Farbe", eigen));
         sp.Children.Add(BueroLabeled("Schrift", BueroCombo(CvKey, "cv-font", CvSatz.Schriften.Select(f => (f, f)), cv.Schrift.Length > 0 ? cv.Schrift : "Arial", v => CvChange(d, "Schrift", x => x.Cv.Schrift = v), 200)));
         static string Z(double v) => v.ToString("0.##", CultureInfo.InvariantCulture);

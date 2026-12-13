@@ -36,7 +36,7 @@ public class T0829a2_Kern
     {
         var a = CvBeispiel.Akte(); a.Anschreiben = "Mein Text steht hier.\n\nZweiter Absatz.";
         Assert.True(CvFeld.Setz(a, "brief.anrede", anrede)); Assert.True(CvFeld.Setz(a, "brief.text", "Neuer Text.\n\nZweiter Absatz.")); Assert.StartsWith(anrede, CvFeld.BriefTeile(a).Anrede);
-        var t = Texte(CvSatz.Brief(a.Cv, a.Stelle, a.Anschreiben, new DateTime(2026, 12, 1)));
+        var t = Texte(CvSatz.Brief(a, new DateTime(2026, 12, 1)));
         Assert.Equal(2, t.Split(anrede).Length); Assert.Equal(anrede.StartsWith("Sehr") ? 2 : 1, t.Split("Sehr geehrte").Length); Assert.Equal("Neuer Text.\n\nZweiter Absatz.", CvFeld.BriefTeile(a).Text);
     }
 
