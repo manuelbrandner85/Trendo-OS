@@ -336,7 +336,8 @@ public static class KartenKit
             }
             if (s.Bild.Length > 0)
             {
-                if (!File.Exists(s.Bild)) { f.Add(new(true, name, $"Das Bild „{Path.GetFileName(s.Bild)}“ fehlt – neu einfügen.") { Luecke = true }); continue; }
+                if (Dokumentdatei.Grund(s.Bild, Business.SichererPfad.BildEndungen, out var datei) is { } grund) { f.Add(new(true, name, $"Das Bild „{Path.GetFileName(s.Bild)}“ wird nicht geöffnet: {grund}") { Luecke = true }); continue; }
+                if (!File.Exists(datei)) { f.Add(new(true, name, $"Das Bild „{Path.GetFileName(s.Bild)}“ fehlt – neu einfügen.") { Luecke = true }); continue; }
                 if (CvSatz.BildMass(s.Bild) is not { W: > 0 and var pixel }) f.Add(new(true, name, $"Das Bild „{Path.GetFileName(s.Bild)}“ lässt sich nicht lesen – ein anderes JPG oder PNG wählen.") { Luecke = true });
                 else
                 {
@@ -560,7 +561,8 @@ public static class Gaeste
         return res;
     }
 
-    static string Q(string s) => "\"" + (s ?? "").Replace("\"", "\"\"") + "\"";
+    // T-0829a2: Namen und Notizen kommen auch von Gästen – kein Text wird in der Tabelle zur Formel (FromCsv nimmt das Entschärfen zurück)
+    static string Q(string s) => Business.ExportZelle.Csv(s);
     public static string Csv(IEnumerable<Gast> list)
     {
         var sb = new StringBuilder("Name;E-Mail;Gruppe;Personen;Antwort;Essen;Notiz;Anschrift\r\n");
@@ -568,35 +570,37 @@ public static class Gaeste
         return sb.ToString();
     }
 
-    static List<string> Fields(string line, char sep)
+    /// <summary>Zeilen mit Feldern; in Anführungszeichen darf ein Feld Trenner und Zeilenumbrüche enthalten. Fehlt das schließende Zeichen, endet das Feld mit seiner Zeile.</summary>
+    static List<List<string>> Zeilen(string text, char sep)
     {
-        var res = new List<string>(); var cur = new StringBuilder(); var quoted = false;
-        for (var i = 0; i < line.Length; i++)
+        var res = new List<List<string>>(); var zeile = new List<string>(); var cur = new StringBuilder(); var offen = -1; // Stelle des öffnenden Zeichens
+        for (var i = 0; i <= text.Length; i++)
         {
-            var c = line[i];
-            if (quoted) { if (c == '"' && i + 1 < line.Length && line[i + 1] == '"') { cur.Append('"'); i++; } else if (c == '"') quoted = false; else cur.Append(c); }
-            else if (c == '"') quoted = true;
-            else if (c == sep) { res.Add(cur.ToString()); cur.Clear(); }
+            var c = i < text.Length ? text[i] : '\n';
+            if (offen >= 0 && i == text.Length) { i = offen; offen = -2; cur.Clear(); continue; } // nie geschlossen: dieses Feld noch einmal, jetzt bis zum Zeilenende
+            if (offen >= 0) { if (c == '"' && i + 1 < text.Length && text[i + 1] == '"') { cur.Append('"'); i++; } else if (c == '"') offen = -1; else cur.Append(c); }
+            else if (c == '"' && cur.Length == 0 && offen == -1) offen = i;
+            else if (c == sep || c == '\n') { zeile.Add(cur.ToString()); cur.Clear(); if (c == '\n') { if (zeile.Any(f => f.Trim().Length > 0)) res.Add(zeile); zeile = []; if (offen == -2) offen = -1; } }
             else cur.Append(c);
         }
-        res.Add(cur.ToString()); return res;
+        return res;
     }
 
     /// <summary>CSV lesen (Trenner ; oder , – erste Zeile mit Spaltennamen; „Name“ ist Pflicht).</summary>
     public static List<Gast> FromCsv(string text)
     {
-        var lines = (text ?? "").TrimStart('﻿').Replace("\r", "").Split('\n').Where(l => l.Trim().Length > 0).ToList();
-        if (lines.Count == 0) return [];
-        var sep = lines[0].Count(c => c == ';') >= lines[0].Count(c => c == ',') ? ';' : ',';
-        var head = Fields(lines[0], sep).Select(h => h.Trim().ToLowerInvariant()).ToList();
+        var t = (text ?? "").TrimStart('﻿').Replace("\r\n", "\n").Replace('\r', '\n').TrimStart('\n');
+        if (t.Trim().Length == 0) return [];
+        var erste = t.Split('\n', 2)[0]; var zeilen = Zeilen(t, erste.Count(c => c == ';') >= erste.Count(c => c == ',') ? ';' : ',');
+        var head = zeilen[0].Select(h => h.Trim().ToLowerInvariant()).ToList();
         int Col(params string[] names) => head.FindIndex(h => names.Contains(h));
         var cName = Col("name", "gast", "vorname nachname"); if (cName < 0) throw new InvalidDataException("In der ersten Zeile fehlt die Spalte „Name“.");
         int cMail = Col("e-mail", "email", "mail"), cGrp = Col("gruppe", "tisch"), cN = Col("personen", "anzahl"), cSt = Col("antwort", "status", "rsvp"), cEss = Col("essen", "menü", "menu"), cNote = Col("notiz", "bemerkung"), cAdr = Col("anschrift", "adresse");
-        string At(List<string> f, int i) => i >= 0 && i < f.Count ? f[i].Trim() : "";
+        string At(List<string> f, int i) => i >= 0 && i < f.Count ? Business.ExportZelle.Zurueck(f[i].Trim()) : "";
         var res = new List<Gast>();
-        foreach (var l in lines.Skip(1))
+        foreach (var f in zeilen.Skip(1))
         {
-            var f = Fields(l, sep); if (At(f, cName).Length == 0) continue;
+            if (At(f, cName).Length == 0) continue;
             res.Add(new Gast { Id = "g" + Guid.NewGuid().ToString("N")[..8], Name = At(f, cName), Email = At(f, cMail), Gruppe = At(f, cGrp), Personen = int.TryParse(At(f, cN), out var n) && n >= 1 ? n : 1,
                 Status = ParseStatus(At(f, cSt)), Essen = At(f, cEss), Notiz = At(f, cNote), Anschrift = At(f, cAdr).Replace(", ", "\n") });
         }
@@ -633,6 +637,8 @@ public static class KartenPdf
     {
         if (master.Beschnitt is < 0 or > 10) throw new ArgumentException("Der Beschnitt muss zwischen 0 und 10 mm liegen.");
         Sys.PdfTools.EnsureFonts();
+        foreach (var (gast, k) in cards) // auch Namen aus der Gästeliste: lieber gar kein PDF als eins mit Kästchen oder verdrehter Schrift
+            foreach (var v in KartenKit.Boegen(k).SelectMany(b => b.Item2).SelectMany(p => KartenKit.SeiteDoc(k, p, gast).Shapes).Where(v => v.Kind == "text" && !v.Hidden)) Druckbar(VectorKit.Lines(v), v.Font, gast);
         using var doc = new PdfDocument(); doc.Info.Title = "Karte – " + master.Anlass;
         foreach (var (gast, k) in cards)
         {
@@ -652,7 +658,7 @@ public static class KartenPdf
                     double bx0 = x0 - (i == 0 ? b : 0), bx1 = x0 + w + (i == panels.Length - 1 ? b : 0);
                     var bleed = new XRect(bx0 * Mm, (y0 - b) * Mm, (bx1 - bx0) * Mm, (h + 2 * b) * Mm);
                     g.DrawRectangle(new XSolidBrush(C(s.Hintergrund.Trim().Length > 0 ? s.Hintergrund : k.Hintergrund)), bleed);
-                    if (s.Bild.Length > 0 && File.Exists(s.Bild)) Image(g, k, panels[i], x0, y0);
+                    if (s.Bild.Length > 0 && Dokumentdatei.Bild(s.Bild) is { } datei && File.Exists(datei)) Image(g, k, panels[i], datei, x0, y0);
                     // Texte, Formen und freie Bilder: dasselbe Dokument wie auf der Arbeitsfläche, am Beschnitt abgeschnitten
                     var d = KartenKit.SeiteDoc(k, panels[i], gast); d.Background = "transparent";
                     var state = g.Save();
@@ -669,11 +675,16 @@ public static class KartenPdf
         return n;
     }
 
-    static void Image(XGraphics g, Karte k, string page, double x0, double y0)
+    static void Druckbar(IReadOnlyCollection<string> texte, string schrift, Gast? gast)
+    {
+        var f = new List<CvFinding>(); CvCheck.Zeichen(f, texte, schrift, ""); if (f.Count > 0) throw new InvalidDataException("Noch nicht ausgegeben: " + (gast is null ? "" : $"„{gast.Name.Trim()}“: ") + f[0].Text);
+    }
+
+    static void Image(XGraphics g, Karte k, string page, string datei, double x0, double y0)
     {
         try
         {
-            using var img = XImage.FromFile(k.Seite(page).Bild);
+            using var img = XImage.FromFile(datei);
             var (a, b) = KartenKit.Bildlage(k, page, img.PixelWidth, img.PixelHeight);
             XRect R((double X, double Y, double W, double H) r) => new((x0 + r.X / 10) * Mm, (y0 + r.Y / 10) * Mm, r.W / 10 * Mm, r.H / 10 * Mm);
             var state = g.Save();
@@ -691,15 +702,16 @@ public static class KartenPdf
         var f = KartenKit.Umschlag(k); Sys.PdfTools.EnsureFonts();
         using var doc = new PdfDocument(); doc.Info.Title = "Umschläge – " + f.Name;
         var klein = new XFont("Arial", 8); var gross = new XFont("Arial", 12);
-        static IEnumerable<string> Zeilen(string t) => t.Replace("\r", "").Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0);
+        foreach (var gast in gaeste) Druckbar([k.Absender, gast.Name, gast.Anschrift], "Arial", gast);
+        static IEnumerable<string> Zeilen(string t) => Sys.Schriftsatz.Setzbar(t.Replace("\r", "")).Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0);
         foreach (var gast in gaeste)
         {
             var page = doc.AddPage(); page.Width = XUnit.FromMillimeter(f.W); page.Height = XUnit.FromMillimeter(f.H);
             using var g = XGraphics.FromPdfPage(page);
             var y = 10.0;
-            foreach (var l in Zeilen(k.Absender)) { g.DrawString(l, klein, XBrushes.Black, new XRect(10 * Mm, y * Mm, 70 * Mm, 5 * Mm), XStringFormats.TopLeft); y += 3.8; }
+            foreach (var l in Zeilen(k.Absender)) { Sys.Schriftsatz.Zeichne(g, l, klein, XBrushes.Black, 10 * Mm, (y + SatzPdf.Anstieg(klein)) * Mm); y += 3.8; }
             var x = f.W * 0.5; y = f.H * 0.52;
-            foreach (var l in Zeilen(gast.Name + "\n" + gast.Anschrift)) { g.DrawString(l, gross, XBrushes.Black, new XRect(x * Mm, y * Mm, (f.W - x - 10) * Mm, 8 * Mm), XStringFormats.TopLeft); y += 6; }
+            foreach (var l in Zeilen(gast.Name + "\n" + gast.Anschrift)) { Sys.Schriftsatz.Zeichne(g, l, gross, XBrushes.Black, x * Mm, (y + SatzPdf.Anstieg(gross)) * Mm); y += 6; }
         }
         var n = doc.PageCount;
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);

@@ -312,6 +312,8 @@ public sealed class VectorEditor : DockPanel, IWorkSurface
     TextBox? _edit; Action? _editZu;
     /// <summary>Text eines offenen Felds ins Dokument schreiben; <c>true</c> = das Feld ist zu. Baut die Seite nicht neu auf.</summary>
     public Action<VDoc, string, bool>? Zwischenstand { get; set; }
+    /// <summary>Der heutige Stand im Programm – damit ein abgelöstes Feld nur seinen Text ändert und nichts anderes zurücksetzt.</summary>
+    public Func<VDoc>? Aktuell { get; set; }
     /// <summary>Das offene Textfeld auf der Fläche, sonst null.</summary>
     public TextBox? OpenText => _edit;
 
@@ -899,12 +901,25 @@ public sealed class VectorEditor : DockPanel, IWorkSurface
             if (s.Kind == "text")
             {
                 _textBox = new TextBox { Name = _p + "-text", Text = s.Text, MinWidth = 160, MaxWidth = 280, FontSize = 12, AcceptsReturn = false };
-                var shown = s.Text;
-                void CommitText() { var v = _textBox.Text ?? ""; if (v != shown && v.Length > 0) { shown = v; Change("Text geändert", x => { if (x.Kind == "text") x.Text = v; }); } }
-                _textBox.KeyDown += (_, e) => { if (e.Key == Key.Enter) { CommitText(); e.Handled = true; } };
-                _textBox.LostFocus += (_, _) => CommitText();
-                _textBox.GotFocus += (_, _) => State.WantFocus = false;
-                Add(_textBox);
+                // T-0829a2: das Feld gehört den Texten, für die es gebaut wurde – auch wenn inzwischen etwas anderes gewählt oder ein anderes Dokument offen ist
+                var feld = _textBox; var shown = s.Text; var ziele = sel.Where(x => x.Kind == "text").Select(x => x.Id).ToList();
+                void CommitText(bool weiter = false, bool weg = false, bool klick = false)
+                {
+                    var v = feld.Text ?? ""; if (v == shown || v.Length == 0) return;
+                    if (weg && Aktuell is { } a) Doc = a().Clone();
+                    var da = ziele.Select(Doc.Find).OfType<VShape>().Where(x => x.Kind == "text").ToList(); if (da.Count == 0) return;
+                    shown = v; foreach (var x in da) { x.Text = v; if (ShownText is { } st) x.Shown = st(v); VectorRender.FitText(x); }
+                    if (weg && !this.IsAttachedToVisualTree() && Zwischenstand is { } z) { z(Doc.Clone(), "Text geändert", false); return; } // die Seite ist schon eine andere: nur schreiben, nichts neu zeichnen
+                    if (klick && Zwischenstand is { } zw) { State.WantFocus = false; RedrawShapes(); zw(Doc.Clone(), "Text geändert", true); return; } // der Klick, der den Cursor wegholt, muss noch wirken
+                    if (!weg) State.WantFocus = !weiter;
+                    Done("Text geändert");
+                }
+                feld.KeyDown += (_, e) => { if (e.Key == Key.Enter) { CommitText(); e.Handled = true; } };
+                feld.LostFocus += (_, _) => { if (!OffeneEingaben.FokusImMenue(feld)) CommitText(klick: true); };
+                feld.GotFocus += (_, _) => State.WantFocus = false;
+                feld.DetachedFromVisualTree += (_, _) => CommitText(weg: true);
+                OffeneEingaben.Anmelden(feld, zu => CommitText(weiter: !zu));
+                Add(feld);
                 var font = new ComboBox { Name = _p + "-font", ItemsSource = LogoKit.Fonts.Concat(["Arial", "Times New Roman", "Impact", "Bahnschrift"]).Distinct().ToList(), SelectedItem = s.Font, Width = 140, FontSize = 12 };
                 font.SelectionChanged += (_, _) => { if (font.SelectedItem is string f && f != s.Font) Change("Schrift " + f, x => { if (x.Kind == "text") x.Font = f; }); };
                 Add(font);

@@ -12,16 +12,43 @@ public static class Schriftsatz
     /// <summary>Zeichen ohne eigenes Bild (Variantenwähler, Verbinder, Steuerzeichen) – sie brauchen keine Schrift.</summary>
     static bool Unsichtbar(int z) => z is < 32 or (>= 0x7F and < 0xA0) or (>= 0x200B and <= 0x200F) or 0x2060 or 0xFEFF or (>= 0xFE00 and <= 0xFE0F);
 
+    /// <summary>Zeichen, mit denen nichts zu tun ist (westeuropäische Texte).</summary>
+    static bool Schlicht(char c) => c is (>= ' ' and < (char)0x7F) or (>= (char)0xA0 and < (char)0x180) && c != (char)0xAD;
+    /// <summary>Hautfarbe hinter einem Emoji – die einfarbige Symbolschrift zeichnet sie als eigenes graues Quadrat.</summary>
+    static bool Hautfarbe(int z) => z is >= 0x1F3FB and <= 0x1F3FF;
+
+    /// <summary>T-0829a2: Text so, wie er gesetzt wird; gespeichert bleibt, was getippt wurde. Tab → Leerzeichen, Zeilentrenner (U+2028, U+2029, U+0085 …) → Zeilenumbruch,
+    /// übrige Steuerzeichen, weiche Trennstriche und Richtungszeichen fallen weg, zerlegte Umlaute (a + Punkte) werden zusammengesetzt.</summary>
+    public static string Setzbar(string? text)
+    {
+        if (string.IsNullOrEmpty(text)) return ""; if (text.All(c => Schlicht(c) || c == '\n')) return text;
+        var sb = new StringBuilder(text.Length);
+        foreach (var r in text.Replace("\r\n", "\n").EnumerateRunes()) // halbe Zeichen (kaputtes Emoji) werden dabei zu U+FFFD, sonst bräche das Zusammensetzen ab
+            switch (r.Value)
+            {
+                case '\t': sb.Append(' '); break;
+                case '\n' or '\r' or 0x0B or 0x0C or 0x85 or 0x2028 or 0x2029: sb.Append('\n'); break;
+                case < 32 or (>= 0x7F and < 0xA0) or 0xAD or (>= 0x200B and <= 0x200F and not 0x200D) or (>= 0x202A and <= 0x202E) or (>= 0x2060 and <= 0x206F) or 0xFEFF: break;
+                default: sb.Append(r.ToString()); break;
+            }
+        return sb.ToString().Normalize(NormalizationForm.FormC);
+    }
+
+    /// <summary>Enthält der Text Schrift, die von rechts nach links läuft (Arabisch, Hebräisch …)? Das PDF setzt stur von links nach rechts – die Wörter stünden verkehrt herum.</summary>
+    public static bool VonRechts(IEnumerable<string> texte) => texte.Any(t => (t ?? "").EnumerateRunes().Any(VonRechts));
+    static bool VonRechts(Rune r) => r.Value is (>= 0x590 and <= 0x8FF) or (>= 0xFB1D and <= 0xFDFF) or (>= 0xFE70 and <= 0xFEFE) or (>= 0x10800 and <= 0x10FFF) or (>= 0x1E800 and <= 0x1EFFF);
+
     static string? Familie(string familie, int z) => Unsichtbar(z) || PdfTools.HatZeichen(familie, z) ? familie : Ersatz.FirstOrDefault(f => PdfTools.HatZeichen(f, z));
 
     /// <summary>Text in Stücke gleicher Schrift teilen. Hat keine Schrift das Zeichen, bleibt es bei der gewählten (siehe <see cref="Fehlend"/>).</summary>
     public static List<(string Text, string Familie)> Stuecke(string text, string familie)
     {
-        if (text.All(c => c < 0x180)) return [(text, familie)]; // übliche westeuropäische Texte: nichts nachzuschlagen
-        var res = new List<(string, string)>(); var sb = new StringBuilder(); var jetzt = familie;
-        foreach (var r in text.EnumerateRunes())
+        if (text.All(Schlicht)) return [(text, familie)]; // übliche westeuropäische Texte: nichts nachzuschlagen
+        var res = new List<(string, string)>(); var sb = new StringBuilder(); var jetzt = familie; var vor = ' ';
+        foreach (var r in Setzbar(text).Replace('\n', ' ').EnumerateRunes())
         {
-            if (Unsichtbar(r.Value) && r.Value > 0x7F) continue; // sonst stünde hinter dem Emoji ein leeres Kästchen
+            if (Unsichtbar(r.Value) || Hautfarbe(r.Value) && vor != ' ') continue; // sonst stünde hinter dem Emoji ein leeres Kästchen oder ein graues Quadrat
+            vor = r.Value == ' ' ? ' ' : 'x';
             var f = r.Value == ' ' ? jetzt : Familie(familie, r.Value) ?? familie;
             if (f != jetzt && sb.Length > 0) { res.Add((sb.ToString(), jetzt)); sb.Clear(); }
             jetzt = f; sb.Append(r.ToString());
@@ -32,7 +59,7 @@ public static class Schriftsatz
 
     /// <summary>Zeichen, für die es auf diesem Gerät keine Schrift gibt – sie wären im PDF ein leeres Kästchen.</summary>
     public static List<string> Fehlend(IEnumerable<string> texte, string familie) =>
-        [.. texte.SelectMany(t => (t ?? "").EnumerateRunes()).Where(r => r.Value >= 0x180).Distinct().Where(r => Familie(familie, r.Value) is null).Select(r => r.ToString())];
+        [.. texte.SelectMany(t => Stuecke(t ?? "", familie)).SelectMany(s => s.Text.EnumerateRunes()).Where(r => r.Value >= 0x180 && !VonRechts(r)).Distinct().Where(r => Familie(familie, r.Value) is null).Select(r => r.ToString())];
 
     /// <summary>Kommen Zeichen aus der einfarbigen Symbolschrift (Emoji)?</summary>
     public static bool HatEmoji(IEnumerable<string> texte, string familie) => texte.SelectMany(t => (t ?? "").EnumerateRunes()).Any(r => r.Value >= 0x1F000 && Familie(familie, r.Value) == "Segoe UI Symbol");
@@ -68,6 +95,7 @@ public static class Schriftsatz
         zu = Math.Min(zu, b);
         while (zu - gut > 1) { var m = (gut + zu) / 2; if (messen(s[a..m]) <= breite) gut = m; else zu = m; }
         if (gut < b && char.IsLowSurrogate(s[gut])) gut += gut > a + 1 ? -1 : 1;
+        while (gut < b && Rune.TryGetRuneAt(s, gut, out var r) && (Hautfarbe(r.Value) || r.Value is 0x200D or (>= 0xFE00 and <= 0xFE0F) or (>= 0x300 and <= 0x36F))) gut += r.Utf16SequenceLength; // gehört zum Zeichen davor, kostet keine Breite
         return gut;
     }
 }

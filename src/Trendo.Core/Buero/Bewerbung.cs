@@ -129,6 +129,8 @@ public sealed class BewerbungsAkte
     public Lebenslauf Cv { get; set; } = new();
     public CvStelle Stelle { get; set; } = new();
     public string Anschreiben { get; set; } = "";
+    /// <summary>T-0829a2: ins Feld „Anrede“ geschriebene Zeile, die man dem Text allein nicht ansieht („An die Werkstatt,“). Steht nur dann in der Datei.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public string? EigeneAnrede { get; set; }
     /// <summary>Anlagen (PDF oder Bild) für die Mappe – Zeugnisse, Zertifikate.</summary>
     public List<string> Anlagen { get; set; } = [];
     public bool Deckblatt { get; set; } = true;
@@ -233,13 +235,14 @@ public static partial class CvCheck
     /// <summary>T-0829a2: Zeichen ohne Schrift sind im PDF leere Kästchen – das muss vor dem Export auffallen.</summary>
     internal static void Zeichen(List<CvFinding> f, IReadOnlyCollection<string> texte, string schrift, string feld)
     {
+        if (Sys.Schriftsatz.VonRechts(texte)) f.Add(new(true, feld, "Arabische, hebräische und andere Schrift, die von rechts nach links läuft, kann Trendo noch nicht drucken – im PDF stünden die Zeichen in falscher Reihenfolge. Bitte in lateinischer Schrift schreiben.") { Luecke = true });
         if (Sys.Schriftsatz.Fehlend(texte, schrift) is { Count: > 0 } l) f.Add(new(true, feld, $"Für {(l.Count == 1 ? "dieses Zeichen" : "diese Zeichen")} gibt es auf diesem Gerät keine druckbare Schrift: {string.Join(" ", l.Take(8))} – im PDF {(l.Count == 1 ? "stünde" : "stünden")} dort leere Kästchen. Bitte ersetzen.") { Luecke = true });
     }
 
     /// <summary>T-0829a2: Lässt sich das Anschreiben vollständig drucken?</summary>
     public static List<CvFinding> Brief(BewerbungsAkte a)
     {
-        var f = new List<CvFinding>(); Zeichen(f, [.. CvSatz.Brief(a.Cv, a.Stelle, a.Anschreiben.Trim().Length > 0 ? a.Anschreiben : Anschreiben.Entwurf(a.Cv, a.Stelle), DateTime.Today).Seiten.SelectMany(x => x.Teile).Select(t => t.Text)], "Arial", "Anschreiben"); return f;
+        var f = new List<CvFinding>(); Zeichen(f, [.. CvSatz.Brief(a).Seiten.SelectMany(x => x.Teile).Select(t => t.Text)], "Arial", "Anschreiben"); return f;
     }
 
     /// <summary>Prüft den Lebenslauf: Kontaktdaten, Datumsformat, Reihenfolge, Lücken, Länge, Sprachen nach GER.</summary>
@@ -251,7 +254,8 @@ public static partial class CvCheck
         else if (!Mail().IsMatch(p.Email.Trim())) f.Add(new(true, "E-Mail", $"„{p.Email}“ sieht nicht wie eine E-Mail-Adresse aus."));
         if (p.Telefon.Trim().Length == 0) f.Add(new(true, "Telefon", "Die Telefonnummer fehlt."));
         else if (Digit().Matches(p.Telefon).Count < 6) f.Add(new(true, "Telefon", $"„{p.Telefon}“ hat zu wenige Ziffern für eine Telefonnummer."));
-        if (p.Foto.Length > 0 && CvSatz.BildMass(p.Foto).W == 0) f.Add(new(true, "Foto", File.Exists(p.Foto) ? $"Das Foto „{Path.GetFileName(p.Foto)}“ lässt sich nicht lesen und fehlt auf der Seite – bitte ein anderes JPG oder PNG wählen." : $"Das Foto „{Path.GetFileName(p.Foto)}“ gibt es nicht mehr – bitte neu einfügen oder entfernen.") { Luecke = true });
+        if (!string.IsNullOrWhiteSpace(p.Foto) && Dokumentdatei.BildGrund(p.Foto) is { } grund) f.Add(new(true, "Foto", $"Das Foto „{Path.GetFileName(p.Foto)}“ wird nicht geöffnet: {grund}") { Luecke = true });
+        else if (!string.IsNullOrWhiteSpace(p.Foto) && CvSatz.BildMass(p.Foto).W == 0) f.Add(new(true, "Foto", File.Exists(p.Foto) ? $"Das Foto „{Path.GetFileName(p.Foto)}“ lässt sich nicht lesen und fehlt auf der Seite – bitte ein anderes JPG oder PNG wählen." : $"Das Foto „{Path.GetFileName(p.Foto)}“ gibt es nicht mehr – bitte neu einfügen oder entfernen.") { Luecke = true });
         Zeichen(f, [.. CvSatz.Lebenslauf(cv).Seiten.SelectMany(x => x.Teile).Select(t => t.Text)], cv.Schrift.Trim().Length > 0 ? cv.Schrift.Trim() : "Arial", "Schrift");
         if (p.Ort.Trim().Length == 0) f.Add(new(false, "Wohnort", "Der Wohnort fehlt – für viele Stellen wichtig (Anfahrt)."));
         if (cv.Stationen.Count == 0 && cv.Ausbildung.Count == 0) f.Add(new(true, "Lebenslauf", "Noch keine Station und keine Ausbildung eingetragen."));
@@ -415,7 +419,7 @@ public static class CvPdf
 }
 
 /// <summary>Anschreiben: Anweisung für die KI (vorhandener KI-Kern) und ein eigener Entwurf aus Stelle und Profil, wenn keine KI da ist. Nichts wird erfunden – fehlende Angaben bleiben als [Klammer] stehen.</summary>
-public static class Anschreiben
+public static partial class Anschreiben
 {
     public static string Anrede(CvStelle s)
     {
@@ -481,31 +485,33 @@ public static class Anschreiben
         return AnredeVon(t) is not null || BekannteAnrede(t) ? t : Anrede(s) + "\n\n" + t;
     }
 
-    static readonly string[] Gruesse = ["Sehr geehrt", "Guten Tag", "Guten Morgen", "Guten Abend", "Hallo", "Liebe", "Moin", "Servus", "Grüß", "Grüezi", "Werte", "Hi ", "Dear "];
+    /// <summary>T-0829a2: womit eine Anrede beginnt. „Liebe …“ und „Werte …“ zählen nur vor einem Namen oder einer Gruppe („Liebes Team“), nicht am Satzanfang („Liebe zum Detail …“).</summary>
+    [GeneratedRegex(@"^(?i:sehr (?:geehrt|verehrt)e|(?:hoch)?geehrte|guten (?:tag|morgen|abend)|hallo|hi|hey|moin|servus|grüezi|grüß (?:gott|dich|euch|sie)|dear|hello|damen und herren)(?i:[rs]?)\b|^(?:[Ll]iebe|[Ww]erte)[rs]? (?:\p{Lu}|liebe|geehrte)", RegexOptions.CultureInvariant)] private static partial Regex Gruss();
     static bool BekannteAnrede(string t) => t.StartsWith("Sehr geehrt", StringComparison.OrdinalIgnoreCase) || t.StartsWith("Guten Tag", StringComparison.OrdinalIgnoreCase) || t.StartsWith("Hallo", StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>T-0829a2: die Anrede am Anfang eines Brieftexts, sonst null. Anrede ist eine kurze erste Zeile mit Komma, auf die eine Leerzeile folgt („Liebes Team,“) –
-    /// mit Ausrufezeichen nur nach einem üblichen Gruß, und nach „Sehr geehrte …,“, „Guten Tag …,“, „Hallo …,“ auch ohne Leerzeile.</summary>
-    public static string? AnredeVon(string text)
+    /// <summary>T-0829a2: die Anrede am Anfang eines Brieftexts, sonst null. Anrede ist eine kurze erste Zeile mit üblichem Gruß, Komma oder Ausrufezeichen am Ende und einer Leerzeile danach
+    /// („Liebes Team,“); nach „Sehr geehrte …,“, „Guten Tag …,“, „Hallo …,“ auch ohne Leerzeile. Jede andere erste Zeile gehört zum Text.
+    /// <paramref name="eigene"/>: was die Person selbst in das Feld „Anrede“ geschrieben hat (<see cref="BewerbungsAkte.EigeneAnrede"/>), gilt immer.</summary>
+    public static string? AnredeVon(string text, string? eigene = null)
     {
         var z = text.Split('\n', 3); var a = z[0].Trim(); if (a.Length is 0 or > 120) return null;
-        if (a.EndsWith(',') && BekannteAnrede(a)) return a;
-        return (z.Length < 2 || z[1].Trim().Length == 0) && a.Length <= 80 && (a.EndsWith(',') || a.EndsWith('!') && Gruesse.Any(g => a.StartsWith(g, StringComparison.OrdinalIgnoreCase))) ? a : null;
+        if (a == eigene || a.EndsWith(',') && BekannteAnrede(a)) return a;
+        return (z.Length < 2 || z[1].Trim().Length == 0) && a.Length <= 80 && (a.EndsWith(',') || a.EndsWith('!')) && Gruss().IsMatch(a) ? a : null;
     }
 
     /// <summary>Getippte Anrede so abschließen, dass sie beim nächsten Lesen wieder als Anrede gilt (fehlendes Komma ergänzen).</summary>
     public static string AlsAnrede(string wert)
     {
         var a = wert.Replace('\n', ' ').Trim(); if (a.Length > 80) a = a[..80].TrimEnd();
-        return a.Length == 0 || AnredeVon(a) is not null ? a : a.TrimEnd('.', '!', ':', ';', ' ') + ",";
+        return a.Length == 0 || AnredeVon(a) is not null ? a : a.TrimEnd('.', '!', ':', ';', ',', ' ') + ",";
     }
 
     /// <summary>Anschreiben als Brief nach DIN 5008 (vorhandener Brief-Kern): Absender aus dem Lebenslauf, Empfänger aus der Stelle. Die erste Zeile (Anrede) wird zur Anrede des Briefs.</summary>
-    public static LetterDraft AlsBrief(Lebenslauf cv, CvStelle s, string text, DateTime date)
+    public static LetterDraft AlsBrief(Lebenslauf cv, CvStelle s, string text, DateTime date, string? eigeneAnrede = null)
     {
         var p = cv.Person; var body = (text ?? "").Replace("\r", "").Trim();
         var sal = Anrede(s);
-        if (AnredeVon(body) is { } eigene) { sal = eigene; body = body[eigene.Length..].TrimStart('\n', ' '); }
+        if (AnredeVon(body, eigeneAnrede) is { } eigene) { sal = eigene; body = body[eigene.Length..].TrimStart('\n', ' '); }
         var recipient = string.Join("\n", new[] { s.Firma.Trim(), s.Ansprechpartner.Trim(), s.Anschrift.Trim() }.Where(x => x.Length > 0));
         return new LetterDraft
         {
@@ -526,13 +532,20 @@ public static class Mappe
     /// <summary>Deckblatt: „Bewerbung als …“, Firma, Name, Kontakt, Inhalt.</summary>
     public static void Deckblatt(Lebenslauf cv, CvStelle s, IReadOnlyList<string> inhalt, string path) => SatzPdf.Write(CvSatz.Deckblatt(cv, s, inhalt), path);
 
+    /// <summary>Anlage, die geöffnet werden darf (<see cref="Dokumentdatei"/>) – sonst eine Meldung mit Dateiname und Grund.</summary>
+    static string Freigegeben(string f)
+    {
+        if (!AnlageEndungen.Contains(Path.GetExtension(f).ToLowerInvariant())) throw new InvalidDataException($"„{Path.GetFileName(f)}“: Anlagen bitte als PDF, PNG oder JPG.");
+        return Dokumentdatei.Grund(f, AnlageEndungen, out var voll) is { } g ? throw new InvalidDataException($"Die Anlage „{Path.GetFileName(f)}“ wird nicht geöffnet: {g}") : voll;
+    }
+
     /// <summary>Bild als eigene A4-Seite (eingepasst, Rand 15 mm).</summary>
     public static void BildSeite(string image, string path)
     {
         using var doc = new PdfDocument(); var page = doc.AddPage(); page.Width = XUnit.FromMillimeter(210); page.Height = XUnit.FromMillimeter(297);
         using (var g = XGraphics.FromPdfPage(page))
         {
-            using var img = XImage.FromFile(image);
+            using var img = XImage.FromFile(Freigegeben(image));
             var s = Math.Min(180.0 / img.PixelWidth, 267.0 / img.PixelHeight); var w = img.PixelWidth * s; var h = img.PixelHeight * s;
             g.DrawImage(img, (210 - w) / 2 * Mm, (297 - h) / 2 * Mm, w * Mm, h * Mm);
         }
@@ -546,12 +559,9 @@ public static class Mappe
     public static int Erstellen(BewerbungsAkte a, string anschreibenPdf, string lebenslaufPdf, string output, string workDir)
     {
         Directory.CreateDirectory(workDir);
-        var anlagen = a.Anlagen.Where(f => f.Trim().Length > 0).ToList();
-        foreach (var f in anlagen)
-        {
-            if (!File.Exists(f)) throw new FileNotFoundException($"Die Anlage „{Path.GetFileName(f)}“ gibt es nicht mehr – bitte neu hinzufügen oder entfernen.", f);
-            if (!AnlageEndungen.Contains(Path.GetExtension(f).ToLowerInvariant())) throw new InvalidDataException($"„{Path.GetFileName(f)}“: Anlagen bitte als PDF, PNG oder JPG.");
-        }
+        var anlagen = a.Anlagen.Where(f => f.Trim().Length > 0).Select(Freigegeben).ToList();
+        foreach (var f in anlagen) if (!File.Exists(f)) throw new FileNotFoundException($"Die Anlage „{Path.GetFileName(f)}“ gibt es nicht mehr – bitte neu hinzufügen oder entfernen.", f);
+        if (a.Deckblatt) { var f = new List<CvFinding>(); CvCheck.Zeichen(f, [.. CvSatz.Deckblatt(a.Cv, a.Stelle, Inhalt(a)).Seiten.SelectMany(x => x.Teile).Select(t => t.Text)], a.Cv.Schrift.Trim().Length > 0 ? a.Cv.Schrift.Trim() : "Arial", "Deckblatt"); CvFinding.NurDruckbar(f); }
         var parts = new List<string>();
         if (a.Deckblatt) { var cover = Path.Combine(workDir, "00-deckblatt.pdf"); Deckblatt(a.Cv, a.Stelle, Inhalt(a), cover); parts.Add(cover); }
         parts.Add(anschreibenPdf); parts.Add(lebenslaufPdf);
@@ -590,7 +600,7 @@ public static class BewerbungsListe
 
     public static string Csv(IEnumerable<BewerbungEintrag> list)
     {
-        static string Q(string s) => "\"" + (s ?? "").Replace("\"", "\"\"") + "\"";
+        static string Q(string s) => Business.ExportZelle.Csv(s); // T-0829a2: kein Text wird in der Tabelle zur Formel
         var sb = new StringBuilder("Firma;Stelle;Status;Beworben am;Frist;Notiz\r\n");
         foreach (var e in list) sb.Append(string.Join(";", Q(e.Firma), Q(e.Stelle), Q(StatusName(e.Status)), Q(e.Beworben), Q(e.Frist), Q(e.Notiz))).Append("\r\n");
         return sb.ToString();

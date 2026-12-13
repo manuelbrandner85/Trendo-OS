@@ -350,7 +350,7 @@ public partial class MainWindow
         var v = AnimVec(d);
         AnimCurrent(d, v);
         _animTime = Math.Clamp(_animTime, 0, Math.Max(MotionKit.Duration(v) + 1, 3));
-        var ed = VecEditor(AnimKey, d, MotionKit.PoseDoc(v, _animTime), (nv, label) => AnimSave(d, AnimMerge(AnimVec(d), nv, _animTime), label), scaleMode: true);
+        var ed = VecEditor(AnimKey, d, MotionKit.PoseDoc(v, _animTime), (nv, label) => AnimSave(d, AnimMerge(AnimVec(d), nv, _animTime), label), scaleMode: true, aktuell: () => MotionKit.PoseDoc(AnimVec(d), _animTime));
         ed.TransformCommit = (list, label) => ProgramRun(AnimKey, () => AnimTransform(d, list, label));
         ed.FillCommit = (sel, c) => ProgramRun(AnimKey, () => AnimFill(d, sel, c));
         ed.DetachedFromVisualTree += (_, _) => { if (VecEditors.GetValueOrDefault(AnimKey) == ed) { _animPlay?.Stop(); _animPlay = null; } };
