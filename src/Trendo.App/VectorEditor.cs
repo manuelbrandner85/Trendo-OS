@@ -309,7 +309,9 @@ public sealed class VectorEditor : DockPanel, IWorkSurface
     }
 
     // ───────────── Text direkt auf der Fläche (T-0829a) ─────────────
-    TextBox? _edit;
+    TextBox? _edit; Action? _editZu;
+    /// <summary>Text eines offenen Felds ins Dokument schreiben; <c>true</c> = das Feld ist zu. Baut die Seite nicht neu auf.</summary>
+    public Action<VDoc, string, bool>? Zwischenstand { get; set; }
     /// <summary>Das offene Textfeld auf der Fläche, sonst null.</summary>
     public TextBox? OpenText => _edit;
 
@@ -331,17 +333,30 @@ public sealed class VectorEditor : DockPanel, IWorkSurface
         var p = VectorKit.ToDoc(s, 0, 0); Canvas.SetLeft(box, p.X - 2); Canvas.SetTop(box, p.Y - 2);
         var shown = _shapes.Children.FirstOrDefault(c => Equals(c.Tag, id)); if (shown is not null) shown.Opacity = 0;
         _edit = box; Surface.Children.Add(layer);
+        // T-0829a2: Getipptes geht sofort ins Dokument, ohne die Seite neu zu bauen – Autosichern, Speichern und Zeitgeber brauchen das Feld dafür nicht zu schließen
+        var uhr = new Avalonia.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1) }; var stand = box.Text ?? ""; var geaendert = false;
+        bool Schreibe(bool zu)
+        {
+            uhr.Stop(); var v = (box.Text ?? "").Replace("\r", ""); var leer = v.Trim().Length == 0;
+            if (v == stand || leer && !zu || Doc.Find(id) is not { } x) return geaendert; // ein leerer Text verschwindet erst beim Schließen
+            stand = v; geaendert = true;
+            if (leer) Doc.Shapes.Remove(x); else { x.Text = v; if (ShownText is { } st) x.Shown = st(v); VectorRender.FitText(x); }
+            var label = leer ? "Text gelöscht" : "Text geändert";
+            Zwischenstand?.Invoke(Doc.Clone(), label, false);
+            return true;
+        }
         void Close()
         {
             if (_edit != box) return;
-            _edit = null; Surface.Children.Remove(layer); if (shown is not null) shown.Opacity = s.Opacity;
-            var v = (box.Text ?? "").Replace("\r", "");
-            if (v == s.Text) return;
-            State.Selected.Clear(); State.Selected.Add(id);
-            if (v.Trim().Length == 0) Act("delete"); else Change("Text geändert", x => x.Text = v);
+            _edit = null; _editZu = null; Surface.Children.Remove(layer); if (shown is not null) shown.Opacity = s.Opacity;
+            if (!Schreibe(true)) return;
+            RedrawShapes(); if (Zwischenstand is { } z) z(Doc.Clone(), "Text geändert", true); else Commit(Doc.Clone(), "Text geändert");
+            if (Doc.Find(id) is null) State.Selected.Remove(id); else if (!State.Selected.SetEquals([id])) Select([id], false, true);
         }
+        _editZu = Close; uhr.Tick += (_, _) => Schreibe(false); box.TextChanged += (_, _) => { uhr.Stop(); if (_edit == box) uhr.Start(); };
+        OffeneEingaben.Anmelden(box, zu => { if (zu) Close(); else if (_edit == box) Schreibe(false); });
         box.KeyDown += (_, e) => { if (e.Key == Key.Escape) { e.Handled = true; Close(); if (Surface.IsAttachedToVisualTree()) Surface.Focus(); } };
-        box.LostFocus += (_, _) => Close(); box.DetachedFromVisualTree += (_, _) => Close();
+        box.LostFocus += (_, _) => { if (!OffeneEingaben.FokusImMenue(box)) Close(); }; box.DetachedFromVisualTree += (_, _) => Close();
         box.Focus(); box.SelectAll();
     }
 
@@ -620,7 +635,7 @@ public sealed class VectorEditor : DockPanel, IWorkSurface
         Done(label);
     }
 
-    public void Done(string label) => Commit(Doc.Clone(), label);
+    public void Done(string label) { _editZu?.Invoke(); Commit(Doc.Clone(), label); }
 
     /// <summary>T-0730: letzter Hinweis an den Nutzer (z. B. „mindestens zwei Formen“) – kein Rückgängig-Schritt, das Dokument bleibt unverändert.
     /// Das Rechtsklick-Menü graut „Gruppieren“ unter zwei Formen aus; Kürzel Strg+G und der Knopf unter „Anordnen“ landen hier.</summary>

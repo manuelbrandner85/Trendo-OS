@@ -45,7 +45,9 @@ Weggefallen: keine.
 
 ## Alte Dateien
 
-Alte Lebensläufe und Karten laden unverändert. Neue Angaben stehen nur in der Datei, wenn sie benutzt werden (je ein Test).
+Alte Lebensläufe und Karten laden unverändert. Neue Angaben stehen nur in der Datei, wenn sie benutzt werden.
+(Berichtigt mit T-0829a2: Für Karten stimmte das in diesem Paket noch nicht. Kennung, Art, Drehung, Deckkraft, Zeilenabstand, Gruppe, gesperrt und ausgeblendet
+standen nach bloßem Laden und Speichern auch mit ihren Standardwerten in der Datei. Seit T-0829a2 bleiben sie weg, mit Test.)
 Einmaliger Vergleich alter gegen neuer PDF-Satz (3 Vorlagen, kurz und lang, je 6 PDFs): gleiche Seitenzahl, Wörter höchstens 0,25 pt verschoben. Einzige gewollte Abweichung:
 der Aufzählungspunkt bleibt beim Seitenumbruch bei seiner Zeile.
 

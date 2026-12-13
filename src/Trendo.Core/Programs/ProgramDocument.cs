@@ -128,6 +128,18 @@ public sealed class ProgramDocument
         _redo.Clear(); Dirty = true; Changed = DateTime.Now;
     }
 
+    /// <summary>T-0829a2: Zwischenstände einer laufenden Eingabe (Autosichern, Zeitgeber) sind zusammen EIN Rückgängig-Schritt. <paramref name="schritt"/> ist der Rückgabewert des
+    /// vorigen Zwischenstands (0 = erster). Kam inzwischen ein anderer Schritt dazu oder wurde etwas zurückgenommen, entsteht ein neuer.</summary>
+    public long EditWeiter(string label, Action<JsonObject> change, long schritt)
+    {
+        if (schritt == 0 || TopStep != schritt || _redo.Count > 0) { var vorher = TopStep; Edit(label, change); return TopStep == vorher ? 0 : TopStep; }
+        var before = Data.ToJsonString(); change(Data); var jetzt = Data.ToJsonString();
+        if (jetzt == before) return schritt;
+        Dirty = true; Changed = DateTime.Now;
+        if (jetzt != _undo.Peek().Data) return schritt;
+        _undo.Pop(); return 0; // wieder wie am Anfang: kein leerer Schritt
+    }
+
     /// <summary>T-0708: Der Stand wurde außerhalb gespeichert (eigenes Dateiformat eines angeschlossenen Programms, siehe <see cref="ProgramLink"/>) – gilt als gespeichert.</summary>
     public void MarkClean() => Dirty = false;
 

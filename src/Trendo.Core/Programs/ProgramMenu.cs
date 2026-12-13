@@ -3,9 +3,10 @@ namespace Trendo.Core.Programs;
 /// <summary>T-0710 (Wunsch 17.11.2026 „Menüleiste wie bei Windows, wo Datei usw. steht“, gewählt: klassische Menüleiste): ein Eintrag eines Menüs.
 /// <paramref name="Run"/> ist derselbe Handler wie der Knopf des Programms – die Menüleiste hat keine eigene Befehlslogik.
 /// <paramref name="Enabled"/> wird beim Aufklappen gefragt (ausgegraut = nicht möglich), <paramref name="Checked"/> macht einen Schalter mit Haken,
-/// <paramref name="Sub"/> ein Untermenü („Exportieren ▸“). <paramref name="Shortcut"/> steht rechts in der Zeile und gilt im Programm wirklich.</summary>
+/// <paramref name="Sub"/> ein Untermenü („Exportieren ▸“). <paramref name="Shortcut"/> steht rechts in der Zeile und gilt im Programm wirklich.
+/// <paramref name="LabelNow"/> liefert beim Aufklappen den aktuellen Text („Rückgängig: …“).</summary>
 public sealed record MenuCmd(string Id, string Label, Action? Run = null, string Shortcut = "", Func<bool>? Enabled = null,
-    IReadOnlyList<MenuCmd>? Sub = null, Func<bool>? Checked = null, string? Tip = null)
+    IReadOnlyList<MenuCmd>? Sub = null, Func<bool>? Checked = null, string? Tip = null, Func<string>? LabelNow = null)
 {
     public bool IsSeparator => Id == "-";
     /// <summary>Trennlinie zwischen zwei Gruppen eines Menüs.</summary>

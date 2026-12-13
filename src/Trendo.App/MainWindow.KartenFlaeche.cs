@@ -61,7 +61,7 @@ public partial class MainWindow
     }
 
     /// <summary>Geänderte Seite übernehmen (ein Rückgängig-Schritt).</summary>
-    void CardSave(ProgramDocument d, VDoc v, string label) { var page = CardPage(d); CardChange(d, label, k => KartenKit.SeiteSetzen(k, page, v)); }
+    void CardSave(ProgramDocument d, VDoc v, string label, string? seite = null) { var page = seite ?? CardPage(d); CardChange(d, label, k => KartenKit.SeiteSetzen(k, page, v)); }
 
     /// <summary>Gewählte Elemente ändern, ohne die Seite neu aufzubauen – das Eingabefeld rechts behält den Cursor.</summary>
     public void CardSelChange(ProgramDocument d, IReadOnlyCollection<string> ids, string label, Action<VShape> f)
@@ -82,6 +82,7 @@ public partial class MainWindow
     /// <summary>Fläche, Seitenvorschau und Prüfung nachziehen – ohne Neuaufbau.</summary>
     void CardLive(ProgramDocument d)
     {
+        ProgramGeaendert(CardKey, d); if (ProgramActive(CardKey) != d) return; // T-0829a2: nie über das sichtbare Dokument zeichnen
         var k = CardOf(d); var page = CardPage(d);
         if (VecEditors.TryGetValue(CardKey, out var ed) && ed.IsAttachedToVisualTree()) ed.ShowDoc(KartenKit.SeiteDoc(k, page));
         foreach (var (id, host) in _cardThumbs) if (host.IsAttachedToVisualTree()) host.Child = CardThumb(k, id, 64);
@@ -143,8 +144,17 @@ public partial class MainWindow
         // (durchsichtiger Hintergrund: auch die Lücken zwischen den Seiten nehmen das Foto an)
         BueroFileDrop(strip, CardKey, BueroExt(".jpg", ".jpeg", ".png", ".csv", ".txt"), "ein Foto (JPG, PNG) oder eine Gästeliste (CSV)", CardDropFiles);
 
-        var ed = new VectorEditor(KartenKit.SeiteDoc(k, page), st, (v, label) => ProgramRun(CardKey, () => { CardSave(d, v, label); CardSyncSel(d); }), "cards-vec", compact: true, underlay: CardUnderlay(k, page))
+        long schritt = 0;
+        var ed = new VectorEditor(KartenKit.SeiteDoc(k, page), st, (v, label) => ProgramRun(CardKey, () => { CardSave(d, v, label, page); CardSyncSel(d); }), "cards-vec", compact: true, underlay: CardUnderlay(k, page))
         {
+            Zwischenstand = (v, label, zu) =>
+            {
+                var kk = CardOf(d); KartenKit.SeiteSetzen(kk, page, v); var j = kk.ToJson(); schritt = d.EditWeiter(label, x => x["karte"] = j, schritt);
+                if (!zu) { ProgramGeaendert(CardKey, d); return; }
+                schritt = 0; if (CardPage(d) == page) CardSyncSel(d); CardLive(d);
+                if (_cardInspector?.GetVisualDescendants().OfType<TextBox>().FirstOrDefault(t => t.Name == "cards-t-text") is { } tb && v.Find(st.Selected.FirstOrDefault() ?? "") is { } s0) BueroSetzen(tb, s0.Text);
+                NachKlick(() => { if (_cardLayers is { } lh && lh.IsAttachedToVisualTree() && ProgramActive(CardKey) == d) lh.Child = CardLayers(d); });
+            },
             SmartSnap = true, NudgeStep = 10, InlineText = true, ShownText = t => KartenKit.Anzeige(t, CardOf(d)),
             Guides = [(new Rect(40, 40, f.W * 10 - 80, f.H * 10 - 80), "#16A34A", true)],
             Created = s =>
@@ -157,7 +167,10 @@ public partial class MainWindow
         ed.DropFiles = (files, x, y) => ProgramRun(CardKey, () =>
         {
             var listen = files.Where(p => Path.GetExtension(p).ToLowerInvariant() is ".csv" or ".txt").ToList(); if (listen.Count > 0) { CardDropFiles(d, listen); return; }
-            var v = ed.Doc.Clone(); var ids = VecImport(v, files, x, y); CardSave(d, v, files.Count == 1 ? "Bild eingesetzt" : $"{files.Count} Bilder eingesetzt"); CardSelect(d, [.. ids]);
+            _ = BilderEinfuegen(CardKey, d, files, BildEinsatz.Seite, g =>
+            {
+                var v = KartenKit.SeiteDoc(CardOf(d), page); var ids = VecImport(v, g, x, y); CardSave(d, v, g.Count == 1 ? "Bild eingesetzt" : $"{g.Count} Bilder eingesetzt", page); if (CardPage(d) == page) CardSelect(d, [.. ids]);
+            });
         });
         VecEditors[CardKey] = ed;
         ed.SelectionChanged += () =>
@@ -183,7 +196,7 @@ public partial class MainWindow
     void CardDropFiles(ProgramDocument d, List<string> files)
     {
         foreach (var file in files)
-            if (Path.GetExtension(file).ToLowerInvariant() is ".csv" or ".txt") CardImportCsv(d, file); else CardSetImage(d, file);
+            if (Path.GetExtension(file).ToLowerInvariant() is ".csv" or ".txt") CardImportCsv(d, file); else _ = BilderEinfuegen(CardKey, d, [file], BildEinsatz.Seite, g => CardSetImage(d, g[0]));
     }
 
     /// <summary>Schriftfarbe, die auf dieser Seite lesbar ist.</summary>
@@ -355,7 +368,7 @@ public partial class MainWindow
     async Task CardPickFree(ProgramDocument d)
     {
         var f = await PickMediaFile("cards-free-image", "Bild für die Karte", ["*.jpg", "*.jpeg", "*.png", "*.svg"]);
-        if (f is not null) ProgramRun(CardKey, () => CardPlaceImage(d, f));
+        if (f is not null) await BilderEinfuegen(CardKey, d, [f], BildEinsatz.Seite, g => CardPlaceImage(d, g[0]));
     }
     public void CardPlaceImage(ProgramDocument d, string file)
     {
@@ -376,7 +389,7 @@ public partial class MainWindow
         if (n == 0) { sp.Children.Add(P("Diese Seite ist noch leer.", Muted, 12)); return sp; }
         var list = new SortierListe("cards-layers")
         {
-            Verschoben = (a, b) => ProgramRun(CardKey, () => { var z = zeilen[a]; zeilen.RemoveAt(a); zeilen.Insert(b, z); v.Shapes = [.. Enumerable.Reverse(zeilen).SelectMany(x => x)]; CardSave(d, v, "Reihenfolge"); CardSyncSel(d); }),
+            Verschoben = (a, b) => ProgramRun(CardKey, () => { var z = zeilen[a]; zeilen.RemoveAt(a); zeilen.Insert(b, z); var jetzt = KartenKit.SeiteDoc(CardOf(d), CardPage(d)); var folge = Enumerable.Reverse(zeilen).SelectMany(x => x).Select(x => x.Id).ToList(); jetzt.Shapes = [.. jetzt.Shapes.OrderBy(x => folge.IndexOf(x.Id) is >= 0 and var o ? o : int.MaxValue)]; CardSave(d, jetzt, "Reihenfolge"); CardSyncSel(d); }),
         };
         for (var i = 0; i < n; i++)
         {
@@ -389,7 +402,7 @@ public partial class MainWindow
             {
                 var b = new Button { Name = $"cards-layer-{nr}-{nm}", Content = new PathIcon { Data = Geometry.Parse(icon), Width = 14, Height = 14, Foreground = on ? Text : Muted, Opacity = on ? 1 : 0.55 }, Padding = new Thickness(5), Background = Brushes.Transparent, BorderThickness = new Thickness(0) }; SimpleWords.Keep(b);
                 ToolTip.SetTip(b, tip); AutomationProperties.SetName(b, name + ": " + tip);
-                b.Click += (_, _) => ProgramRun(CardKey, () => { foreach (var x in zeile) set(x); CardSave(d, v, label); });
+                b.Click += (_, _) => ProgramRun(CardKey, () => { var ids = zeile.Select(x => x.Id).ToHashSet(); var jetzt = KartenKit.SeiteDoc(CardOf(d), CardPage(d)); foreach (var x in jetzt.Shapes.Where(x => ids.Contains(x.Id))) set(x); CardSave(d, jetzt, label); }); // frisch lesen: der Text kann gerade erst dazugekommen sein
                 return b;
             }
             var auge = Schalter("auge", "M12,5C7,5 3,8 1.5,12C3,16 7,19 12,19C17,19 21,16 22.5,12C21,8 17,5 12,5ZM12,8A4,4 0 1,1 12,16A4,4 0 1,1 12,8Z", !s.Hidden, s.Hidden ? "einblenden" : "ausblenden", x => x.Hidden = !aus, s.Hidden ? "Eingeblendet" : "Ausgeblendet");

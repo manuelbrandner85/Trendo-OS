@@ -34,6 +34,7 @@ public partial class MainWindow
         t.TextChanged += (_, _) => { timer.Stop(); if ((t.Text ?? "") != shown) timer.Start(); };
         t.LostFocus += (_, _) => Commit();
         t.DetachedFromVisualTree += (_, _) => Commit();
+        OffeneEingaben.Anmelden(t, _ => Commit()); BueroAnzeigen.Add(t, v => { shown = v; t.Text = v; });
         return t;
     }
 
@@ -83,6 +84,7 @@ public partial class MainWindow
         var a = CvOf(d); change(a); var j = a.ToJson();
         d.Edit(label, x => x["akte"] = j);
     }
+    long CvChangeWeiter(ProgramDocument d, string label, Action<BewerbungsAkte> change, long schritt) { var a = CvOf(d); change(a); var j = a.ToJson(); return d.EditWeiter(label, x => x["akte"] = j, schritt); }
     static JsonObject CvDoc(BewerbungsAkte a) => new() { ["akte"] = a.ToJson(), ["view"] = "lebenslauf" };
 
     static BewerbungsAkte CvAusbildungVorlage() => new()
@@ -101,7 +103,7 @@ public partial class MainWindow
     {
         Sentence = "Lebenslauf eintragen, in drei Layouts als PDF oder Word, auf Lücken prüfen, Anschreiben zur Stelle und die ganze Bewerbungsmappe als eine PDF.",
         Folder = "Bewerbungen",
-        FillHeight = true,
+        FillHeight = true, BandAnteil = 0.14,
         GroupLevels = new() { ["Lebenslauf"] = 0, ["Anschreiben"] = 0, ["Mappe"] = 0, ["Übersicht"] = 0 },
         Templates =
         [
@@ -135,10 +137,10 @@ public partial class MainWindow
         ],
         Exports =
         [
-            new("pdf", "Lebenslauf (PDF)", ".pdf", (d, f) => { CvPdf.Write(CvOf(d).Cv, f); return f; }),
+            new("pdf", "Lebenslauf (PDF)", ".pdf", (d, f) => { CvFinding.NurDruckbar(CvCheck.Run(CvOf(d).Cv, CvNow.Date)); CvPdf.Write(CvOf(d).Cv, f); return f; }),
             new("docx", "Lebenslauf (Word)", ".docx", (d, f) => { Trendo.Core.Office.DocxFormat.Write(CvText.Doc(CvOf(d).Cv), f); return f; }),
             new("ats", "ATS-Textfassung (.txt)", ".txt", (d, f) => { File.WriteAllText(f, CvText.Ats(CvOf(d).Cv), new UTF8Encoding(false)); return f; }),
-            new("anschreiben", "Anschreiben (PDF)", ".pdf", (d, f) => { LetterPdf.Write(CvLetterDraftOf(CvOf(d)), f); return f; }),
+            new("anschreiben", "Anschreiben (PDF)", ".pdf", (d, f) => { CvFinding.NurDruckbar(CvCheck.Brief(CvOf(d))); LetterPdf.Write(CvLetterDraftOf(CvOf(d)), f); return f; }),
             new("mappe", "Bewerbungsmappe (PDF)", ".pdf", (d, f) => CvMappe(CvOf(d), f)),
             new("jsonresume", "Lebenslauf (JSON Resume)", ".json", (d, f) => { File.WriteAllText(f, JsonResume.Schreiben(CvOf(d).Cv), new UTF8Encoding(false)); return f; }),
             new("csv", "Bewerbungen (CSV)", ".csv", (d, f) => { File.WriteAllText(f, BewerbungsListe.Csv(CvOf(d).Bewerbungen), new UTF8Encoding(true)); return f; }),
@@ -225,13 +227,20 @@ public partial class MainWindow
     async Task CvPickPhoto(ProgramDocument d)
     {
         var f = await PickMediaFile("cv-photo", "Bewerbungsfoto", ["*.jpg", "*.jpeg", "*.png"]);
-        if (f is not null) ProgramRun(CvKey, () => { CvChange(d, "Foto", a => a.Cv.Person.Foto = f); _progMsg[CvKey] = "Foto eingefügt: " + Path.GetFileName(f); });
+        if (f is not null) await CvFotoEinfuegen(d, f);
     }
 
-    async Task CvPickAttachment(ProgramDocument d)
+    /// <summary>Bewerbungsfoto setzen – nach Inhalt geprüft, große Fotos im Hintergrund auf Druckgröße gebracht (<see cref="BildEinsatz"/>).</summary>
+    public Task CvFotoEinfuegen(ProgramDocument d, string file) => BilderEinfuegen(CvKey, d, [file], BildEinsatz.Foto, f =>
+    {
+        CvChange(d, "Foto", a => a.Cv.Person.Foto = f[0]);
+        _progMsg[CvKey] = "Foto eingefügt: " + Path.GetFileName(file) + (f[0] == file ? "" : " (eine Kopie in Druckgröße, dein Original bleibt unverändert)");
+    });
+
+    public async Task CvPickAttachment(ProgramDocument d)
     {
         var f = await PickMediaFile("cv-attach", "Anlage (Zeugnis, Zertifikat)", ["*.pdf", "*.png", "*.jpg", "*.jpeg"]);
-        if (f is not null) ProgramRun(CvKey, () => CvAddAttachment(d, f));
+        if (f is not null) await BilderEinfuegen(CvKey, d, [f], BildEinsatz.Seite, g => CvAddAttachment(d, g[0]));
     }
 
     public void CvAddAttachment(ProgramDocument d, string file)
@@ -246,7 +255,7 @@ public partial class MainWindow
     static string CvMappe(BewerbungsAkte a, string output)
     {
         var work = Path.Combine(Path.GetTempPath(), "trendo-mappe-" + Guid.NewGuid().ToString("N")[..8]);
-        Directory.CreateDirectory(work);
+        CvFinding.NurDruckbar([.. CvCheck.Run(a.Cv, DateTime.Today), .. CvCheck.Brief(a)]); Directory.CreateDirectory(work);
         try
         {
             var letter = Path.Combine(work, "01-anschreiben.pdf"); LetterPdf.Write(CvLetterDraftOf(a), letter);

@@ -98,7 +98,14 @@ public sealed class Karte
     public string Umschlag { get; set; } = "";
     public string Absender { get; set; } = "";
 
-    static readonly JsonSerializerOptions O = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase, DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull };
+    static readonly JsonSerializerOptions O = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase, DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull,
+        TypeInfoResolver = new System.Text.Json.Serialization.Metadata.DefaultJsonTypeInfoResolver { Modifiers = { Schlank } } };
+    /// <summary>T-0829a2: Angaben, die erst seit T-0829a existieren, stehen nur in der Datei, wenn sie vom Standard abweichen – eine Karte von früher bleibt beim Speichern, wie sie war.</summary>
+    static void Schlank(System.Text.Json.Serialization.Metadata.JsonTypeInfo t)
+    {
+        string[] neu = t.Type == typeof(KartenText) ? ["id", "art", "drehung", "deckkraft", "zeilenabstand", "gruppe", "gesperrt", "ausgeblendet"] : t.Type == typeof(Gast) ? ["anschrift"] : t.Type == typeof(Karte) ? ["umschlag", "absender"] : [];
+        foreach (var p in t.Properties.Where(p => neu.Contains(p.Name))) { var deckkraft = p.Name == "deckkraft"; p.ShouldSerialize = (_, v) => deckkraft ? v is not 1.0 : v is not (null or "" or 0.0 or false); }
+    }
     public JsonObject ToJson() => JsonSerializer.SerializeToNode(this, O)!.AsObject();
     public static Karte FromJson(JsonNode? n)
     {
@@ -295,6 +302,14 @@ public static class KartenKit
     public static double Kontrast(string a, string b) { var (x, y) = (Lum(a), Lum(b)); return (Math.Max(x, y) + 0.05) / (Math.Min(x, y) + 0.05); }
 
     /// <summary>Prüfung vor dem Druck: Text zu klein oder unlesbar auf dem Hintergrund, Text am Rand, Bild zu klein für 300 dpi, fehlendes Bild, fehlende Angaben.</summary>
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<string, int> Breiten = new();
+    /// <summary>Pixelbreite eines eingebetteten Bildes – gemerkt, denn die Prüfung läuft bei jeder Änderung und soll das Bild nicht jedes Mal ganz lesen.</summary>
+    static int Breite(byte[] bytes)
+    {
+        var k = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes)); if (Breiten.TryGetValue(k, out var w)) return w;
+        using var ms = new MemoryStream(bytes); using var img = XImage.FromStream(ms); if (Breiten.Count > 500) Breiten.Clear(); return Breiten[k] = img.PixelWidth;
+    }
+
     public static List<CvFinding> Pruefen(Karte k)
     {
         var f = new List<CvFinding>(); var fmt = Format(k.Format);
@@ -304,8 +319,8 @@ public static class KartenKit
             foreach (var (v, i) in doc.Shapes.Select((v, i) => (v, i)).Where(x => x.v.Kind == "image" && !x.v.Hidden))
             {
                 if (VectorKit.DataUri(v.Image) is not { } bytes) { f.Add(new(true, name, "Ein Bild auf der Karte fehlt – neu einfügen.")); continue; }
-                try { using var ms = new MemoryStream(bytes); using var img = XImage.FromStream(ms); var dpi = img.PixelWidth / (v.W / 254); if (dpi < 150) f.Add(new(false, name, $"Ein eingesetztes Bild hat für diese Größe nur etwa {dpi:0} dpi – im Druck wirkt es unscharf (gut ab 300 dpi).")); }
-                catch (Exception e) when (e is IOException or InvalidOperationException or ArgumentException or NotSupportedException) { f.Add(new(true, name, "Ein Bild auf der Karte lässt sich nicht lesen.")); }
+                try { var dpi = Breite(bytes) / (v.W / 254); if (dpi < 150) f.Add(new(false, name, $"Ein eingesetztes Bild hat für diese Größe nur etwa {dpi:0} dpi – im Druck wirkt es unscharf (gut ab 300 dpi).")); }
+                catch (Exception e) when (e is IOException or InvalidOperationException or ArgumentException or NotSupportedException) { f.Add(new(true, name, "Ein Bild auf der Karte lässt sich nicht lesen – bitte löschen und neu einsetzen.") { Luecke = true }); }
             }
             foreach (var (t, nr) in s.Texte.Select((t, i) => (t, i)).Where(x => !x.t.IstForm && !x.t.Ausgeblendet && x.t.Text.Trim().Length > 0))
             {
@@ -315,19 +330,20 @@ public static class KartenKit
                 if (t.Groesse < 7) f.Add(new(false, name, $"„{first}“ ist mit {t.Groesse:0} pt sehr klein – im Druck ab 8 pt gut lesbar."));
                 if (s.Bild.Length == 0 && !aufFlaeche && Kontrast(t.Farbe, Bg(k, s)) < 3) f.Add(new(false, name, $"„{first}“ hebt sich kaum vom Hintergrund ab – dunklere oder hellere Schrift wählen."));
                 if (t.Y is < 0.03 or > 0.92 || kasten.Y + kasten.H > doc.H - 20 || t.X is not null && (kasten.X < 20 || kasten.X + kasten.W > doc.W - 20)) f.Add(new(false, name, $"„{first}“ steht sehr nah am Rand – beim Schneiden kann er angeschnitten werden."));
+                var gesetzt = Anzeige(t.Text, k) is { Length: > 0 } ein ? ein : t.Text; CvCheck.Zeichen(f, [gesetzt], doc.Shapes[nr].Font, name);
+                if (Sys.Schriftsatz.HatEmoji([gesetzt], doc.Shapes[nr].Font)) f.Add(new(false, name, $"„{first}“: Emojis werden im Druck einfarbig."));
                 if (!Schriften.Contains(t.Schrift)) f.Add(new(false, name, $"Schrift „{t.Schrift}“ ist nicht in der Liste – im PDF wird ersatzweise Arial genommen."));
             }
             if (s.Bild.Length > 0)
             {
-                if (!File.Exists(s.Bild)) { f.Add(new(true, name, $"Das Bild „{Path.GetFileName(s.Bild)}“ fehlt – neu einfügen.")); continue; }
-                try
+                if (!File.Exists(s.Bild)) { f.Add(new(true, name, $"Das Bild „{Path.GetFileName(s.Bild)}“ fehlt – neu einfügen.") { Luecke = true }); continue; }
+                if (CvSatz.BildMass(s.Bild) is not { W: > 0 and var pixel }) f.Add(new(true, name, $"Das Bild „{Path.GetFileName(s.Bild)}“ lässt sich nicht lesen – ein anderes JPG oder PNG wählen.") { Luecke = true });
+                else
                 {
-                    using var img = XImage.FromFile(s.Bild);
                     var wmm = s.BildModus == "mitte" ? fmt.W * 0.7 : fmt.W + (s.BildModus == "fuellen" ? 2 * k.Beschnitt : 0);
-                    var dpi = img.PixelWidth / (wmm / 25.4);
+                    var dpi = pixel / (wmm / 25.4);
                     if (dpi < 150) f.Add(new(false, name, $"Das Bild hat für diese Größe nur etwa {dpi:0} dpi – im Druck wirkt es unscharf (gut ab 300 dpi)."));
                 }
-                catch (Exception e) when (e is IOException or InvalidOperationException or ArgumentException or NotSupportedException) { f.Add(new(true, name, $"Das Bild „{Path.GetFileName(s.Bild)}“ lässt sich nicht lesen.")); }
             }
         }
         var all = string.Join("\n", Seiten(k).SelectMany(s => k.Seite(s.Id).Texte.Select(t => t.Text)));
