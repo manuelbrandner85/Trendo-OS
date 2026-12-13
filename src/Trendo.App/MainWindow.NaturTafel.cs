@@ -232,7 +232,7 @@ public partial class MainWindow
         sp.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Children = {
             new Border { Width = 60, Height = 60, CornerRadius = new CornerRadius(8), Background = new SolidColorBrush(ton), BorderBrush = Accent, BorderThickness = new Thickness(1),
                 Child = new TextBlock { Text = e.Symbol, FontSize = 26, FontWeight = FontWeight.Bold, Foreground = new SolidColorBrush(ElementZelle.Schrift(ton)), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } },
-            new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { new TextBlock { Name = "nw-el-name", Text = e.Name, FontSize = 18, FontWeight = FontWeight.SemiBold, Foreground = Text }, new TextBlock { Text = e.Kategorie, Foreground = Muted, FontSize = 12 } } } } });
+            new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { new TextBlock { Name = "nw-el-name", Text = e.Name, FontSize = 18, FontWeight = FontWeight.SemiBold, Foreground = Text }, new TextBlock { Name = "nw-el-kategorie", Text = e.KategorieText, Foreground = Muted, FontSize = 12 } } } } });
         sp.Children.Add(wahl);
         void Zeile(string k, string v) => sp.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("128,*"), Children = { new TextBlock { Text = k, Foreground = Muted, FontSize = 12 }, Pos(new TextBlock { Text = v, Foreground = v == "unbekannt" ? Muted : Text, FontSize = 12.5, TextWrapping = TextWrapping.Wrap }, 1) } });
         static string Grad(double? k) => k is { } v ? $"{(v - 273.15).ToString("#,##0.#", NwDe)} °C ({v.ToString("#,##0.##", NwDe)} K)" : "unbekannt";

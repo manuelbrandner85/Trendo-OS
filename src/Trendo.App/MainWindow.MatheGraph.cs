@@ -400,8 +400,14 @@ public partial class MainWindow
 
     Control MhDefFeld(ProgramDocument d, GraphObjekt o)
     {
-        var vor = o.Art == "funktion" ? $"{o.Name}(x) = " : $"{o.Name} = "; var feld = o.Name + ".def"; var def = new TextBox { Name = "mh-obj-def", MaxLength = 500, FontFamily = Mono, FontSize = 14 }; AutomationProperties.SetName(def, $"Festlegung von {o.Name}"); FeldFuellen(def, MhEntwurf(d, feld) ?? o.Def, d.ReadOnly);
+        var vor = o.Art == "funktion" ? $"{o.Name}(x) = " : $"{o.Name} = "; var feld = o.Name + ".def"; var def = new TextBox { Name = "mh-obj-def", MaxLength = 500, FontFamily = Mono, FontSize = 14 }; AutomationProperties.SetName(def, $"Festlegung von {o.Name}");
         var hinweis = P("", MhWarn, 12); hinweis.Name = "mh-obj-hinweis"; hinweis.IsVisible = false; var schritt = new LaufenderSchritt(d, "Geändert: " + o.Name);
+        FeldFuellen(def, MhEntwurf(d, feld) ?? o.Def, d.ReadOnly, () =>
+        {
+            // Ein leeres Feld ist nur ein Entwurf und damit kein Rückgängig-Schritt. Der Zähler macht einen daraus; die erste gültige Eingabe gehört zum selben Schritt und entfernt ihn wieder
+            var alt = MhEntwurf(d, feld); string? neu = null; schritt.Beende(); schritt.Schreibe(x => { var k = MhKnoten(x, o.Name); k["neuGeschrieben"] = (k["neuGeschrieben"] is JsonValue v && v.TryGetValue(out int n) ? n : 0) + 1; });
+            BeimZuruecknehmen(d, zurueck => { if (zurueck) neu = MhEntwurf(d, feld); MhEntwurfSetzen(d, feld, zurueck ? alt : neu); });
+        });
         GraphObjekt Lies(string t)
         {
             if (t.Length == 0) throw new ArgumentException("Die Festlegung darf nicht leer sein. Zum Entfernen gibt es „Löschen“.");
@@ -521,7 +527,7 @@ public partial class MainWindow
                 try { using var zeit = Rechenzeit.Grenze(TimeSpan.FromMilliseconds(Math.Max(0, 100 - uhr.ElapsedMilliseconds))); u = PlotRechner.Untersuche(t, von, bis); }
                 catch (OperationCanceledException) { return "Funktion (Stellen nicht untersucht: blende sie auf der Graphfläche ein, warte kurz und exportiere noch einmal)"; }
             var alle = u.Stellen.Where(p => p.X >= b.X0 - 1e-9 && p.X <= b.X1 + 1e-9).ToList(); var mehr = Math.Max(0, alle.Count - 12) + u.Weitere;
-            return string.Join("; ", alle.Take(12).Select(p => p.Name + " " + p.Text)) + (mehr > 0 ? $"; und {mehr} weitere" : "");
+            return string.Join("; ", alle.Take(12).Select(p => p.Name + " " + p.Text)) + (mehr > 0 ? $"; und {mehr} weitere" : "") + (u.Hinweis.Length > 0 ? (alle.Count > 0 ? "; " : "") + u.Hinweis : "");
         }
         var s = l.Select(o => (o, W: welt[o.Name])).Select(x =>
         {

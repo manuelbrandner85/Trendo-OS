@@ -22,7 +22,7 @@ public static partial class FotoAufgaben
         return r;
     }
 
-    static readonly HashSet<string> Rechenwort = ["sin", "cos", "tan", "log", "sqrt", "exp", "asin", "acos", "atan", "abs", "det", "wurzel"];
+    static readonly HashSet<string> Rechenwort = ["sin", "cos", "tan", "log", "sqrt", "exp", "asin", "acos", "atan", "abs", "det", "wurzel", "sinh", "cosh", "tanh", "cot"];
     [GeneratedRegex(@"^\s*(\d{1,2}\)|[a-hA-H]\)|\d{1,2}\.(?=\s)|[•*]\s)\s*")] private static partial Regex NummerRegex();
     [GeneratedRegex(@"\s+")] private static partial Regex LeerRegex();
     [GeneratedRegex(@"[=+\-*/:^²³√·(]")] private static partial Regex ZeichenRegex();

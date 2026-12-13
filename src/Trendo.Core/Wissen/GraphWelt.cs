@@ -149,7 +149,7 @@ public sealed partial class GraphWelt
             if (char.IsLetter(text[i])) // ganze Rechenwörter übernehmen, damit „sin(“ nicht als n( gilt; andere Buchstaben sind einzelne Faktoren („af(x)“ = a·f(x))
             {
                 var j = i; while (j < text.Length && (char.IsLetterOrDigit(text[j]) || text[j] == '_')) j++;
-                var wort = text[i..j];
+                var wort = text[i..j]; for (var k = i; k < j; k++) TermLeser.Pruefe(text, k, j); // auch hinter einem Faktor: „xfloor(x)“
                 if (wort.Length > 1 && !Rechenwoerter.Contains(wort) && !wort.Contains('_')) { sb.Append(text[i]); i++; continue; }
                 sb.Append(wort); i = j; continue;
             }
@@ -424,7 +424,7 @@ public sealed partial class GraphWelt
         }
     }
 
-    static readonly HashSet<string> Rechenwoerter = new(StringComparer.Ordinal) { "sin", "cos", "tan", "asin", "arcsin", "acos", "arccos", "atan", "arctan", "ln", "log", "lg", "abs", "betrag", "exp", "sqrt", "wurzel", "pi" };
+    static readonly HashSet<string> Rechenwoerter = new(TermLeser.Rechenwoerter, StringComparer.Ordinal) { "pi" };
 
     [GeneratedRegex(@"\^ ?([0-9]+)(?![0-9])(?![.,][0-9])(?!\s*[\^⁰¹²³⁴⁵⁶⁷⁸⁹!])(?![eE][+\-−]?[0-9])")] private static partial Regex HochRegex();
     [GeneratedRegex(@"\G([A-Za-z](?:_\d+)?)(['’]{0,3})\s*\(")] private static partial Regex AufrufRegex();

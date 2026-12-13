@@ -43,7 +43,7 @@ public static class FunktionsAnalyse
 {
     public const int MaxJeArt = 40;
     const int Proben = 1600;
-    public const string ZuSchnell = "Die Kurve schwankt hier sehr schnell – es sind vielleicht nicht alle Stellen gefunden. Zoome hinein.";
+    public const string ZuSchnell = "Nicht alles untersucht: Die Kurve schwankt hier sehr schnell. Zoome hinein.";
 
     public static IReadOnlyList<Stelle> Untersuche(Term t, double von, double bis) => Voll(t, von, bis).Stellen;
     public static Untersuchung Voll(Term t, double von, double bis) => !(bis > von) || !double.IsFinite(bis - von) ? new([], 0, "") : Voll(new Kurvenprobe(t, von, bis));
@@ -51,14 +51,15 @@ public static class FunktionsAnalyse
     public static Untersuchung Voll(Kurvenprobe p)
     {
         var (von, bis) = (p.Von, p.Bis); var r = new List<Stelle>(p.Besonders); var (xs, ms) = p.Voll();
-        Nullstellen(p.M, xs, ms, p.Kritisch, x => r.Add(new("nullstelle", x, 0)), x => r.Add(new("unsicher", x, double.NaN)));
-        Extrema(p.M, xs, ms, p.Kritisch, r);
+        var g = new Gitter(p.M, xs, ms, p.Kritisch, (bis - von) / Proben);
+        Nullstellen(g, x => r.Add(new("nullstelle", x, 0)), x => r.Add(new("unsicher", x, double.NaN)));
+        r.AddRange(g.Extrema);
         Raender(p.M, xs, ms, p.Kritisch, r);
         if (von <= 0 && bis >= 0 && p.M(0) is { Definiert: true } y0 && y0.E <= 1e-6 * Math.Max(1, Math.Abs(y0.W))) r.Add(new("achse", 0, Wert(y0)));
         var viele = r.GroupBy(s => s.Art).Any(g => g.Count() > Proben / 5);
         var kurz = r.GroupBy(s => s.Art).SelectMany(g => g.OrderBy(s => Math.Abs(s.X - (von + bis) / 2)).Take(MaxJeArt)).OrderBy(s => s.X).ToList();
         var drin = kurz.ToHashSet(ReferenceEqualityComparer.Instance); // vor „Unterscheidbar“: dort entstehen neue Einträge
-        return new(Unterscheidbar(kurz), r.Count - kurz.Count, viele ? ZuSchnell : "") { WeitereBei = [.. r.Where(s => !drin.Contains(s)).Select(s => s.X)] };
+        return new(Unterscheidbar(kurz), r.Count - kurz.Count, viele ? ZuSchnell : g.Hinweis) { WeitereBei = [.. r.Where(s => !drin.Contains(s)).Select(s => s.X)] };
     }
 
     /// <summary>Schnittpunkte zweier Funktionen im Bereich. Sind beide überall gleich, ist die Liste leer und <paramref name="gleich"/> wahr.</summary>
@@ -76,7 +77,7 @@ public static class FunktionsAnalyse
         for (var i = 0; i < basis.Length; i++) { var d = basis[i] = Messung.Minus(a.Werte[i], b.Werte[i]); if (!d.Definiert) continue; da++; if (Math.Abs(d.W) <= 4 * d.E + 1e-12 * Math.Abs(a.Werte[i].W)) gl++; }
         gleich = da > 0 && gl == da; if (da == 0 || gleich) return [];
         var (xs, ms) = Kurvenprobe.MitKritischen(a.Raster, basis, krit, a.Bis - a.Von, D); var r = new List<Stelle>();
-        Nullstellen(D, xs, ms, krit, x => { if (a.M(x) is { Definiert: true } y) r.Add(new("schnittpunkt", x, Wert(y))); }, _ => { });
+        Nullstellen(new(D, xs, ms, krit, (a.Bis - a.Von) / Proben), x => { if (a.M(x) is { Definiert: true } y) r.Add(new("schnittpunkt", x, Wert(y))); }, _ => { });
         return Unterscheidbar([.. r.OrderBy(s => s.X)]);
     }
 
@@ -117,7 +118,7 @@ public static class FunktionsAnalyse
         foreach (var n in Teilterme(t))
         {
             var nm = Messung.Uebersetze(n); var krit = stellen.Order().ToList(); var (xs, ms) = Kurvenprobe.MitKritischen(raster, Kurvenprobe.Messen(nm, raster), krit, bis - von, nm);
-            Nullstellen(nm, xs, ms, krit, x => { if (stellen.All(s => Math.Abs(s - x) > 1e-8 * Math.Max(1, Math.Abs(x)))) stellen.Add(x); }, _ => { });
+            Nullstellen(new(nm, xs, ms, krit, (bis - von) / Proben), x => { if (stellen.All(s => Math.Abs(s - x) > 1e-8 * Math.Max(1, Math.Abs(x)))) stellen.Add(x); }, _ => { });
         }
         stellen.Sort();
         for (var i = 0; i < stellen.Count; i++)
@@ -178,15 +179,18 @@ public static class FunktionsAnalyse
     static bool Dazwischen(List<double> krit, double a, double b) { var i = krit.BinarySearch(a); if (i < 0) i = ~i; return i < krit.Count && krit[i] <= b; }
 
     // ---------- Nullstellen ----------
-    static void Nullstellen(Func<double, Messwert> m, double[] xs, Messwert[] ms, List<double> krit, Action<double> dazu, Action<double> unsicher)
+    static void Nullstellen(Gitter gitter, Action<double> dazu, Action<double> unsicher)
     {
-        var gefunden = new List<double>();
+        var (m, xs, ms, krit) = (gitter.M, gitter.Xs, gitter.Ms, gitter.Krit); var gefunden = new List<double>();
         void Add(double x)
         {
             x = Glattziehen(m, x); var tol = 1e-9 * Math.Max(1, Math.Abs(x));
             if (Dazwischen(krit, x - tol, x + tol)) return; for (var k = gefunden.Count - 1; k >= 0 && k >= gefunden.Count - 4; k--) if (Math.Abs(gefunden[k] - x) <= tol) return;
-            gefunden.Add(x); dazu(x);
+            gefunden.Add(x); dazu(x); if (Verschwommen(x)) gitter.Merke(Flach(x));
         }
+        static string Flach(double x) => $"Nicht alles untersucht: Um x ≈ {GraphWelt.Rund(x)} ist die Kurve so flach, dass die Rechengenauigkeit nicht reicht. Dort können mehrere Stellen dicht beieinanderliegen.";
+        // Auch ein Stück daneben noch ohne sicheres Vorzeichen: ausmultiplizierte Terme mit mehreren fast gleichen Nullstellen
+        bool Verschwommen(double x) { var w = 2e-3 * Math.Max(1, Math.Abs(x) / 10); return w < gitter.Weite && m(x - w) is { Definiert: true, Zeichen: 0 } && m(x + w) is { Definiert: true, Zeichen: 0 }; }
         void Wechsel(double a, double b, int sa) { if (Wurzel(m, a, b, sa) is { } x) Add(x); else unsicher((a + b) / 2); }
         int letzt = -1, offen = 0; // letzte Probe mit sicherem Vorzeichen, danach Proben ohne
         for (var i = 0; i < xs.Length; i++)
@@ -213,6 +217,8 @@ public static class FunktionsAnalyse
             if (ms[i - 1].Art == Wertart.Undefiniert == (ms[i].Art == Wertart.Undefiniert) || Dazwischen(krit, xs[i - 1], xs[i])) continue;
             var x = Rand(m, xs[i - 1], xs[i]); var innen = ms[i].Art == Wertart.Undefiniert ? ms[i - 1] : ms[i]; if (innen.Zeichen != 0 && m(x) is { Definiert: true, Zeichen: 0 }) Add(x);
         }
+        // Ein gesicherter Hoch- oder Tiefpunkt mit dem Wert 0 ist eine Berührstelle – auch dicht neben einer anderen Nullstelle
+        foreach (var x in gitter.Beruehrt) if (!gefunden.Any(g => Math.Abs(g - x) <= gitter.Schritt && m(g + (x - g) / 2) is { Definiert: true, Zeichen: 0 })) if (Verschwommen(x)) gitter.Merke(Flach(x)); else Add(x);
     }
 
     /// <summary>Nullstelle zwischen zwei Stellen mit sicherem, verschiedenem Vorzeichen (Newton-Schritte, sonst Halbieren). Null, wenn die Funktion dort springt statt durch null zu gehen.</summary>
@@ -275,28 +281,113 @@ public static class FunktionsAnalyse
         return (a + b) / 2;
     }
 
-    static void Extrema(Func<double, Messwert> m, double[] xs, Messwert[] ms, List<double> krit, List<Stelle> r)
+    /// <summary>T-0829c3: Raster einer Kurve, dort verfeinert, wo Werte und Steigungen zwischen zwei Proben mehr erwarten lassen, als die Proben zeigen; dazu alle gesicherten Hoch- und Tiefpunkte.
+    /// Die Extrema sind selbst Rasterpunkte. Zwischen zwei Rasterpunkten verläuft die Kurve dann gleichsinnig, und ein Vorzeichenwechsel kann nicht mehr übersehen werden.</summary>
+    sealed class Gitter
     {
-        for (var i = 1; i + 1 < xs.Length; i++)
-        {
-            if (i % 64 == 0) Rechenzeit.Pruefe();
-            if (!ms[i - 1].Definiert || !ms[i].Definiert || !ms[i + 1].Definiert) continue;
-            double l = ms[i - 1].W, w = ms[i].W, o = ms[i + 1].W; var s = l > w && w <= o ? 1 : l < w && w >= o ? -1 : 0; if (s == 0 || krit.Count > 0 && Dazwischen(krit, xs[i - 1], xs[i + 1])) continue;
-            var x = Tiefste(m, s, xs[i - 1], xs[i + 1]); var y = m(x); if (!y.Definiert) continue;
-            var g = Glattrund(x); if (m(g) is { Definiert: true } yg && Math.Abs(yg.W - y.W) <= yg.E + y.E + 1e-13 * Math.Abs(y.W)) { x = g; y = yg; }
-            // Auf beiden Seiten muss die Kurve um mehr als den Rundungsfehler ansteigen: Rauschen und Plateaus sind keine Extrema
-            if (!Steigt(i - 1, -1) || !Steigt(i + 1, 1)) continue;
-            if (m(x + (xs[i + 1] - xs[i]) * 1e-6) is { Definiert: true } neben && Math.Abs(neben.W - y.W) > 0.05 * Math.Max(Math.Abs(l - y.W), Math.Abs(o - y.W)) + neben.E + y.E) continue; // Sprung
-            r.Add(new(s > 0 ? "tiefpunkt" : "hochpunkt", x, Wert(y)));
+        const int MaxDazu = 14_000;
+        public Func<double, Messwert> M { get; }
+        public double[] Xs { get; }
+        public Messwert[] Ms { get; }
+        public List<double> Krit { get; }
+        /// <summary>Üblicher Abstand zweier Proben.</summary>
+        public double Schritt { get; }
+        public List<Stelle> Extrema { get; } = [];
+        /// <summary>Extrema, deren Wert im Rahmen der Rechengenauigkeit null ist.</summary>
+        public List<double> Beruehrt { get; } = [];
+        public string Hinweis { get; private set; } = "";
+        /// <summary>Breite des untersuchten Bereichs.</summary>
+        public double Weite => Schritt * Proben;
+        int _rest = MaxDazu;
 
-            bool Steigt(int j, int dir)
+        public void Merke(string hinweis) { if (Hinweis.Length == 0) Hinweis = hinweis; }
+
+        public Gitter(Func<double, Messwert> m, double[] xs, Messwert[] ms, List<double> krit, double schritt)
+        {
+            (M, Krit, Schritt) = (m, krit, schritt); var dazu = new List<(double X, Messwert M)>();
+            // Weit herausgezoomt liegt das Eigentliche meist zwischen zwei Proben nahe 0: dort immer engere Proben dazu
+            if (schritt > 0.05 && xs[0] < 0 && xs[^1] > 0)
             {
-                for (var n = 0; n < 3 && j >= 0 && j < xs.Length && ms[j].Definiert; n++, j += dir)
+                for (var x = 0.02; x < 2 * schritt; x *= 1.3) foreach (var z in new[] { -x, x }) if (z > xs[0] && z < xs[^1]) dazu.Add((z, m(z)));
+                (xs, ms) = Mische(xs, ms, dazu); dazu.Clear();
+            }
+            for (var i = 1; i < xs.Length; i++) if (ms[i - 1].Definiert && ms[i].Definiert && double.IsFinite(ms[i - 1].D) && double.IsFinite(ms[i].D) && (krit.Count == 0 || !Dazwischen(krit, xs[i - 1], xs[i]))) Teile(xs[i - 1], ms[i - 1], xs[i], ms[i], 0, dazu);
+            if (_rest <= 0) dazu.Clear(); // sin(1/x): halb verfeinert zeigte es nur das Gedränge an einer Stelle
+            var (fx, fm) = Mische(xs, ms, dazu); Suche(fx, fm, dazu); (Xs, Ms) = Mische(xs, ms, [.. dazu.Where(d => d.M.Zeichen != 0)]); // ohne sicheres Vorzeichen sagt eine Probe nichts über Nullstellen
+            if (_rest <= 0) Merke("Nicht alles untersucht: Die Kurve hat hier sehr viele enge Stellen. Zoome hinein.");
+        }
+
+        static (double[], Messwert[]) Mische(double[] xs, Messwert[] ms, List<(double X, Messwert M)> dazu)
+        {
+            if (dazu.Count == 0) return (xs, ms); dazu.Sort((a, b) => a.X.CompareTo(b.X)); var x = new List<double>(xs.Length + dazu.Count); var y = new List<Messwert>(xs.Length + dazu.Count); var j = 0;
+            for (var i = 0; i <= xs.Length; i++)
+            {
+                for (; j < dazu.Count && (i == xs.Length || dazu[j].X < xs[i]); j++) if (x.Count == 0 || dazu[j].X > x[^1]) { x.Add(dazu[j].X); y.Add(dazu[j].M); }
+                if (i < xs.Length && (x.Count == 0 || xs[i] > x[^1])) { x.Add(xs[i]); y.Add(ms[i]); }
+            }
+            return ([.. x], [.. y]);
+        }
+
+        /// <summary>Steigung des Ausgleichsbogens (kubisch, aus Werten und Steigungen an beiden Enden): Wird sie zwischen den Enden fast null oder wechselt sie öfter das Vorzeichen, wird geteilt.</summary>
+        void Teile(double a, in Messwert ma, double b, in Messwert mb, int tiefe, List<(double, Messwert)> dazu)
+        {
+            double h = b - a, da = ma.D, db = mb.D, s = (mb.W - ma.W) / h, gross = Math.Max(Math.Abs(s), Math.Max(Math.Abs(da), Math.Abs(db)));
+            if (gross * h <= 4 * (ma.E + mb.E) || gross * h is < 1e-200 or > 1e300 || tiefe > 45 || !double.IsFinite(gross)) return; // feiner trägt die Rechengenauigkeit nicht
+            double q = 3 * da + 3 * db - 6 * s, l = -4 * da - 2 * db + 6 * s, t = q == 0 ? -1 : -l / (2 * q), tief = t is > 0 and < 1 ? q * t * t + l * t + da : double.NaN; var gleich = da > 0 == db > 0 && da != 0 && db != 0;
+            var glatt = gleich && (double.IsNaN(tief) || tief * Math.Sign(da) > 0.3 * Math.Min(Math.Abs(da), Math.Abs(db)));
+            if (gleich && tiefe >= 10 && Math.Abs(tief) < 1e-7 * gross) return; // Sattelpunkt: die Steigung wird null, ohne das Vorzeichen zu wechseln
+            var mitte = a + h / 2; if (mitte <= a || mitte >= b) return; if (_rest-- <= 0) return; if (_rest % 64 == 0) Rechenzeit.Pruefe();
+            var mm = M(mitte); if (!mm.Definiert || !double.IsFinite(mm.D)) return; double dd = Math.Abs(mm.D - (q / 4 + l / 2 + da)) / gross, dw = Math.Abs(mm.W - ((ma.W + mb.W) / 2 + h * (da - db) / 8)) / (gross * h); // Passt der Bogen auch in der Mitte?
+            if (glatt && (tiefe >= 20 || dd <= 0.1 && dw <= 0.01)) return; dazu.Add((mitte, mm));
+            if (!gleich && (tiefe >= 20 || dd <= 0.02 && dw <= 0.002)) return; // ein einzelner Vorzeichenwechsel: den findet die Suche
+            Teile(a, ma, mitte, mm, tiefe + 1, dazu); Teile(mitte, mm, b, mb, tiefe + 1, dazu);
+        }
+
+        void Suche(double[] xs, Messwert[] ms, List<(double, Messwert)> dazu)
+        {
+            for (var i = 1; i + 1 < xs.Length; i++)
+            {
+                if (i % 64 == 0) Rechenzeit.Pruefe();
+                if (!ms[i - 1].Definiert || !ms[i].Definiert || !ms[i + 1].Definiert) continue;
+                double l = ms[i - 1].W, w = ms[i].W, o = ms[i + 1].W; var s = l > w && w <= o ? 1 : l < w && w >= o ? -1 : 0; if (s == 0 || Krit.Count > 0 && Dazwischen(Krit, xs[i - 1], xs[i + 1])) continue;
+                Nimm(s, i - 1, i + 1, false);
+            }
+            // Wechselt die Steigung das Vorzeichen, liegt dazwischen ein Extremum – auch wenn die Werte selbst zu dicht beieinander liegen, um es zu zeigen
+            var j = -1;
+            for (var i = 0; i < xs.Length; i++)
+            {
+                if (!ms[i].Definiert || j >= 0 && Krit.Count > 0 && Dazwischen(Krit, xs[j], xs[i])) j = -1; if (!ms[i].Definiert || !double.IsFinite(ms[i].D) || Math.Abs(ms[i].D) < 1e-290) continue; // noch kleiner reicht die Zahlendarstellung nicht: das Vorzeichen ist Zufall
+                if (j >= 0 && ms[j].D > 0 != ms[i].D > 0) Nimm(ms[j].D < 0 ? 1 : -1, j, i, true); j = i;
+            }
+
+            void Nimm(int s, int links, int rechts, bool steigung)
+            {
+                double a = xs[links], b = xs[rechts]; var art = s > 0 ? "tiefpunkt" : "hochpunkt"; if (Extrema.Any(e => e.Art == art && e.X >= a && e.X <= b)) return;
+                var x = Tiefste(M, s, a, b); var y = M(x); if (!y.Definiert) return;
+                var g = Glattrund(x); if (M(g) is { Definiert: true } yg && Math.Abs(yg.W - y.W) <= yg.E + y.E + 1e-13 * Math.Abs(y.W)) (x, y) = (g, yg);
+                // Eine Zahl mit wenigen Nachkommastellen im selben Abschnitt, an der die Funktion mindestens so tief (hoch) liegt, ist die bessere Stelle: |x| bei 0 statt bei 2,7·10⁻³⁸
+                for (var n = 0; n <= 4; n++) { var z = Math.Round(x, n); if (z > a && z < b && M(z) is { Definiert: true } yz && s * yz.W <= s * y.W) { (x, y) = (z == 0 ? 0 : z, yz); break; } }
+                // Mehrere Proben auf gleicher Höhe ohne jede Steigung sind ein waagerechtes Stück, kein einzelner Punkt
+                int eben = 0, laenge = 0; for (var k = links; k < xs.Length && (k <= rechts || laenge > 0); k++) { laenge = ms[k].Definiert && ms[k].D == 0 && ms[k].W == y.W ? laenge + 1 : 0; eben = Math.Max(eben, laenge); }
+                if (eben > 1 && !steigung) return; // meldet der Durchgang über die Steigungen
+                // Auf beiden Seiten muss die Kurve um mehr als den Rundungsfehler ansteigen: Rauschen und Plateaus sind keine Extrema
+                var (li, re) = (Steigt(links, -1), Steigt(rechts, 1));
+                if (li != 1 || re != 1) { if (steigung && li != 0 && re != 0) Merke($"Nicht alles untersucht: Bei x ≈ {GraphWelt.Rund(x)} verläuft die Kurve über ein Stück waagerecht oder fast waagerecht. Ein einzelner Hoch- oder Tiefpunkt lässt sich dort nicht bestimmen."); return; }
+                if (M(x + (b - a) * 5e-7) is { Definiert: true } neben && Math.Abs(neben.W - y.W) > 0.05 * Math.Max(Math.Abs(ms[links].W - y.W), Math.Abs(ms[rechts].W - y.W)) + neben.E + y.E) return; // Sprung
+                Extrema.Add(new(art, x, Wert(y))); if (y.Zeichen == 0) Beruehrt.Add(x); else dazu.Add((x, y));
+
+                // 1: steigt sicher an; 2: steigt an, aber erst hinter einem Stück, in dem die Steigung null ist oder hin und her springt; 0: steigt nicht
+                int Steigt(int k, int dir)
                 {
-                    if (krit.Count > 0 && Dazwischen(krit, Math.Min(x, xs[j]), Math.Max(x, xs[j]))) return false;
-                    var d = s * (ms[j].W - y.W); var f = ms[j].E + y.E + 1e-15 * Math.Abs(y.W); if (d > f) return true; if (d < -f) return false;
+                    var klar = eben < 2;
+                    for (; k >= 0 && k < xs.Length && ms[k].Definiert; k += dir)
+                    {
+                        if (Krit.Count > 0 && Dazwischen(Krit, Math.Min(x, xs[k]), Math.Max(x, xs[k]))) return 0;
+                        var d = s * (ms[k].W - y.W); var f = ms[k].E + y.E + 1e-15 * Math.Abs(y.W) + 1e-300; if (d < -f) return 0; if (d > f) return klar || !steigung ? 1 : 2;
+                        if (steigung) klar &= s * dir * ms[k].D > 0; else if (Math.Abs(xs[k] - x) > 4 * Schritt) return 0;
+                    }
+                    return 0;
                 }
-                return false;
             }
         }
     }

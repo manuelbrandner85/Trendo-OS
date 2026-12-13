@@ -326,8 +326,9 @@ public static class ElementDaten
         const double a = 31_556_952; // mittleres gregorianisches Jahr
         static string Z(double v) => (v >= 1000 ? Math.Round(v / Math.Pow(10, Math.Floor(Math.Log10(v)) - 3)) * Math.Pow(10, Math.Floor(Math.Log10(v)) - 3) : v).ToString(v >= 100 ? "#,##0" : v >= 10 ? "0.0" : "0.##", De);
         if (s >= a * 1e12) { var e = (int)Math.Floor(Math.Log10(s / a)); return (s / a / Math.Pow(10, e)).ToString("0.##", De) + "·10" + Hoch(e) + " Jahre"; }
-        return s >= a * 1e9 ? Z(s / a / 1e9) + " Mrd. Jahre" : s >= a * 1e6 ? Z(s / a / 1e6) + " Mio. Jahre" : s >= a ? Z(s / a) + " Jahre" : s >= 86400 ? Z(s / 86400) + " Tage" : s >= 3600 ? Z(s / 3600) + " Stunden"
-            : s >= 60 ? Z(s / 60) + " Minuten" : s >= 1 ? Z(s) + " Sekunden" : s >= 0.001 ? Z(s * 1000) + " Millisekunden" : Z(s * 1e6) + " Mikrosekunden";
+        string E(double v, string einzahl, string mehrzahl) => Z(v) is var t && t == "1" ? "1 " + einzahl : t + " " + mehrzahl;
+        return s >= a * 1e9 ? Z(s / a / 1e9) + " Mrd. Jahre" : s >= a * 1e6 ? Z(s / a / 1e6) + " Mio. Jahre" : s >= a ? E(s / a, "Jahr", "Jahre") : s >= 86400 ? E(s / 86400, "Tag", "Tage") : s >= 3600 ? E(s / 3600, "Stunde", "Stunden")
+            : s >= 60 ? E(s / 60, "Minute", "Minuten") : s >= 1 ? E(s, "Sekunde", "Sekunden") : s >= 0.001 ? E(s * 1000, "Millisekunde", "Millisekunden") : E(s * 1e6, "Mikrosekunde", "Mikrosekunden");
     }
     static string Hoch(int e) => string.Concat(e.ToString(CultureInfo.InvariantCulture).Select(c => c == '-' ? '⁻' : "⁰¹²³⁴⁵⁶⁷⁸⁹"[c - '0']));
 

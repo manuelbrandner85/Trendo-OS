@@ -191,7 +191,7 @@ public partial class MainWindow
                         var ok = Math.Abs(m.Summe - el.Masse) < 1e-12;
                         return new BlattEintrag("Element", $"{el.Name} ({el.Symbol})", [
                             new("Ordnungszahl, Periode, Gruppe, Block", $"Z = {el.Z}, Periode {el.Periode}, {(el.Gruppe is { } g ? "Gruppe " + g : "Lanthanoide/Actinoide")}, {el.Block}-Block"),
-                            new("Art und Zustand bei 25 °C", $"{el.Kategorie}, {el.Zustand}"),
+                            new("Art und Zustand bei 25 °C", $"{el.KategorieText}, {el.Zustand}"),
                             new("Atommasse", $"{el.MasseText} g/mol" + (el.MasseGeschaetzt ? " (Massenzahl des langlebigsten bekannten Isotops)" : " (IUPAC/CIAAW, gekürzt)")),
                             new("Elektronegativität (Pauling)", el.EnText ?? "keine gesicherte Angabe"),
                             new(el.Z is 6 or 33 ? "Schmelzpunkt, Sublimation" : "Schmelzpunkt, Siedepunkt", $"{NwGrad(ElementDaten.Werte(el.Z).Schmelz)}, {NwGrad(ElementDaten.Werte(el.Z).Siede)}"),

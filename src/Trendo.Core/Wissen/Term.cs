@@ -147,7 +147,27 @@ public static class TermLeser
     {
         ["sin"] = "sin", ["cos"] = "cos", ["tan"] = "tan", ["asin"] = "asin", ["arcsin"] = "asin", ["acos"] = "acos", ["arccos"] = "acos", ["atan"] = "atan", ["arctan"] = "atan",
         ["ln"] = "ln", ["log"] = "log", ["lg"] = "log", ["abs"] = "abs", ["betrag"] = "abs", ["exp"] = "exp", ["sqrt"] = "sqrt", ["wurzel"] = "sqrt",
+        ["sinh"] = "sinh", ["cosh"] = "cosh", ["tanh"] = "tanh", ["cot"] = "cot",
     };
+
+    /// <summary>Alle Wörter, die der Leser als Rechenfunktion versteht.</summary>
+    public static IReadOnlyCollection<string> Rechenwoerter => Funktionen.Keys;
+
+    // T-0829c3: Was der Rechenkern nicht kann, wird beim Namen genannt – sonst würde „floor(x)“ als f·l·o·o·r·(x) gelesen und ein Regler „f“ vorgeschlagen
+    static readonly HashSet<string> Unbekannt = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "floor", "ceil", "ceiling", "round", "runden", "abrunden", "aufrunden", "trunc", "frac", "int", "gauss", "gauß", "sign", "sgn", "signum", "max", "min", "mod", "sec", "csc", "cosec", "coth", "sech", "csch", "arccot", "acot",
+        "asinh", "acosh", "atanh", "arsinh", "arcosh", "artanh", "arcsinh", "arccosh", "arctanh", "gamma", "erf", "cbrt", "root", "heaviside",
+    };
+    static readonly HashSet<string> Stueckweise = new(StringComparer.OrdinalIgnoreCase) { "stückweise", "stueckweise", "piecewise", "wenn", "falls", "sonst", "für" };
+    const string StueckSatz = "Stückweise festgelegte Funktionen (mit „für“, „wenn“, < oder >) und Ungleichungen werden hier nicht unterstützt. Zeichne jedes Stück als eigene Funktion.";
+
+    /// <summary>Wirft eine verständliche Meldung, wenn an dieser Stelle eine Funktion steht, die der Rechenkern nicht kennt.</summary>
+    internal static void Pruefe(string text, int ab, int bis)
+    {
+        var wort = text[ab..bis]; if (Stueckweise.Contains(wort)) throw new FormatException(StueckSatz); var j = bis; while (j < text.Length && text[j] == ' ') j++; if (j >= text.Length || text[j] is not ('(' or '[' or '|')) return;
+        if (Unbekannt.Contains(wort)) throw new FormatException($"Die Funktion „{wort}“ wird nicht unterstützt. Möglich sind √, ln, log, exp, abs, sin, cos, tan, cot, asin, acos, atan, sinh, cosh und tanh.");
+    }
 
     /// <summary>T-0781 (2. Prüfrunde): Hinweise zu mehrdeutigen Eingaben (z. B. „2e+3“ als Zehnerpotenz gelesen), gesammelt seit <see cref="HinweiseLeeren"/> (je Thread).</summary>
     [ThreadStatic] static List<string>? _hinweise;
@@ -180,7 +200,7 @@ public static class TermLeser
         public void Ende()
         {
             Leer();
-            if (i < s.Length) throw new FormatException(s[i] == ')' ? "Eine schließende Klammer „)“ ist zu viel." : $"Unerwartetes Zeichen „{s[i]}“ an Stelle {i + 1}.");
+            if (i < s.Length) throw new FormatException(s[i] == ')' ? "Eine schließende Klammer „)“ ist zu viel." : s[i] is '<' or '>' or '≤' or '≥' ? StueckSatz : $"Unerwartetes Zeichen „{s[i]}“ an Stelle {i + 1}.");
         }
 
         public Term Ausdruck()
@@ -319,7 +339,7 @@ public static class TermLeser
             {
                 var st = i;
                 while (i < s.Length && char.IsLetter(s[i])) i++;
-                var wort = s[st..i];
+                var wort = s[st..i]; Pruefe(s, st, i);
                 // Name mit Index: m_1, E_kin – eine Variable
                 if (i < s.Length && s[i] == '_' && wort.Length == 1 || i < s.Length && s[i] == '_' && wort.Length > 1 && !Funktionen.ContainsKey(wort))
                 {
@@ -350,6 +370,11 @@ public static class TermLeser
             {
                 "sqrt" => new Potenz(arg, new Zahl(new Bruch(1, 2))),
                 "exp" => new Potenz(Konst.E, arg),
+                // Auf die Grundfunktionen zurückgeführt: Ableitung, Integral, Polstellen und Ausgabe stimmen damit ohne eigene Regeln
+                "sinh" => Term.Plus(Term.Mal(Term.N(new Bruch(1, 2)), new Potenz(Konst.E, arg)), Term.Mal(Term.N(new Bruch(-1, 2)), new Potenz(Konst.E, Term.Minus(arg)))),
+                "cosh" => Term.Mal(Term.N(new Bruch(1, 2)), Term.Plus(new Potenz(Konst.E, arg), new Potenz(Konst.E, Term.Minus(arg)))),
+                "tanh" => Term.Plus(Term.Eins, Term.Mal(Term.N(-2), new Potenz(Term.Plus(new Potenz(Konst.E, Term.Mal(Term.N(2), arg)), Term.Eins), Term.MinusEins))),
+                "cot" => Term.Durch(new Fkt("cos", arg), new Fkt("sin", arg)),
                 _ => new Fkt(fn, arg),
             };
         }

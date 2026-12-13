@@ -13,6 +13,9 @@ public sealed record Element(int Z, string Symbol, string Name, double Masse, bo
     public bool KonfigurationVorhergesagt => Z >= 104;
     /// <summary>Für Americium bis Nobelium gibt es nur den geschätzten Einheitswert 1,3.</summary>
     public bool EnVorhergesagt => En is not null && Z is >= 95 and <= 102;
+    /// <summary>Tenness und Oganesson: Von der Chemie ist nichts gemessen; „Halogen“ und „Edelgas“ folgen nur aus der Gruppe.</summary>
+    public bool KategorieVorhergesagt => Z is 117 or 118;
+    public string KategorieText => Kategorie + (KategorieVorhergesagt ? " (vorhergesagt)" : "");
     public string KonfigurationText => Elemente.Hochgestellt(Konfiguration) + (KonfigurationVorhergesagt ? " (vorhergesagt)" : "");
     public string? EnText => En is { } v ? v.ToString("0.00", CultureInfo.GetCultureInfo("de-DE")) + (EnVorhergesagt ? " (geschätzt)" : "") : null;
     public string MasseText => MasseGeschaetzt ? $"[{Masse:0}]" : Masse.ToString(Masse >= 100 ? "0.00" : "0.0###", CultureInfo.GetCultureInfo("de-DE"));
@@ -190,7 +193,7 @@ public static class Elemente
         foreach (var e in Alle)
             sb.Append(e.Z).Append(';').Append(e.Symbol).Append(';').Append(e.Name).Append(';').Append(e.Masse.ToString("0.0####", de)).Append(';').Append(e.MasseGeschaetzt ? "ja" : "nein").Append(';')
               .Append(e.En?.ToString("0.00", de) ?? "").Append(';').Append(e.Periode).Append(';').Append(e.Gruppe?.ToString(CultureInfo.InvariantCulture) ?? "").Append(';').Append(e.Block).Append(';')
-              .Append(e.Kategorie).Append(';').Append(e.Zustand).Append(';').Append(e.Konfiguration).Append(';').Append(string.Join(", ", new[] { e.EnVorhergesagt ? "Elektronegativität" : "", e.KonfigurationVorhergesagt ? "Elektronenkonfiguration" : "" }.Where(x => x.Length > 0))).Append("\r\n");
+              .Append(e.Kategorie).Append(';').Append(e.Zustand).Append(';').Append(e.Konfiguration).Append(';').Append(string.Join(", ", new[] { e.EnVorhergesagt ? "Elektronegativität" : "", e.KategorieVorhergesagt ? "Kategorie" : "", e.KonfigurationVorhergesagt ? "Elektronenkonfiguration" : "" }.Where(x => x.Length > 0))).Append("\r\n");
         return sb.ToString();
     }
 }

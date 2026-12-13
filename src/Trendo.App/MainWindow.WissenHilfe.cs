@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
@@ -52,19 +53,37 @@ public partial class MainWindow
 
     /// <summary>Text in ein Feld setzen. Ist er länger, als das Feld fasst, zeigt es den Anfang und ist gesperrt, bis die Person ausdrücklich den ganzen Text lädt oder neu schreibt –
     /// ein getipptes Zeichen kann den nicht gezeigten Rest so nie verwerfen.</summary>
-    static void FeldFuellen(TextBox t, string text, bool nurLesen)
+    /// <param name="vorNeu">Für Felder, deren Eingabe sonst kein eigener Rückgängig-Schritt ist: legt vor dem Leeren einen an, damit der alte Text zurückgeholt werden kann.</param>
+    static void FeldFuellen(TextBox t, string text, bool nurLesen, Action? vorNeu = null)
     {
         var max = t.MaxLength; t.IsReadOnly = nurLesen;
         if (text.Length <= max) { t.Text = text; return; }
-        t.Text = text[..max]; t.IsReadOnly = true; t.Classes.Add("gekuerzt"); ToolTip.SetTip(t, $"Gezeigt ist der Anfang. Der ganze Text hat {text.Length:#,##0} Zeichen und bleibt vollständig gespeichert.");
-        if (nurLesen) return; var ganz = text.Length <= FeldGanzMax;
-        var b = new Button { Name = t.Name + "-ganz", Content = ganz ? "Gekürzt gezeigt: ganz bearbeiten" : "Gekürzt gezeigt: neu schreiben", FontSize = 12, Padding = new Thickness(8, 2), Margin = new Thickness(4), VerticalAlignment = VerticalAlignment.Top };
-        ToolTip.SetTip(b, ganz ? "Lädt den ganzen Text in das Feld." : "Der Text ist zu lang für das Feld. Leert das Feld für einen neuen Text; Rückgängig holt den bisherigen zurück."); AutomationProperties.SetName(b, b.Content + " – " + (AutomationProperties.GetName(t) ?? t.PlaceholderText ?? "Text"));
+        t.Text = text[..max]; t.IsReadOnly = true; t.Classes.Add("gekuerzt"); ToolTip.SetTip(t, $"Gezeigt ist der Anfang. Der ganze Text hat {text.Length:#,##0} Zeichen und bleibt vollständig gespeichert." + (nurLesen ? "" : text.Length <= FeldGanzMax ? " Der Stift rechts lädt ihn ganz." : " Der Stift rechts leert das Feld für einen neuen Text."));
+        if (nurLesen) return; var ganz = text.Length <= FeldGanzMax; var was = ganz ? "Gekürzt gezeigt: ganz bearbeiten" : "Gekürzt gezeigt: neu schreiben";
+        var b = new Button { Name = t.Name + "-ganz", Content = "✎", FontSize = 13, Width = 26, Height = 24, MinWidth = 0, MinHeight = 0, Padding = new Thickness(0), Margin = new Thickness(2), VerticalAlignment = VerticalAlignment.Top, HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center }; // T-0829c3: nur so breit wie ein Zeichen, damit auch schmale Felder lesbar bleiben
+        ToolTip.SetTip(b, was + ". " + (ganz ? "Lädt den ganzen Text in das Feld." : "Der Text ist zu lang für das Feld. Leert das Feld für einen neuen Text; Rückgängig (Strg+Z) holt den bisherigen zurück.")); AutomationProperties.SetName(b, was + " – " + (AutomationProperties.GetName(t) ?? t.PlaceholderText ?? "Text"));
         b.Click += (_, _) =>
         {
-            t.Classes.Remove("gekuerzt"); ToolTip.SetTip(t, null); t.InnerRightContent = null; t.IsReadOnly = false; t.MaxLength = ganz ? Math.Max(max, text.Length) : max; t.Text = ganz ? text : ""; t.Focus(); t.CaretIndex = t.Text.Length;
+            if (!ganz) { vorNeu?.Invoke(); StrgZWeiter(t); } t.Classes.Remove("gekuerzt"); ToolTip.SetTip(t, null); t.InnerRightContent = null; t.IsReadOnly = false; t.MaxLength = ganz ? Math.Max(max, text.Length) : max; t.Text = ganz ? text : ""; t.Focus(); t.CaretIndex = t.Text.Length;
         };
         t.InnerRightContent = b;
+    }
+
+    /// <summary>T-0829c3: Ein Textfeld verbraucht Strg+Z auch dann, wenn es selbst nichts mehr zurückzunehmen hat. Nach „neu schreiben“ geht der Tastendruck dann an das Programm, das den bisherigen Text zurückholt.</summary>
+    static void StrgZWeiter(TextBox t)
+    {
+        t.IsUndoEnabled = false; t.IsUndoEnabled = true; // der gekürzte Anfang soll nicht als eigene Eingabe zurückkommen
+        t.AddHandler(KeyDownEvent, (_, e) =>
+        {
+            if (e.Key != Key.Z || e.KeyModifiers != KeyModifiers.Control || t.CanUndo && !string.IsNullOrEmpty(t.Text) || t.Parent is not Interactive hoeher) return;
+            e.Handled = true; hoeher.RaiseEvent(new KeyEventArgs { RoutedEvent = KeyDownEvent, Key = Key.Z, KeyModifiers = KeyModifiers.Control, Source = hoeher });
+        }, RoutingStrategies.Tunnel);
+    }
+
+    /// <summary>T-0829c3: Ruft <paramref name="tun"/> jedes Mal, wenn der gerade angelegte Schritt zurückgenommen (wahr) oder wiederholt (falsch) wird.</summary>
+    static void BeimZuruecknehmen(ProgramDocument d, Action<bool> tun)
+    {
+        var nr = d.TopStep; d.Stepped += (_, s) => { if (s.From != nr) return; nr = s.To; tun(s.Undo); };
     }
 
     // ---------- Mehrdeutiger Punkt („1.000“) ----------

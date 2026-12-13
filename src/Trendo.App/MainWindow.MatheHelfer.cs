@@ -438,7 +438,11 @@ public partial class MainWindow
         }
         // Eingabezeile
         var box = new TextBox { Name = "mh-eingabe", FontFamily = Mono, FontSize = 18, PlaceholderText = aktArt == "auto" ? "Funktion oder Aufgabe, z. B. f(x) = x² − 4 oder 3x + 7 = 22" : "Aufgabe, z. B. " + (MhArten.FirstOrDefault(a => a.Id == aktArt).Beispiel ?? MhArten[0].Beispiel), AcceptsReturn = false, MaxLength = 2000 };
-        Avalonia.Automation.AutomationProperties.SetName(box, "Eingabezeile"); FeldFuellen(box, _mhTyped.GetValueOrDefault(d.Id) ?? d.Text("eingabe"), d.ReadOnly);
+        Avalonia.Automation.AutomationProperties.SetName(box, "Eingabezeile"); FeldFuellen(box, _mhTyped.GetValueOrDefault(d.Id) ?? d.Text("eingabe"), d.ReadOnly, () =>
+        {
+            // Getipptes ist hier sonst kein Rückgängig-Schritt; das Leeren schon, sonst käme der bisherige Text nicht zurück
+            MhEingabeSichern(d); d.Edit("Eingabe neu schreiben", x => x["eingabe"] = ""); _mhTyped[d.Id] = ""; BeimZuruecknehmen(d, _ => _mhTyped.Remove(d.Id));
+        });
         FlaechenFeld(box, null, () => { _mhTyped[d.Id] = box.Text ?? ""; MhEingabeSichern(d); }); // T-0829c: sofort im Dokument
         box.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; ProgramRun(MatheKey, () => MhEnter(d)); } };
         var los = new Button { Name = "mh-rechnen-zeile", Content = "Rechnen", Padding = new Thickness(16, 6), Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Stretch };
