@@ -49,8 +49,8 @@ public partial class MainWindow
         if (!confirmed) { _diskAskTrash = true; Show("ressourcen"); return; }
         try
         {
-            if (TrashOverride is { } fake) fake(n.Path); else RecycleBin.Move(n.Path);
-            DiskMap.Remove(n); _core.Audit.Append(Principal.LocalOwner.Name, "disk.trash", n.Name);
+            RecycleBin.Move(n.Path, CurrentPrincipal, _core.Audit, TrashOverride);
+            DiskMap.Remove(n); _core.Audit.Append(CurrentPrincipal.Name, "disk.trash", n.Name);
             _diskMsg = $"„{n.Name}“ ({DiskMapView.Size(n.Bytes)}) liegt im Papierkorb – dort kannst du es zurückholen."; _diskSel = null;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or FileNotFoundException) { _diskMsg = ex.Message; }

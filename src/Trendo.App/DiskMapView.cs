@@ -79,14 +79,24 @@ public sealed class DiskMapView : Control
 /// <see cref="FileBrowser.SystemRecycle"/> – die eine Stelle, die das vorher prüft. Ohne Papierkorb wird nichts gelöscht, sondern abgelehnt.</summary>
 public static class RecycleBin
 {
-    public static void Move(string path) => Move(path, OperatingSystem.IsWindows() ? FileBrowser.SystemRecycle : LinuxTrash);
-
+    /// <param name="by">Wer löscht: Ein Kinderprofil löscht nur in freigegebenen Ordnern. Die Prüfung steht hier, damit kein Aufrufer sie vergessen kann.</param>
     /// <param name="recycle">Der eigentliche Papierkorb; meldet <see cref="NoRecycleBinException"/>, wo es keinen gibt (Tests setzen einen eigenen ein).</param>
-    public static void Move(string path, Action<string> recycle)
+    /// <param name="own">Datenordner des Profils, wenn der Aufrufer nur eigene Einträge von Trendo löscht (Lied, Brief, Chat). Er liegt in %APPDATA% und damit
+    /// außerhalb der Freigabe; ohne diese Ausnahme könnte ein Kind sein eigenes Lied nicht löschen. Gilt nur für Dinge, die wirklich darin liegen.</param>
+    public static void Move(string path, Trendo.Core.Principal by, Trendo.Core.AuditLog audit, Action<string>? recycle = null, string? own = null)
     {
+        if (own is null || !Inside(path, own)) ChildWrite.Demand(by, path, audit, checkName: false);
+        recycle ??= OperatingSystem.IsWindows() ? FileBrowser.SystemRecycle : LinuxTrash;
         if (!File.Exists(path) && !Directory.Exists(path)) throw new FileNotFoundException("Nicht gefunden: " + Path.GetFileName(path));
         try { recycle(path); }
         catch (NoRecycleBinException e) { throw new IOException(Declined(e.Reason), e); }
+    }
+
+    /// <summary>Liegt der Pfad in <paramref name="folder"/> – angegeben und aufgelöst (eine Verknüpfung nach draußen zählt nicht)?</summary>
+    static bool Inside(string path, string folder)
+    {
+        static bool Under(string p, string root) => p.StartsWith(Path.TrimEndingDirectorySeparator(root) + Path.DirectorySeparatorChar, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+        return Under(Path.GetFullPath(path), Path.GetFullPath(folder)) && Trendo.Core.LinkWeg.Aufloesen(path).Pfad is { } p && Trendo.Core.LinkWeg.Aufloesen(folder).Pfad is { } f && Under(p, f);
     }
 
     /// <summary>Ablehnung als eigener Satz, z. B. „Auf diesem Laufwerk gibt es keinen Papierkorb. Trendo löscht dort nichts.“</summary>

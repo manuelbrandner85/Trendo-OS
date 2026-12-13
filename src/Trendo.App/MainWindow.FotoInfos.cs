@@ -240,11 +240,10 @@ public partial class MainWindow
     {
         var s = v.S; if (!s.AskTrash) return; s.AskTrash = false; var gone = new List<string>(); string? why = null; var sel = FvAuswahl(s); // ein zweiter Klick beim Warten zählt nicht
         if (!_fvDisk.IsCompleted) { s.Note = "Einen Moment, die letzte Änderung wird noch gespeichert."; FvNoteZeigen(); await _fvDisk; } // sonst entstünde die Seitendatei neu, wenn das Foto schon weg ist
-        void Weg(string f) { if (TrashOverride is { } fake) fake(f); else RecycleBin.Move(f); }
+        void Weg(string f) => RecycleBin.Move(f, CurrentPrincipal, _core.Audit, TrashOverride);
         foreach (var p in sel)
             try
             {
-                ChildWrite.Demand(CurrentPrincipal, p.Path, _core.Audit, checkName: false);
                 var side = PhotoXmp.Belonging(p.Path); Weg(p.Path); gone.Add(p.Path);
                 foreach (var x in side) Weg(x);
             }
@@ -255,7 +254,7 @@ public partial class MainWindow
         s.Sel.Clear(); s.Current = s.Lupe = null; s.AskTrash = false;
         foreach (var g in s.Groups ?? []) g.RemoveAll(p => set.Contains(p.Path));
         s.Groups?.RemoveAll(g => g.Count < 2);
-        if (gone.Count > 0) _core.Audit.Append(Principal.LocalOwner.Name, "photo.trash", $"{gone.Count} Fotos");
+        if (gone.Count > 0) _core.Audit.Append(CurrentPrincipal.Name, "photo.trash", $"{gone.Count} Fotos");
         s.Note = why is not null ? (gone.Count > 0 ? $"{gone.Count} von {sel.Count} im Papierkorb. " : "") + why : $"{gone.Count} {(gone.Count == 1 ? "Foto liegt im Papierkorb und lässt" : "Fotos liegen im Papierkorb und lassen")} sich dort wiederherstellen."; Show(PhotosKey);
     }
 

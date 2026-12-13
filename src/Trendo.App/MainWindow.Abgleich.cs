@@ -15,13 +15,13 @@ using Trendo.Core.Sys.Sichern;
 namespace Trendo.App;
 
 /// <summary>Echter Papierkorb von Windows für die Studios der Etappe System (nur lesende Prüfung der Einstellungen, dann <see cref="RecycleBin.Move"/>).</summary>
-public sealed class WindowsPapierkorb : IPapierkorb
+public sealed class WindowsPapierkorb(Principal wer, AuditLog protokoll) : IPapierkorb
 {
     public string? Problem(string pfad) => FileBrowser.WindowsTrashProblem(pfad);
     public void Wegwerfen(string pfad)
     {
         if (Problem(pfad) is { } p) throw new IOException($"„{Path.GetFileName(pfad)}“ kann nicht in den Papierkorb: {p}. Es wurde nichts gelöscht.");
-        RecycleBin.Move(pfad);
+        RecycleBin.Move(pfad, wer, protokoll);
     }
 }
 
@@ -37,7 +37,7 @@ public partial class MainWindow
 
     /// <summary>Tests: Papierkorb-Ersatz (nie der echte Papierkorb im Test).</summary>
     public static IPapierkorb? PapierkorbOverride { get; set; }
-    IPapierkorb Papierkorb => PapierkorbOverride ?? (_opt.Isolated ? throw new InvalidOperationException("Testmodus: ohne Papierkorb-Ersatz wird nichts gelöscht.") : new WindowsPapierkorb());
+    IPapierkorb Papierkorb => PapierkorbOverride ?? (_opt.Isolated ? throw new InvalidOperationException("Testmodus: ohne Papierkorb-Ersatz wird nichts gelöscht.") : new WindowsPapierkorb(CurrentPrincipal, _core.Audit));
     /// <summary>Tests: Ordnerwahl ersetzen (Seite, Titel → Pfad oder null).</summary>
     public static Func<string, string?>? OrdnerWahlOverride { get; set; }
     /// <summary>T-0821k K4 – Tests: Dateisystem eines Pfads ersetzen („NTFS“, „FAT32“ …); sonst fragt Trendo Windows (DriveInfo).</summary>

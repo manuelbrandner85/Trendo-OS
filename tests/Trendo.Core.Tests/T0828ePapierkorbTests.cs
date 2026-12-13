@@ -34,6 +34,15 @@ public partial class T0828eFotosFixTests
         Assert.Null(FileBrowser.WindowsTrashProblem(@"C:\Fotos\link", Pc(new(StringComparer.OrdinalIgnoreCase) { [@"C:\Fotos\link"] = ziel }))); // die Verknüpfung selbst: nur sie wandert in den Papierkorb
     }
 
+    [Theory(DisplayName = "T-0828e Papierkorb: ein Link ins Netz wird erkannt, ohne ihn zu öffnen")]
+    [InlineData(@"\\server\x"), InlineData(@"\??\UNC\server\x"), InlineData("//server/x"), InlineData(@"N:\x"), InlineData(@"C:\Zwischen\tief"), InlineData(@"\Device\Mup\server\x")]
+    public void Netzlink(string ziel)
+    {
+        if (!OperatingSystem.IsWindows()) { Ueberspringen.Weil("nur unter Windows prüfbar"); return; }
+        var auf = new List<string>(); var p = Pc() with { FinalPath = d => { auf.Add(d); return d; }, LinkTarget = d => d.ToUpperInvariant() switch { @"C:\FOTOS\LINK" => ziel, @"C:\ZWISCHEN" => @"\\server\x", _ => null } };
+        Assert.NotNull(FileBrowser.WindowsTrashProblem(@"C:\Fotos\link\a.jpg", p)); Assert.Empty(auf); Assert.Null(FileBrowser.WindowsTrashProblem(@"C:\Fotos\a.jpg", p)); Assert.Single(auf);
+    }
+
     [Fact(DisplayName = "T-0828e Papierkorb: unbekannte Einstellung oder unbekanntes Laufwerk heißt ablehnen, „sofort löschen“ ebenso")]
     public void Zweifel()
     {

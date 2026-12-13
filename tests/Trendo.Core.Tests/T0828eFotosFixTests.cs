@@ -179,6 +179,67 @@ public partial class T0828eFotosFixTests : IDisposable
         finally { Directory.Delete(P("bilder", "link")); }
     }
 
+    // ---------- Zusatz: Verknüpfungen ins Netz nie öffnen ----------
+
+    /// <summary>ERSETZT: Linkziele, Laufwerksart (N: = Netz) und das Öffnen. <paramref name="geoeffnet"/> hält fest, was geöffnet worden wäre; keine echte Netzverbindung.</summary>
+    static LinkWeg.Quelle Netz(List<string> geoeffnet, Dictionary<string, string?> ziele, Func<string, string>? endpfad = null)
+    {
+        var z = new Dictionary<string, string?>(ziele, StringComparer.OrdinalIgnoreCase);
+        return new(p => z.TryGetValue(p, out var t) ? t : null, d => d.StartsWith("N:", StringComparison.OrdinalIgnoreCase), p => { geoeffnet.Add(p); return endpfad?.Invoke(p) ?? p; });
+    }
+
+    [Theory(DisplayName = "T-0828e Verknüpfung ins Netz: wird gemeldet und nie geöffnet, in jeder Schreibweise")]
+    [InlineData(@"\\server\x"), InlineData(@"\\?\UNC\server\x"), InlineData(@"\??\UNC\server\x"), InlineData("//server/x"), InlineData(@"N:\x"), InlineData(@"\\.\UNC\server\x")]
+    [InlineData(@"\Device\Mup\server\x"), InlineData(@"\??\GLOBALROOT\Device\Mup\server\x"), InlineData(@"..\zwischen\sub"), InlineData("kreis"), InlineData(@"kette\a")]
+    public void Netzlink_nie_geoeffnet(string ziel)
+    {
+        if (!OperatingSystem.IsWindows()) { Ueberspringen.Weil("nur unter Windows prüfbar"); return; }
+        Foto(Path.Combine("echt", "b.jpg")); var a = Foto(Path.Combine("bilder", "a.jpg")); var link = P("bilder", "kreis"); Junction(link, P("echt")); // auf der Platte lokal; gemeldet wird das Ziel aus der Tabelle
+        try
+        {
+            var auf = new List<string>(); var r = new PhotoReport(); var q = Netz(auf, new() { [link] = ziel, [P("zwischen")] = @"\\server\x", [P("bilder", "kette")] = P("kette2"), [P("kette2")] = "//server/x" });
+            Assert.Equal([a], PhotoFolders.Files([P("bilder")], 8, r, quelle: q).Select(f => f.FullName)); Assert.Equal([P("bilder")], auf); // nur der selbst gewählte Ordner
+            var (pfad, grund) = Assert.Single(r.Folders); Assert.Equal(link, pfad); Assert.Contains(ziel is "kreis" || ziel.Contains("Device") ? "nicht sicher bestimmbar" : "ins Netzwerk", grund);
+        }
+        finally { Directory.Delete(link); }
+    }
+
+    [Fact(DisplayName = "T-0828e Ordner, der selbst kein Link ist, dessen echter Ort aber im Netz liegt: kommt nicht auf die Liste")]
+    public void Netz_hinter_Ordner()
+    {
+        if (!OperatingSystem.IsWindows()) { Ueberspringen.Weil("nur unter Windows prüfbar"); return; }
+        Foto(Path.Combine("echt", "b.jpg")); var a = Foto(Path.Combine("bilder", "a.jpg")); var sub = P("bilder", "sub"); Junction(sub, P("echt"));
+        try
+        {
+            var r = new PhotoReport(); var q = Netz([], [], p => p.Equals(sub, StringComparison.OrdinalIgnoreCase) ? @"\\server\x" : p); // Reparse-Punkt ohne lesbares Linkziel
+            Assert.Equal([a], PhotoFolders.Files([P("bilder")], 8, r, quelle: q).Select(f => f.FullName)); Assert.Equal((sub, "Verknüpfung ins Netzwerk"), Assert.Single(r.Folders));
+        }
+        finally { Directory.Delete(sub); }
+    }
+
+    [Fact(DisplayName = "T-0828e Selbst gewählter Netzordner geht weiter, samt Unterordnern und Links darin; Links auf andere Server nicht")]
+    public void Netzordner_gewaehlt()
+    {
+        if (!OperatingSystem.IsWindows()) { Ueberspringen.Weil("nur unter Windows prüfbar"); return; }
+        Foto(Path.Combine("nas", "a.jpg")); Foto(Path.Combine("nas", "jahr", "b.jpg")); Foto(Path.Combine("echt", "c.jpg")); Junction(P("nas", "innen"), P("echt")); Junction(P("nas", "fremd"), P("echt"));
+        try
+        {
+            var auf = new List<string>(); var r = new PhotoReport(); const string nas = @"\\nas\fotos"; // der Ordner „nas“ steht für \\nas\fotos
+            var q = Netz(auf, new() { [P("nas", "innen")] = "woanders", [P("nas", "fremd")] = @"\\server\x", [nas + @"\innen"] = "woanders", [nas + @"\fremd"] = @"\\server\x" }, p => p.Equals(P("nas"), StringComparison.OrdinalIgnoreCase) ? nas : p);
+            Assert.Equal(["a.jpg", "b.jpg", "c.jpg"], PhotoFolders.Files([P("nas")], 8, r, quelle: q).Select(f => f.Name).Order()); Assert.Equal(P("nas", "fremd"), Assert.Single(r.Folders).Path); Assert.DoesNotContain(auf, p => p.Contains("server"));
+        }
+        finally { Directory.Delete(P("nas", "innen")); Directory.Delete(P("nas", "fremd")); }
+    }
+
+    [Fact(DisplayName = "T-0828e Linkziel echt gelesen: Junction nennt ihr Ziel, gewöhnlicher Ordner keines, lokale Kette wird aufgelöst")]
+    public void Linkziel_echt()
+    {
+        if (!OperatingSystem.IsWindows()) { Ueberspringen.Weil("nur unter Windows prüfbar"); return; }
+        Foto(Path.Combine("echt", "sub", "b.jpg")); Junction(P("eins"), P("echt")); Junction(P("zwei"), P("eins", "sub"));
+        Assert.Equal(P("echt"), LinkWeg.Windows.Ziel(P("eins"))); Assert.Null(LinkWeg.Windows.Ziel(P("echt"))); Assert.Equal(LangerPfad.Endpfad(P("echt", "sub")), LinkWeg.Aufloesen(P("zwei")).Pfad);
+        Assert.Equal((LinkWeg.Lage.Lokal, null), LinkWeg.Aufloesen(P("gibtsnicht")));
+    }
+
     // ---------- Erkennung ----------
 
     static VisionTags.Recognition Erkannt(string f) => VisionTags.Build(f, "AB", 10, 10, null, "Ein Strand", ["Strand"], "", ["Test"], new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc));

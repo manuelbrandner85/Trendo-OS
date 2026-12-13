@@ -208,9 +208,9 @@ public partial class MainWindow
             var yes = Act("photo-trash-yes", "Ja, in den Papierkorb", () => Try("medien", () =>
             {
                 var next = list.Count > 1 ? list[(i + 1) % list.Count].Path : null;
-                if (TrashOverride is { } fake) fake(p.Path); else RecycleBin.Move(p.Path);
+                RecycleBin.Move(p.Path, CurrentPrincipal, _core.Audit, TrashOverride);
                 Albums.Forget([p.Path]); _photos!.RemoveAll(x => x.Path == p.Path); _photoOpen = next; _photoAskTrash = false;
-                _core.Audit.Append(Principal.LocalOwner.Name, "photo.trash", Path.GetFileName(p.Path)); Say("In den Papierkorb verschoben – dort lässt es sich wiederherstellen.", "medien");
+                _core.Audit.Append(CurrentPrincipal.Name, "photo.trash", Path.GetFileName(p.Path)); Say("In den Papierkorb verschoben – dort lässt es sich wiederherstellen.", "medien");
             }), true);
             acts.Children.Add(new Border { Name = "photo-trash-ask", Background = Brush.Parse("#33F59E0B"), CornerRadius = new CornerRadius(8), Padding = new Thickness(8), Child = new StackPanel { Spacing = 6, Children = {
                 new TextBlock { Text = "Dieses Foto in den Papierkorb verschieben?", Foreground = Text, TextWrapping = TextWrapping.Wrap },
@@ -268,11 +268,11 @@ public partial class MainWindow
                 {
                     var gone = new List<string>(); string? why = null;
                     foreach (var x in _photoDups.SelectMany(g => g.Skip(1)))
-                        try { if (TrashOverride is { } fake) fake(x.Path); else RecycleBin.Move(x.Path); gone.Add(x.Path); }
+                        try { RecycleBin.Move(x.Path, CurrentPrincipal, _core.Audit, TrashOverride); gone.Add(x.Path); }
                         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { why = $"„{Path.GetFileName(x.Path)}“ bleibt, wo es ist. {e.Message}"; } // T-0828e: die übrigen trotzdem, und die Liste stimmt danach
                     Albums.Forget(gone); _photos!.RemoveAll(p => gone.Contains(p.Path)); _photoDupAsk = false;
                     _photoDups = why is null ? null : _photoDups.Select(g => g.Where(p => !gone.Contains(p.Path)).ToList()).Where(g => g.Count > 1).ToList();
-                    _core.Audit.Append(Principal.LocalOwner.Name, "photo.dups_trash", gone.Count.ToString()); Say($"{gone.Count} Kopien im Papierkorb.{(why is null ? "" : " " + why)}", "medien");
+                    _core.Audit.Append(CurrentPrincipal.Name, "photo.dups_trash", gone.Count.ToString()); Say($"{gone.Count} Kopien im Papierkorb.{(why is null ? "" : " " + why)}", "medien");
                 }), true), () => _photoDups is { } dg ? $"{dg.Sum(g => g.Count - 1)} Kopie(n), z. B. {string.Join(", ", dg.SelectMany(g => g.Skip(1)).Take(3).Select(x => $"„{x.Path}“"))} – das älteste Foto jeder Gruppe bleibt" : null), new Border { Width = 6 }, Act("photo-dups-no", "Nein", () => { _photoDupAsk = false; Show("medien"); }) } } } } });
         }
         return sp;

@@ -252,9 +252,9 @@ public partial class MainWindow
     {
         try
         {
-            Songs.Remove(s.Id, p => { if (SongRecycleOverride is { } o) o(p); else RecycleBin.Move(p); });
+            Songs.Remove(s.Id, p => RecycleBin.Move(p, CurrentPrincipal, _core.Audit, SongRecycleOverride, own: _core.DataRoot));
             if (_msSel == s.Id) _msSel = null;
-            _msMsg = $"„{s.Title}“ liegt im Papierkorb."; _core.Audit.Append(Principal.LocalOwner.Name, "musik.studio.geloescht", s.Id);
+            _msMsg = $"„{s.Title}“ liegt im Papierkorb."; _core.Audit.Append(CurrentPrincipal.Name, "musik.studio.geloescht", s.Id);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { _msMsg = $"„{s.Title}“ ist noch da. {e.Message}"; } // T-0828e: z. B. Laufwerk ohne Papierkorb
         Show(MS);

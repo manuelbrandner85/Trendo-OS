@@ -401,9 +401,9 @@ public partial class MainWindow
         }
         sp.Children.Add(Btn("trash-empty", "Papierkorb leeren (in den Windows-Papierkorb)", () =>
         {
-            var n = trash.Empty(p => { if (LetterRecycleOverride is { } o) o(p); else RecycleBin.Move(p); });
+            var n = trash.Empty(p => RecycleBin.Move(p, CurrentPrincipal, _core.Audit, LetterRecycleOverride, own: _core.DataRoot));
             _caseMsg = $"✓ {n} Einträge sind im Windows-Papierkorb – dort kannst du sie noch zurückholen.";
-            _core.Audit.Append(Principal.LocalOwner.Name, "letter.trash.empty", n.ToString()); Show("akten");
+            _core.Audit.Append(CurrentPrincipal.Name, "letter.trash.empty", n.ToString()); Show("akten");
         }));
         return sp;
     }

@@ -23,7 +23,8 @@ public class T0828eFotosFix_Ui
 {
     static readonly string Nein = "Auf diesem Laufwerk gibt es keinen Papierkorb. Trendo löscht dort nichts.";
     /// <summary>ERSETZT: ein Laufwerk ohne Papierkorb – läuft durch den echten Helfer, nur die Windows-Stelle meldet „keiner da“.</summary>
-    static void OhnePapierkorb(string p) => RecycleBin.Move(p, x => throw new NoRecycleBinException(x));
+    static void OhnePapierkorb(string p) => RecycleBin.Move(p, Trendo.Core.Principal.LocalOwner, Protokoll, x => throw new NoRecycleBinException(x));
+    static readonly AuditLog Protokoll = new(Path.Combine(Path.GetTempPath(), "trendo-t0828e-audit-" + Environment.ProcessId, "audit.jsonl"));
 
     // ---------- 1 ----------
 
@@ -34,7 +35,7 @@ public class T0828eFotosFix_Ui
         try
         {
             Assert.Equal(Nein, Assert.Throws<IOException>(() => OhnePapierkorb(f)).Message); Assert.True(File.Exists(f)); Assert.Equal(Nein, FriendlyError.Say(new IOException(Nein)));
-            Assert.Equal("Der Papierkorb ist auf „Dateien sofort löschen“ gestellt. Trendo löscht dort nichts.", Assert.Throws<IOException>(() => RecycleBin.Move(f, x => throw new NoRecycleBinException(x, "der Papierkorb ist auf „Dateien sofort löschen“ gestellt"))).Message);
+            Assert.Equal("Der Papierkorb ist auf „Dateien sofort löschen“ gestellt. Trendo löscht dort nichts.", Assert.Throws<IOException>(() => RecycleBin.Move(f, Principal.LocalOwner, Protokoll, x => throw new NoRecycleBinException(x, "der Papierkorb ist auf „Dateien sofort löschen“ gestellt"))).Message);
         }
         finally { File.Delete(f); }
     }
@@ -81,6 +82,47 @@ public class T0828eFotosFix_Ui
             Assert.True(File.Exists(f)); Assert.Single(lib.All()); Assert.Contains(w.GetLogicalTexts(), x => x.Contains("„Sommer“ ist noch da. " + Nein));
         }
         finally { MainWindow.SongRecycleOverride = null; w.Close(); }
+    }
+
+    // ---------- Zusatz: Kinderprofil ----------
+
+    static (MainWindow W, string Root) Profil(bool kind)
+    {
+        var root = Path.Combine(Path.GetTempPath(), "trendo-ui-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(root); new UserSettings { SetupDone = true, Child = kind, Name = kind ? "Kind" : "Erika Muster" }.Save(root);
+        var w = new MainWindow(new TrendoCore(root, new InMemorySecretStore(), new FakeLauncher(), offline: true), new AppOptions(root, null, 0, true, Isolated: true), new Probe("browser")) { Width = 1600, Height = 1100 }; w.FreigabeConfirm = _ => Task.FromResult(true); w.Show(); Settle(); return (w, root);
+    }
+
+    [AvaloniaTheory(DisplayName = "T-0828e Papierkorb und Kinderprofil: außerhalb der Freigabe bleibt jede Datei (Doppelte, einzelnes Foto, Speicherkarte); Erwachsene wie bisher")]
+    [InlineData(true), InlineData(false)]
+    public void Kinderprofil(bool kind)
+    {
+        var (w, root) = Profil(kind); var weg = new List<string>(); w.TrashOverride = weg.Add;
+        try
+        {
+            void Click(string name) { var b = V<Control>(w, name); b.BringIntoView(); Settle(); RealClick(w, V<Control>(w, name)); Settle(); }
+            var dir = Path.Combine(root, "Fotos"); Directory.CreateDirectory(dir); var a = Path.Combine(dir, "a.jpg"); File.WriteAllBytes(a, T0828bFotos_Ui.Bild(1, 320, 240)); File.SetCreationTime(a, new DateTime(2020, 1, 1)); var b2 = Path.Combine(dir, "a Kopie.jpg"); File.Copy(a, b2); File.SetCreationTime(b2, new DateTime(2021, 1, 1));
+            w.PhotoFoldersOverride = [dir]; w.Show("medien"); Settle(); T0828bFotos_Ui.Bis(() => w.PhotosLoaded.Count == 2, "Fotos"); Click("photo-nav-dups"); Click("photo-dups-find"); Click("photo-dups-trash"); Click("photo-dups-yes");
+            Assert.Equal(kind ? [] : [b2], weg); Assert.Equal(kind ? 2 : 1, w.PhotosLoaded.Count); if (kind) Assert.Contains(w.GetLogicalTexts(), x => x.Contains("0 Kopien im Papierkorb. „a Kopie.jpg“ bleibt, wo es ist. " + Rbac.NurErwachseneOrt));
+            weg.Clear(); w.PhotoOpenForPreview(a); w.Show("medien"); Settle(); Click("photo-trash"); Click("photo-trash-yes"); Assert.Equal(kind ? [] : [a], weg); if (kind) Assert.Contains(w.PhotosLoaded, p => p.Path == a);
+            weg.Clear(); w.DiskSelect(new DiskMap.Node(a, "a.jpg", false)); w.DiskTrash(true); Settle(); Assert.Equal(kind ? [] : [a], weg); Assert.True(File.Exists(a));
+            Assert.Equal(kind ? 3 : 0, w.Core.Audit.ReadAll().Count(e => e.Action == "rbac.denied")); // jede Ablehnung steht im Protokoll
+        }
+        finally { w.Close(); }
+    }
+
+    [Fact(DisplayName = "T-0828e Papierkorb zentral: Kind löscht Eigenes im Datenordner von Trendo und in der Freigabe, sonst nichts – auch nicht über eine Verknüpfung dorthin")]
+    public void Kind_Eigenes()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "trendo-t0828e-" + Guid.NewGuid().ToString("N")[..8]); string N(string r) { var f = Path.Combine(dir, r); Directory.CreateDirectory(Path.GetDirectoryName(f)!); File.WriteAllText(f, "x"); return f; }
+        var kind = Principal.ForProfile(true); var weg = new List<string>(); var eigen = Path.Combine(dir, "daten"); var lied = N(Path.Combine("daten", "lied.mp3")); var fremd = N(Path.Combine("fremd", "x.mp3")); var frei = N(Path.Combine("frei", "y.mp3"));
+        using var p = Process.Start(new ProcessStartInfo("cmd.exe", $"/c mklink /J \"{Path.Combine(eigen, "link")}\" \"{Path.Combine(dir, "fremd")}\"") { CreateNoWindow = true, UseShellExecute = false, RedirectStandardOutput = true })!; p.WaitForExit(10000);
+        try
+        {
+            RecycleBin.Move(lied, kind, Protokoll, weg.Add, own: eigen); Assert.Throws<UnauthorizedAccessException>(() => RecycleBin.Move(fremd, kind, Protokoll, weg.Add, own: eigen)); Assert.Throws<UnauthorizedAccessException>(() => RecycleBin.Move(lied, kind, Protokoll, weg.Add));
+            Assert.Throws<UnauthorizedAccessException>(() => RecycleBin.Move(Path.Combine(eigen, "link", "x.mp3"), kind, Protokoll, weg.Add, own: eigen));
+            using (ChildWrite.TestScope(Path.Combine(dir, "frei"))) RecycleBin.Move(frei, kind, Protokoll, weg.Add); RecycleBin.Move(fremd, Principal.LocalOwner, Protokoll, weg.Add); Assert.Equal([lied, frei, fremd], weg);
+        }
+        finally { Directory.Delete(Path.Combine(eigen, "link")); Directory.Delete(dir, true); }
     }
 
     // ---------- 2, 6 ----------
