@@ -216,11 +216,8 @@ public partial class MainWindow
         var lines = new List<string>(); var all = new List<string>();
         static string Namen(IReadOnlyList<string> l, int total) => string.Join(", ", l.Take(3).Select(x => $"„{x}“")) + (total > 3 ? $" und {total - 3} weitere" : "");
         if (missing.Count > 0) { lines.Add($"Nicht erreichbar: {Namen(missing, missing.Count)}. Steck das Laufwerk an und wähle „Neu einlesen“."); all.AddRange(missing); }
-        foreach (var g in r.Photos.GroupBy(x => x.Reason).OrderByDescending(g => g.Count()))
-            lines.Add($"{g.Count():N0} {(g.Count() == 1 ? "Foto fehlt" : "Fotos fehlen")} hier ({g.Key}): {Namen(g.Select(x => Path.GetFileName(x.Path)).ToList(), g.Count())}");
-        foreach (var g in r.Folders.GroupBy(x => x.Reason))
-            lines.Add($"{g.Count():N0} {(g.Count() == 1 ? "Ordner fehlt" : "Ordner fehlen")} hier ({g.Key}): {Namen(g.Select(x => x.Path).ToList(), g.Count())}");
-        all.AddRange(r.Photos.Select(x => $"{x.Path} ({x.Reason})")); all.AddRange(r.Folders.Select(x => $"{x.Path} ({x.Reason})"));
+        lines.AddRange(r.Lines());
+        all.AddRange(r.Photos.Select(x => $"{x.Path} ({x.Reason})")); all.AddRange(r.Folders.Select(x => $"{x.Path} ({x.Reason})")); all.AddRange(r.Links.Select(x => $"{x.Path} (Verknüpfung)"));
         var text = new TextBlock { Name = "fv-problems-text", Text = string.Join("\n", lines), Foreground = Text, FontSize = 12.5, TextWrapping = TextWrapping.Wrap, MaxLines = 6, TextTrimming = TextTrimming.CharacterEllipsis };
         ToolTip.SetTip(text, string.Join("\n", all.Take(25)) + (all.Count > 25 ? $"\n… und {all.Count - 25} weitere" : "")); AutomationProperties.SetLiveSetting(text, AutomationLiveSetting.Polite);
         var off = new WrapPanel { ItemSpacing = 6, LineSpacing = 4 }; var i = 0;

@@ -138,6 +138,7 @@ public sealed class PhotoLibrary(string dataRoot)
             if (ext == ".xmp") sidecars.Add(f.FullName);
             else if (files.Count < max && MediaLibrary.Pictures.Contains(ext)) files.Add(f);
         }
+        foreach (var l in report.Links) if (PhotoFolders.Sidecar(l.Path)) sidecars.Add(l.Path); // am Foto steht dann, dass sie eine Verknüpfung ist und nicht benutzt wird
         var items = new ConcurrentBag<PhotoItem>(); var done = 0;
         Parallel.ForEach(files, new ParallelOptions { CancellationToken = ct, MaxDegreeOfParallelism = Math.Clamp(Environment.ProcessorCount, 2, 8) }, f =>
         {

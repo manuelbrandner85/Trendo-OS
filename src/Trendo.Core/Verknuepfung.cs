@@ -1,0 +1,59 @@
+using System.Runtime.InteropServices;
+
+namespace Trendo.Core;
+
+/// <summary>T-0828e: Ist eine Datei oder ein Ordner eine Verknüpfung? Entschieden wird allein am Reparse-Tag aus dem Verzeichniseintrag; das Ziel wird weder
+/// gelesen noch geöffnet. Schon das Öffnen kann schaden: Zeigt eine Verknüpfung in einem fremden Ordner auf einen Server, meldet sich Windows dort an.
+/// Auf das angezeigte Ziel ist kein Verlass, es darf vom wirklichen abweichen.</summary>
+public static class Verknuepfung
+{
+    /// <summary><c>Daten</c>: gewöhnliche Datei oder gewöhnlicher Ordner, auch Platzhalter von OneDrive. <c>Link</c>: symbolische Verknüpfung oder Junction
+    /// (auch ein eingehängtes Laufwerk). <c>Unklar</c>: unbekannte Art oder nicht lesbar – ebenfalls nicht folgen.</summary>
+    public enum Art { Daten, Link, Unklar }
+
+    const uint Symlink = 0xA000000C, Junction = 0xA0000003, Cloud = 0x9000001A, OneDrive = 0x80000021, Dedup = 0x80000013, Wof = 0x80000017;
+
+    /// <summary>Art zu einem Reparse-Tag (0 = kein Reparse-Punkt).</summary>
+    public static Art Deuten(uint tag) => tag switch
+    {
+        Symlink or Junction => Art.Link,
+        0 or OneDrive or Dedup or Wof => Art.Daten, // Inhalt gehört zur Datei selbst
+        _ => (tag & 0xFFFF0FFF) == Cloud ? Art.Daten : Art.Unklar, // IO_REPARSE_TAG_CLOUD, _1 bis _F
+    };
+
+    /// <summary>Art eines Eintrags; gibt es ihn nicht, gilt er als <see cref="Art.Daten"/> (dann meldet das Öffnen „nicht gefunden“).</summary>
+    public static Art Lesen(string path)
+    {
+        if (s_test.Value is { } test && test(path) is { } t) return Deuten(t);
+        try
+        {
+            var a = File.GetAttributes(path); // Attribute des Eintrags selbst
+            if (!a.HasFlag(FileAttributes.ReparsePoint)) return Art.Daten;
+            if (!OperatingSystem.IsWindows()) return Art.Link;
+            using var h = FindFirstFileW(LangerPfad.FuerApi(path), out var d);
+            return h.IsInvalid ? Art.Unklar : Deuten(((FileAttributes)d.Attributes).HasFlag(FileAttributes.ReparsePoint) ? d.Reserved0 : 0);
+        }
+        catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException) { return Art.Daten; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { return Art.Unklar; }
+    }
+
+    /// <summary>Nicht folgen?</summary>
+    public static bool Ist(string path) => Lesen(path) != Art.Daten;
+
+    static readonly AsyncLocal<Func<string, uint?>?> s_test = new();
+    internal static bool ImTest => s_test.Value is not null;
+    /// <summary>NUR FÜR TESTS: Reparse-Tag je Pfad vorgeben (null = echt lesen); symbolische Verknüpfungen anzulegen verlangt unter Windows Sonderrechte.</summary>
+    public static IDisposable Testweise(Func<string, uint?> tag) { s_test.Value = tag; return new Ende(); }
+    sealed class Ende : IDisposable { public void Dispose() => s_test.Value = null; }
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode, Pack = 4)]
+    struct FindData
+    {
+        public uint Attributes; public long Created, Accessed, Written; public uint SizeHigh, SizeLow, Reserved0, Reserved1;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)] public string Name;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 14)] public string ShortName;
+    }
+    sealed class FindHandle() : Microsoft.Win32.SafeHandles.SafeHandleZeroOrMinusOneIsInvalid(true) { protected override bool ReleaseHandle() => FindClose(handle); }
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)] static extern FindHandle FindFirstFileW(string name, out FindData data);
+    [DllImport("kernel32.dll")] static extern bool FindClose(IntPtr h);
+}

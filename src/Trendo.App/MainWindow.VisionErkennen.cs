@@ -135,7 +135,7 @@ public partial class MainWindow
 
     /// <summary>T-0828e: So oft blieb eine vorhandene Seitendatei stehen (fremd oder beschädigt) – die Erkennung selbst ist trotzdem gespeichert.</summary>
     int _viSideKept;
-    string ViSideNote() => _viSideKept == 0 ? "" : $" {(_viSideKept == 1 ? "Bei einem Bild" : $"Bei {_viSideKept} Bildern")} blieb die vorhandene Seitendatei unverändert (von einem anderen Programm oder beschädigt).";
+    string ViSideNote() => _viSideKept == 0 ? "" : $" {(_viSideKept == 1 ? "Bei einem Bild" : $"Bei {_viSideKept} Bildern")} blieb die vorhandene Seitendatei unverändert (von einem anderen Programm, beschädigt oder nur eine Verknüpfung).";
 
     string ViNothingReady() => "Für die Erkennung ist noch nichts eingerichtet: „Objekterkennung einrichten“ (YOLOX, kostenlos) oder in der KI-Bibliothek ein Modell unter „Bilder verstehen“ laden. Text im Bild braucht Tesseract (Zusatzprogramme).";
 

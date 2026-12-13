@@ -147,6 +147,7 @@ public static partial class VisionTags
     public static bool WriteSidecar(Recognition r)
     {
         var p = SidecarPath(r.File);
+        if (Verknuepfung.Ist(p)) return false; // T-0828e: einer Verknüpfung nicht folgen
         if (File.Exists(p) && !File.ReadAllText(p).Contains(SidecarMarker + "=\"1\"", StringComparison.Ordinal)) return false;
         if ((File.Exists(p) ? PhotoXmp.CarryOver(p, Xmp(r)) : Xmp(r)) is not { } text) return false; // T-0828b: Sterne, Farbmarke und eigene Schlagwörter aus „Fotos verwalten“ bleiben
         AtomicFile.WriteAllText(p, text);
@@ -157,7 +158,7 @@ public static partial class VisionTags
     public static (IReadOnlyList<string> Tags, string Description)? ReadSidecar(string image, string sha)
     {
         var p = SidecarPath(image);
-        if (!File.Exists(p)) return null;
+        if (!PhotoXmp.Usable(p)) return null;
         try
         {
             var doc = System.Xml.Linq.XDocument.Parse(File.ReadAllText(p));

@@ -677,7 +677,7 @@ public partial class MainWindow
     {
         if (_photosPlan is not { Count: > 0 } plan) throw new InvalidOperationException("Starte zuerst den Probelauf.");
         if (FotosSchreiben) throw new InvalidOperationException("Sterne werden gerade noch gespeichert. Versuch es gleich noch einmal.");
-        var copy = d.Text("mode") != "verschieben";
+        var copy = d.Text("mode") != "verschieben"; var linked = plan.Count(m => PhotoXmp.HasLinkedSidecar(m.From)); // T-0828e: solche Bewertungsdateien gehen nicht mit
         string? log = null;
         UserDirFixedNames(d.Text("target")); // T-0764 (13. Prüfrunde): Ordner/Datei frei getippt – Kinder nur Freigabe, keine neue ausführbare Endung
         try { log = PhotoOrganizer.Run(CurrentPrincipal, _core.Audit, plan, PhotosUndoDir, copy); }
@@ -691,7 +691,7 @@ public partial class MainWindow
         }
         var n = System.Text.Json.JsonSerializer.Deserialize<PhotoOrganizer.RunLog>(File.ReadAllText(log))?.Items.Count ?? 0;
         _core.Audit.Append(Principal.LocalOwner.Name, "fotos.einsortieren", $"{n} {(copy ? "kopiert" : "verschoben")}");
-        _progMsg[PhotosKey] = $"{n} Fotos {(copy ? "kopiert" : "verschoben")}" + (n < plan.Count ? $", {plan.Count - n} lagen schon dort, fehlten oder hätten am Ziel fremde Angaben bekommen" : "") + ". „Rückgängig“ setzt es zurück.";
+        _progMsg[PhotosKey] = $"{n} Fotos {(copy ? "kopiert" : "verschoben")}" + (n < plan.Count ? $", {plan.Count - n} lagen schon dort, fehlten oder hätten am Ziel fremde Angaben bekommen" : "") + (linked > 0 ? $". Bei {linked} {(linked == 1 ? "Foto" : "Fotos")} ist die Bewertungsdatei nur eine Verknüpfung, sie blieb liegen" : "") + ". „Rückgängig“ setzt es zurück.";
     }
 
     string PhotosUndoDir => Path.Combine(_core.DataRoot, "werkzeuge", "rueckgaengig");

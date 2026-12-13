@@ -249,7 +249,7 @@ public static class PhotoOrganizer
             var name = FileName(p, rename); var dst = Path.Combine(dir, name);
             if (string.Equals(Path.GetFullPath(dst), Path.GetFullPath(p.Path), StringComparison.OrdinalIgnoreCase)) continue;
             // schon einsortiert (gleicher Inhalt unter dem Namen oder einem „(n)“-Namen)? Dann nicht noch einmal
-            var already = false; var shared = File.Exists(Shared(p.Path));
+            var already = false; var shared = PhotoXmp.Usable(Shared(p.Path));
             for (var i = 2; used.Contains(dst) || File.Exists(dst) || SidecarProblem(p.Path, dst) || Claimed(p.Path, dst, shared); i++)
             {
                 if (!used.Contains(dst) && File.Exists(dst) && SameContent(dst, p.Path)) { already = true; break; }
@@ -274,8 +274,8 @@ public static class PhotoOrganizer
     {
         if (File.Exists(PhotoXmp.SidecarPath(to))) return true;
         string sf = Shared(from), st = Shared(to);
-        if (File.Exists(st)) return !File.Exists(sf) || !SameContent(sf, st);
-        return File.Exists(sf) && NeededBy(st, to).Any();
+        if (File.Exists(st)) return !PhotoXmp.Usable(sf) || !SameContent(sf, st);
+        return PhotoXmp.Usable(sf) && NeededBy(st, to).Any();
     }
 
     /// <summary>Andere Dateien gleichen Namensstamms im selben Ordner, die eine gemeinsame „foto.xmp“ noch brauchen.</summary>
@@ -291,13 +291,13 @@ public static class PhotoOrganizer
     static void Follow(string from, string to, bool copy, Action<LogItem, bool> done)
     {
         string own = PhotoXmp.SidecarPath(from), sf = Shared(from);
-        if (File.Exists(own)) One(own, PhotoXmp.SidecarPath(to), copy);
-        if (File.Exists(sf)) One(sf, Shared(to), copy || NeededBy(sf, from).Any());
+        if (PhotoXmp.Usable(own)) One(own, PhotoXmp.SidecarPath(to), copy);
+        if (PhotoXmp.Usable(sf)) One(sf, Shared(to), copy || NeededBy(sf, from).Any());
 
         void One(string a, string b, bool keep)
         {
             var sha = J.Sha(a); var there = File.Exists(b);
-            if (there) { if (!keep && J.Sha(b) == sha) File.Delete(a); } // das zweite Foto des Paars: die Datei ist schon da
+            if (there) { if (!keep && SameContent(a, b)) File.Delete(a); } // das zweite Foto des Paars: die Datei ist schon da
             else if (keep) File.Copy(a, b, overwrite: false);
             else File.Move(a, b, overwrite: false);
             done(new(a, b, sha), !there);
@@ -306,6 +306,7 @@ public static class PhotoOrganizer
 
     static bool SameContent(string a, string b)
     {
+        if (Verknuepfung.Ist(a) || Verknuepfung.Ist(b)) return false;
         try { return new FileInfo(a).Length == new FileInfo(b).Length && J.Sha(a) == J.Sha(b); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
     }
@@ -331,7 +332,7 @@ public static class PhotoOrganizer
         {
             foreach (var m in plan)
             {
-                if (File.Exists(m.To) || !File.Exists(m.From)) continue;
+                if (File.Exists(m.To) || !File.Exists(m.From) || Verknuepfung.Ist(m.From)) continue;
                 var pair = placed.GetValueOrDefault(Shared(m.To))?.Equals(Shared(m.From), StringComparison.OrdinalIgnoreCase) == true && !File.Exists(PhotoXmp.SidecarPath(m.To));
                 if (!pair && SidecarProblem(m.From, m.To)) continue; // seit dem Probelauf aufgetaucht
                 Directory.CreateDirectory(Path.GetDirectoryName(m.To)!);
@@ -367,13 +368,13 @@ public static class PhotoOrganizer
         foreach (var m in l.Items) ChildWrite.DemandMove(by, m.To, m.From, audit, fromReadOnly: false); // T-0764 (13. Prüfrunde)
         var known = (l.Sidecars ?? []).DistinctBy(x => x.To, StringComparer.OrdinalIgnoreCase).ToDictionary(x => x.To, x => x.Sha, StringComparer.OrdinalIgnoreCase);
         // Seitendatei am Ziel: gehört sie zum Foto? Bei älteren Protokollen nur, was mitging oder in „Fotos verwalten“ entstand
-        bool Ours(string f) => File.Exists(f) && (l.Clean || known.ContainsKey(f) || PhotoXmp.IsOwnFile(f));
+        bool Ours(string f) => PhotoXmp.Usable(f) && (l.Clean || known.ContainsKey(f) || PhotoXmp.IsOwnFile(f));
         bool Untouched(string f) => known.TryGetValue(f, out var sha) && J.Sha(f) == sha;
         int ok = 0, skip = 0;
         foreach (var m in l.Items)
         {
             string own = PhotoXmp.SidecarPath(m.To), st = Shared(m.To), ownBack = PhotoXmp.SidecarPath(m.From), sharedBack = Shared(m.From);
-            if (!File.Exists(m.To) || J.Sha(m.To) != m.Sha) { skip++; continue; }
+            if (!File.Exists(m.To) || Verknuepfung.Ist(m.To) || J.Sha(m.To) != m.Sha) { skip++; continue; }
             if (l.Kind == "kopieren")
             {
                 if (Ours(own) && !Untouched(own) || Ours(st) && !Untouched(st)) { skip++; continue; } // die Kopie wurde inzwischen bewertet

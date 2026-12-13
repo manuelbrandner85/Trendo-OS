@@ -21,7 +21,7 @@ public partial class MainWindow
     string _mediaTab = "fotos", _photoView = "alle"; string? _photoOpen; bool _photoAskTrash, _photoDupAsk;
     double _photoSize = 150; int _photoLimit = 300;
     readonly HashSet<string> _photoSel = new(StringComparer.OrdinalIgnoreCase);
-    List<Photo>? _photos; Task? _photoLoad; List<List<Photo>>? _photoDups;
+    List<Photo>? _photos; Trendo.Core.Kreativ.PhotoReport _photoReport = new(); Task? _photoLoad; List<List<Photo>>? _photoDups;
     readonly Dictionary<string, Bitmap?> _photoThumbs = new(StringComparer.OrdinalIgnoreCase);
     public IReadOnlyList<Photo> PhotosLoaded => _photos ?? [];
     public string? PhotoOpen => _photoOpen;
@@ -32,10 +32,10 @@ public partial class MainWindow
     /// <summary>Fotos (neu) einlesen – im Hintergrund, die Seite bleibt bedienbar.</summary>
     public Task PhotosLoadAsync()
     {
-        var folders = PhotoFolders;
-        return _photoLoad = Task.Run(() => Trendo.Core.Sys.PhotoAlbum.Scan(folders)).ContinueWith(t =>
+        var folders = PhotoFolders; var report = new Trendo.Core.Kreativ.PhotoReport();
+        return _photoLoad = Task.Run(() => Trendo.Core.Sys.PhotoAlbum.Scan(folders, report: report)).ContinueWith(t =>
         {
-            _ui.Post(() => { _photos = t.IsCompletedSuccessfully ? t.Result : []; _photoLoad = null; _photoDups = null; if (CurrentView == "medien") Show("medien"); });
+            _ui.Post(() => { _photoReport = report; _photos = t.IsCompletedSuccessfully ? t.Result : []; _photoLoad = null; _photoDups = null; if (CurrentView == "medien") Show("medien"); });
         }, TaskScheduler.Default);
     }
 
@@ -103,6 +103,8 @@ public partial class MainWindow
         side.Children.Add(Act("photo-reload", "Neu einlesen", () => { _photos = null; Show("medien"); }));
 
         var main = _photoView == "doppelte" ? PhotoDuplicates() : PhotoGrid();
+        if (_photoReport.Lines() is { Count: > 0 } fehlt) // T-0828e: sagen, was nicht dabei ist
+            main = new StackPanel { Spacing = 8, Children = { new Border { Name = "photo-problems", Background = Brush.Parse("#33F59E0B"), CornerRadius = new CornerRadius(8), Padding = new Thickness(10, 6), Child = new TextBlock { Text = string.Join("\n", fehlt), Foreground = Text, FontSize = 12.5, TextWrapping = TextWrapping.Wrap, MaxLines = 6, TextTrimming = TextTrimming.CharacterEllipsis } }, main } };
         return new Grid { Name = "photo-album", [WorkSurface.KindProperty] = "Fotogalerie mit Betrachter", ColumnDefinitions = new ColumnDefinitions("Auto,14,*"), Children = { Glass2(side, 10), Pos(main, 2) } };
     }
 

@@ -157,87 +157,82 @@ public partial class T0828eFotosFixTests : IDisposable
         Assert.Equal(1, Directory.GetFiles(P("ziel", "2025")).Count(f => f.EndsWith("g", StringComparison.Ordinal) && PhotoXmp.Read(f).Rating == 5));
     }
 
-    // ---------- 8: Verknüpfungen ----------
+    // ---------- 8 und Zusätze: Verknüpfungen ----------
 
-    [Fact(DisplayName = "T-0828e Verknüpfung im Ordner: jedes Foto erscheint genau einmal, auch im Album und bei Verknüpfung auf sich selbst")]
-    public void Junction_einmal()
+    const uint Symlink = 0xA000000C, JunctionTag = 0xA0000003, Cloud = 0x9000001A;
+
+    [Fact(DisplayName = "T-0828e Junction im Fotoordner: wird nicht gefolgt, jedes Foto erscheint einmal, der Hinweis nennt sie; auch bei Verknüpfung auf sich selbst")]
+    public void Junction_ausgelassen()
     {
-        var a = Foto(Path.Combine("bilder", "echt", "a.jpg")); Junction(P("bilder", "aaa"), P("bilder", "echt")); Junction(P("bilder", "echt", "kreis"), P("bilder"));
+        var a = Foto(Path.Combine("bilder", "echt", "a.jpg")); Foto(Path.Combine("woanders", "b.jpg")); Junction(P("bilder", "aaa"), P("woanders")); Junction(P("bilder", "echt", "kreis"), P("bilder"));
         try
         {
-            Assert.Equal([a], new PhotoLibrary(P("daten")).Scan([P("bilder")]).Select(p => p.Path)); Assert.Equal([a], PhotoAlbum.Scan([P("bilder")]).Select(p => p.Path));
-            Assert.Single(new PhotoLibrary(P("daten")).Scan([P("bilder", "aaa"), P("bilder")]));
+            var r = new PhotoReport(); Assert.Equal([a], new PhotoLibrary(P("daten")).Scan([P("bilder")], report: r).Select(p => p.Path)); Assert.Equal([P("bilder", "aaa"), P("bilder", "echt", "kreis")], r.Links.Select(l => l.Path).Order());
+            Assert.StartsWith("2 verknüpfte Ordner übersprungen. Füge sie direkt als Ordner hinzu, wenn du sie sehen willst: ", Assert.Single(r.Lines())); Assert.Equal([a], PhotoAlbum.Scan([P("bilder")]).Select(p => p.Path));
+            Directory.Delete(P("bilder", "echt", "kreis")); r = new(); PhotoAlbum.Scan([P("bilder")], report: r); Assert.Equal("Verknüpfter Ordner übersprungen. Füge ihn direkt als Ordner hinzu, wenn du ihn sehen willst: „aaa“", Assert.Single(r.Lines()));
         }
-        finally { Directory.Delete(P("bilder", "echt", "kreis")); Directory.Delete(P("bilder", "aaa")); }
+        finally { if (Directory.Exists(P("bilder", "echt", "kreis"))) Directory.Delete(P("bilder", "echt", "kreis")); Directory.Delete(P("bilder", "aaa")); }
     }
 
-    [Fact(DisplayName = "T-0828e Verknüpfung nach außen: deren Fotos bleiben in der Bibliothek sichtbar")]
-    public void Junction_aussen()
+    [Fact(DisplayName = "T-0828e Verknüpfung, deren Ziel fehlt: wird erkannt und gemeldet, ohne es zu öffnen; die Verknüpfung allein entscheidet")]
+    public void Junction_ohne_Ziel()
     {
-        Foto(Path.Combine("woanders", "b.jpg")); Foto(Path.Combine("bilder", "a.jpg")); Junction(P("bilder", "link"), P("woanders"));
-        try { Assert.Equal(["a.jpg", "b.jpg"], new PhotoLibrary(P("daten")).Scan([P("bilder")]).Select(p => p.Name).Order()); }
-        finally { Directory.Delete(P("bilder", "link")); }
+        var a = Foto(Path.Combine("bilder", "a.jpg")); Directory.CreateDirectory(P("weg")); Junction(P("bilder", "tot"), P("weg")); Directory.Delete(P("weg"));
+        try { var r = new PhotoReport(); Assert.Equal([a], PhotoFolders.Files([P("bilder")], 8, r).Select(f => f.FullName)); Assert.Equal((P("bilder", "tot"), true), Assert.Single(r.Links)); Assert.Empty(r.Folders); Assert.Equal(Verknuepfung.Art.Link, Verknuepfung.Lesen(P("bilder", "tot"))); }
+        finally { Directory.Delete(P("bilder", "tot")); }
     }
 
-    // ---------- Zusatz: Verknüpfungen ins Netz nie öffnen ----------
-
-    /// <summary>ERSETZT: Linkziele, Laufwerksart (N: = Netz) und das Öffnen. <paramref name="geoeffnet"/> hält fest, was geöffnet worden wäre; keine echte Netzverbindung.</summary>
-    static LinkWeg.Quelle Netz(List<string> geoeffnet, Dictionary<string, string?> ziele, Func<string, string>? endpfad = null)
+    [Fact(DisplayName = "T-0828e Selbst gewählter Ordner darf eine Junction sein; zwei Wege zum selben Ordner liefern jedes Foto einmal")]
+    public void Wurzel_als_Junction()
     {
-        var z = new Dictionary<string, string?>(ziele, StringComparer.OrdinalIgnoreCase);
-        return new(p => z.TryGetValue(p, out var t) ? t : null, d => d.StartsWith("N:", StringComparison.OrdinalIgnoreCase), p => { geoeffnet.Add(p); return endpfad?.Invoke(p) ?? p; });
+        Foto(Path.Combine("echt", "a.jpg")); Foto(Path.Combine("echt", "jahr", "b.jpg")); Junction(P("link"), P("echt"));
+        var r = new PhotoReport(); Assert.Equal(["a.jpg", "b.jpg"], new PhotoLibrary(P("daten")).Scan([P("link")], report: r).Select(p => p.Name).Order()); Assert.True(r.IsEmpty);
+        Assert.Equal(2, new PhotoLibrary(P("daten")).Scan([P("link"), P("echt"), P("echt", "jahr")]).Count);
     }
 
-    [Theory(DisplayName = "T-0828e Verknüpfung ins Netz: wird gemeldet und nie geöffnet, in jeder Schreibweise")]
-    [InlineData(@"\\server\x"), InlineData(@"\\?\UNC\server\x"), InlineData(@"\??\UNC\server\x"), InlineData("//server/x"), InlineData(@"N:\x"), InlineData(@"\\.\UNC\server\x")]
-    [InlineData(@"\Device\Mup\server\x"), InlineData(@"\??\GLOBALROOT\Device\Mup\server\x"), InlineData(@"..\zwischen\sub"), InlineData("kreis"), InlineData(@"kette\a")]
-    public void Netzlink_nie_geoeffnet(string ziel)
+    [Theory(DisplayName = "T-0828e Reparse-Tag: Symlink und Junction sind Verknüpfungen, OneDrive-Platzhalter nicht, Unbekanntes ist unklar")]
+    [InlineData(Symlink, Verknuepfung.Art.Link), InlineData(JunctionTag, Verknuepfung.Art.Link), InlineData(0u, Verknuepfung.Art.Daten), InlineData(0x80000021u, Verknuepfung.Art.Daten), InlineData(0x80000013u, Verknuepfung.Art.Daten)]
+    [InlineData(Cloud, Verknuepfung.Art.Daten), InlineData(0x9000101Au, Verknuepfung.Art.Daten), InlineData(0x9000601Au, Verknuepfung.Art.Daten), InlineData(0x9000F01Au, Verknuepfung.Art.Daten), InlineData(0xA000001Du, Verknuepfung.Art.Unklar), InlineData(0x8000001Bu, Verknuepfung.Art.Unklar), InlineData(0x9001001Au, Verknuepfung.Art.Unklar)]
+    public void Tags(uint tag, Verknuepfung.Art art) => Assert.Equal(art, Verknuepfung.Deuten(tag));
+
+    /// <summary>ERSETZT: das Reparse-Tag (symbolische Verknüpfungen anzulegen verlangt Sonderrechte).</summary>
+    static IDisposable AlsTag(uint tag, params string[] dateien) => Verknuepfung.Testweise(p => dateien.Contains(p, StringComparer.OrdinalIgnoreCase) ? tag : null);
+
+    [Fact(DisplayName = "T-0828e Symbolische Verknüpfungen auf Foto und Ordner: nie geöffnet, aber genannt; Cloud-Platzhalter bleiben; unbekannte Art wird gemeldet")]
+    public void Symlink_und_Cloud()
     {
-        if (!OperatingSystem.IsWindows()) { Ueberspringen.Weil("nur unter Windows prüfbar"); return; }
-        Foto(Path.Combine("echt", "b.jpg")); var a = Foto(Path.Combine("bilder", "a.jpg")); var link = P("bilder", "kreis"); Junction(link, P("echt")); // auf der Platte lokal; gemeldet wird das Ziel aus der Tabelle
-        try
+        var a = Foto(Path.Combine("bilder", "a.jpg")); var link = Foto(Path.Combine("bilder", "link.jpg")); var sub = Path.GetDirectoryName(Foto(Path.Combine("bilder", "sub", "c.jpg")))!;
+        using var zu = new FileStream(link, FileMode.Open, FileAccess.ReadWrite, FileShare.None); // gesperrt: ein Zugriff darauf fiele als „in einem anderen Programm geöffnet“ auf
+        using (AlsTag(Symlink, link, sub))
         {
-            var auf = new List<string>(); var r = new PhotoReport(); var q = Netz(auf, new() { [link] = ziel, [P("zwischen")] = @"\\server\x", [P("bilder", "kette")] = P("kette2"), [P("kette2")] = "//server/x" });
-            Assert.Equal([a], PhotoFolders.Files([P("bilder")], 8, r, quelle: q).Select(f => f.FullName)); Assert.Equal([P("bilder")], auf); // nur der selbst gewählte Ordner
-            var (pfad, grund) = Assert.Single(r.Folders); Assert.Equal(link, pfad); Assert.Contains(ziel is "kreis" || ziel.Contains("Device") ? "nicht sicher bestimmbar" : "ins Netzwerk", grund);
+            var r = new PhotoReport(); Assert.Equal([a], new PhotoLibrary(P("daten")).Scan([P("bilder")], report: r).Select(p => p.Path)); Assert.Equal([(link, false), (sub, true)], r.Links.OrderBy(l => l.Path)); Assert.Empty(r.Photos);
+            Assert.Contains(r.Lines(), l => l.StartsWith("Verknüpftes Foto übersprungen", StringComparison.Ordinal));
         }
-        finally { Directory.Delete(link); }
+        zu.Dispose();
+        using (AlsTag(0x9000601A, link, sub)) { var r = new PhotoReport(); Assert.Equal(3, new PhotoLibrary(P("daten")).Scan([P("bilder")], report: r).Count); Assert.True(r.IsEmpty); }
+        using (AlsTag(0x8000001B, link, sub)) { var r = new PhotoReport(); Assert.Single(new PhotoLibrary(P("daten")).Scan([P("bilder")], report: r)); Assert.Equal(link, Assert.Single(r.Photos).Path); Assert.Equal(sub, Assert.Single(r.Folders).Path); }
     }
 
-    [Fact(DisplayName = "T-0828e Ordner, der selbst kein Link ist, dessen echter Ort aber im Netz liegt: kommt nicht auf die Liste")]
-    public void Netz_hinter_Ordner()
+    [Theory(DisplayName = "T-0828e Seitendatei ist eine Verknüpfung (beide Schreibweisen): nicht lesen, nicht schreiben, nicht mitnehmen, sondern melden")]
+    [InlineData("a.jpg.xmp"), InlineData("a.xmp")]
+    public void Seitendatei_als_Link(string name)
     {
-        if (!OperatingSystem.IsWindows()) { Ueberspringen.Weil("nur unter Windows prüfbar"); return; }
-        Foto(Path.Combine("echt", "b.jpg")); var a = Foto(Path.Combine("bilder", "a.jpg")); var sub = P("bilder", "sub"); Junction(sub, P("echt"));
-        try
+        var a = Foto(Path.Combine("bilder", "a.jpg")); var x = P("bilder", name); Xmp(x, 5, "Fremd"); var sha = Sha(x);
+        using (AlsTag(Symlink, x)) using (new FileStream(x, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) // gesperrt: jeder Zugriff fiele auf
         {
-            var r = new PhotoReport(); var q = Netz([], [], p => p.Equals(sub, StringComparison.OrdinalIgnoreCase) ? @"\\server\x" : p); // Reparse-Punkt ohne lesbares Linkziel
-            Assert.Equal([a], PhotoFolders.Files([P("bilder")], 8, r, quelle: q).Select(f => f.FullName)); Assert.Equal((sub, "Verknüpfung ins Netzwerk"), Assert.Single(r.Folders));
+            var it = Assert.Single(new PhotoLibrary(P("daten")).Scan([P("bilder")])); Assert.Contains("Die Bewertungsdatei ist eine Verknüpfung und wird nicht benutzt.", it.MarkProblem); Assert.Equal(0, it.Mark.Rating);
+            Assert.Contains(PhotoXmp.LinkText, Assert.Throws<InvalidDataException>(() => PhotoXmp.Update(a, m => m with { Rating = 1 })).Message); Assert.Throws<InvalidDataException>(() => PhotoXmp.ReadFile(x));
+            Assert.Empty(PhotoXmp.Belonging(a)); Assert.True(PhotoXmp.HasLinkedSidecar(a)); if (name == "a.jpg.xmp") { Assert.False(VisionTags.WriteSidecar(Erkannt(a))); Assert.Null(VisionTags.ReadSidecar(a, "AB")); }
+            var log = Run(false, a); Assert.True(File.Exists(Ziel("a.jpg"))); Assert.Empty(Directory.GetFiles(P("ziel", "2025"), "*.xmp")); Assert.Equal((1, 0), Undo(log)); Assert.True(File.Exists(a));
         }
-        finally { Directory.Delete(sub); }
+        Assert.Equal(sha, Sha(x));
     }
 
-    [Fact(DisplayName = "T-0828e Selbst gewählter Netzordner geht weiter, samt Unterordnern und Links darin; Links auf andere Server nicht")]
-    public void Netzordner_gewaehlt()
+    [Fact(DisplayName = "T-0828e Seitendatei wird nach dem Bewerten gegen eine Verknüpfung getauscht: Rückgängig rührt sie nicht an")]
+    public void Undo_bei_Link()
     {
-        if (!OperatingSystem.IsWindows()) { Ueberspringen.Weil("nur unter Windows prüfbar"); return; }
-        Foto(Path.Combine("nas", "a.jpg")); Foto(Path.Combine("nas", "jahr", "b.jpg")); Foto(Path.Combine("echt", "c.jpg")); Junction(P("nas", "innen"), P("echt")); Junction(P("nas", "fremd"), P("echt"));
-        try
-        {
-            var auf = new List<string>(); var r = new PhotoReport(); const string nas = @"\\nas\fotos"; // der Ordner „nas“ steht für \\nas\fotos
-            var q = Netz(auf, new() { [P("nas", "innen")] = "woanders", [P("nas", "fremd")] = @"\\server\x", [nas + @"\innen"] = "woanders", [nas + @"\fremd"] = @"\\server\x" }, p => p.Equals(P("nas"), StringComparison.OrdinalIgnoreCase) ? nas : p);
-            Assert.Equal(["a.jpg", "b.jpg", "c.jpg"], PhotoFolders.Files([P("nas")], 8, r, quelle: q).Select(f => f.Name).Order()); Assert.Equal(P("nas", "fremd"), Assert.Single(r.Folders).Path); Assert.DoesNotContain(auf, p => p.Contains("server"));
-        }
-        finally { Directory.Delete(P("nas", "innen")); Directory.Delete(P("nas", "fremd")); }
-    }
-
-    [Fact(DisplayName = "T-0828e Linkziel echt gelesen: Junction nennt ihr Ziel, gewöhnlicher Ordner keines, lokale Kette wird aufgelöst")]
-    public void Linkziel_echt()
-    {
-        if (!OperatingSystem.IsWindows()) { Ueberspringen.Weil("nur unter Windows prüfbar"); return; }
-        Foto(Path.Combine("echt", "sub", "b.jpg")); Junction(P("eins"), P("echt")); Junction(P("zwei"), P("eins", "sub"));
-        Assert.Equal(P("echt"), LinkWeg.Windows.Ziel(P("eins"))); Assert.Null(LinkWeg.Windows.Ziel(P("echt"))); Assert.Equal(LangerPfad.Endpfad(P("echt", "sub")), LinkWeg.Aufloesen(P("zwei")).Pfad);
-        Assert.Equal((LinkWeg.Lage.Lokal, null), LinkWeg.Aufloesen(P("gibtsnicht")));
+        var a = Foto("a.jpg"); var s = PhotoXmp.Change(a, m => m with { Rating = 3 }); var sha = Sha(a + ".xmp");
+        using (AlsTag(Symlink, a + ".xmp")) Assert.Throws<InvalidDataException>(() => PhotoXmp.Undo(s)); Assert.Equal(sha, Sha(a + ".xmp"));
     }
 
     // ---------- Erkennung ----------

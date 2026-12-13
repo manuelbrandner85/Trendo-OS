@@ -36,19 +36,27 @@ public static class PhotoXmp
 
     public static string SidecarPath(string image) => VisionTags.SidecarPath(image);
 
+    /// <summary>T-0828e: Einer Seitendatei, die eine Verknüpfung ist, wird nicht gefolgt: weder lesen noch schreiben noch mitnehmen.</summary>
+    public const string LinkText = "Die Bewertungsdatei ist eine Verknüpfung und wird nicht benutzt.";
+    static string NoLink(string sidecar) => Verknuepfung.Ist(sidecar) ? throw new InvalidDataException($"„{Path.GetFileName(sidecar)}“: {LinkText}") : sidecar;
+    /// <summary>Gibt es die Seitendatei, und ist sie eine echte Datei?</summary>
+    internal static bool Usable(string sidecar) => File.Exists(sidecar) && !Verknuepfung.Ist(sidecar);
+    /// <summary>Hat das Foto eine Seitendatei (beide Schreibweisen), die nur eine Verknüpfung ist?</summary>
+    public static bool HasLinkedSidecar(string image) => new[] { SidecarPath(image), Path.ChangeExtension(image, ".xmp") }.Any(f => File.Exists(f) && Verknuepfung.Ist(f));
+
     /// <summary>Seitendatei, aus der gelesen wird: „foto.jpg.xmp“, sonst „foto.xmp“ (Schreibweise von Lightroom und Bridge); null, wenn es keine gibt.</summary>
     public static string? Existing(string image)
     {
-        if (File.Exists(SidecarPath(image))) return SidecarPath(image);
+        if (File.Exists(SidecarPath(image))) return NoLink(SidecarPath(image));
         var alt = Path.ChangeExtension(image, ".xmp");
-        return File.Exists(alt) ? alt : null;
+        return File.Exists(alt) ? NoLink(alt) : null;
     }
 
     /// <summary>Seitendateien, die nur zu diesem Foto gehören – „foto.xmp“ also nicht, wenn eine RAW-Datei oder ein zweites Foto gleichen Namens sie auch braucht.</summary>
     public static IReadOnlyList<string> Belonging(string image)
     {
-        var res = new List<string>(); if (File.Exists(SidecarPath(image))) res.Add(SidecarPath(image));
-        var shared = Path.ChangeExtension(image, ".xmp"); if (File.Exists(shared) && !PhotoOrganizer.NeededBy(shared, image).Any()) res.Add(shared);
+        var res = new List<string>(); if (Usable(SidecarPath(image))) res.Add(SidecarPath(image));
+        var shared = Path.ChangeExtension(image, ".xmp"); if (Usable(shared) && !PhotoOrganizer.NeededBy(shared, image).Any()) res.Add(shared);
         return res;
     }
 
@@ -59,6 +67,7 @@ public static class PhotoXmp
 
     static XDocument Load(string file)
     {
+        NoLink(file);
         if (new FileInfo(file).Length > MaxBytes) throw new InvalidDataException($"Die Seitendatei „{Path.GetFileName(file)}“ ist ungewöhnlich groß und wird nicht gelesen.");
         try
         {
@@ -111,7 +120,7 @@ public static class PhotoXmp
     static Step Write(string image, Func<PhotoMark, PhotoMark> change, int attempts, bool typed)
     {
         if (!File.Exists(image)) throw new FileNotFoundException($"„{Path.GetFileName(image)}“ gibt es nicht mehr. Lies den Ordner neu ein.", image);
-        var file = SidecarPath(image);
+        var file = NoLink(SidecarPath(image));
         try
         {
             var from = Existing(image); var doc = from is null ? Empty() : Load(from);
@@ -134,7 +143,7 @@ public static class PhotoXmp
     public static PhotoMark Undo(Step s, int attempts = SafeFile.Attempts)
     {
         if (!File.Exists(s.Image)) throw new FileNotFoundException($"„{Path.GetFileName(s.Image)}“ gibt es nicht mehr. Lies den Ordner neu ein.", s.Image);
-        var file = SidecarPath(s.Image);
+        var file = NoLink(SidecarPath(s.Image));
         try
         {
             if (File.Exists(file) && File.GetAttributes(file).HasFlag(FileAttributes.ReadOnly)) throw new IOException(ReadOnlyText(file));

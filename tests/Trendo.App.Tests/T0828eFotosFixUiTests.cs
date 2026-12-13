@@ -190,6 +190,20 @@ public class T0828eFotosFix_Ui
         t.Tap("fv-missing-remove-0"); t.Da(); Assert.Null(t.W.TryFind<Border>("fv-problems")); Assert.Equal(12, t.R.Count); Assert.Single(d.List("folders"));
     }
 
+    [AvaloniaFact(DisplayName = "T-0828e Verknüpfter Ordner im Fotoordner: Fotobibliothek und Medien lassen ihn aus und sagen, wie man ihn dazunimmt")]
+    public void Verknuepfter_Ordner()
+    {
+        using var t = new Lauf(); var woanders = Path.Combine(Path.GetDirectoryName(t.Dir)!, "woanders"); Directory.CreateDirectory(woanders); File.Copy(Path.Combine(t.Dir, "Alpen", "berg0.jpg"), Path.Combine(woanders, "fremd.jpg")); var link = Path.Combine(t.Dir, "link");
+        using (var p = Process.Start(new ProcessStartInfo("cmd.exe", $"/c mklink /J \"{link}\" \"{woanders}\"") { CreateNoWindow = true, UseShellExecute = false, RedirectStandardOutput = true })!) p.WaitForExit(10000);
+        try
+        {
+            const string hinweis = "Verknüpfter Ordner übersprungen. Füge ihn direkt als Ordner hinzu, wenn du ihn sehen willst: „link“";
+            t.Auf(); Assert.Equal(12, t.R.Count); Assert.Equal(hinweis, t.Text("fv-problems-text"));
+            t.W.PhotoFoldersOverride = [t.Dir]; t.W.Show("medien"); T0828bFotos_Ui.Bis(() => t.W.PhotosLoaded.Count == 12, "Medien"); Assert.Contains(hinweis, t.W.GetLogicalTexts());
+        }
+        finally { Directory.Delete(link); }
+    }
+
     [AvaloniaFact(DisplayName = "T-0828e Alle Ordner weg: statt einer leeren Seite steht da, was fehlt")]
     public void Alles_weg()
     {

@@ -202,8 +202,8 @@ public sealed class FileBrowser
     /// <summary>T-0828e: Was die Papierkorb-Prüfung von Windows wissen muss – ersetzbar, damit Netzlaufwerk, USB-Stick und Verknüpfungen ohne solche Geräte prüfbar sind.
     /// <paramref name="FinalPath"/>: echter Ordner hinter Verknüpfung oder Laufwerksbuchstabe, null = nicht auflösbar; <paramref name="IsSubst"/> für „X:“;
     /// <paramref name="Volume"/>: Wurzel des Laufwerks; <paramref name="DriveType"/> wie GetDriveType (3 = fest eingebaut); <paramref name="Policy"/>: Papierkorb-Einstellung.</summary>
-    public sealed record DriveProbe(Func<string, string?> FinalPath, Func<string, bool> IsSubst, Func<string, string?> Volume, Func<string, int> DriveType, Func<string, BinPolicy?> Policy, Func<string, string?>? LinkTarget = null);
-    static readonly DriveProbe WindowsProbe = new(LangerPfad.Endpfad, IsSubst, VolumePath, v => (int)GetDriveType(v), ReadWindowsPolicy, LinkWeg.Windows.Ziel);
+    public sealed record DriveProbe(Func<string, string?> FinalPath, Func<string, bool> IsSubst, Func<string, string?> Volume, Func<string, int> DriveType, Func<string, BinPolicy?> Policy);
+    static readonly DriveProbe WindowsProbe = new(LangerPfad.Endpfad, IsSubst, VolumePath, v => (int)GetDriveType(v), ReadWindowsPolicy);
 
     /// <summary>Wie <see cref="TrashProblem"/>, nur mit den echten Windows-Einstellungen (für <see cref="SystemRecycle"/>).</summary>
     public static string? WindowsTrashProblem(string path) => OperatingSystem.IsWindows() ? WindowsTrashProblem(path, WindowsProbe) : null;
@@ -222,9 +222,6 @@ public sealed class FileBrowser
             if (System.IO.Path.GetDirectoryName(full) is not { Length: > 0 } dir) return NoBinReason;
             // die Wurzel des angegebenen Laufwerks: ein verbundenes Netzlaufwerk braucht gar nicht erst geöffnet zu werden
             if (probe.DriveType(full[..3]) != 3) return NoBinReason;
-            // Verknüpfungen erst nur lesen: FinalPath öffnet den Ordner, und ein Netzziel zu öffnen hieße, sich dort anzumelden
-            var weg = LinkWeg.Verfolgen(dir, new(probe.LinkTarget ?? (_ => null), d => probe.DriveType(d) == 4, probe.FinalPath)).Lage;
-            if (weg != LinkWeg.Lage.Lokal) return weg == LinkWeg.Lage.Netzwerk ? NoBinReason : UnknownDriveReason;
             if (probe.FinalPath(dir) is not { Length: > 0 } real) return UnknownDriveReason;
             real = StripLongPrefix(real);
             if (real.StartsWith(@"\\", StringComparison.Ordinal) || !Drive(Root(real)) || probe.IsSubst(real[..2])) return NoBinReason;

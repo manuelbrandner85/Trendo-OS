@@ -15,10 +15,10 @@ public sealed class PhotoAlbum(string dataRoot)
     string F => System.IO.Path.Combine(dataRoot, "fotos", "alben.json");
 
     /// <summary>Fotos aus den Ordnern (rekursiv, ohne versteckte), neueste zuerst; höchstens <paramref name="max"/>.</summary>
-    public static List<Photo> Scan(IEnumerable<string> folders, int max = 5000)
+    public static List<Photo> Scan(IEnumerable<string> folders, int max = 5000, PhotoReport? report = null)
     {
         var res = new List<Photo>();
-        foreach (var fi in PhotoFolders.Files(folders.Where(Directory.Exists), 8)) // T-0828e: über Verknüpfungen erschien dasselbe Foto doppelt – und galt dann als Kopie
+        foreach (var fi in PhotoFolders.Files(folders.Where(Directory.Exists), 8, report)) // T-0828e: über Verknüpfungen erschien dasselbe Foto doppelt – und galt dann als Kopie
         {
             if (!MediaLibrary.Pictures.Contains(fi.Extension.ToLowerInvariant())) continue;
             var exif = fi.Extension.ToLowerInvariant() is ".jpg" or ".jpeg" ? PhotoSorter.ExifDate(fi.FullName) : null;

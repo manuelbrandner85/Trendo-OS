@@ -96,7 +96,8 @@ public static class RecycleBin
     static bool Inside(string path, string folder)
     {
         static bool Under(string p, string root) => p.StartsWith(Path.TrimEndingDirectorySeparator(root) + Path.DirectorySeparatorChar, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
-        return Under(Path.GetFullPath(path), Path.GetFullPath(folder)) && Trendo.Core.LinkWeg.Aufloesen(path).Pfad is { } p && Trendo.Core.LinkWeg.Aufloesen(folder).Pfad is { } f && Under(p, f);
+        return Under(Path.GetFullPath(path), Path.GetFullPath(folder)) && Real(path) is { } p && Real(folder) is { } f && Under(p, f);
+        static string? Real(string x) => OperatingSystem.IsWindows() ? Trendo.Core.LangerPfad.Endpfad(x) : Path.GetFullPath(x); // unklar: nicht eigen, dann gilt die Freigabe
     }
 
     /// <summary>Ablehnung als eigener Satz, z. B. „Auf diesem Laufwerk gibt es keinen Papierkorb. Trendo löscht dort nichts.“</summary>
