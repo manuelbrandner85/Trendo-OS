@@ -35,7 +35,7 @@ public partial class MainWindow
     void SeiteNeu(string key) => NachKlick(() =>
     {
         if (CurrentView != key) return;
-        EingabenFuersSichern(); // was gerade getippt ist, gehört ins Dokument, bevor die Felder neu entstehen
+        EingabenFuersSichern(false); // was gerade getippt ist, gehört ins Dokument, bevor die Felder neu entstehen (gezeichnet wird gleich)
         var (name, cursor) = FocusManager?.GetFocusedElement() is TextBox { Name: { Length: > 0 } n } t ? (n, t.CaretIndex) : ("", 0);
         Show(key);
         if (name.Length > 0) UiThread.Post(() => { if (CurrentView == key && this.GetVisualDescendants().OfType<TextBox>().FirstOrDefault(x => x.Name == name) is { } b) { b.Focus(); b.CaretIndex = Math.Min(cursor, b.Text?.Length ?? 0); } });
@@ -139,7 +139,7 @@ public partial class MainWindow
                 if (!ok || !File.Exists(png)) { TryDelete(png); fehler ??= "Die Bild-KI hat kein Bild geliefert. Ist die Grafikkarte gerade mit etwas anderem beschäftigt?"; break; }
                 ImageAiKit.WriteProvenance(png, new("stable-diffusion.cpp", cm?.Model.Id ?? "test", a.Prompt, a.Style, a.Negative, seed, a.W, a.H, DateTime.UtcNow, "", License: cm?.Model.License, BasedOn: a.Base is { } g ? Path.GetFileName(g) : null));
                 if (!Da()) break; // Dokument ist zu: nichts mehr hineinschreiben
-                made++; d.Edit("Bild gemalt", x => { if (x["images"] is not JsonArray l) x["images"] = l = []; l.Add(png); });
+                made++; _imgEigene.Add(png); d.Edit("Bild gemalt", x => { if (x["images"] is not JsonArray l) x["images"] = l = []; l.Add(png); });
                 _imgWahl[d.Id] = png;
                 if (i + 1 < a.Count) SeiteNeu(ImgAiKey);
             }
@@ -173,9 +173,25 @@ public partial class MainWindow
 
     /// <summary>T-0790: Malen abbrechen – beendet nur den eigenen sd-cli-Prozess.</summary>
     public void ImgCancel() { if (_imgLauf is not { } l) return; l.Stoppt = true; l.Cts.Cancel(); }
+    /// <summary>„Weiterlaufen lassen“, obwohl nur der Prozessor malt: Der Hinweis ist für die Person und verschwindet auf ihren Klick.</summary>
+    internal void ImgCpuWeiter() { if (NurPersonSperre(ImgAiKey, "Weiterlaufen lassen")) return; if (_imgLauf is { } l) l.CpuOk = true; Show(ImgAiKey); }
     void ImgStopp() { if (_imgLauf is not { } l) return; ImgCancel(); DokMeldung(ImgAiKey, l.Dok, "Wird abgebrochen …"); SeiteNeu(ImgAiKey); }
     /// <summary>Dokument oder Trendo schließt: ein Lauf dazu endet.</summary>
     void ImgDokumentZu(ProgramDocument? d) { if (_imgLauf is { } l && (d is null || l.Dok == d)) ImgCancel(); if (d is not null) _imgWahl.Remove(d.Id); }
+
+    /// <summary>Bilder, die Trendo selbst gemalt hat: Wird eins während eines KI-Schritts fertig, gehört es trotzdem in den Verlauf.</summary>
+    readonly HashSet<string> _imgEigene = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Jede Änderung durch eine KI: Am Verlauf kommen nur von Trendo gemalte Bilder dazu, und es fallen nur Einträge weg, deren Datei nicht mehr da ist. An welchem Bild gearbeitet wird, legt die Person fest.
+    /// Modell, Startwert und Herkunft stehen im Nachweis neben dem Bild, nicht im Dokument.</summary>
+    string? ImgKiCheck(JsonObject vorher, JsonObject nachher)
+    {
+        static List<string> L(JsonObject o) => [.. (o["images"] as JsonArray ?? []).Select(Js)];
+        static bool Verschwunden(string p) => KreativSafe.LocalPath(p) && !File.Exists(p);
+        var (a, b) = (L(vorher), L(nachher)); var (ba, bb) = (Js(vorher["base"]), Js(nachher["base"]));
+        if (!a.Where(p => b.Contains(p) || !Verschwunden(p)).SequenceEqual(b.Where(p => a.Contains(p) || !_imgEigene.Contains(p)))) return "Den Verlauf der Bilder ändert die KI nicht – neue Bilder entstehen nur durch „Bilder malen“.";
+        return ba == bb || bb.Length == 0 && Verschwunden(ba) ? null : "An welchem Bild weitergearbeitet wird, legt nur die Person fest.";
+    }
 
     // ---------------- Auswahl und Aktionen am Bild ----------------
 
@@ -229,6 +245,7 @@ public partial class MainWindow
 
     public void ImgWeiter(ProgramDocument d) => ProgramRun(ImgAiKey, () =>
     {
+        if (NurPersonSperre(ImgAiKey, "Weiterarbeiten an einem Bild")) return;
         var png = ImgGewaehlt(d) ?? throw new InvalidOperationException("Noch kein Bild gemalt.");
         if (ImageAiOverride is null && CoverModel() is { } cm && !ImageAiKit.CanEdit(cm.Model)) throw new InvalidOperationException(ImgKannNichtAendern(cm.Model));
         if (ImageAiKit.PngSize(png) is null) throw new InvalidOperationException("Dieses Bild lässt sich nicht lesen.");
@@ -385,7 +402,7 @@ public partial class MainWindow
         {
             var (cw, ch) = ImageAiKit.Size(d.Text("format"), cpuM.Model.Image?.Size ?? 1024); var t = NieKuerzen(T29Text("img-cpu-text", ImageAiKit.CpuNotice(cpuM.Model, cw, ch, 1), T29Warn, Schrift.Text));
             unten.Children.Add(new Border { Name = "img-cpu", Background = T29Inner, BorderBrush = T29Warn, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(Raster.EckeKlein), Padding = new Thickness(Raster.A12, Raster.A8), Child = new StackPanel { Spacing = Raster.A8, Children = { t,
-                new StackPanel { Orientation = Orientation.Horizontal, Spacing = Raster.A8, Children = { T29Btn("img-cpu-continue", "Weiterlaufen lassen", () => { lauf.CpuOk = true; Show(ImgAiKey); }), T29Btn("img-cpu-cancel", "Abbrechen", ImgStopp) } } } } });
+                new StackPanel { Orientation = Orientation.Horizontal, Spacing = Raster.A8, Children = { T29Btn("img-cpu-continue", "Weiterlaufen lassen", ImgCpuWeiter), T29Btn("img-cpu-cancel", "Abbrechen", ImgStopp) } } } } });
         }
         if (cm is { Model.Image.LicenseNotice: { } lic } lm) unten.Children.Add(NieKuerzen(T29Text("img-license", $"⚠ {lm.Model.Name}: {lic}", T29Warn))); // T-0790: zugelassenes SD/SDXL Turbo
 

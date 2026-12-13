@@ -854,7 +854,7 @@ public partial class MainWindow
         FillHeight = true, // T-0829f: großes Bild, Verlauf und Einstellungen in voller Höhe
         MainStep = _ => ProgramBand ? "img-generate" : "", // ohne Knopfleiste ist „Bilder malen“ neben der Beschreibung die goldene Aktion
         Menus = ImgMenus,
-        KiLocked = ["images", "dir", "base"], // nur die Person legt fest, an welchem Bild gearbeitet wird
+        KiLocked = ["dir"], KiCheck = ImgKiCheck, // Verlauf und Ausgangsbild prüft ImgKiCheck: ein eben fertiges Bild darf hinein, sonst nichts
         Templates =
         [
             new("leer", "Neues Bild", "Beschreibung eintragen", () => ImgDoc("", "foto")),
@@ -863,7 +863,7 @@ public partial class MainWindow
         Ribbon =
         [
             ("Malen", [
-                new ProgramCmd("img-generate", "Bilder malen", d => _ = ImgGenerate(d), Primary: true, Tip: "Nutzt FLUX.2 klein aus der KI-Bibliothek (frei nutzbar, Apache-2.0). Alles bleibt auf deinem Rechner."),
+                new ProgramCmd("img-generate", "Bilder malen", d => _ = ImgGenerate(d), Primary: true, Tip: "Nutzt FLUX.2 klein aus der KI-Bibliothek (frei nutzbar, Apache-2.0). Alles bleibt auf deinem Rechner.") { NoKi = true }, // NoKi: die lokale KI probiert Befehle in einer Vorschau aus – dort darf kein Malauftrag starten
                 new ProgramCmd("img-setup", "Bild-KI einrichten", d => Show("ki-bibliothek"), Tip: "Öffnet die KI-Bibliothek."),
             ]),
             ("Stil", ImageAiKit.Styles.Select(s => new ProgramCmd("img-style-" + s.Id, s.Label, d => d.Set("style", s.Id, "Stil " + s.Label))).ToList()),

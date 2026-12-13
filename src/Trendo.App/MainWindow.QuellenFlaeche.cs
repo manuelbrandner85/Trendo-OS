@@ -30,7 +30,7 @@ public partial class MainWindow
         MainStep = _ => ProgramBand ? "cite-add-buch" : "", // ohne Knopfleiste ist „Neue Quelle“ über der Liste die goldene Aktion
         SimplePrefer = ["cite-import"], // die Kopfzeile bietet neben „Neue Quelle“ das Einlesen an
         Menus = CiMenus,
-        KiCheck = CiKiCheck,
+        KiLocked = ["drafts"], KiCheck = CiKiCheck,
         Templates =
         [
             new("leer", "Leere Quellenliste", "Quellen anlegen oder einlesen", () => CiteDoc()),
@@ -44,14 +44,14 @@ public partial class MainWindow
                 new ProgramCmd("cite-add-webseite", "Webseite", d => CiteAdd(d, "webseite")),
                 new ProgramCmd("cite-add-beitrag", "Buchbeitrag", d => CiteAdd(d, "beitrag"), Tip: "Kapitel in einem Sammelband"),
                 new ProgramCmd("cite-research", "Aus der Recherche übernehmen", d => CiteFromResearch(d), Tip: "Gelesene Seiten und Markierungen aus „Sicher recherchieren“."),
-                new ProgramCmd("cite-import", "BibTeX/RIS einlesen …", d => _ = CiPickImport(d)),
-                new ProgramCmd("cite-doi", "Aus DOI ergänzen", d => { var s = CiteSources(d).FirstOrDefault(x => x.Id == CiS(d).Sel); if (s is null || !CiteKit.ValidDoi(s.Doi)) throw new InvalidOperationException("Trag bei der gewählten Quelle eine DOI ein – oder oben bei „Quelle aus DOI“."); _ = CiteFromDoiAsync(d, s.Doi); }, Tip: "Füllt die gewählte Quelle aus ihrer DOI (Crossref, öffentlich)."),
+                new ProgramCmd("cite-import", "BibTeX/RIS einlesen …", d => _ = CiPickImport(d)) { NurPerson = true },
+                new ProgramCmd("cite-doi", "Aus DOI ergänzen", d => { var s = CiteSources(d).FirstOrDefault(x => x.Id == CiS(d).Sel); if (s is null || !CiteKit.ValidDoi(s.Doi)) throw new InvalidOperationException("Trag bei der gewählten Quelle eine DOI ein – oder oben bei „Quelle aus DOI“."); _ = CiteFromDoiAsync(d, s.Doi); }, Tip: "Füllt die gewählte Quelle aus ihrer DOI (Crossref, öffentlich).") { NurPerson = true },
             ]),
             ("Stil", CiteKit.Styles.Select(s => new ProgramCmd("cite-style-" + s.Id, s.Label, d => d.Set("style", s.Id, "Stil " + s.Label))).ToList()),
             ("Prüfen", [
                 new ProgramCmd("cite-dups", "Doppelte suchen", d => { var n = CiteKit.Duplicates(CiteSources(d)).Count; var v = CiS(d); if (n > 0) { v.Filter = "doppelt"; v.Suche = ""; v.Tags.Clear(); v.Ansicht = "liste"; var gleich = CiGefiltert(d, CiteSources(d)); if (gleich.All(s => s.Id != v.Sel)) v.Sel = gleich.FirstOrDefault()?.Id; } DokMeldung(CiteKey, d, n == 0 ? "✓ Keine doppelten Quellen." : $"⚠ {n}× doppelt. Die Liste zeigt nur diese Quellen."); }),
-                new ProgramCmd("cite-claude", "Mit Claude prüfen", d => CiClaude(d), Tip: "Belegt die Quelle die Aussage? Claude mit deinem Zugang."),
-                new ProgramCmd("cite-read", "Im Recherche-Studio lesen", CiLesen, Tip: "Öffnet die Adresse im Lesemodus von „Sicher recherchieren“."),
+                new ProgramCmd("cite-claude", "Mit Claude prüfen", d => CiClaude(d), Tip: "Belegt die Quelle die Aussage? Claude mit deinem Zugang.") { NurPerson = true },
+                new ProgramCmd("cite-read", "Im Recherche-Studio lesen", CiLesen, Tip: "Öffnet die Adresse im Lesemodus von „Sicher recherchieren“.") { NurPerson = true },
             ]),
         ],
         Exports =
@@ -370,7 +370,7 @@ public partial class MainWindow
     TextBox CiFeld(ProgramDocument d, string id, string key, string name, string label, string hint, string wert, Action danach, bool multi = false)
     {
         long schritt = 0; var t = BueroBox(name, wert, hint, w => { if (CiteSources(d).All(s => s.Id != id)) return; schritt = CiSetze(d, id, key, w, schritt); danach(); }, multi);
-        t.FontSize = Schrift.Text; AutomationProperties.SetName(t, label); ToolTip.SetTip(t, hint.Length > 0 ? hint : label); if (!multi) OnEnter(t, EingabenFuersSichern); return t;
+        t.FontSize = Schrift.Text; AutomationProperties.SetName(t, label); ToolTip.SetTip(t, hint.Length > 0 ? hint : label); if (!multi) OnEnter(t, () => EingabenFuersSichern()); return t;
     }
 
     void CiAngaben(ProgramDocument d, CiteKit.Source sel, StackPanel sp, Action danach)

@@ -132,7 +132,7 @@ public static partial class CiteKit
     public static bool SameFacts(Source a, Source b) => Facts(a) == Facts(b);
 
     /// <summary>Kennung einer Angabe, die Trendo selbst geholt hat. Sie gilt nur für genau diesen Inhalt: Ändert die KI danach etwas daran, zählt sie nicht mehr.</summary>
-    public static string OwnKey(Source s) => "q\u001F" + s.Id + "\u001F" + s.Origin + "\u001F" + Facts(s);
+    public static string OwnKey(Source s) => "q\u001F" + s.Id + "\u001F" + s.Origin + "\u001F" + s.Notes + "\u001F" + Facts(s);
     public static string OwnKey(Quote q) => string.Join('\u001F', "z", q.Id, q.SourceId, q.Text, q.Page, q.Note);
 
     /// <summary>Prüft, was eine KI am Dokument geändert hat: Neue oder geänderte Quellenangaben und Zitate müssen als KI-Angabe gekennzeichnet sein. <paramref name="own"/> = Kennungen (<see cref="OwnKey(Source)"/>) der Angaben, die Trendo selbst aus Crossref, einer Datei oder dem Recherche-Studio geholt hat.</summary>
@@ -144,14 +144,26 @@ public static partial class CiteKit
         {
             var old = had.GetValueOrDefault(s.Id);
             if (s.Files != (old?.Files ?? "")) return "Anhänge legst nur du selbst an.";
+            if (old is null && own.Contains(OwnKey(s))) continue;
+            if (s.Notes != (old?.Notes ?? "") && !KiNotiz(s.Notes, old?.Notes ?? "")) return "Deine Notizen bleiben: Die KI darf nur etwas anhängen, und ihr Zusatz muss mit „KI“ beginnen. Nichts wurde übernommen.";
             if (own.Contains(OwnKey(s)) || (old is null ? Facts(s with { Kind = "buch", Accessed = "" }) == empty && s.Origin.Length == 0 : Facts(s) == Facts(old) && s.Origin == old.Origin)) continue;
-            if (!FromKi(s)) return $"Die Angaben zu „{Short(s.Title)}“ kommen von der KI und müssen so gekennzeichnet sein (Herkunft beginnt mit „KI“). Nichts wurde übernommen.";
+            if (!KiHerkunft(s.Origin, old?.Origin ?? "")) return $"Die Angaben zu „{Short(s.Title)}“ kommen von der KI und müssen so gekennzeichnet sein (Herkunft beginnt mit „KI“). Nichts wurde übernommen.";
         }
         var quotes = quotesBefore.GroupBy(q => q.Id).ToDictionary(g => g.Key, g => g.First());
         foreach (var q in quotesAfter)
             if (!(quotes.TryGetValue(q.Id, out var o) && o == q) && !own.Contains(OwnKey(q)) && !q.Note.StartsWith(KiOrigin, StringComparison.Ordinal)) return "Ein Zitat von der KI muss so gekennzeichnet sein (Notiz beginnt mit „KI“). Nichts wurde übernommen.";
         return null;
     }
+
+    /// <summary>Kennzeichnet diese Herkunft die Angabe ehrlich als KI-Angabe? Erlaubt sind „KI …“ allein oder hinter der unveränderten alten Herkunft – kein behaupteter Abruf, kein „geprüft“.</summary>
+    static bool KiHerkunft(string neu, string alt)
+    {
+        if (neu == alt) return Regex.IsMatch(alt, @"(^|\+ )KI\b(?! · von dir geprüft)");
+        var rest = alt.Length > 0 && neu.StartsWith(alt + " + ", StringComparison.Ordinal) ? neu[(alt.Length + 3)..] : neu;
+        return Regex.IsMatch(rest, @"^KI\b") && !rest.Contains(" + ", StringComparison.Ordinal) && !rest.Contains("geprüft", StringComparison.OrdinalIgnoreCase) && !rest.Contains(ByHand, StringComparison.Ordinal);
+    }
+    /// <summary>Notiz nach einer KI-Änderung: Was dastand, bleibt vorn stehen; der Zusatz beginnt in einer neuen Zeile mit „KI“.</summary>
+    static bool KiNotiz(string neu, string alt) => neu.StartsWith(alt, StringComparison.Ordinal) && Regex.IsMatch(neu[alt.Length..], alt.Trim().Length == 0 ? @"^\s*KI\b" : @"^[ \t\r]*\n\s*KI\b");
 
     // ---------- fremde Dateien lesen ----------
 

@@ -180,6 +180,22 @@ public class T0829fQuellenBilderTests
         Assert.NotNull(CiteKit.KiProblem([Band], [], [Band, neu with { Origin = "KI · von dir geprüft am 01.01.2026" }], [], none));
     }
 
+    [Fact(DisplayName = "KI-Regel: Herkunft lässt sich nicht fälschen, Notizen der Person bleiben, Zusätze der KI sind gekennzeichnet")]
+    public void Ki_Regel_Herkunft_und_Notizen()
+    {
+        HashSet<string> none = []; CiteKit.Source neu = new() { Id = "n", Title = "Neu", Authors = "X, Y" }, netz = Band with { Origin = "Crossref · api.crossref.org", Notes = "Meine Notiz" };
+        string? Neu(string origin, string notes = "") => CiteKit.KiProblem([netz], [], [netz, neu with { Origin = origin, Notes = notes }], [], none);
+        string? Anders(string origin, string? notes = null) => CiteKit.KiProblem([netz], [], [netz with { Year = "1999", Origin = origin, Notes = notes ?? netz.Notes }], [], none);
+        Assert.Null(Neu("KI")); Assert.Null(Neu("KI · Vorschlag", "KI: aus dem Gespräch")); Assert.Null(Anders(netz.Origin + " + KI · Jahr ergänzt")); Assert.Null(Anders("KI · neu angelegt"));
+        foreach (var falsch in new[] { "", "Crossref · abgerufen + KI", "KI + Crossref · abgerufen", "Datei „x.bib“ · eingelesen + KI", "KI · von dir geprüft am 01.01.2026 + KI", "KIosk", "KI · danach von Hand geändert" }) { Assert.NotNull(Neu(falsch)); Assert.NotNull(Anders(falsch)); }
+        Assert.NotNull(Anders(netz.Origin)); Assert.NotNull(Neu("KI", "Steht so im Buch"));
+        string? Notiz(string n) => CiteKit.KiProblem([netz], [], [netz with { Notes = n }], [], none);
+        Assert.Null(Notiz("Meine Notiz\n\nKI: S. 4 passt vielleicht")); foreach (var falsch in new[] { "", "KI: ersetzt", "Meine Notiz geändert", "Meine Notiz\nSeite 4 belegt das.", "Meine Notiz KIosk" }) Assert.NotNull(Notiz(falsch));
+        var leer = Band with { Notes = "" }; Assert.Null(CiteKit.KiProblem([leer], [], [leer with { Notes = "KI: Hinweis" }], [], none)); Assert.NotNull(CiteKit.KiProblem([leer], [], [leer with { Notes = "Hinweis" }], [], none));
+        // nur anhängen: unter einer Notiz der KI kann längst etwas von der Person stehen
+        Assert.NotNull(CiteKit.KiProblem([leer with { Notes = "KI: alt" }], [], [leer with { Notes = "KI: neu" }], [], none));
+    }
+
     [Fact(DisplayName = "„Geprüft“ hebt die Warnung auf, der Ursprung bleibt lesbar")]
     public void Geprueft()
     {

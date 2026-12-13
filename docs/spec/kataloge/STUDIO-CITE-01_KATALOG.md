@@ -20,5 +20,5 @@ Funktionen nach den Vorbildern (Zotero, Citavi – nur Funktionen, Clean-Room; A
 | QU-13 | Sammlungen, Schlagwörter, Notizen, Anhänge; Volltext der Anhänge | Zotero | teilweise | anlegen, umbenennen, auflösen, filtern; Anhang öffnen, fehlende benannt. Volltextsuche in Anhängen fehlt | T0829fQuellen_Ui, T0829fQuellenBilder |
 | QU-14 | Zitieren direkt in „Trendo Text“ | Zotero Word/LibreOffice-Plugin | offen | – | – |
 | QU-16 | Liste sortieren und durchsuchen, Unvollständige, Doppelte und Ungeprüfte filtern | Zotero | umgesetzt | Sortierung deutsch, Suche beim Tippen, 3000 Quellen | T0829fQuellen_Ui, T0829fQuellenBilder |
-| QU-17 | Herkunft je Quelle; Angaben der KI gelten bis zur Bestätigung als ungeprüft | – | umgesetzt | ungekennzeichnete KI-Angaben werden abgelehnt | T0829fQuellen_Ui, T0829fQuellenBilder |
+| QU-17 | Herkunft je Quelle; Angaben der KI gelten bis zur Bestätigung als ungeprüft | – | umgesetzt | ungekennzeichnete KI-Angaben werden abgelehnt; Entwürfe, Anhänge und „geprüft“ sind für die KI gesperrt | T0829fQuellen_Ui, T0829fKiWege_Ui, T0829fQuellenBilder |
 | QU-15 | Abgleich zwischen Geräten, Gruppenbibliothek | Zotero Sync | offen | – | – |

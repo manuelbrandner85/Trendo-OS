@@ -21,7 +21,7 @@ public class T0829fBilder_Ui
     const string K = "bild-ki-programm";
 
     /// <summary>Eine gemalte Testlandschaft: Himmel, Sonne, Hügel. Der Startwert bestimmt die Farben.</summary>
-    static void Png(string file, int seed, int w = 320, int h = 320)
+    internal static void Png(string file, int seed, int w = 320, int h = 320)
     {
         var zeilen = new byte[h * (w * 3 + 1)]; var r = new Random(seed); int a = r.Next(60, 200), c = r.Next(40, 160), o = 0; double sx = w * r.NextDouble(), p = r.NextDouble() * 6;
         for (var y = 0; y < h; y++)

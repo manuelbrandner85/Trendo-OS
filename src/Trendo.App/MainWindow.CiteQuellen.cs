@@ -245,6 +245,7 @@ public partial class MainWindow
 
     public void CiteDetach(ProgramDocument d, string id, string file)
     {
+        if (NurPersonSperre(CiteKey, "Anhang entfernen")) return;
         if (CiteSources(d).FirstOrDefault(s => s.Id == id) is { } q) CiSetze(d, id, "files", string.Join('\n', CiteKit.Lines(q.Files).Where(f => !f.Equals(file, StringComparison.OrdinalIgnoreCase))), 0);
     }
 
@@ -253,8 +254,10 @@ public partial class MainWindow
         !KreativSafe.LocalPath(file) ? "liegt nicht auf diesem Rechner und wird nicht geöffnet" : !CiAnhangArten.Contains(Path.GetExtension(file).ToLowerInvariant()) ? "diese Art Datei wird nicht geöffnet"
         : !KreativSafe.LocalFile(file) ? "nicht gefunden – verschoben oder gelöscht?" : Verknuepfung.Lesen(file) != Verknuepfung.Art.Daten ? "ist nur eine Verknüpfung und wird nicht geöffnet" : null;
 
+    /// <summary>Anhang zeigen. Nur die Person: Sonst käme eine KI so an den Inhalt beliebiger Dateien dieses Rechners.</summary>
     public void CiteOpenFile(string file)
     {
+        if (NurPersonSperre(CiteKey, "Anhang öffnen")) return;
         if (CiAnhangProblem(file) is { } p) throw new InvalidOperationException($"„{Path.GetFileName(file)}“: {p}.");
         if (Path.GetExtension(file).ToLowerInvariant() is ".png" or ".jpg" or ".jpeg") { PhotoOpenForPreview(file); _mediaTab = "fotos"; Show("medien"); } else OpenOfficeDoc(file);
     }
@@ -267,7 +270,11 @@ public partial class MainWindow
         return Uri.TryCreate(u, UriKind.Absolute, out var x) && (x.Scheme == Uri.UriSchemeHttp || x.Scheme == Uri.UriSchemeHttps) ? x : throw new InvalidOperationException("Trendo öffnet nur Adressen, die mit http:// oder https:// beginnen.");
     }
     /// <summary>Adresse im Lesemodus von „Sicher recherchieren“ zeigen.</summary>
-    void CiLesen(ProgramDocument d) { var u = CiLink(CiGewaehlt(d)); _ = CiLesenAsync(u.ToString()); }
+    void CiLesen(ProgramDocument d)
+    {
+        if (NurPersonSperre(CiteKey, "Adresse öffnen")) return; // Netz nur auf Klick der Person: Die Adresse kann von der KI stammen
+        var u = CiLink(CiGewaehlt(d)); _ = CiLesenAsync(u.ToString());
+    }
     async Task CiLesenAsync(string u) { Show("recherche"); await ReadUrlAsync(u); if (CurrentView == "recherche") Show("recherche"); }
 
     // ---------------- Einlesen ----------------
@@ -287,12 +294,12 @@ public partial class MainWindow
         return neu.Count;
     }
 
-    public int CiteImportBib(ProgramDocument d, string file) { var (got, warn) = CiteKit.ParseBibTex(CiteKit.ReadText(file)); return CiEinlesen(d, file, got, warn, "BibTeX"); }
+    public int CiteImportBib(ProgramDocument d, string file) { if (NurPersonSperre(CiteKey, "Datei einlesen")) return 0; var (got, warn) = CiteKit.ParseBibTex(CiteKit.ReadText(file)); return CiEinlesen(d, file, got, warn, "BibTeX"); }
     /// <summary>Liest RIS (Zotero, Citavi, EndNote) aus einer Datei auf diesem Rechner und hängt die Quellen an.</summary>
-    public int CiteImportRis(ProgramDocument d, string file) { var (got, warn) = CiteKit.ParseRis(CiteKit.ReadText(file)); return CiEinlesen(d, file, got, warn, "RIS"); }
+    public int CiteImportRis(ProgramDocument d, string file) { if (NurPersonSperre(CiteKey, "Datei einlesen")) return 0; var (got, warn) = CiteKit.ParseRis(CiteKit.ReadText(file)); return CiEinlesen(d, file, got, warn, "RIS"); }
 
     /// <summary>BibTeX oder RIS – nach Endung, sonst am Inhalt erkannt.</summary>
-    public int CiteImportFile(ProgramDocument d, string file) => Path.GetExtension(file).ToLowerInvariant() switch
+    public int CiteImportFile(ProgramDocument d, string file) => NurPersonSperre(CiteKey, "Datei einlesen") ? 0 : Path.GetExtension(file).ToLowerInvariant() switch
     {
         ".ris" => CiteImportRis(d, file), ".bib" or ".bibtex" => CiteImportBib(d, file),
         _ => System.Text.RegularExpressions.Regex.IsMatch(KreativSafe.Cut(CiteKit.ReadText(file), 4096), @"(?m)^TY  ?- ") ? CiteImportRis(d, file) : CiteImportBib(d, file),
@@ -338,6 +345,7 @@ public partial class MainWindow
     /// Ein Schritt im Rückgängig-Verlauf; die Herkunft (Adresse, Zeit, SHA-256) steht danach an der Quelle. Der Abruf gehört zu seinem Dokument: wird es geschlossen, endet er.</summary>
     public async Task<CiteKit.Source?> CiteFromDoiAsync(ProgramDocument d, string doi)
     {
+        if (NurPersonSperre(CiteKey, "Angaben zur DOI abrufen")) return null;
         var v = CiS(d); doi = (doi ?? "").Trim();
         void Sagen(string text) { if (CurrentView == CiteKey && ProgramActive(CiteKey) == d) DokMeldung(CiteKey, d, text); else Toast($"„{d.Title}“: {text}"); SeiteNeu(CiteKey); }
         if (v.Abruf is not null) { Sagen("Es wird schon eine DOI abgerufen."); return null; }
@@ -386,6 +394,7 @@ public partial class MainWindow
 
     void CiClaude(ProgramDocument d)
     {
+        if (NurPersonSperre(CiteKey, "Mit Claude prüfen")) return;
         var v = CiS(d); var s = CiteSources(d).FirstOrDefault(x => x.Id == v.Sel); var claim = d.Text("claim").Trim();
         if (s is null) { DokMeldung(CiteKey, d, "Wähle zuerst eine Quelle."); Show(CiteKey); return; }
         if (claim.Length == 0) { v.Tab = "zitate"; _ciFokus = "cite-p-claim"; DokMeldung(CiteKey, d, "Schreib rechts unter „Aussage prüfen“, was die Quelle belegen soll."); Show(CiteKey); return; }
@@ -394,5 +403,6 @@ public partial class MainWindow
             $"Belegt diese Quelle die Aussage? Antworte mit „belegt“, „teilweise belegt“ oder „nicht belegt“ und begründe kurz. Erfinde nichts: Wenn du die Quelle nicht kennst oder nicht lesen kannst, sag das.\n\nAussage: {KreativSafe.Cut(claim, 2000)}\nQuelle: {CiteKit.Plain(CiteKit.Format(s, CiStyle(d)))}" + (qs.Count > 0 ? "\nZitate daraus:\n" + string.Join("\n", qs) : ""));
     }
 
+    /// <summary>Jede Änderung durch eine KI. Angefangene Zitate (drafts) sind ganz gesperrt (<see cref="ProgramSpec.KiLocked"/>): Beim Übernehmen würden sie sonst zu Angaben der Person.</summary>
     string? CiKiCheck(JsonObject vorher, JsonObject nachher) => CiteKit.KiProblem(CiSourcesOf(vorher), CiQuotesOf(vorher), CiSourcesOf(nachher), CiQuotesOf(nachher), _ciEigene);
 }
