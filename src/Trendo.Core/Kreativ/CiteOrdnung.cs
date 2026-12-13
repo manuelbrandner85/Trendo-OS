@@ -128,7 +128,14 @@ public static partial class CiteKit
 
     static string Facts(Source s) => string.Join('\u001F', s.Kind, s.Authors, s.Editors, s.Title, s.Year, s.Publisher, s.Place, s.Edition, s.Journal, s.Volume, s.Issue, s.Pages, s.Url, s.Doi, s.Accessed);
 
-    /// <summary>Prüft, was eine KI am Dokument geändert hat: Neue oder geänderte Quellenangaben und Zitate müssen als KI-Angabe gekennzeichnet sein. <paramref name="own"/> = Quellen, die Trendo selbst aus Crossref, einer Datei oder dem Recherche-Studio geholt hat.</summary>
+    /// <summary>Haben sich die Angaben selbst geändert – nicht nur Notizen, Schlagwörter, Sammlungen oder Anhänge?</summary>
+    public static bool SameFacts(Source a, Source b) => Facts(a) == Facts(b);
+
+    /// <summary>Kennung einer Angabe, die Trendo selbst geholt hat. Sie gilt nur für genau diesen Inhalt: Ändert die KI danach etwas daran, zählt sie nicht mehr.</summary>
+    public static string OwnKey(Source s) => "q\u001F" + s.Id + "\u001F" + s.Origin + "\u001F" + Facts(s);
+    public static string OwnKey(Quote q) => string.Join('\u001F', "z", q.Id, q.SourceId, q.Text, q.Page, q.Note);
+
+    /// <summary>Prüft, was eine KI am Dokument geändert hat: Neue oder geänderte Quellenangaben und Zitate müssen als KI-Angabe gekennzeichnet sein. <paramref name="own"/> = Kennungen (<see cref="OwnKey(Source)"/>) der Angaben, die Trendo selbst aus Crossref, einer Datei oder dem Recherche-Studio geholt hat.</summary>
     /// <returns>null = in Ordnung, sonst ein Satz für die Person.</returns>
     public static string? KiProblem(IReadOnlyList<Source> before, IReadOnlyList<Quote> quotesBefore, IReadOnlyList<Source> after, IReadOnlyList<Quote> quotesAfter, IReadOnlySet<string> own)
     {
@@ -137,12 +144,12 @@ public static partial class CiteKit
         {
             var old = had.GetValueOrDefault(s.Id);
             if (s.Files != (old?.Files ?? "")) return "Anhänge legst nur du selbst an.";
-            if (old is null ? own.Contains(s.Id) || Facts(s with { Kind = "buch", Accessed = "" }) == empty && s.Origin.Length == 0 : Facts(s) == Facts(old) && s.Origin == old.Origin) continue;
+            if (own.Contains(OwnKey(s)) || (old is null ? Facts(s with { Kind = "buch", Accessed = "" }) == empty && s.Origin.Length == 0 : Facts(s) == Facts(old) && s.Origin == old.Origin)) continue;
             if (!FromKi(s)) return $"Die Angaben zu „{Short(s.Title)}“ kommen von der KI und müssen so gekennzeichnet sein (Herkunft beginnt mit „KI“). Nichts wurde übernommen.";
         }
         var quotes = quotesBefore.GroupBy(q => q.Id).ToDictionary(g => g.Key, g => g.First());
         foreach (var q in quotesAfter)
-            if (!(quotes.TryGetValue(q.Id, out var o) && o == q) && !own.Contains(q.SourceId) && !q.Note.StartsWith(KiOrigin, StringComparison.Ordinal)) return "Ein Zitat von der KI muss so gekennzeichnet sein (Notiz beginnt mit „KI“). Nichts wurde übernommen.";
+            if (!(quotes.TryGetValue(q.Id, out var o) && o == q) && !own.Contains(OwnKey(q)) && !q.Note.StartsWith(KiOrigin, StringComparison.Ordinal)) return "Ein Zitat von der KI muss so gekennzeichnet sein (Notiz beginnt mit „KI“). Nichts wurde übernommen.";
         return null;
     }
 

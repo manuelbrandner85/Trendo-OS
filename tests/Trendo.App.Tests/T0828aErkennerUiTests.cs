@@ -28,8 +28,6 @@ public class T0828aErkenner_Ui
         "nachhilfe-programm",           // Ausbau V2/V3 geplant
         "naturwissenschaft-programm",   // Ausbau V2/V3 geplant
         "quiz-programm",                // Ausbau V2/V3 geplant
-        "bild-ki-programm",             // Ausbau V2/V3 geplant
-        "quellen-programm",             // Ausbau V2/V3 geplant (Recherche mit Quellen)
     };
 
     static MainWindow Fenster()

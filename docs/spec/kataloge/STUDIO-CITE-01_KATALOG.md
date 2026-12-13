@@ -1,14 +1,14 @@
 # STUDIO-CITE-01 – Recherche mit Quellen: Funktionskatalog
 
-Funktionen nach den Vorbildern (Zotero, Citavi – nur Funktionen, Clean-Room; Analyse `docs/claude/vorbilder/quellen-zotero-citavi.md`), Stand 12.12.2026.
+Funktionen nach den Vorbildern (Zotero, Citavi – nur Funktionen, Clean-Room; Analyse `docs/claude/vorbilder/quellen-zotero-citavi.md`), Stand 13.12.2026.
 „Stand“: umgesetzt = im Code mit Test; offen = fehlt; teilweise = im Code, aber unvollständig oder ohne eigenen Test.
 
 | Nr | Funktion | Vorbild | Stand | Prüfung | Test |
 |---|---|---|---|---|---|
-| QU-01 | Quellen anlegen (Buch, Artikel, Webseite), Pflichtangaben je Stil | Zotero Eintragsarten | umgesetzt | fehlende Pflichtfelder je Stil gemeldet | KreativKits4Tests, KreativStudios4_Ui |
+| QU-01 | Quellen anlegen (Buch, Buchbeitrag, Artikel, Webseite), Pflichtangaben je Stil | Zotero Eintragsarten | umgesetzt | fehlende Pflichtfelder je Stil gemeldet | KreativKits4Tests, KreativStudios4_Ui |
 | QU-02 | Zitierstile APA 7, Harvard, DIN ISO 690; deutsche Sortierung | Zotero/Citavi Stile | umgesetzt | erwarteter Text je Art und Stil | KreativKits4Tests |
 | QU-03 | Zitate mit Seite sammeln, Verzeichnis mit Zitaten (.md, .txt) | Citavi Wissensorganisation | umgesetzt | Zitat mit Seite im Export | KreativStudios4_Ui |
-| QU-04 | Doppelte über DOI, Adresse und Titel | Zotero Duplikate | umgesetzt | www, Schrägstrich, Anker, utm, Umlaute | KreativKits4Tests, KreativStudios4_Ui |
+| QU-04 | Doppelte über DOI, Adresse und Titel; zusammenführen | Zotero Duplikate | umgesetzt | www, Schrägstrich, Anker, utm, Umlaute; Zitate und Notizen ziehen um | KreativKits4Tests, KreativStudios4_Ui, T0829fQuellen_Ui |
 | QU-05 | BibTeX ein und aus (robust) | Zotero Import/Export | umgesetzt | Rundlauf mit Umlauten; kaputter Eintrag übersprungen | KreativKits4Tests, KreativStudios4_Ui |
 | QU-06 | RIS ein und aus, CSL-JSON aus | Zotero, Citavi, EndNote | umgesetzt | Rundlauf RIS; CSL nach Schema | CiteFormatsTests, RechercheQuellen_Ui |
 | QU-07 | Quelle aus DOI (Crossref) mit Herkunft | Zotero „Add by Identifier“ | umgesetzt | Felder gefüllt, Rückgängig; Echtlauf mit Internet | CiteFormatsTests, RechercheQuellen_Ui |
@@ -17,6 +17,8 @@ Funktionen nach den Vorbildern (Zotero, Citavi – nur Funktionen, Clean-Room; A
 | QU-10 | Mit Claude prüfen, ob die Quelle die Aussage belegt | – | teilweise | Knopf vorhanden, kein eigener Test | – |
 | QU-11 | Frei ladbare Zitierstile (CSL) | Zotero Style Repository | offen | – | – |
 | QU-12 | Abruf über ISBN; Speichern aus dem Browser | Zotero Connector, ISBN | offen | – | – |
-| QU-13 | Sammlungen, Schlagwörter, Notizen; PDF-Anhang mit Volltext | Zotero | offen | – | – |
+| QU-13 | Sammlungen, Schlagwörter, Notizen, Anhänge; Volltext der Anhänge | Zotero | teilweise | anlegen, umbenennen, auflösen, filtern; Anhang öffnen, fehlende benannt. Volltextsuche in Anhängen fehlt | T0829fQuellen_Ui, T0829fQuellenBilder |
 | QU-14 | Zitieren direkt in „Trendo Text“ | Zotero Word/LibreOffice-Plugin | offen | – | – |
+| QU-16 | Liste sortieren und durchsuchen, Unvollständige, Doppelte und Ungeprüfte filtern | Zotero | umgesetzt | Sortierung deutsch, Suche beim Tippen, 3000 Quellen | T0829fQuellen_Ui, T0829fQuellenBilder |
+| QU-17 | Herkunft je Quelle; Angaben der KI gelten bis zur Bestätigung als ungeprüft | – | umgesetzt | ungekennzeichnete KI-Angaben werden abgelehnt | T0829fQuellen_Ui, T0829fQuellenBilder |
 | QU-15 | Abgleich zwischen Geräten, Gruppenbibliothek | Zotero Sync | offen | – | – |

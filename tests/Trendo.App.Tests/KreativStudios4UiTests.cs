@@ -170,9 +170,10 @@ public class KreativStudios4_Ui
             const string K = "quellen-programm";
             w.Show(K); Settle(); RealClick(w, w.Find<Button>("prog-tpl-beispiel")); Settle();
             var d = w.ProgramActive(K)!;
-            Assert.Equal(3, w.Find<StackPanel>("cite-list").Children.OfType<Button>().Count());
+            Assert.Equal(3, w.Find<ListBox>("cite-list").ItemCount); // T-0829f: virtualisierte Liste statt Karten
             RealClick(w, w.Find<Button>("prog-cmd-cite-style-harvard")); Settle();
             Assert.Equal("harvard", d.Text("style"));
+            w.Find<ListBox>("cite-list").SelectedIndex = 2; Settle(); // T-0829f: gewählt ist zuerst die oberste Zeile der sortierten Liste
             Assert.Contains("(2024) Gärten für Einsteiger. 2. Aufl. Musterstadt: Grünverlag.", (string)w.Find<SelectableTextBlock>("cite-preview").Tag!);
 
             RealClick(w, w.Find<Button>("prog-cmd-cite-add-buch")); Settle();
@@ -187,9 +188,10 @@ public class KreativStudios4_Ui
             Assert.Equal("✓ Vollständig für diesen Stil.", w.Find<TextBlock>("cite-missing").Text);
             Assert.Equal("Muster, E. (2024) Gärten für Einsteiger. Musterstadt: Grünverlag.", (string)w.Find<SelectableTextBlock>("cite-preview").Tag!);
             RealClick(w, w.Find<Button>("prog-cmd-cite-dups")); Settle();
-            Assert.Equal("⚠ 1× doppelt – oben markiert.", w.ProgramMessage(K));
-            Assert.Contains(Texts(w.Find<StackPanel>("cite-list")), t => t.StartsWith("⚠ Doppelt mit: Gärten für Einsteiger"));
+            Assert.Equal("⚠ 1× doppelt. Die Liste zeigt nur diese Quellen.", w.ProgramMessage(K));
+            Assert.Contains(Texts(w.Find<ListBox>("cite-list")), t => t.StartsWith("⚠ Doppelt mit: Gärten für Einsteiger"));
 
+            Tap(w, "cite-tab-zitate"); // T-0829f: Zitate stehen auf einem eigenen Reiter der Quelle
             w.Find<TextBox>("cite-q-text").Text = "Wer gießt, gewinnt."; w.Find<TextBox>("cite-q-page").Text = "7";
             Tap(w, "cite-q-add");
             Assert.Equal(2, MainWindow.CiteQuotes(d).Count);

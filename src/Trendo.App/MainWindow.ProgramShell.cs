@@ -732,6 +732,7 @@ public partial class MainWindow
     {
         var key = spec.Key;
         var docs = ProgramDocs(key); var d = ProgramActive(key);
+        FremdeMeldungWeg(key, d); // T-0829f: eine Meldung zu einem anderen Reiter steht hier nicht
         var msg = _progMsg.GetValueOrDefault(key) is { Length: > 0 } m0 ? m0 : null;
         var isErr = msg is not null && _progErr.TryGetValue(key, out var pe) && pe.Error.Sentence == msg;
         var errCard = isErr && _progErr[key].Error.Fix != ErrorFix.None ? ProgramErrorCard(key, _progErr[key].Error, _progErr[key].Retry) : null; // E7: Fehler mit „Was tun?“

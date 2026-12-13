@@ -169,7 +169,8 @@ public class T0829fQuellenBilderTests
         HashSet<string> none = []; CiteKit.Source neu = new() { Id = "n", Title = "Neu", Authors = "X, Y" };
         Assert.NotNull(CiteKit.KiProblem([Band], [], [Band, neu], [], none));
         Assert.Null(CiteKit.KiProblem([Band], [], [Band, neu with { Origin = "KI · Vorschlag" }], [], none));
-        Assert.Null(CiteKit.KiProblem([Band], [], [Band, neu], [], new HashSet<string> { "n" }));
+        Assert.Null(CiteKit.KiProblem([Band], [], [Band, neu], [], new HashSet<string> { CiteKit.OwnKey(neu) }));
+        Assert.NotNull(CiteKit.KiProblem([Band], [], [Band, neu with { Title = "Nachträglich geändert" }], [], new HashSet<string> { CiteKit.OwnKey(neu) })); // die Freigabe gilt nur für den geholten Inhalt
         Assert.NotNull(CiteKit.KiProblem([Band], [], [Band with { Year = "1999" }], [], none)); Assert.Null(CiteKit.KiProblem([Band], [], [Band with { Tags = "Garten" }], [], none));
         Assert.NotNull(CiteKit.KiProblem([Band], [], [Band with { Files = @"C:\geheim.txt" }], [], none));
         Assert.NotNull(CiteKit.KiProblem([Band], [], [Band], [new CiteKit.Quote("q", "b", "Erfunden", "1", "")], none));

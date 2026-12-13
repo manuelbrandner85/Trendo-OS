@@ -17,6 +17,9 @@ public static partial class ClaudeActions
     /// in <see cref="FileOperation"/> und zählt mit.</summary>
     public static readonly IReadOnlyList<PlattenKnopf> PlattenKnoepfe =
     [
+        // Bilder mit KI (T-0829f)
+        new("img-delete", "das gezeigte Bild in den Papierkorb legen"),
+        new("img-key-delete", "das gezeigte Bild in den Papierkorb legen"),
         // Dateien
         new("fb-delete", "die ausgewählten Dateien in den Papierkorb legen"),
         new("fb-nuke-yes", "die Dateien endgültig löschen"),
