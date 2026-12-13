@@ -22,7 +22,7 @@ public sealed record PwInfo(string Zustand, string Text, int Seiten = 0, long La
             laenge = PdfRaster.Pruefen(datei); stand = File.GetLastWriteTimeUtc(datei).Ticks; var gross = Groesse(laenge);
             if (IstBild(datei))
             {
-                using var codec = SKCodec.Create(datei);
+                using var codec = SkBild.Codec(datei);
                 return codec is null || codec.Info.Width <= 0 || codec.Info.Height <= 0 ? new("kaputt", "Das ist kein lesbares Bild", 0, laenge, stand)
                     : new("bild", $"Bild {codec.Info.Width} × {codec.Info.Height} px · {gross}", 0, laenge, stand, [(codec.Info.Width, codec.Info.Height)]);
             }
@@ -113,7 +113,7 @@ public sealed class PdfSeitenbilder(Action<Action> zurOberflaeche, long speicher
     /// <summary>Verkleinertes Bild; riesige Bilder (über 120 Millionen Punkte) werden nicht entpackt.</summary>
     static SKBitmap? Bild(string datei, int b, int h)
     {
-        PdfRaster.Pruefen(datei); using var c = SKCodec.Create(datei); if (c is null || (long)c.Info.Width * c.Info.Height > 120_000_000) return null;
+        PdfRaster.Pruefen(datei); using var c = SkBild.Codec(datei); if (c is null || (long)c.Info.Width * c.Info.Height > 120_000_000) return null;
         var g = c.GetScaledDimensions(Math.Clamp(Math.Max(b / (float)c.Info.Width, h / (float)c.Info.Height), 0.05f, 1f)); using var roh = SKBitmap.Decode(c, new SKImageInfo(g.Width, g.Height, SKColorType.Bgra8888, SKAlphaType.Premul));
         return roh?.Resize(new SKImageInfo(b, h, SKColorType.Bgra8888, SKAlphaType.Premul), new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear));
     }

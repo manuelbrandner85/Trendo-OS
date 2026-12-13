@@ -32,6 +32,12 @@ public class T0830Textverlust_Ui(ITestOutputHelper log)
     }
     static void Taste(MainWindow w, PhysicalKey k) { w.KeyPressQwerty(k, RawInputModifiers.Control); w.KeyReleaseQwerty(k, RawInputModifiers.Control); Settle(); }
     static string Stand(JsonNode? n) => n?.ToJsonString() ?? "";
+    /// <summary>Die Stelle, an der sich zwei Stände unterscheiden.</summary>
+    static string Anders(string a, string b)
+    {
+        if (a == b) return "unverändert"; var v = 0; while (v < a.Length && v < b.Length && a[v] == b[v]) v++; var n = 0; while (n < a.Length - v && n < b.Length - v && a[^(n + 1)] == b[^(n + 1)]) n++;
+        var ab = Math.Max(0, v - 25); string K(string s) { var t = s[ab..(s.Length - n)]; return t.Length > 160 ? t[..160] + "…" : t; } return $"„{K(a)}“ → „{K(b)}“";
+    }
 
     [AvaloniaTheory(DisplayName = "T-0830 (3) Alle Programme der Hülle: was beim Verlassen eines Feldes übernommen wird, geht auch ohne Verlassen auf keinem Weg verloren")]
     [InlineData(0)] [InlineData(1)] [InlineData(2)] [InlineData(3)] [InlineData(4)] [InlineData(5)] [InlineData(6)] [InlineData(7)]
@@ -64,9 +70,9 @@ public class T0830Textverlust_Ui(ITestOutputHelper log)
                         JsonNode? Datei() => JsonNode.Parse(File.ReadAllText(pfad))!["data"];
                         switch (weg)
                         {
-                            case "speichern": Taste(w, PhysicalKey.S); if (!Da(Datei())) verloren.Add($"{wo}: Strg+S"); break;
+                            case "speichern": Taste(w, PhysicalKey.S); if (!Da(Datei())) verloren.Add($"{wo}: Strg+S (Meldung: {w.ProgramMessage(key)}; Datei {Anders(basis, Stand(Datei()))}; offen {Anders(basis, Stand(d.Data))}; erwartet {Anders(basis, soll)})"); break;
                             case "autosichern": w.ProgramAutosaveAll(); if (!Da(Datei())) verloren.Add($"{wo}: Autosichern"); break;
-                            case "schliessen": Taste(w, PhysicalKey.W); if (w.ProgramDocs(key).Count > 0) w.ProgramClose(key, 0); if (!Da(Datei())) verloren.Add($"{wo}: Strg+W (Meldung: {w.ProgramMessage(key)}; Datei: {Stand(Datei()).Length}, vorher {basis.Length}, erwartet {soll.Length})"); break;
+                            case "schliessen": Taste(w, PhysicalKey.W); if (w.ProgramDocs(key).Count > 0) w.ProgramClose(key, 0); if (!Da(Datei())) verloren.Add($"{wo}: Strg+W (Meldung: {w.ProgramMessage(key)}; Datei: {Stand(Datei()).Length}, vorher {basis.Length}, erwartet {Anders(basis, soll)})"); break;
                             case "rueckgaengig":
                                 w.Find<Button>("prog-undo").Press(); Settle(); if (Da(d.Data) && Stand(d.Data) == soll) verloren.Add($"{wo}: Rückgängig nimmt das Getippte nicht zurück");
                                 w.Find<Button>("prog-redo").Press(); Settle(); if (!Da(d.Data)) verloren.Add($"{wo}: Rückgängig und Wiederholen"); break;

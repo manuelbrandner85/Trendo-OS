@@ -176,7 +176,7 @@ public partial class MainWindow
         TextBox? t = null;
         bool Hin()
         {
-            if (CurrentView != m.Key) return true;
+            if (CurrentView != m.Key || ProgramActive(m.Key)?.Id != m.Dokument) return true; // T-0830d: inzwischen ist ein anderes Dokument offen, dort hat der Text nichts verloren
             if (t is null || !t.IsAttachedToVisualTree()) // noch nicht gefunden, oder die Seite wurde inzwischen noch einmal gezeichnet
             {
                 var gleich = GleicheFelder(m.Feld); if (gleich.Count == 0) return false; t = gleich[Math.Min(m.Nr, gleich.Count - 1)]; // T-0830: bei Zeilen mit gleichem Feldnamen dieselbe Zeile
