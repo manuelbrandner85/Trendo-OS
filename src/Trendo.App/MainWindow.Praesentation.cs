@@ -576,7 +576,7 @@ public partial class MainWindow
         view.EditRequested += OpenDeckEditor;
         view.Command += e =>
         {
-            var ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control); e.Handled = true;
+            var ctrl = Tasten.Strg(e.KeyModifiers); e.Handled = true;
             switch (e.Key)
             {
                 case Key.Delete or Key.Back: DeckDeleteShape(); Show("praesentation"); break;
@@ -613,7 +613,7 @@ public partial class MainWindow
         Canvas.SetLeft(tb, r.X); Canvas.SetTop(tb, r.Y);
         tb.KeyDown += (_, e) =>
         {
-            var ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control);
+            var ctrl = Tasten.Strg(e.KeyModifiers);
             if (e.Key == Key.Escape) { CloseDeckEditor(false); v.Focus(); e.Handled = true; }
             else if (e.Key == Key.Enter && ctrl) { CloseDeckEditor(true); v.Focus(); e.Handled = true; }
             else if (e.Key == Key.S && e.KeyModifiers == KeyModifiers.Control) { CloseDeckEditor(true); v.Focus(); e.Handled = true; _ = DeckSaveClick(false); } // T-0830: wirkte im offenen Textfeld bisher nicht

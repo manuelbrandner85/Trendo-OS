@@ -65,7 +65,20 @@ public sealed class Kurs
     public static Kurs FromJson(JsonNode? n)
     {
         if (n is not JsonObject o) return new();
-        try { return o.Deserialize<Kurs>(O) ?? new(); } catch (JsonException) { return new(); }
+        try { return (o.Deserialize<Kurs>(O) ?? new()).Geglaettet(); } catch (JsonException) { return new(); }
+    }
+    /// <summary>T-0829d2: streng lesen – unlesbare Daten geben eine Meldung statt eines leeren Kurses.</summary>
+    public static Kurs Lesen(JsonNode? n) => KursKit.Streng(n);
+    Kurs Geglaettet()
+    {
+        Titel ??= ""; Beschreibung ??= ""; Kapitel ??= []; Kapitel.RemoveAll(k => k is null); Lernende ??= []; Lernende.RemoveAll(l => l is null);
+        foreach (var l in Lernende) { l.Id ??= Guid.NewGuid().ToString("N")[..8]; l.Name ??= ""; l.Erledigt ??= []; l.Quiz ??= []; l.Zuletzt ??= ""; l.Datum ??= ""; }
+        foreach (var k in Kapitel)
+        {
+            k.Id ??= Guid.NewGuid().ToString("N")[..8]; k.Titel ??= ""; k.Lektionen ??= []; k.Lektionen.RemoveAll(l => l is null);
+            foreach (var l in k.Lektionen) { l.Id ??= Guid.NewGuid().ToString("N")[..8]; l.Titel ??= ""; l.Bloecke ??= []; l.Bloecke.RemoveAll(b => b is null); foreach (var b in l.Bloecke) { b.Id ??= Guid.NewGuid().ToString("N")[..8]; b.Art ??= "text"; b.Text ??= ""; b.Bild ??= ""; b.Quiz?.Geglaettet(); } }
+        }
+        return this;
     }
     public string ToJsonText(bool ohneLernende = false)
     {
@@ -76,6 +89,15 @@ public sealed class Kurs
 
 public static class KursKit
 {
+    /// <summary>T-0829d2: Lässt sich der gespeicherte Kurs vollständig lesen (samt eingebundener Quizze)? Sonst eine Meldung, wo es hakt.</summary>
+    public static void DatenPruefen(JsonNode? n) => _ = Streng(n);
+    internal static Kurs Streng(JsonNode? n)
+    {
+        if (n is null) return new(); if (n is not JsonObject o) throw QuizKit.Kaputt("des Kurses", "");
+        QuizKit.LeerePruefen(o, "$", "des Kurses");
+        try { return o.Deserialize<Kurs>(Kurs.O)!; } catch (Exception e) when (e is JsonException or InvalidOperationException or FormatException) { throw QuizKit.Kaputt("des Kurses", (e as JsonException)?.Path ?? "", e); }
+    }
+
     public static readonly (string Id, string Name)[] Arten = [("text", "Text"), ("ueberschrift", "Überschrift"), ("liste", "Liste"), ("hinweis", "Hinweis"), ("bild", "Bild"), ("quiz", "Quiz")];
     public static string ArtName(string id) => Arten.FirstOrDefault(a => a.Id == id).Name ?? id;
 
