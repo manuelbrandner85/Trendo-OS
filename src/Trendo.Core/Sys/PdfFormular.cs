@@ -278,8 +278,11 @@ public static class PdfFormular
     static void Draw(PdfDocument d, FormOverlay o)
     {
         if (o.Page < 0 || o.Page >= d.PageCount) throw new ArgumentException("Diese Seite gibt es nicht.");
-        var page = d.Pages[o.Page];
-        using var g = XGraphics.FromPdfPage(page, XGraphicsPdfPageOptions.Append);
+        PdfTools.AufSeite(d.Pages[o.Page], (g, _, _) => Draw(g, o)); // T-0829e2 (W3): Klickstelle gilt für die angezeigte Seite, auch gedreht oder zugeschnitten
+    }
+
+    static void Draw(XGraphics g, FormOverlay o)
+    {
         var ink = new XSolidBrush(XColor.FromArgb(255, 12, 30, 80));
         switch (o.Kind)
         {

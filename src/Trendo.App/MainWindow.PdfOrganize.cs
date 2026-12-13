@@ -33,6 +33,8 @@ public partial class MainWindow
         _pdfOrgSel.Clear();
         if (st?["pages"] is not System.Text.Json.Nodes.JsonArray a) { _pdfOrg = null; return; }
         var pdf = st["pdf"]?.GetValue<string>();
+        foreach (var x in a.OfType<System.Text.Json.Nodes.JsonObject>().Where(o => ((int?)o["page"] ?? -1) >= 0).Select(o => o["file"]?.GetValue<string>()).Append(pdf).OfType<string>().Distinct()) // T-0829e: vor jedem Zugriff
+            if (!string.Equals(x, PdfPath, StringComparison.OrdinalIgnoreCase)) PfadPruefen(x);
         if (pdf is not null && !string.Equals(pdf, PdfPath, StringComparison.OrdinalIgnoreCase))
         {
             if (!File.Exists(pdf)) throw new FileNotFoundException("Die PDF gibt es nicht mehr: " + Path.GetFileName(pdf));
@@ -110,6 +112,7 @@ public partial class MainWindow
     void PdfOrgBlank() { var at = _pdfOrgSel.Count > 0 ? _pdfOrgSel.Max() + 1 : _pdfOrg!.Count; PdfOrgChange(l => { l.Insert(at, new PageOp("", -1)); return l; }); _pdfOrgSel.Clear(); _pdfOrgSel.Add(at); }
     public void PdfOrgInsertFile(string file)
     {
+        PfadErlauben([file]); // selbst gewählt
         var n = PdfView.PageCount(file, null); var at = _pdfOrgSel.Count > 0 ? _pdfOrgSel.Max() + 1 : _pdfOrg!.Count;
         PdfOrgChange(l => { l.InsertRange(at, Enumerable.Range(0, n).Select(i => new PageOp(file, i))); return l; });
         _pdfOrgSel.Clear(); for (var k = 0; k < n; k++) _pdfOrgSel.Add(at + k);
@@ -123,9 +126,9 @@ public partial class MainWindow
         var target = WorkingCopy(); var tmp = Path.Combine(Path.GetTempPath(), $"trendo-pdf-{Guid.NewGuid():N}.pdf");
         try
         {
-            var n = PdfTools.Rearrange(_pdfOrg, tmp, _pdfPassword, PdfPath, _core.Audit);
+            var v = new List<string>(); var n = PdfTools.Rearrange(_pdfOrg, tmp, _pdfPassword, PdfPath, _core.Audit, v); var nachsatz = PdfNachsatz(v, _pdfOrg.Where(o => o.File == PdfPath).Select(o => o.Page).Distinct().Count() < _pdfSizes.Count);
             AtomicFile.WriteAllBytes(target, File.ReadAllBytes(tmp)); _pdfOrg = null; _pdfOrgSel.Clear(); LinkSaved(PdfLink); // T-0711: atomar; gespeichert – Notsicherung weg
-            OpenPdf(target, null); PdfSay($"Neue Seitenfolge ({n} Seiten) gespeichert in {Path.GetFileName(target)} – das Original ist unverändert.");
+            OpenPdf(target, null); PdfSay($"Neue Seitenfolge ({n} Seiten) gespeichert in {Path.GetFileName(target)} – das Original ist unverändert.{nachsatz}");
             return target;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or PdfSharp.Pdf.IO.PdfReaderException) { PdfSay("Nicht gespeichert: " + Trendo.Core.FriendlyError.Say(ex)); return null; }
@@ -149,7 +152,7 @@ public partial class MainWindow
         var fwd = B("pdf-org-fwd", "Nach hinten", () => PdfOrgMove(_pdfOrgSel, Math.Min(ops.Count, _pdfOrgSel.Max() + 2)));
         selDep.AddRange([left, right, del, back, fwd]);
         var insert = new Button { Name = "pdf-org-insert", Content = "PDF einfügen …", Margin = new Thickness(0, 0, 5, 5), Padding = new Thickness(10, 4) };
-        insert.Click += async (_, _) => { if (await PickPdf("pdf-org-insert", false) is [var f, ..]) { try { PdfOrgInsertFile(f); } catch (Exception ex) when (ex is IOException or InvalidOperationException) { PdfSay("Nicht lesbar: " + Trendo.Core.FriendlyError.Say(ex)); } } Show("pdf"); };
+        insert.Click += async (_, _) => { if (await PickPdf("pdf-org-insert", false) is [var f, ..]) { try { PdfOrgInsertFile(f); } catch (Exception ex) when (ex is IOException or InvalidOperationException or PDFtoImage.Exceptions.PdfException) { PdfSay("Nicht lesbar: " + Trendo.Core.FriendlyError.Say(ex)); } } Show("pdf"); };
         var link = PdfLink; LinkCommit(link);
         var (undo, redo) = LinkButtons(link, "pdf-org-undo", "pdf-org-redo"); // T-0711: Rückgängig · Wiederholen der Hülle (vorher eigener Stapel ohne Wiederholen)
         var bar = new WrapPanel { Children = { info, left, right, del, back, fwd, B("pdf-org-blank", "+ Leere Seite", PdfOrgBlank), insert, undo, redo,

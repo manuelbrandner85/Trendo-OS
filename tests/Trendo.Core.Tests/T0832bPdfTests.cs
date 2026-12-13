@@ -66,7 +66,7 @@ public class T0832bPdfTests
         var (f, o) = Alle_Wege(umgekehrt); var verlust = new List<string>(); Tun(f, o, true, umgekehrt ? 0 : 1, verlust);
         var alles = Alles(o); Assert.DoesNotContain("GEHEIM", alles); Assert.Contains("(offen) Tj", alles); // das Aussehen des offenen Felds bleibt
         foreach (var k in new[] { "/AcroForm", "/Widget", "/FT", "/Outlines", "/EmbeddedFile", "/JavaScript", "/Names", "/OpenAction" }) Assert.DoesNotContain(k, alles);
-        Assert.Contains("2 ausgefüllten Formularfeldern", Assert.Single(verlust)); // H und Frei ohne Aussehen; das versteckte Kennwort zählt nicht
+        Assert.Contains(verlust, v => v.Contains("2 ausgefüllten Formularfeldern")); // H und Frei ohne Aussehen; das versteckte Kennwort zählt nicht
     }
 
     [Theory]
@@ -74,14 +74,16 @@ public class T0832bPdfTests
     public void Nach_dem_Weglassen_einer_Seite_steht_kein_Feldinhalt_von_dort_in_der_Datei(bool umgekehrt)
     {
         var (f, o) = Alle_Wege(umgekehrt); Tun(f, o, false, umgekehrt ? 0 : 1);
-        var alles = Alles(o); Assert.DoesNotContain("GEHEIM", alles); Assert.Contains("(offen) Tj", alles);
+        var alles = Alles(o); Assert.Contains("GEHEIMinhalt", alles); // Anlagen gehören zum ganzen Dokument und bleiben (wird gesagt)
+        Assert.DoesNotContain("GEHEIM", alles.Replace("GEHEIManlage", "").Replace("GEHEIMinhalt", "")); Assert.Contains("(offen) Tj", alles);
     }
 
     [Fact]
     public void Teilen_prueft_jede_Datei()
     {
         var (f, o) = Alle_Wege(false); var teile = PdfTools.SplitRanges(f, Path.GetDirectoryName(o)!, "1; 2; 1-2");
-        Assert.DoesNotContain("GEHEIM", Alles(teile[0])); Assert.Contains("GEHEIMgleich", Alles(teile[1])); Assert.Equal(3, teile.Count);
+        Assert.DoesNotContain("GEHEIM", Alles(teile[0]).Replace("GEHEIManlage", "").Replace("GEHEIMinhalt", "")); Assert.Contains("GEHEIMv", Alles(teile[2])); // Seite 1 war schon in Datei 1, hier sind beide da: alles bleibt
+         Assert.Contains("GEHEIMgleich", Alles(teile[1])); Assert.Equal(3, teile.Count);
     }
 
     /// <summary>Notizfenster, Anhang mit Notizfenster und Antwort auf eine versteckte Notiz: die Verweise darauf dürfen die Selbstprüfung nicht auslösen (so geschehen bei einer Datei aus MuPDF).</summary>
@@ -155,6 +157,34 @@ public class T0832bPdfTests
             "<</Type/Font/Subtype/Type3/FontBBox[0 0 1 1]/FontMatrix[1 0 0 1 0 0]/CharProcs<</a 9 0 R>>/Encoding<</Differences[97/a]>>/FirstChar 97/LastChar 97/Widths[1]/Resources 7 0 R>>",
             "<</XObject<</Geheim 10 0 R>>>>", Strom("", "/Geheim Do"), Strom("", "1 0 0 0 1 1 d1 0 0 1 1 re f"), Strom("/Type/XObject/Subtype/Form/BBox[0 0 9 9]", "BT (GEHEIM) Tj ET"));
         Tun(f, o, false, 1); Assert.DoesNotContain("GEHEIM", Alles(o));
+    }
+
+    /// <summary>Gültige Bilder dürfen „%PDF“ in einem Kommentar tragen; eine PDF mit Bildnamen bleibt verboten.</summary>
+    [Fact]
+    public void Foto_mit_PDF_Kommentar_ist_ein_Bild()
+    {
+        PdfTools.EnsureFonts(); var dir = Directory.CreateTempSubdirectory("trendo-0832b-").FullName; var px = new Pixmap(20, 30); px.Fill(255, 0, 0, 255); var png = PngCodec.Encode(px);
+        byte[] text = [.. "Comment\0aus %PDF-1.4"u8]; byte[] block = [0, 0, 0, (byte)text.Length, .. "tEXt"u8, .. text, 0, 0, 0, 0]; var f = Path.Combine(dir, "foto.png"); File.WriteAllBytes(f, [.. png[..33], .. block, .. png[33..]]);
+        Assert.Equal(1, PdfTools.ImagesToPdf([f], Path.Combine(dir, "o.pdf"))); File.WriteAllBytes(f, Roh("", "<</Type/Catalog/Pages 2 0 R>>", "<</Type/Pages/Kids[]/Count 0>>")); Assert.ThrowsAny<Exception>(() => PdfTools.ImagesToPdf([f], Path.Combine(dir, "p.pdf"))); Assert.False(File.Exists(Path.Combine(dir, "p.pdf")));
+    }
+
+    [Fact]
+    public void Link_auf_eine_geschwaerzte_Seite_springt_weiter_dorthin()
+    {
+        var (f, o) = Datei("", "<</Type/Catalog/Pages 2 0 R>>", "<</Type/Pages/Kids[3 0 R 4 0 R]/Count 2/MediaBox[0 0 595 842]>>", "<</Type/Page/Parent 2 0 R/Resources<<>>/Annots[<</Type/Annot/Subtype/Link/Rect[1 1 9 9]/Dest[4 0 R/Fit]>>]>>", "<</Type/Page/Parent 2 0 R/Resources<<>>>>");
+        Tun(f, o, true, 1); using var d = PdfSharp.Pdf.IO.PdfReader.Open(o, PdfSharp.Pdf.IO.PdfDocumentOpenMode.Import);
+        var link = (PdfSharp.Pdf.PdfDictionary)(d.Pages[0].Elements.GetArray("/Annots")!.Elements[0] is PdfSharp.Pdf.Advanced.PdfReference r ? r.Value : d.Pages[0].Elements.GetArray("/Annots")!.Elements[0]);
+        Assert.Equal(d.Pages[1].Reference!.ObjectID, ((PdfSharp.Pdf.Advanced.PdfReference)link.Elements.GetArray("/Dest")!.Elements[0]).ObjectID);
+    }
+
+    /// <summary>Ein Seiteninhalt, der entpackt ein halbes Gigabyte ergäbe, wird vorher erkannt.</summary>
+    [Fact]
+    public void Riesiger_Seiteninhalt_wird_abgelehnt()
+    {
+        var leer = new byte[1 << 20]; using var ms = new MemoryStream(); using (var z = new ZLibStream(ms, CompressionLevel.Optimal, true)) for (var i = 0; i < 500; i++) z.Write(leer);
+        var (f, o) = Datei("", "<</Type/Catalog/Pages 2 0 R>>", "<</Type/Pages/Kids[3 0 R 4 0 R]/Count 2/MediaBox[0 0 595 842]>>", "<</Type/Page/Parent 2 0 R/Contents 5 0 R/Resources<<>>>>", "<</Type/Page/Parent 2 0 R/Resources<<>>>>",
+            $"<</Filter/FlateDecode/Length {ms.Length}>>\nstream\n{Encoding.Latin1.GetString(ms.ToArray())}\nendstream");
+        Assert.Contains("Seite 1", Assert.Throws<PdfNichtLesbarException>(() => Tun(f, o, false, 1)).Message);
     }
 
     // ---------- Balken neben der Seite ----------

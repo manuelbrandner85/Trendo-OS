@@ -69,7 +69,7 @@ public class T0808PlattenWaechter(ITestOutputHelper log)
         ["ArtPortfolio"] = "ersetzt die eigene Portfolio-Ausgabe", ["MsMakeCover"] = "ersetzt das eigene alte Cover", ["MsMakeSound"] = "legt eigene Ausgabe ab", ["MsMakeSpeech"] = "legt eigene Ausgabe ab",
         ["MsOwnVoiceRecord"] = "legt die neue Aufnahme ab", ["AuRecord"] = "legt die neue Aufnahme ab", ["AuRecordFinish"] = "legt die neue Aufnahme ab", ["AssetFetch"] = "legt den Download ab", ["ArchPhotoSave"] = "neue Datei mit Zeitstempel",
         ["MixamoToGodot"] = "eigene Ausgabedatei mixamo.glb", ["InitImageAi"] = "Export an einen gewählten Ort (Speichern unter)", ["InitVideoAi"] = "Export an einen gewählten Ort (Speichern unter)",
-        ["EditCopySubs"] = "Untertitel neben den eigenen Export", ["EditSubtitles"] = "eigene Untertitel-Datei", ["PwRunTo"] = "Ergebnis an einen gewählten Ort (Speichern unter)", ["ScanUseGoodPhotos"] = "eigene Arbeitskopien",
+        ["EditCopySubs"] = "Untertitel neben den eigenen Export", ["EditSubtitles"] = "eigene Untertitel-Datei", ["ScanUseGoodPhotos"] = "eigene Arbeitskopien",
         ["ScanEdit"] = "Bearbeitung mit Sicherung „modell-vorher“ (Rückgängig)", ["ScanUndo"] = "Rückgängig der eigenen Bearbeitung", ["MsUnderstand"] = "eigene Zwischendatei",
         ["ProgramAutoSave"] = "Wiederherstellung von Trendo", ["ProgramRescue"] = "Wiederherstellung von Trendo (rettet, löscht nichts)", ["DocAttach"] = "Begleitdatei folgt dem Dokument", ["OfficeMigrateOld"] = "Umzug alter Wiederherstellungsdateien",
         ["OfficeReclaimMigration"] = "Umzug alter Wiederherstellungsdateien", ["ClaudeRelocateSidecars"] = "Begleitdateien folgen dem Dokument", ["ClaudeDropWorkFiles"] = "Arbeitskopien in Claudes Ordner (Schutz lebender Personen)",
@@ -86,6 +86,10 @@ public class T0808PlattenWaechter(ITestOutputHelper log)
         ["IbBauen"] = "baut das Setup im eigenen Zwischenordner, der Programmordner der Person wird nur gelesen", ["IbFuerExport"] = "baut im eigenen Zwischenordner; die fertige Datei geht über RzAtomic an einen freien Namen",
         ["KbEcht"] = "baut im eigenen Zwischenordner, startet im Übungsordner; Aufrufe nach draußen startet keine KI (KbKiDraussen)",
         ["PgServer"] = "legt eine neue Datei in den Ordner des eigenen Servers (File.Move ohne Ersetzen), gelöscht wird nur die eigene Teildatei",
+        // T-0829e: Ergebnisse entstehen im eigenen Zwischenordner und erscheinen per File.Move ohne Ersetzen unter freiem Namen; gelöscht wird nur, was derselbe Lauf eben angelegt hat
+        ["PwArbeiten"] = "neue Datei unter freiem Namen in „Ergebnisse“ (File.Move ohne Ersetzen), bei Abbruch nur eigene Dateien weg",
+        ["PwKopie"] = "Ergebnis an einen gewählten Ort (Speichern unter)",
+        ["ConLetterPdfNow"] = "neue Datei unter freiem Namen im Verträge-Ordner (File.Move ohne Ersetzen)", ["ConDocKopieren"] = "Kopie unter freiem Namen im Verträge-Ordner (File.Move ohne Ersetzen), das Original bleibt",
         ["GsStart"] = "legt eine von Hand geänderte spielserver.js im Ordner des eigenen Servers unter freiem Namen beiseite (File.Move ohne Ersetzen), eine eigene index.html bleibt (T-0825k B3)",
     };
 
