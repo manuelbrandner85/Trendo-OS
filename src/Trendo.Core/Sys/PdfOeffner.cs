@@ -64,7 +64,7 @@ public static class PdfOeffner
             try
             {
                 ModellPruefen(d, name, b.VersteckteObjekte);
-                if (mode == PdfDocumentOpenMode.Import) { _ = d.PageCount; var r = d; d = null; return r; }
+                if (mode == PdfDocumentOpenMode.Import) { _ = d.PageCount; d.Tag = name; var r = d; d = null; return r; }
             }
             finally { d?.Dispose(); }
             return Lesen(mode);

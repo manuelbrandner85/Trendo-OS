@@ -36,7 +36,7 @@ public static partial class PdfTools
                 page.Rotate = (((page.Rotate + o.Rotate) % 360) + 360) % 360;
             }
             var n = target.PageCount;
-            um.Verknuepfen(); SchreibenGeprueft(target, output, []);
+            um.Verknuepfen(); SchreibenGeprueft(target, output, [], null, um);
             audit?.Append("app", "pdf.organize", $"{string.Join(", ", files.Select(Path.GetFileName))} → {Path.GetFileName(output)} ({n} Seiten)");
             return n;
         }

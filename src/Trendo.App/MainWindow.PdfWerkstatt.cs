@@ -342,10 +342,10 @@ public partial class MainWindow
                 break;
             case "schwaerzen":
                 {
-                    var boxes = PwBoxes(d); var src = pdfs[0];
+                    var boxes = PwBoxes(d); var src = pdfs[0]; var fehlt = new List<string>();
                     var o = PwOut(Path.GetFileNameWithoutExtension(src), "-geschwaerzt");
-                    var n = PdfTools.Redact(src, o, boxes, (page, dpi) => { using var bmp = PdfView.RenderSk(src, page, dpi); using var data = bmp.Encode(SKEncodedImageFormat.Png, 100); return data.ToArray(); }, 150, audit: _core.Audit);
-                    outs.Add((o, $"{n} Seite(n) geschwärzt – dort ist der Inhalt jetzt nur noch Bild, der Text darunter ist entfernt (im Ergebnis nachgeprüft)"));
+                    var n = PdfTools.Redact(src, o, boxes, (page, dpi) => { using var bmp = PdfView.RenderSk(src, page, dpi); using var data = bmp.Encode(SKEncodedImageFormat.Png, 100); return data.ToArray(); }, 150, audit: _core.Audit, verlust: fehlt);
+                    outs.Add((o, $"{n} Seite(n) geschwärzt – dort ist der Inhalt jetzt nur noch Bild, der Text darunter ist entfernt (im Ergebnis nachgeprüft). Derselbe Text auf anderen Seiten bleibt stehen. Formularfelder sind nicht mehr ausfüllbar, Lesezeichen und Anlagen sind entfernt." + string.Concat(fehlt.Select(f => " " + f))));
                 }
                 break;
             case "vergleichen":
@@ -657,7 +657,8 @@ public partial class MainWindow
         var boxes = PwBoxes(d);
         sp.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { H("Schwärzen", 14), prev, new TextBlock { Text = $"Seite {page + 1} von {count}", Foreground = Muted, VerticalAlignment = VerticalAlignment.Center }, next,
             new TextBlock { Text = $"{boxes.Count} Balken", Foreground = GoldText(), VerticalAlignment = VerticalAlignment.Center } } });
-        sp.Children.Add(P("Mit gedrückter Maustaste einen Rahmen über die Stelle ziehen. Beim Ausführen wird jede Seite mit Balken zum Bild – der Text darunter ist danach wirklich entfernt (nicht nur überdeckt).", Muted, 11));
+        sp.Children.Add(P("Mit gedrückter Maustaste einen Rahmen über die Stelle ziehen. Beim Ausführen wird jede Seite mit Balken zum Bild – der Text darunter ist danach wirklich entfernt (nicht nur überdeckt). Derselbe Text auf anderen Seiten bleibt stehen.", Muted, 11));
+        sp.Children.Add(P("Formularfelder sind danach nicht mehr ausfüllbar, Lesezeichen und Anlagen werden entfernt. Ausgefüllte Felder bleiben als fester Inhalt sichtbar, wenn die PDF ihr Aussehen enthält, sonst fehlen sie im Ergebnis.", null, 12).Also(t => t.Name = "pw-redact-hinweis"));
         Bitmap? bmp = null; try { bmp = PdfView.Render(file, page, (int)(72 * scale * 1.5)); } catch (Exception) { }
         var canvas = new Canvas { Name = "pw-redact-canvas", Width = pw * scale, Height = ph * scale, Background = Brushes.White, Cursor = new Cursor(StandardCursorType.Cross), ClipToBounds = true };
         if (bmp is not null) canvas.Children.Add(new Image { Source = bmp, Width = pw * scale, Height = ph * scale, IsHitTestVisible = false });

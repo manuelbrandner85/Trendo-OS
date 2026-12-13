@@ -64,7 +64,7 @@ public static partial class PdfTools
             foreach (var i in lists[k]) um.Seite(src, i);
             um.Verknuepfen();
             var f = Free(Path.Combine(outDir, $"{stem}-teil{k + 1}.pdf"));
-            Guard(f, input); created?.Invoke(f); SchreibenGeprueft(t, f, []); files.Add(f);
+            Guard(f, input); created?.Invoke(f); SchreibenGeprueft(t, f, [], null, um); files.Add(f);
         }
         audit?.Append("app", "pdf.split.ranges", $"{Path.GetFileName(input)} → {files.Count} Dateien");
         return files;
@@ -408,14 +408,14 @@ public static partial class PdfTools
     /// <see cref="SchreibenGeprueft"/>, dass wirklich nichts übrig ist; sonst gibt es keine Datei.
     /// Seiten ohne Balken bleiben unverändert (Text bleibt dort suchbar). <paramref name="render"/> liefert das PNG einer Seite (0-basiert, dpi).
     /// Gibt die Zahl der geschwärzten Seiten zurück.</summary>
-    public static int Redact(string input, string output, IReadOnlyList<RedactBox> boxes, Func<int, int, byte[]> render, int dpi = 150, string? password = null, AuditLog? audit = null)
+    public static int Redact(string input, string output, IReadOnlyList<RedactBox> boxes, Func<int, int, byte[]> render, int dpi = 150, string? password = null, AuditLog? audit = null, List<string>? verlust = null)
     {
         if (boxes.Count == 0) throw new ArgumentException("Bitte zuerst Bereiche zum Schwärzen markieren.");
         if (boxes.Any(b => b.W <= 0 || b.H <= 0)) throw new ArgumentException("Ein Balken hat keine Fläche.");
         Guard(output, input);
         using var src = OpenImport(input, password);
         if (boxes.Any(b => b.Page < 0 || b.Page >= src.PageCount)) throw new ArgumentException("Ein Balken liegt auf einer Seite, die es nicht gibt.");
-        using var target = new PdfDocument(); var um = new PdfUebernahme(target);
+        using var target = new PdfDocument(); var um = new PdfUebernahme(target, schwaerzen: true);
         var pages = boxes.Select(b => b.Page).ToHashSet(); var tmp = new List<string>();
         try
         {
@@ -429,6 +429,7 @@ public static partial class PdfTools
                 {
                     int x0 = Math.Clamp((int)Math.Floor(b.X * s), 0, px.W), x1 = Math.Clamp((int)Math.Ceiling((b.X + b.W) * s), 0, px.W);
                     int y0 = Math.Clamp((int)Math.Floor(b.YTop * s), 0, px.H), y1 = Math.Clamp((int)Math.Ceiling((b.YTop + b.H) * s), 0, px.H);
+                    if (x1 <= x0 || y1 <= y0) throw new ArgumentException($"Ein Balken liegt ganz außerhalb von Seite {i + 1} und würde nichts schwärzen. Bitte lösche ihn oder zieh ihn neu. Es wurde keine Datei erstellt.");
                     for (var y = y0; y < y1; y++) for (var x = x0; x < x1; x++) { var k = (y * px.W + x) * 4; px.Px[k] = 0; px.Px[k + 1] = 0; px.Px[k + 2] = 0; px.Px[k + 3] = 255; }
                 }
                 // Hintergrund weiß, damit durchsichtige Stellen nicht schwarz werden
@@ -442,7 +443,7 @@ public static partial class PdfTools
                 if (PdfUebernahme.Wert(src.Pages[i].Elements["/UserUnit"]) is PdfReal or PdfInteger) np.Elements["/UserUnit"] = PdfUebernahme.Wert(src.Pages[i].Elements["/UserUnit"])!.Clone();
             }
             um.Verknuepfen();
-            SchreibenGeprueft(target, output, pages, PdfUebernahme.NurDort(src, pages));
+            SchreibenGeprueft(target, output, pages, PdfUebernahme.NurDort(src, pages), um); if (um.FehlendeFelder is { } fehlt) verlust?.Add(fehlt);
         }
         finally { foreach (var f in tmp) try { File.Delete(f); } catch (IOException) { } }
         audit?.Append("app", "pdf.redact", $"{pages.Count} Seiten {Path.GetFileName(output)}");

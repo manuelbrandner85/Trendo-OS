@@ -100,7 +100,7 @@ public static partial class PdfTools
         {
             foreach (var f in inputs) { var src = OpenImport(f); offen.Add(src); for (var i = 0; i < src.PageCount; i++) um.Seite(src, i); }
             um.Verknuepfen(); count = target.PageCount;
-            SchreibenGeprueft(target, output, []);
+            SchreibenGeprueft(target, output, [], null, um);
         }
         finally { foreach (var d in offen) d.Dispose(); }
         audit?.Append("app", "pdf.merge", $"{inputs.Count} Dateien → {Path.GetFileName(output)} ({count} Seiten)");
@@ -117,7 +117,7 @@ public static partial class PdfTools
         foreach (var i in pages) um.Seite(src, i);
         um.Verknuepfen();
         var count = target.PageCount;
-        SchreibenGeprueft(target, output, []);
+        SchreibenGeprueft(target, output, [], null, um);
         audit?.Append("app", "pdf.pages", $"{Path.GetFileName(input)} [{spec}] → {Path.GetFileName(output)}");
         return count;
     }
@@ -140,7 +140,7 @@ public static partial class PdfTools
             um.Verknuepfen();
             // T-0774 (PW-12): freier Name wie bei SplitRanges – ein zweites Teilen überschreibt nie die Teile eines früheren Laufs
             var f = Free(Path.Combine(outDir, $"{stem}-{(k + 1).ToString(CultureInfo.InvariantCulture).PadLeft(digits, '0')}.pdf"));
-            Guard(f, input); created?.Invoke(f); SchreibenGeprueft(t, f, []); files.Add(f);
+            Guard(f, input); created?.Invoke(f); SchreibenGeprueft(t, f, [], null, um); files.Add(f);
         }
         audit?.Append("app", "pdf.split", $"{Path.GetFileName(input)} → {files.Count} Dateien");
         return files;

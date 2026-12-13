@@ -10,7 +10,7 @@ namespace Trendo.Core.Sys;
 /// was über Verweise erreichbar ist – Formularfelder (/Parent → /Kids → andere Seiten), interne Links (/Dest) und gemeinsame Ressourcen ziehen so ganze
 /// Seiten samt Text, Feldwerten und Bildern mit. Hier werden diese Verweise vorher gelöst: Verweise auf Seiten, fremde Anmerkungen, Felder und die
 /// Dokumentstruktur entfallen, Ressourcen werden auf das beschränkt, was der Seiteninhalt nennt. Interne Links zeigen danach auf die neue Seite.</summary>
-sealed class PdfUebernahme(PdfDocument ziel)
+sealed partial class PdfUebernahme(PdfDocument ziel, bool schwaerzen = false)
 {
     readonly Dictionary<PdfDocument, Quelle> _quellen = new(ReferenceEqualityComparer.Instance);
     readonly Dictionary<(PdfDocument, int), PdfPage> _erste = [];
@@ -21,16 +21,23 @@ sealed class PdfUebernahme(PdfDocument ziel)
     /// <summary>Seite <paramref name="i"/> (0-basiert) anhängen.</summary>
     public PdfPage Seite(PdfDocument src, int i)
     {
-        if (!_quellen.TryGetValue(src, out var q)) _quellen[src] = q = new Quelle(src);
+        if (!_quellen.TryGetValue(src, out var q)) _quellen[src] = q = new Quelle(src, schwaerzen);
         var links = q.Vorbereiten(i); var alt = src.Pages[i]; var neu = ziel.AddPage(alt);
         if (Wert(alt.Elements["/UserUnit"]) is PdfReal or PdfInteger) neu.Elements["/UserUnit"] = Wert(alt.Elements["/UserUnit"])!.Clone(); // PDFsharp übernimmt den Maßstab nicht
         _erste.TryAdd((src, i), neu); _links.AddRange(links.Select(l => (neu, src, l)));
+        if (schwaerzen) Festschreiben(neu);
         return neu;
     }
 
-    /// <summary>Nach der letzten Seite: interne Links auf die neuen Seiten richten (Ziel nicht übernommen → Link ohne Ziel).</summary>
+    bool Alle(PdfDocument d) => !schwaerzen && Enumerable.Range(0, d.PageCount).All(i => _erste.ContainsKey((d, i)));
+
+    /// <summary>Nach der letzten Seite: interne Links auf die neuen Seiten richten (Ziel nicht übernommen → Link ohne Ziel).
+    /// Fehlen Seiten und war ein Inhalt nicht lesbar, ist nicht sicher, was davon zu ihnen gehört – dann wird abgelehnt.</summary>
     public void Verknuepfen()
     {
+        foreach (var (d, q) in _quellen)
+            if (q.Unlesbar is { } i && !Alle(d))
+                throw new PdfNichtLesbarException($"Seite {i + 1}{(d.Tag is string f ? $" von „{f}“" : "")} enthält Daten, die Trendo nicht lesen kann (beschädigt oder ungewöhnlich gepackt). Deshalb lässt sich nicht ausschließen, dass etwas von den entfernten Stellen unsichtbar erhalten bleibt. Es wurde keine Datei erstellt, das Original ist unverändert.");
         foreach (var (seite, doc, v) in _links)
             if (_erste.TryGetValue((doc, v.Seite), out var z) && Wert(seite.Elements["/Annots"]) is PdfArray a && v.Annot < a.Elements.Count && Wert(a.Elements[v.Annot]) is PdfDictionary link)
                 link.Elements["/Dest"] = new PdfArray(ziel, [z.Reference!, .. v.Rest.Select(r => r.Clone())]);
@@ -41,14 +48,55 @@ sealed class PdfUebernahme(PdfDocument ziel)
 
     internal static PdfItem? Wert(PdfItem? i) => i is PdfReference r ? r.Value : i;
 
-    sealed class Quelle
+    static string? Zeichen(PdfItem? i) => Wert(i) switch { PdfString s => s.Value, PdfStringObject s => s.Value, PdfName n => n.Value, PdfNameObject n => n.Value, _ => null };
+
+    // ---------- Feldwerte entfernter Seiten ----------
+
+    static readonly string[] Feldinhalt = ["/V", "/DV", "/Opt", "/TU", "/TM", "/RV", "/I"];
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<PdfDocument, List<(int Seite, List<string> Eigen, List<string> Alle)>> FelderJeSeite = []; // beim Teilen wird dieselbe Quelle mehrmals benutzt
+
+    /// <summary>Werte, Vorgaben, Auswahllisten und Hinweise eines Felds, so wie sie dort stehen.</summary>
+    internal static List<string> Feldworte(PdfDictionary f)
     {
-        readonly PdfDocument _d; readonly Dictionary<PdfObjectID, int> _seiten = [], _annots = []; readonly HashSet<PdfObjectID> _felder = [];
+        var l = new List<string>(); var st = new Stack<PdfItem?>(); foreach (var k in Feldinhalt) st.Push(f.Elements[k]);
+        while (st.TryPop(out var x) && l.Count < 100_000) if (Wert(x) is PdfArray a) foreach (var e in a.Elements) st.Push(e); else if (Wert(x) is PdfString or PdfStringObject && Zeichen(x) is { Length: > 0 } s) l.Add(s);
+        return l;
+    }
+
+    static List<(int Seite, List<string> Eigen, List<string> Alle)> Felder(PdfDocument d) => FelderJeSeite.GetValue(d, static d =>
+    {
+        var l = new List<(int, List<string>, List<string>)>(); var je = new Dictionary<PdfObject, List<string>>(ReferenceEqualityComparer.Instance);
+        for (var i = 0; i < d.PageCount; i++)
+            if (Wert(d.Pages[i].Elements["/Annots"]) is PdfArray a)
+                foreach (var w in a.Elements.Select(Wert).OfType<PdfDictionary>())
+                {
+                    if (w.Elements.GetName("/Subtype") != "/Widget" && !w.Elements.ContainsKey("/FT")) continue;
+                    var alle = new List<string>(); var o = w;
+                    for (var t = 0; t < 64 && o is not null; t++, o = Wert(o.Elements["/Parent"]) as PdfDictionary) { if (!je.TryGetValue(o, out var f)) je[o] = f = Feldworte(o); alle.AddRange(f); }
+                    l.Add((i, je[w], alle));
+                }
+        return l;
+    });
+
+    /// <summary>Feldinhalte, die nur über Felder auf nicht übernommenen Seiten (oder ihre Elternknoten) erreichbar waren – nach der letzten Seite.</summary>
+    public HashSet<string> Entfallen()
+    {
+        HashSet<string> weg = new(StringComparer.Ordinal), gut = new(StringComparer.Ordinal);
+        foreach (var d in _quellen.Keys) foreach (var (i, eigen, alle) in Felder(d)) if (_erste.ContainsKey((d, i))) gut.UnionWith(eigen); else weg.UnionWith(alle);
+        weg.ExceptWith(gut); return weg;
+    }
+
+    sealed partial class Quelle
+    {
+        readonly PdfDocument _d; readonly bool _schwaerzen; readonly Dictionary<PdfObjectID, int> _seiten = [], _annots = []; readonly HashSet<PdfObjectID> _felder = [];
         readonly Dictionary<string, PdfItem?> _namen = new(StringComparer.Ordinal); readonly Dictionary<int, List<Verweis>> _fertig = []; readonly HashSet<PdfObject> _beschnitten = new(ReferenceEqualityComparer.Instance);
 
-        public Quelle(PdfDocument d)
+        /// <summary>Erste Seite, auf der ein Inhalt nicht entpackbar war (0-basiert) – ihre gemeinsamen Ressourcen sind dann nicht beschränkt.</summary>
+        public int? Unlesbar { get; private set; }
+
+        public Quelle(PdfDocument d, bool schwaerzen)
         {
-            _d = d;
+            _d = d; _schwaerzen = schwaerzen; Felder(d); // vor der ersten Änderung merken, was in den Feldern steht
             for (var i = 0; i < d.PageCount; i++)
             {
                 if (d.Pages[i].Reference is { } r) _seiten.TryAdd(r.ObjectID, i);
@@ -72,8 +120,6 @@ sealed class PdfUebernahme(PdfDocument ziel)
             }
         }
 
-        static string? Zeichen(PdfItem? i) => Wert(i) switch { PdfString s => s.Value, PdfStringObject s => s.Value, PdfName n => n.Value, PdfNameObject n => n.Value, _ => null };
-
         /// <summary>Ziel eines Links: Seite dieser Datei und die restlichen Angaben (/XYZ, /Fit …).</summary>
         (int Seite, List<PdfItem> Angaben)? Ziel(PdfItem? z)
         {
@@ -96,21 +142,22 @@ sealed class PdfUebernahme(PdfDocument ziel)
                 for (var k = 0; k < an.Elements.Count; k++)
                 {
                     if (Wert(an.Elements[k]) is not PdfDictionary a) continue;
-                    eigene.Add(a); var e = a.Elements;
+                    eigene.Add(a); var e = a.Elements; if (_schwaerzen) Schlicht(a);
                     if (e.ContainsKey("/Dest")) { if (Ziel(e["/Dest"]) is { } z) links.Add(new(k, z.Seite, z.Angaben)); e.Remove("/Dest"); }
                     if (Wert(e["/A"]) is PdfDictionary act && act.Elements.GetName("/S") == "/GoTo") { if (Ziel(act.Elements["/D"]) is { } z) links.Add(new(k, z.Seite, z.Angaben)); e.Remove("/A"); }
                     e.Remove("/P"); if (e.GetName("/Subtype") == "/Widget") FeldLoesen(a);
                 }
-            if (Wert(seite.Elements["/Resources"]) is PdfDictionary res && Namen(Inhalt(seite), res) is { } namen) seite.Elements["/Resources"] = Nur(res, namen);
+            if (Wert(seite.Elements["/Resources"]) is PdfDictionary res) { if (Namen(Inhalt(seite), res) is { } namen) seite.Elements["/Resources"] = Nur(res, namen); else Unlesbar ??= i; }
             foreach (var key in new[] { "/Resources", "/Contents", "/Annots" }) Loesen(seite.Elements[key], i, eigene);
             return _fertig[i] = links;
         }
 
-        /// <summary>Feld von seinem Baum trennen; was es von dort erbt (Art, Wert, Schrift …), steht danach am Feld selbst.</summary>
+        /// <summary>Feld von seinem Baum trennen; Art und Schrift stehen danach am Feld selbst. Wert, Vorgabe, Auswahlliste und Hinweis eines Elternknotens kommen nicht mit:
+        /// sie gelten auch für Felder auf anderen, womöglich entfernten Seiten. Zu sehen bleibt, was das Aussehen des Felds zeigt.</summary>
         static void FeldLoesen(PdfDictionary w)
         {
             var o = w; for (var t = 0; t < 64 && Wert(o.Elements["/Parent"]) is PdfDictionary p; t++, o = p)
-                foreach (var k in new[] { "/FT", "/Ff", "/V", "/DV", "/DA", "/Q", "/MaxLen", "/Opt", "/TU" }) if (!w.Elements.ContainsKey(k) && p.Elements[k] is { } v) w.Elements[k] = v;
+                foreach (var k in new[] { "/FT", "/Ff", "/DA", "/Q", "/MaxLen" }) if (!w.Elements.ContainsKey(k) && p.Elements[k] is { } v) w.Elements[k] = v;
             w.Elements.Remove("/Parent");
         }
 
@@ -135,7 +182,9 @@ sealed class PdfUebernahme(PdfDocument ziel)
                             if (Fremd(v, i, eigene) || key is "/Dest" or "/D" && Wert(v) is PdfArray { Elements.Count: > 0 } z && Fremd(z.Elements[0], i, eigene)) d.Elements.Remove(key);
                             else st.Push(v);
                         }
-                        if (d.Stream is not null && Wert(d.Elements["/Resources"]) is PdfDictionary r && _beschnitten.Add(d) && Namen([d], r) is { } n) d.Elements["/Resources"] = Nur(r, n);
+                        var zeichen = Wert(d.Elements["/CharProcs"]) as PdfDictionary; // Schrift aus gezeichneten Zeichen: hat eigene Ressourcen wie ein Formular
+                        if ((d.Stream is not null || zeichen is not null) && Wert(d.Elements["/Resources"]) is PdfDictionary r && _beschnitten.Add(d))
+                            if (Namen(zeichen is null ? [d] : [.. zeichen.Elements.Values.Select(Wert).OfType<PdfDictionary>()], r) is { } n) d.Elements["/Resources"] = Nur(r, n); else Unlesbar ??= i;
                         break;
                     case PdfArray a when gesehen.Add(a):
                         for (var k = 0; k < a.Elements.Count; k++) if (Fremd(a.Elements[k], i, eigene)) a.Elements[k] = PdfNull.Value; else st.Push(a.Elements[k]);
@@ -154,7 +203,7 @@ sealed class PdfUebernahme(PdfDocument ziel)
         };
 
         /// <summary>Alle Namen in den Inhalten – auch in Formularen, Mustern und Schriften ohne eigene Ressourcen (sie benutzen die der Seite).
-        /// null = ein Inhalt ist nicht entpackbar, dann bleibt alles.</summary>
+        /// null = ein Inhalt ist nicht entpackbar, dann bleibt alles und <see cref="Unlesbar"/> ist gesetzt.</summary>
         static HashSet<string>? Namen(List<PdfDictionary> inhalte, PdfDictionary res)
         {
             var namen = new HashSet<string>(StringComparer.Ordinal); var gesehen = new HashSet<PdfObject>(ReferenceEqualityComparer.Instance); var offen = new Queue<PdfDictionary>(inhalte);
@@ -205,11 +254,34 @@ sealed class PdfUebernahme(PdfDocument ziel)
     internal static byte[]? Entpackt(PdfDictionary d)
     {
         if (d.Stream is null) return [];
-        var f = Wert(d.Elements["/Filter"]);
-        IEnumerable<string> filter = f switch { null => [], PdfArray a => a.Elements.Select(e => Wert(e)?.ToString() ?? "?"), _ => [f.ToString() ?? "?"] };
-        if (!filter.All(Entpackbar.Contains)) return null;
-        try { return d.Stream.UnfilteredValue; }
+        List<PdfItem?> Liste(string k) => Wert(d.Elements[k]) switch { null or PdfNull => [], PdfArray a => [.. a.Elements.Select(Wert)], var x => [x] };
+        var filter = Liste("/Filter"); var angaben = Liste("/DecodeParms"); var b = d.Stream.Value ?? [];
+        try
+        {
+            for (var i = 0; i < filter.Count; i++) // einzeln statt über PDFsharp: das scheitert an DecodeParms[null]
+            {
+                var art = Zeichen(filter[i]) ?? "?"; var p = i < angaben.Count ? angaben[i] as PdfDictionary : null;
+                if (art is "/RunLengthDecode" or "/RL") { if (Laufweiten(b) is not { } l) return null; b = l; }
+                else if (art == "/Crypt") { if (Zeichen(p?.Elements["/Name"]) is not (null or "/Identity")) return null; } // Identity: nicht verschlüsselt
+                else if (Entpackbar.Contains(art)) { if (b.Length == 0) continue; b = PdfSharp.Pdf.Filters.Filtering.Decode(b, art, new PdfSharp.Pdf.Filters.FilterParms(p)); if (b is not { Length: > 0 }) return null; }
+                else return null;
+            }
+            return b;
+        }
         catch (Exception e) when (e is not OutOfMemoryException) { return null; }
+    }
+
+    /// <summary>RunLengthDecode (ISO 32000, 7.4.5); null = beschädigt oder unsinnig groß.</summary>
+    static byte[]? Laufweiten(byte[] b)
+    {
+        using var o = new MemoryStream();
+        for (var i = 0; i < b.Length;)
+        {
+            int n = b[i++]; if (n == 128) return o.ToArray(); if (o.Length > 256 << 20) return null;
+            if (n < 128) { if (i + n + 1 > b.Length) return null; o.Write(b, i, n + 1); i += n + 1; }
+            else { if (i >= b.Length) return null; for (var k = 257 - n; k > 0; k--) o.WriteByte(b[i]); i++; }
+        }
+        return o.ToArray();
     }
 
     // ---------- Nachweis ----------
@@ -247,19 +319,22 @@ public static partial class PdfTools
 {
     /// <summary>Zusammengestellte PDF schreiben und das Ergebnis selbst prüfen, bevor es unter seinem Namen erscheint: so viele Seitenobjekte wie sichtbare Seiten,
     /// keine Anmerkung oder Feld ohne Seite, keine ältere Fassung, kein Datenstrom aus <paramref name="verboten"/>, geschwärzte Seiten (<paramref name="nurBild"/>)
-    /// bestehen nur aus einem Bild. Schlägt eine Prüfung fehl, entsteht keine Datei.</summary>
-    public static void SchreibenGeprueft(PdfDocument ziel, string output, IReadOnlyCollection<int> nurBild, IReadOnlySet<string>? verboten = null)
+    /// bestehen nur aus einem Bild, kein Feldinhalt, den nur entfernte Seiten hatten (<paramref name="um"/>). Nach dem Schwärzen gibt es in der ganzen Datei weder Formular
+    /// noch Lesezeichen, Anlagen, Skripte, benannte Ziele oder Angaben zur Datei. Schlägt eine Prüfung fehl, entsteht keine Datei.</summary>
+    public static void SchreibenGeprueft(PdfDocument ziel, string output, IReadOnlyCollection<int> nurBild, IReadOnlySet<string>? verboten = null) => SchreibenGeprueft(ziel, output, nurBild, verboten, null);
+
+    static void SchreibenGeprueft(PdfDocument ziel, string output, IReadOnlyCollection<int> nurBild, IReadOnlySet<string>? verboten, PdfUebernahme? um)
     {
-        var seiten = ziel.PageCount;
+        var worte = um?.Entfallen(); var seiten = ziel.PageCount;
         using var z = AtomicFile.Zwischen(output);
         Save(ziel, z.Path);
-        if (Reste(z.Path, seiten, nurBild, verboten) is { } was)
+        if (Reste(z.Path, seiten, nurBild, verboten, worte) is { } was)
             throw new PdfNichtLesbarException($"„{Path.GetFileName(output)}“ wurde nicht gespeichert: Die Selbstprüfung hat im Ergebnis noch Reste gefunden ({was}). Es gibt keine Datei, das Original ist unverändert.");
         SafeFile.Move(z.Path, output);
     }
 
     /// <summary>Was in der Datei noch steht, obwohl es nicht dürfte; null = sauber.</summary>
-    static string? Reste(string datei, int seiten, IReadOnlyCollection<int> nurBild, IReadOnlySet<string>? verboten)
+    static string? Reste(string datei, int seiten, IReadOnlyCollection<int> nurBild, IReadOnlySet<string>? verboten, IReadOnlySet<string>? worte)
     {
         using var d = OpenImport(datei);
         if (d.PageCount != seiten) return "falsche Seitenzahl";
@@ -275,7 +350,9 @@ public static partial class PdfTools
             if (art == "/Page") { n++; if (!ids.Contains(o.Reference!.ObjectID)) return "eine unsichtbare Seite"; }
             else if (PdfUebernahme.IstAnmerkung(o) && !sichtbar.Contains(o)) return "eine Anmerkung oder ein Formularfeld ohne Seite";
             if (verboten is { Count: > 0 } && PdfUebernahme.Abdruecke(o).Any(verboten.Contains)) return "Inhalt einer entfernten Stelle";
+            if (worte is { Count: > 0 } && (o.Elements.ContainsKey("/FT") || o.Elements.GetName("/Subtype") == "/Widget") && PdfUebernahme.Feldworte(o).Any(worte.Contains)) return "der Inhalt eines entfernten Formularfelds";
         }
+        if (nurBild.Count > 0 && PdfUebernahme.NichtGeschwaerzt(d) is { } rest) return rest;
         if (n != ids.Count) return "unsichtbare Seiten";
         foreach (var i in nurBild)
         {
