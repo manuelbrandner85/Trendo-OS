@@ -143,11 +143,12 @@ public class T0829c3Tests
 
     // ---------- Sicherheit: Argument verdoppelnde Funktionen ----------
     static string Tief(string fn, int n, string kern = "x") => string.Concat(Enumerable.Repeat(fn + "(", n)) + kern + new string(')', n);
-    /// <summary>Antwort samt Dauer; läuft abgeschirmt, damit ein Einfrieren den Test rot macht statt anzuhalten.</summary>
+    /// <summary>Antwort innerhalb der Rechenzeit; läuft abgeschirmt, damit ein Einfrieren den Test rot macht statt anzuhalten.</summary>
     static string Antwort(Func<string> f, double sekunden = 1)
     {
-        string r = ""; var uhr = System.Diagnostics.Stopwatch.StartNew(); var t = new Thread(() => { try { r = f(); } catch (Exception e) when (e is not OutOfMemoryException) { r = "✗ " + e.Message; } }) { IsBackground = true }; t.Start();
-        Assert.True(t.Join(TimeSpan.FromSeconds(sekunden)), $"nach {sekunden} s keine Antwort"); return r;
+        // T-0829c6: Rechenzeit des Fadens, nicht die Wanduhr – sonst zählten auf einem ausgelasteten Rechner die anderen Programme mit
+        string r = ""; var ms = Fadenzeit.Miss(() => { try { r = f(); } catch (Exception e) when (e is not OutOfMemoryException) { r = "✗ " + e.Message; } });
+        Assert.True(ms <= sekunden * 1000, $"Antwort erst nach {ms:0} ms Rechenzeit (Grenze {sekunden} s)"); return r;
     }
 
     [Theory(DisplayName = "T-0829c3 (Sicherheit) 45-fach geschachtelt, auch aus einer fremden Datei: verständliche Meldung in unter 1 s, überall wo Ausdrücke gelesen werden")]

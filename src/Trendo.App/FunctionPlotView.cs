@@ -132,7 +132,7 @@ public sealed class FunctionPlotView : Control, IWorkSurface
         _arbeit = Task.Run(async () =>
         {
             await wartet; var r = Suchen(quelle.Token);
-            Dispatcher.UIThread.Post(() => { if (lauf != _lauf) return; _zuletzt = ""; p.AddRange(r); Einpassen(p); if (lauf == _lauf) Lesen(); });
+            UiThread.Post(() => { if (lauf != _lauf) return; _zuletzt = ""; p.AddRange(r); Einpassen(p); if (lauf == _lauf) Lesen(); });
         });
     }
 
@@ -186,7 +186,7 @@ public sealed class FunctionPlotView : Control, IWorkSurface
         Zeigen(); if (!fehlt) { Melden(false, eigene?.Hinweis ?? ""); return; }
         // 3. der Rest im Hintergrund, Funktion für Funktion; es rechnet immer nur ein Auftrag je Graphfläche
         var quelle = _stopp = new(); var stopp = quelle.Token; var wartet = _arbeit; Melden(true, "Wird untersucht …");
-        void An(Action a) => Dispatcher.UIThread.Post(() => { if (lauf == _lauf) a(); });
+        void An(Action a) => UiThread.Post(() => { if (lauf == _lauf) a(); });
         _arbeit = Task.Run(async () =>
         {
             await wartet; var offen = new List<string>(); string? fehler = null;

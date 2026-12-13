@@ -84,8 +84,8 @@ public static class FashionPlus
     public static (double Unit, double Total, double DiscountPct) Tier(double listPrice, int qty, IEnumerable<(int From, double Pct)> tiers)
     {
         if (qty < 1 || listPrice < 0) throw new ArgumentException("Menge ab 1, Preis nicht negativ.");
-        var pct = tiers.Where(t => qty >= t.From).Select(t => t.Pct).DefaultIfEmpty(0).Max(); var unit = Math.Round(listPrice * (1 - pct / 100), 2);
-        return (unit, Math.Round(unit * qty, 2), pct);
+        var pct = tiers.Where(t => qty >= t.From).Select(t => t.Pct).DefaultIfEmpty(0).Max(); var unit = Geld.Runden(listPrice * (1 - pct / 100));
+        return (unit, Geld.Runden(unit * qty), pct);
     }
 
     /// <summary>F18: Produktdatenblatt (Markdown).</summary>

@@ -98,6 +98,9 @@ public static class Messung
                     {
                         var a = M(f.Argument); var n = f.Name;
                         if (n is "sin" or "cos" or "tan" && !f.Argument.Enthaelt("x") && PiVielfache.Winkel(n, f.Argument, a(0).W) is (true, var genau)) { var fest = genau is { } g ? new Messwert(g.AlsDouble(), 0, 0) : Undef; return _ => fest; } // T-0829c6
+                        // T-0829c6: ln(e^1000) = 1000 – der Logarithmus braucht nur die Größenordnung
+                        if (n is "ln" or "log" && !f.Argument.Enthaelt("x") && a(0) is { Art: Wertart.Gross, W: > 0 } && Skalen(f.Argument)(0) is { M: { Definiert: true, W: > 0 } k } s && double.IsFinite(s.S))
+                        { var w = (s.S + Math.Log(k.W)) / (n == "ln" ? 1 : Math.Log(10)); return _ => new(w, k.E / k.W * 1.2 + 4 * U * Math.Abs(w), 0); }
                         return x => Funktion(n, a(x));
                     }
                 default: return _ => Undef;

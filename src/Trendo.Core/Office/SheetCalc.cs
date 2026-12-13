@@ -138,7 +138,7 @@ public sealed partial class SheetCalc(SheetDoc doc)
 
         public static string ToText(CellValue v) => v.Kind switch
         {
-            CellValue.K.Number => SheetFormat.Display(v, NumFmt.Standard),
+            CellValue.K.Number => SheetFormat.Voll(v.Number), // T-0829c6: mit allen Stellen, nicht wie angezeigt
             CellValue.K.Bool => v.Number != 0 ? "WAHR" : "FALSCH",
             _ => v.Text,
         };
@@ -234,18 +234,8 @@ public sealed partial class SheetCalc(SheetDoc doc)
             }
         }
 
-        static double RoundTo(double x, int digits, MidpointRounding m)
-        {
-            if (digits >= 0) return Math.Round(x, Math.Min(digits, 15), m);
-            var f = Math.Pow(10, -digits); return Math.Round(x / f, m) * f;
-        }
-
-        static double RoundDir(double x, int digits, bool up)
-        {
-            var f = Math.Pow(10, digits); var y = Math.Abs(x) * f;
-            y = up ? Math.Ceiling(y - 1e-9) : Math.Floor(y + 1e-9);
-            return Math.Sign(x) * y / f;
-        }
+        static double RoundTo(double x, int digits, MidpointRounding m) => SheetFormat.Stellen(x, digits, m);
+        static double RoundDir(double x, int digits, bool up) => SheetFormat.Stellen(x, digits, up ? null : MidpointRounding.ToZero);
 
         /// <summary>Bedingung wie in Calc: „&gt;5“, „&lt;&gt;Miete“, „=0“, „Miete“ oder eine Zahl.</summary>
         static Func<CellValue, bool> Criterion(CellValue crit)
@@ -332,10 +322,10 @@ public static class SheetFormat
         var x = v.Number;
         return f switch
         {
-            NumFmt.Zahl => x.ToString("#,##0.00", De),
-            NumFmt.Ganzzahl => x.ToString("#,##0", De),
-            NumFmt.Euro => x.ToString("#,##0.00", De) + " €",
-            NumFmt.Prozent => (x * 100).ToString("#,##0.##", De) + " %",
+            NumFmt.Zahl => Stellen(x, 2).ToString("#,##0.00", De), // T-0829c6: 42,5·0,19 = 8,075 zeigte 8,07
+            NumFmt.Ganzzahl => Stellen(x, 0).ToString("#,##0", De),
+            NumFmt.Euro => Stellen(x, 2).ToString("#,##0.00", De) + " €",
+            NumFmt.Prozent => Stellen(x * 100, 2).ToString("#,##0.##", De) + " %",
             NumFmt.Datum => SafeDate(x, "dd.MM.yyyy"),
             NumFmt.DatumZeit => SafeDate(x, "dd.MM.yyyy HH:mm"),
             _ => General(x),
@@ -356,14 +346,29 @@ public static class SheetFormat
         };
     }
 
+    /// <summary>T-0829c6: der ganze Wert als Text (15 gültige Stellen, mehr trägt eine Gleitkommazahl nicht sicher) – für &amp;, CSV und Ausfüllen. Die Anzeige in der Zelle kürzt weiter auf 10 Stellen.</summary>
+    public static string Voll(double x) => x == 0 ? "0" : !double.IsFinite(x) || Math.Abs(x) is >= 1e15 or < 1e-4 ? x.ToString(Math.Abs(x) < 1.7976931348623e308 ? "0.##############E+00" : "E16", De) : ((decimal)x).ToString("0.###################", De);
+
+    /// <summary>T-0829c6: auf <paramref name="digits"/> Nachkommastellen runden (negativ: Zehner, Hunderter …), so wie die Zahl als Dezimalzahl dasteht. 1,005 liegt binär knapp darunter und 8,2·100 knapp unter 820;
+    /// gerechnet wird deshalb mit 15 gültigen Stellen dezimal. <paramref name="m"/> null = vom Nullpunkt weg aufrunden.</summary>
+    internal static double Stellen(double x, int digits, MidpointRounding? m = MidpointRounding.AwayFromZero)
+    {
+        if (x == 0 || !double.IsFinite(x)) return x; var g = Math.Pow(10, Math.Abs((double)digits)); if (double.IsInfinity(g)) return digits > 0 ? x : 0;
+        var y = digits >= 0 ? x * g : x / g; if (Math.Abs(y) >= 1L << 53) return x;
+        var z = Math.Abs(y) < 1e14 ? (double)(m is { } r ? Math.Round((decimal)y, r) : y < 0 ? Math.Floor((decimal)y) : Math.Ceiling((decimal)y)) : m is { } q ? Math.Round(y, q) : y < 0 ? Math.Floor(y) : Math.Ceiling(y);
+        return z == 0 ? 0 : digits >= 0 ? z / g : z * g;
+    }
+
     static string SafeDate(double x, string fmt) { try { return FromSerial(x).ToString(fmt, De); } catch (ArgumentOutOfRangeException) { return "###"; } }
 
-    /// <summary>„Standard“: bis zu 10 gültige Stellen, ohne überflüssige Nullen; sehr große/kleine Zahlen wissenschaftlich.</summary>
+    /// <summary>„Standard“: bis zu 10 gültige Stellen, ohne überflüssige Nullen; sehr große und sehr kleine Zahlen wissenschaftlich.
+    /// T-0829c5: unter 0,0001 wissenschaftlich wie in anderen Tabellenprogrammen (1E-07) – vorher verlangte 10⁻⁷ mehr als 15 Rundungsstellen und brach Anzeige und PDF ab.</summary>
     public static string General(double x)
     {
         if (x == 0) return "0";
         var a = Math.Abs(x);
-        if (a >= 1e11 || a < 1e-9) return x.ToString("0.#####E+00", De);
+        if (a is >= 1e11 and < 1e15 && a == Math.Floor(a)) return x.ToString("0", De); // T-0829c6: EAN und andere lange Nummern mit allen Ziffern
+        if (a >= 1e11 || a < 1e-4) return x.ToString("0.#####E+00", De);
         return Math.Round(x, Math.Max(0, 10 - (int)Math.Floor(Math.Log10(a)) - 1)).ToString("0.##########", De);
     }
 }

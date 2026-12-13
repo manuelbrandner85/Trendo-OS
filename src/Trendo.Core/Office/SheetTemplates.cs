@@ -71,6 +71,8 @@ public static class SheetSeries
     static readonly string[] Months = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
     static readonly string[] MonthsShort = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
 
+    static System.Numerics.BigInteger? GanzeNummer(string v) => v.Trim() is { Length: >= 12 and <= 60 } t && t.TrimStart('-') is { Length: > 0 } z && z.All(char.IsAsciiDigit) && t.Length - z.Length <= 1 ? System.Numerics.BigInteger.Parse(t, CultureInfo.InvariantCulture) : null;
+
     /// <summary>Setzt die Reihe aus den gegebenen Startwerten um <paramref name="count"/> weitere Werte fort.</summary>
     public static IReadOnlyList<string> Continue(IReadOnlyList<string> seed, int count)
     {
@@ -87,10 +89,22 @@ public static class SheetSeries
             }
         }
         var nums = seed.Select(v => SheetFormat.TryNumber(v, out var d) ? d : (double?)null).ToList();
+        if (seed.All(v => GanzeNummer(v) is not null)) // T-0829c6: auch über 15 Stellen genau
+        {
+            var z = seed.Select(v => GanzeNummer(v)!.Value).ToList(); var step = z.Count > 1 ? z[^1] - z[^2] : 1;
+            for (var k = 1; k <= count; k++) res.Add((z[^1] + step * k).ToString(CultureInfo.InvariantCulture));
+            return res;
+        }
+        if (nums.All(n => n is { } d && (d == 0 || Math.Abs(d) is >= 1e-4 and < 1e15))) // dezimal gerechnet: 0,1 · 0,2 · 0,3 ohne Rechenrest
+        {
+            var z = nums.Select(n => (decimal)n!.Value).ToList(); var step = z.Count > 1 ? z[^1] - z[^2] : 1;
+            for (var k = 1; k <= count; k++) res.Add(SheetFormat.Voll((double)(z[^1] + step * k)));
+            return res;
+        }
         if (nums.All(n => n is not null))
         {
             var step = nums.Count > 1 ? nums[^1]!.Value - nums[^2]!.Value : 1;
-            for (var k = 1; k <= count; k++) res.Add(SheetFormat.General(nums[^1]!.Value + step * k));
+            for (var k = 1; k <= count; k++) res.Add(step == 0 ? seed[^1].Trim() : SheetFormat.Voll(nums[^1]!.Value + step * k));
             return res;
         }
         var dates = seed.Select(v => DateTime.TryParseExact(v.Trim(), ["dd.MM.yyyy", "d.M.yyyy"], CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) ? d : (DateTime?)null).ToList();

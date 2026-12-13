@@ -70,8 +70,8 @@ public static partial class ERechnung
     public sealed record Totals(decimal Net, decimal Vat, decimal Gross);
     public static Totals Sum(Invoice inv)
     {
-        var net = inv.Lines.Sum(l => Math.Round(l.Qty * l.UnitNet, 2));
-        var vat = inv.SmallBusiness ? 0m : Math.Round(net * inv.VatRate / 100m, 2);
+        var net = inv.Lines.Sum(l => Geld.Runden(l.Qty * l.UnitNet));
+        var vat = inv.SmallBusiness ? 0m : Geld.Runden(net * inv.VatRate / 100m);
         return new Totals(net, vat, net + vat);
     }
 
@@ -90,7 +90,7 @@ public static partial class ERechnung
         d.SetBuyerElectronicAddress(buyer.Email, ElectronicAddressSchemeIdentifiers.ElectronicMailSmtp);
         var cat = inv.SmallBusiness ? TaxCategoryCodes.E : TaxCategoryCodes.S; var rate = inv.SmallBusiness ? 0m : inv.VatRate;
         foreach (var l in inv.Lines)
-            d.AddTradeLineItem(name: l.Text, netUnitPrice: l.UnitNet, unitCode: QuantityCodes.H87, billedQuantity: l.Qty, lineTotalAmount: Math.Round(l.Qty * l.UnitNet, 2),
+            d.AddTradeLineItem(name: l.Text, netUnitPrice: l.UnitNet, unitCode: QuantityCodes.H87, billedQuantity: l.Qty, lineTotalAmount: Geld.Runden(l.Qty * l.UnitNet),
                 taxType: TaxTypes.VAT, categoryCode: cat, taxPercent: rate);
         var t = Sum(inv);
         if (inv.SmallBusiness) d.AddApplicableTradeTax(t.Net, 0m, 0m, TaxTypes.VAT, TaxCategoryCodes.E, exemptionReason: "Kein Ausweis von Umsatzsteuer, da Kleinunternehmer gemäß § 19 UStG");

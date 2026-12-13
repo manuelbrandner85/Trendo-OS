@@ -36,7 +36,7 @@ public partial class MainWindow
     static string SellVariantsText(Product p) => p.Variants is { } vs ? string.Join("\n", vs.Select(v => $"{v.Name}; {Eu((decimal)v.Price)}; {v.Stock}{(v.Sku.Length > 0 ? "; " + v.Sku : "")}")) : "";
     static string SellPrice(Product p, bool small) => p.Variants is { Count: > 0 } vs && vs.Any(v => v.Price != vs[0].Price)
         ? "ab " + Eu(SellGross(vs.Min(v => v.Price), small)) + " €" : Eu(SellGross(p.Price, small)) + " €";
-    static decimal SellGross(double net, bool small) => small ? (decimal)net : Math.Round((decimal)net * (1 + LegalRates.VatStandard / 100m), 2);
+    static decimal SellGross(double net, bool small) => small ? (decimal)net : Geld.Runden((decimal)net * (1 + LegalRates.VatStandard / 100m));
 
     /// <summary>Rechtsklick-Menü für eine Zeile (Ändern, Löschen …).</summary>
     static ContextMenu SellMenu(params (string Name, string Text, Action Run)[] items)

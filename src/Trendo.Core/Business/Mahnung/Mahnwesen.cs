@@ -253,7 +253,7 @@ public static class Mahnwesen
         if (betrag <= 0) throw new ArgumentException("Der offene Betrag muss größer als 0 sein.");
         if (b.Faelle.Any(f => string.Equals(f.Rechnung, rechnung.Trim(), StringComparison.OrdinalIgnoreCase) && !f.Erledigt)) throw new InvalidOperationException($"Zur Rechnung {rechnung.Trim()} läuft schon ein Fall.");
         var f = new MahnFall { Id = BizJson.NewId("m"), Rechnung = rechnung.Trim(), Kunde = kunde.Trim(), Anschrift = anschrift.Trim().Length > 0 ? anschrift.Trim() : kunde.Trim(), Email = email.Trim(),
-            Betrag = Math.Round(betrag, 2), Faellig = BizJson.Iso(faellig), Unternehmer = unternehmer, RechnungDatum = rechnungDatum is { } rd ? BizJson.Iso(rd) : "" };
+            Betrag = Geld.Runden(betrag), Faellig = BizJson.Iso(faellig), Unternehmer = unternehmer, RechnungDatum = rechnungDatum is { } rd ? BizJson.Iso(rd) : "" };
         b.Faelle.Add(f);
         return f;
     }

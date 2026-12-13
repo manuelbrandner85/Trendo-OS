@@ -145,7 +145,7 @@ public static partial class Spesen
             decimal p = ohneNacht ? (i == pauschalTag && (bis - von).TotalHours > 8 ? s.Tag8 : 0)
                 : tage == 1 ? (std > 8 ? s.Tag8 : 0) : i == 0 || i == tage - 1 ? s.Tag8 : s.Tag24;
             var g = (i < r.Mahlzeiten.Count ? r.Mahlzeiten[i] : "").ToUpperInvariant();
-            var k = p == 0 ? 0 : Math.Round(s.Tag24 * ((g.Contains('F') ? s.KuerzungFrueh : 0) + (g.Contains('M') ? s.KuerzungMahlzeit : 0) + (g.Contains('A') ? s.KuerzungMahlzeit : 0)) / 100m, 2);
+            var k = p == 0 ? 0 : Geld.Runden(s.Tag24 * ((g.Contains('F') ? s.KuerzungFrueh : 0) + (g.Contains('M') ? s.KuerzungMahlzeit : 0) + (g.Contains('A') ? s.KuerzungMahlzeit : 0)) / 100m);
             res.Add(new(tag, Math.Round(std, 2), p, Math.Min(p, k), string.Concat(g.Where("FMA".Contains).Distinct())));
         }
         return res;
