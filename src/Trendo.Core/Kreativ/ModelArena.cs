@@ -38,10 +38,16 @@ public static class ModelArena
     /// <summary>Letzte Runde des Gesprächs, zu dem die Runde gehört.</summary>
     public static int End(IReadOnlyList<ModelCompare.Round> rounds, int index) { while (index + 1 < rounds.Count && Joined(rounds[index], rounds[index + 1])) index++; return index; }
 
-    /// <summary>Bisheriger Verlauf für eine Quelle: nur Fragen, auf die genau diese Quelle geantwortet hat, mit ihrer eigenen Antwort.</summary>
-    public static IReadOnlyList<(string Question, string Answer)> History(IReadOnlyList<ModelCompare.Round> rounds, int last, string source) =>
-        Enumerable.Range(Start(rounds, last), last - Start(rounds, last) + 1).Select(i => (rounds[i].Question, A: rounds[i].Answers.FirstOrDefault(a => a.Source == source && a.Ok)))
+    /// <summary>Bisheriger Verlauf für eine Quelle: nur Fragen, auf die genau diese Quelle geantwortet hat, mit ihrer eigenen Antwort.
+    /// Geht die Nachfrage ins Internet (<paramref name="online"/>), bleiben Runden weg, die eine gleichnamige KI auf diesem PC beantwortet hat.</summary>
+    public static IReadOnlyList<(string Question, string Answer)> History(IReadOnlyList<ModelCompare.Round> rounds, int last, string source, bool online = false) =>
+        Enumerable.Range(Start(rounds, last), last - Start(rounds, last) + 1).Select(i => (rounds[i].Question, A: rounds[i].Answers.FirstOrDefault(a => a.Source == source && a.Ok && !(online && a.Online == false))))
             .Where(x => x.A is not null).Select(x => (x.Question, x.A!.Text)).ToList();
+
+    /// <summary>T-0829b2: Welche der jetzt ausgewählten Quellen haben in dieser Runde geantwortet? Je Antwort der Schlüssel – oder null, wenn die KI nicht mehr ausgewählt ist
+    /// oder die Anzeige auf mehrere passt. Aus dem gespeicherten Namen wird nie ein Schlüssel gebildet, er wird nur mit der Auswahl verglichen.</summary>
+    public static IReadOnlyList<string?> StillPicked(ModelCompare.Round round, IReadOnlyCollection<string> picked, Func<string, string> label) =>
+        [.. round.Answers.Select(a => picked.Where(k => label(k) == a.Source).ToList() is [var only] ? only : null)];
 
     /// <summary>Verlauf in die Frage einbetten – für Quellen, denen der Kern nur die Frage selbst gibt (Claude). Die jüngsten Runden haben Vorrang.</summary>
     public static string WithHistory(IReadOnlyList<(string Question, string Answer)> history, string question, int max = 12000)

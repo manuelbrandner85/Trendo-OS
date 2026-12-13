@@ -174,4 +174,14 @@ public class T0829b2Tests
         }
         finally { Directory.Delete(d, true); }
     }
+
+    [Fact(DisplayName = "T-0829b2 Sicherheit: die Auswahl entscheidet, wer gefragt wird; gleiche Anzeige, fehlende und umbenannte Quellen ergeben keinen Schlüssel; Runden von diesem PC gehen nicht ins Internet")]
+    public void Nur_ausgewaehlte_quellen()
+    {
+        static string Label(string k) => k.Replace("|", " · "); static ModelCompare.Answer A(string s, bool? net) => new(s, "Text " + s, 1, true) { Online = net };
+        var r = new ModelCompare.Round("F1", [A("Q · m", false), A("N · x", true)], [1, 0], [0, 0], false);
+        Assert.Equal(["Q|m", "N|x"], ModelArena.StillPicked(r, ["Q|m", "N|x"], Label)); Assert.Equal(["Q|m", null], ModelArena.StillPicked(r, ["Q|m", "Neu|x"], Label)); Assert.Equal([null, null], ModelArena.StillPicked(r, [], Label));
+        var doppelt = new ModelCompare.Round("F", [A("Q · a · b", null)], [0], [0], false); Assert.Equal([null], ModelArena.StillPicked(doppelt, ["Q|a · b", "Q · a|b"], Label));
+        Assert.Single(ModelArena.History([r], 0, "Q · m")); Assert.Empty(ModelArena.History([r], 0, "Q · m", online: true)); Assert.Single(ModelArena.History([r], 0, "N · x", online: true)); Assert.Single(ModelArena.History([doppelt], 0, "Q · a · b", online: true));
+    }
 }

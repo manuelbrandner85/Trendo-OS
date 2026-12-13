@@ -279,6 +279,127 @@ public class T0829b2Arena_Ui
         finally { w.Close(); }
     }
 
+    /// <summary>Online-Ersatz: zählt jede Anfrage, auch die nach Erreichbarkeit und Modellen.</summary>
+    sealed class Online(string name, string model) : IRemoteKiBackend
+    {
+        public int Anfragen; public readonly ConcurrentQueue<string> Gefragt = [];
+        public string Name => name; public string BaseUrl => "https://online.test";
+        public Task<bool> IsUpAsync(CancellationToken ct = default) { Interlocked.Increment(ref Anfragen); return Task.FromResult(true); }
+        public Task<IReadOnlyList<string>> ModelsAsync(CancellationToken ct = default) { Interlocked.Increment(ref Anfragen); return Task.FromResult<IReadOnlyList<string>>([model]); }
+        public Task<string> ChatAsync(string m, IReadOnlyList<KiMessage> msg, CancellationToken ct = default) { Interlocked.Increment(ref Anfragen); Gefragt.Enqueue(string.Join("\n", msg.Select(x => x.Content))); return Task.FromResult("Antwort aus dem Netz"); }
+    }
+    static (MainWindow W, string Root, ProgramDocument D) Offen2(params IKiBackend[] kis)
+    {
+        var (w, _, root) = Ui.Open(); Directory.CreateDirectory(root); w.Width = 1600; w.Height = 1000; w.AutoSaveDocs = true; w.KiBackendsOverride = () => kis;
+        w.ProgramNew(K, "leer"); var d = w.ProgramActive(K)!; w.Show(K); T0829b.Until(() => T0829b.Find<Border>(w, "models-main") is { Bounds.Width: > 0 }, "Seite angeordnet"); return (w, root, d);
+    }
+    static CheckBox Haken(MainWindow w, string teil) => T0829b.Get<StackPanel>(w, "models-sources").GetVisualDescendants().OfType<CheckBox>().Single(c => ((string)c.Content!).Contains(teil));
+    static void Waehle(MainWindow w, string teil)
+    {
+        if (T0829b.Find<Button>(w, "models-go-sources") is { IsEffectivelyVisible: true, Content: "Ändern" }) T0829b.Click(w, "models-go-sources"); T0829b.Click(w, Haken(w, teil).Name!);
+    }
+    static void Suchen(MainWindow w) { T0829b.Click(w, "models-go-find"); T0829b.Until(() => w.ProgramMessage(K).Contains("Modelle gefunden"), "Modelle"); }
+    static JsonObject Runde(string q, bool offen, string text, params string[] quellen) => new()
+    {
+        ["q"] = q, ["revealed"] = offen, ["open"] = offen, ["order"] = new JsonArray([.. quellen.Select((_, i) => (JsonNode)i)]), ["stars"] = new JsonArray([.. quellen.Select(_ => (JsonNode)0)]),
+        ["answers"] = new JsonArray([.. quellen.Select(s => (JsonNode)new JsonObject { ["source"] = s, ["text"] = text, ["sec"] = 1, ["ok"] = true })]),
+    };
+
+    [AvaloniaTheory(DisplayName = "T-0829b2 Sicherheit: eine Nachfrage geht nie an eine Online-KI, die nicht ausgewählt ist oder nur im fremden Dokument steht"), InlineData(true, false), InlineData(false, false), InlineData(true, true), InlineData(false, true)]
+    public void Nachfrage_nie_ungefragt_online(bool offen, bool imDokumentGewaehlt)
+    {
+        var netz = new Online("Netzquelle", "netz-modell"); var kis = Zwei(); var (w, _, d) = Offen2(kis[0], netz);
+        try
+        {
+            d.Edit("fremd", x => { x["sources"] = imDokumentGewaehlt ? new JsonArray("Alphaquelle|alpha-modell", "Netzquelle|netz-modell") : new JsonArray("Alphaquelle|alpha-modell"); x["rounds"] = new JsonArray(Runde("Geheim?", offen, "Altes", "Alphaquelle · alpha-modell", "Netzquelle · netz-modell")); });
+            w.Show(K); T0829b.Click(w, "models-follow"); Frage(w, "Und weiter?");
+            Assert.Equal(0, netz.Anfragen);
+            T0829b.Bild(w, $"arena-freigabe-{offen}-{imDokumentGewaehlt}");
+            if (offen && !imDokumentGewaehlt)
+            {
+                Assert.Equal(2, d.List("rounds").Count); var a = (JsonArray)d.List("rounds")[1]!["answers"]!; Assert.True((bool)a[0]!["ok"]!); Assert.False((bool)a[1]!["ok"]!); Assert.Contains("nicht mehr ausgewählt", a[1]!["text"]!.ToString(), StringComparison.OrdinalIgnoreCase);
+                Assert.Single(kis[0].Asked); Assert.NotNull(T0829b.Find<Button>(w, "models-round-reselect"));
+            }
+            else
+            {
+                Assert.Single(d.List("rounds")); Assert.Empty(kis[0].Asked); Assert.Equal("Und weiter?", d.Text("question"));
+                Assert.Contains(imDokumentGewaehlt ? "freigegeben" : "Nicht mehr ausgewählt", w.ProgramMessage(K)); Assert.DoesNotContain("Antwort A", w.ProgramMessage(K)); Assert.DoesNotContain("Antwort B", w.ProgramMessage(K));
+                Assert.NotNull(T0829b.Find<Button>(w, "models-go-find")); // Auswahl ist aufgeklappt
+            }
+        }
+        finally { w.Close(); }
+    }
+
+    [AvaloniaFact(DisplayName = "T-0829b2 Sicherheit: wieder angehakt fragt die Nachfrage auch die Online-KI; die Freigabe gilt nach dem Öffnen auf diesem PC weiter und endet mit dem Abhaken")]
+    public void Wieder_auswaehlen()
+    {
+        var netz = new Online("Netzquelle", "netz-modell"); var kis = Zwei(); var (w, root, d) = Offen2(kis[0], netz);
+        try
+        {
+            Suchen(w); Waehle(w, "Alphaquelle"); Waehle(w, "Netzquelle"); Assert.Contains("(Internet)", (string)Haken(w, "Netzquelle").Content!);
+            Frage(w, "Erste?"); Assert.Single(netz.Gefragt); var p = Path.Combine(root, "v.tdoc"); d.Save(p);
+            w.ProgramClose(K, 0); d = w.ProgramOpen(K, p); w.Show(K); T0829b.Click(w, "models-follow"); Frage(w, "Zweite?"); Assert.True(netz.Gefragt.Count == 2, string.Join(" ## ", netz.Gefragt)); Assert.Contains("Antwort aus dem Netz", netz.Gefragt.Last());
+            Waehle(w, "Netzquelle"); var vorher = netz.Anfragen; Frage(w, "Dritte?"); Assert.Equal(vorher, netz.Anfragen); Assert.Equal(2, d.List("rounds").Count);
+            d.Edit("eingeschleust", x => x["sources"] = new JsonArray("Alphaquelle|alpha-modell", "Netzquelle|netz-modell")); Frage(w, "Dritte?"); Assert.Equal(vorher, netz.Anfragen);
+            Assert.False(Haken(w, "Netzquelle").IsChecked); Waehle(w, "Netzquelle"); Frage(w, "Dritte?"); Assert.Equal(3, netz.Gefragt.Count); Assert.Equal(3, d.List("rounds").Count);
+        }
+        finally { w.Close(); }
+    }
+
+    [AvaloniaFact(DisplayName = "T-0829b2 Sicherheit: antwortet unter demselben Namen jetzt ein Dienst im Internet, bekommt er die Runden der KI auf diesem PC nicht")]
+    public void Gleicher_name_anderer_ort()
+    {
+        var hier = new Ki("Quelle", "modell"); var netz = new Online("Quelle", "modell"); var jetzt = new IKiBackend[] { hier, new Ki("Zweite", "z") }; var (w, _, d) = Offen2(jetzt);
+        try
+        {
+            w.KiBackendsOverride = () => jetzt; Suchen(w); Waehle(w, "Quelle · modell"); Waehle(w, "Zweite"); Frage(w, "Nur für hier?");
+            jetzt = [netz, jetzt[1]]; T0829b.Click(w, "models-follow"); Frage(w, "Weiter?"); Assert.Equal(0, netz.Anfragen);
+            Waehle(w, "Quelle · modell"); Frage(w, "Weiter?"); Assert.Single(netz.Gefragt); Assert.DoesNotContain("Nur für hier?", netz.Gefragt.Single()); Assert.DoesNotContain("Geheimes", netz.Gefragt.Single());
+        }
+        finally { w.Close(); }
+    }
+
+    [AvaloniaFact(DisplayName = "T-0829b2 Sicherheit: zwei Quellen mit gleicher Anzeige werden nicht verwechselt – die Nachfrage fragt keine von beiden")]
+    public void Gleiche_anzeige()
+    {
+        var netz = new Online("Quelle · a", "b"); var hier = new Ki("Quelle", "a · b"); var (w, _, d) = Offen2(hier, netz);
+        try
+        {
+            Suchen(w); foreach (var c in new[] { "models-src-0", "models-src-1" }) T0829b.Click(w, c); d.Edit("alt", x => x["rounds"] = new JsonArray(Runde("Alt?", false, "Altes", "Quelle · a · b", "Dritte · c"))); var vorher = netz.Anfragen;
+            w.Show(K); T0829b.Click(w, "models-follow"); Frage(w, "Weiter?"); Assert.Equal(vorher, netz.Anfragen); Assert.Empty(hier.Asked);
+        }
+        finally { w.Close(); }
+    }
+
+    sealed class Ausweicher : IKiFailoverBackend
+    {
+        public readonly ConcurrentQueue<string> Modelle = []; public string Name => "Netzquelle"; public string BaseUrl => "https://online.test"; public bool CanSwitchModel => true;
+        public Task<bool> IsUpAsync(CancellationToken ct = default) => Task.FromResult(true);
+        public Task<IReadOnlyList<string>> ModelsAsync(CancellationToken ct = default) => Task.FromResult<IReadOnlyList<string>>(["gewaehlt", "anderes"]);
+        public Task<string> ChatAsync(string m, IReadOnlyList<KiMessage> msg, CancellationToken ct = default) { Modelle.Enqueue(m); return m == "gewaehlt" ? throw new KiModelBusyException("gerade ausgelastet", false) : Task.FromResult("fremd"); }
+    }
+
+    [AvaloniaFact(DisplayName = "T-0829b2 Sicherheit: ein ausgelasteter Online-Dienst weicht nicht auf ein Modell aus, das niemand angehakt hat")]
+    public void Kein_ausweichen()
+    {
+        var netz = new Ausweicher(); var (w, _, d) = Offen2(Zwei()[0], netz);
+        try { Suchen(w); Waehle(w, "Alphaquelle"); Waehle(w, "gewaehlt"); Frage(w, "Frage?"); Assert.Equal(["gewaehlt"], netz.Modelle.Distinct()); Assert.False((bool)d.List("rounds")[0]!["answers"]![1]!["ok"]!); }
+        finally { w.Close(); }
+    }
+
+    [AvaloniaFact(DisplayName = "T-0829b2 Sicherheit: auch Einzelfrage und Fragenreihe fragen keine Online-KI, die nur im Dokument steht")]
+    public void Reihe_nie_ungefragt_online()
+    {
+        var netz = new Online("Netzquelle", "netz-modell"); var kis = Zwei(); var (w, _, d) = Offen2(kis[0], netz);
+        try
+        {
+            d.Edit("fremd", x => { x["sources"] = new JsonArray("Alphaquelle|alpha-modell", "Netzquelle|netz-modell"); x["series"] = "Eins?\nZwei?"; }); w.Show(K); Frage(w, "Neu?"); Assert.Empty(d.List("rounds"));
+            _ = w.ModelsBatchRun(d); T0829b.Until(() => !w.ModelsBatchRunning, "fertig"); _ = w.ModelsBatchRun(d, restart: true); T0829b.Until(() => !w.ModelsBatchRunning, "fertig");
+            Assert.Equal(0, netz.Anfragen); Assert.Empty(kis[0].Asked); Assert.Contains("freigegeben", w.ProgramMessage(K));
+        }
+        finally { w.Close(); }
+    }
+
     [AvaloniaFact(DisplayName = "T-0829b2 Zwei Dokumente: die laufende Antwort erscheint nur in ihrem Dokument; im anderen bleiben Eingabe und Anzeige in Ruhe")]
     public void Laufende_antwort_im_richtigen_dokument()
     {

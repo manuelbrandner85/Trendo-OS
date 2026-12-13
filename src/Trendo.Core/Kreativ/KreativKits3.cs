@@ -443,7 +443,11 @@ public sealed partial record AgentBlueprint(string Name, string Description, str
 /// <summary>KI-Modelle vergleichen: Antworten messen, blind bewerten (gemischt mit festem Startwert), über mehrere Fragen auswerten und berichten.</summary>
 public static partial class ModelCompare
 {
-    public sealed record Answer(string Source, string Text, double Seconds, bool Ok);
+    public sealed record Answer(string Source, string Text, double Seconds, bool Ok)
+    {
+        /// <summary>T-0829b2: kam die Antwort aus dem Internet (true) oder von diesem PC (false)? null = ältere Runde, unbekannt.</summary>
+        public bool? Online { get; init; }
+    }
     public sealed record Round(string Question, IReadOnlyList<Answer> Answers, IReadOnlyList<int> Order, IReadOnlyList<int> Stars, bool Revealed)
     {
         /// <summary>T-0829b: offen gefragt (Namen von Anfang an sichtbar) – zählt in der Rangliste nicht als Blindstimme.</summary>

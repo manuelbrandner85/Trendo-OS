@@ -807,7 +807,7 @@ public partial class MainWindow
         var o = new JsonObject
         {
             ["q"] = r.Question, ["revealed"] = r.Revealed,
-            ["answers"] = new JsonArray(r.Answers.Select(a => (JsonNode)new JsonObject { ["source"] = a.Source, ["text"] = a.Text, ["sec"] = Math.Round(a.Seconds, 2), ["ok"] = a.Ok }).ToArray()),
+            ["answers"] = new JsonArray(r.Answers.Select(a => { var j = new JsonObject { ["source"] = a.Source, ["text"] = a.Text, ["sec"] = Math.Round(a.Seconds, 2), ["ok"] = a.Ok }; if (a.Online is { } net) j["online"] = net; return (JsonNode)j; }).ToArray()),
             ["order"] = new JsonArray(r.Order.Select(i => (JsonNode)i).ToArray()), ["stars"] = new JsonArray(r.Stars.Select(i => (JsonNode)i).ToArray()),
         };
         // T-0829b: nur gesetzte Angaben schreiben – alte Runden bleiben Zeichen für Zeichen gleich
@@ -823,7 +823,7 @@ public partial class MainWindow
         {
             // beschädigte Runde bleibt als leere Runde stehen, damit die Stellen zum gespeicherten Dokument passen
             if (n is not JsonObject o) { list.Add(new("", [], [], [], true)); continue; }
-            var ans = (o["answers"] as JsonArray ?? []).OfType<JsonObject>().Select(a => new ModelCompare.Answer(Js(a["source"]), Js(a["text"]), Math.Max(0, ProgramDocument.ToNumber(a["sec"], 0)), a["ok"]?.GetValueKind() == System.Text.Json.JsonValueKind.True)).ToList();
+            var ans = (o["answers"] as JsonArray ?? []).OfType<JsonObject>().Select(a => new ModelCompare.Answer(Js(a["source"]), Js(a["text"]), Math.Max(0, ProgramDocument.ToNumber(a["sec"], 0)), a["ok"]?.GetValueKind() == System.Text.Json.JsonValueKind.True) { Online = a["online"]?.GetValueKind() switch { System.Text.Json.JsonValueKind.True => true, System.Text.Json.JsonValueKind.False => false, _ => null } }).ToList();
             var order = (o["order"] as JsonArray ?? []).Select(n => (int)ProgramDocument.ToNumber(n, -1)).ToList();
             var stars = (o["stars"] as JsonArray ?? []).Select(n => Math.Clamp((int)ProgramDocument.ToNumber(n, 0), 0, 5)).ToList();
             if (order.Count != ans.Count || stars.Count != ans.Count || order.Distinct().Count() != ans.Count || order.Any(i => i < 0 || i >= ans.Count)) { list.Add(new(Js(o["q"]), [], [], [], true)); continue; }

@@ -120,6 +120,7 @@ public partial class MainWindow
         var picked = ModelsPicked(d);
         if (picked.Count == 0) { _progMsg[ModelsKey] = "Wähle zuerst die Modelle aus (oben „Modelle suchen“ und anhaken)."; ModelsRedraw(); return false; }
         var backends = ModelsBackends();
+        if (ModelsUnreleased(d, picked, backends) is { Count: > 0 } closed) { _arenaSourcesOpen = true; _progMsg[ModelsKey] = ModelsUnreleasedText(closed); ModelsRedraw(); return false; }
         _modelsBusy = true; _modelsRunDoc = d; _modelsCts = new CancellationTokenSource();
         _modelsBatchProgress = new(0, questions.Count * picked.Count, 1, questions.Count, picked[0]);
         T29Say(ModelsKey, d, "Modelle werden geprüft …"); ModelsRedraw();
@@ -129,8 +130,8 @@ public partial class MainWindow
             var reach = new Dictionary<string, (IKiBackend? B, string? Why)>();
             foreach (var key in picked)
             {
-                var (name, model) = (key[..key.IndexOf('|')], key[(key.IndexOf('|') + 1)..]);
-                var b = backends.FirstOrDefault(x => x.Name == name);
+                var model = key[(key.IndexOf('|') + 1)..];
+                var b = ModelsBackend(backends, key);
                 if (b is null) { reach[key] = (null, "Diese Quelle ist nicht mehr eingerichtet."); continue; }
                 try { reach[key] = await b.IsUpAsync(_modelsCts.Token) && (await b.ModelsAsync(_modelsCts.Token)).Contains(model) ? (b, null) : (null, "Quelle oder Modell nicht erreichbar."); }
                 catch (OperationCanceledException) when (!_modelsCts.IsCancellationRequested) { reach[key] = (null, ModelBatch.TimedOut); }

@@ -72,16 +72,17 @@ public partial class MainWindow
     async Task<KiAnswer> ModelsAskOne(ProgramDocument d, string key, IKiBackend b, string question, IReadOnlyList<(string Question, string Answer)> history, KiAttachment? image, Action<string>? onText, CancellationToken ct)
     {
         var model = key[(key.IndexOf('|') + 1)..]; var remote = b is IRemoteKiBackend;
-        if (b is IModelMemoryBackend mem)
+        if (b is IModelMemoryBackend mem && ModelsMayAsk(d, key, b))
         {
             var ours = ModelsPicked(d).Where(k => k.StartsWith(b.Name + "|", StringComparison.Ordinal)).Select(k => k[(k.IndexOf('|') + 1)..]).ToHashSet();
             var loaded = await mem.LoadedAsync(ct);
             if (loaded.Any(l => l.Name != model && ours.Contains(l.Name)) && loaded.All(l => l.Name != model))
                 foreach (var off in ModelArena.UnloadBefore(model, await mem.SizeAsync(model, ct), loaded, ours, VramGb)) await mem.UnloadAsync(off, ct);
         }
+        if (!ModelsMayAsk(d, key, b)) throw new InvalidOperationException("Diese KI ist nicht ausgewählt oder nicht freigegeben."); // letzte Sperre vor dem Senden, egal auf welchem Weg
         KiBackendsShared.Tune = remote ? null : ModelsTuning(d, key); // gilt nur in diesem Ablauf
         var system = d.Text("system").Trim();
-        var core = new IntelligenceCore(_core.DataRoot, _core.Audit, () => [b]); // derselbe Kern wie überall, auf diese eine Quelle beschränkt
+        var core = new IntelligenceCore(_core.DataRoot, _core.Audit, () => [b is IKiFailoverBackend ? new ModelsPinned(b, model) : b]); // derselbe Kern wie überall, auf diese eine Quelle beschränkt
         return await core.AskAsync(new KiRequest(remote ? ModelArena.WithHistory(history, question) : question, system.Length > 0 ? system : IntelligenceCore.DefaultSystem, model,
             History: remote || history.Count == 0 ? null : [.. history.SelectMany(h => new[] { new KiMessage("user", h.Question), new KiMessage("assistant", h.Answer) })],
             UseKnowledge: false, AllowRemote: true, Attachments: image is null ? null : [image], OnText: onText), ct);
@@ -100,8 +101,16 @@ public partial class MainWindow
         if (q.Length == 0) { _arenaFocus = "models-question"; return No("Schreib zuerst eine Frage."); }
         var rounds = ModelsRounds(d); var last = ArenaShown(d, rounds).End;
         var follow = _arenaFollow && last >= 0 && rounds[last].Answers.Count > 0;
-        var picked = follow ? rounds[last].Answers.Select(a => ModelsPicked(d).FirstOrDefault(k => ModelsLabel(k) == a.Source) ?? ArenaKey(a.Source)).ToList() : ModelsPicked(d);
+        // Nachfrage: nur an KIs, die jetzt ausgewählt sind; null = nicht mehr ausgewählt
+        var chosen = ModelsPicked(d); var picked = follow ? ModelArena.StillPicked(rounds[last], chosen, ModelsLabel) : chosen;
+        if (follow && picked.Any(k => k is null) && (!rounds[last].Revealed || picked.All(k => k is null)))
+        {
+            // blind: alle oder keine – eine einzelne Absage verriete, hinter welchem Buchstaben die fehlende KI steckt
+            _arenaSourcesOpen = true; return No(ArenaMissingText(rounds[last], chosen) + (rounds[last].Revealed ? "" : " Damit der Vergleich blind bleibt, wurde keine gefragt."));
+        }
         if (picked.Count == 0) { _arenaSourcesOpen = true; return No("Wähle zuerst die KI-Quellen aus: oben „Modelle suchen“, dann zwei anhaken."); }
+        var backends = ModelsBackends();
+        if (ModelsUnreleased(d, picked.OfType<string>(), backends) is { Count: > 0 } closed) { _arenaSourcesOpen = true; return No(ModelsUnreleasedText(closed)); }
         KiAttachment? image = null;
         if (_arenaImage.Length > 0)
         {
@@ -111,9 +120,10 @@ public partial class MainWindow
         // Nachfrage: jede KI bleibt an ihrer Stelle; war das Gespräch schon aufgelöst, ist auch die Nachfrage offen
         var open = follow ? rounds[last].Revealed : ModelsOpen(d);
         var order = follow ? rounds[last].Order : open ? Enumerable.Range(0, picked.Count).ToList() : ModelCompare.RandomOrder(picked.Count); // je Frage neu ausgelost und mit der Runde gespeichert
-        var live = new ArenaLive(d, follow ? last : null, q, image?.Name ?? "", [.. order.Select(i => ModelsLabel(picked[i]))], !open, follow);
+        string Label(int i) => picked[i] is { } k ? ModelsLabel(k) : rounds[last].Answers[i].Source;
+        var live = new ArenaLive(d, follow ? last : null, q, image?.Name ?? "", [.. order.Select(Label)], !open, follow);
         var anchor = follow ? d.List("rounds")[last] : null; // letzte Runde des gezeigten Gesprächs: dahinter gehört die Nachfrage
-        var answers = new ModelCompare.Answer[picked.Count]; var backends = ModelsBackends();
+        var answers = new ModelCompare.Answer[picked.Count];
         string Who(int p) => open ? live.Names[p] : "Antwort " + ModelCompare.Letter(p);
         var cts = _arenaCts = new CancellationTokenSource();
         _modelsBusy = true; _modelsRunDoc = d; _arenaLive = live; _arenaDoc = d; _arenaView = "chat"; _arenaSourcesOpen = false; _arenaToRound = true;
@@ -121,10 +131,16 @@ public partial class MainWindow
         {
             for (var p = 0; p < order.Count; p++)
             {
-                var pos = p; var key = picked[order[p]]; var label = ModelsLabel(key);
+                var pos = p; var key = picked[order[p]]; var label = Label(order[p]);
                 live.States[p] = "denkt nach"; T29Say(ModelsKey, d, $"{Who(p)} entsteht ({p + 1} von {order.Count}) …"); ModelsRedraw();
                 ModelCompare.Answer Fail(string why) => new(label, why, 0, false);
-                var b = backends.FirstOrDefault(x => key.StartsWith(x.Name + "|", StringComparison.Ordinal)); var model = key[(key.IndexOf('|') + 1)..];
+                if (key is null)
+                {
+                    answers[order[p]] = Fail("Nicht mehr ausgewählt – diese KI wurde nicht gefragt.");
+                    lock (live) { live.Texts[p].Clear().Append(answers[order[p]].Text); live.States[p] = "nicht gefragt"; }
+                    continue;
+                }
+                var b = ModelsBackend(backends, key); var model = key[(key.IndexOf('|') + 1)..];
                 try
                 {
                     if (b is null) answers[order[p]] = Fail("Diese Quelle ist nicht mehr eingerichtet.");
@@ -133,15 +149,15 @@ public partial class MainWindow
                     else
                     {
                         using var name = KiActivityHub.Label(open ? "Vergleich" : ArenaSecret + ModelCompare.Letter(p)); // blind: die Fortschrittsanzeige nennt kein Modell
-                        var a = await ModelsAskOne(d, key, b, q, follow ? ModelArena.History(rounds, last, label) : [], image, t => ArenaText(live, pos, t), cts.Token);
+                        var a = await ModelsAskOne(d, key, b, q, follow ? ModelArena.History(rounds, last, label, b is IRemoteKiBackend) : [], image, t => ArenaText(live, pos, t), cts.Token);
                         cts.Token.ThrowIfCancellationRequested();
-                        answers[order[p]] = a.Ok && a.Model is { } used && used != model ? Fail($"Es hat ein anderes Modell geantwortet ({used}).") : new(label, a.Text, Math.Round(a.Took.TotalSeconds, 2), a.Ok);
+                        answers[order[p]] = a.Ok && a.Model is { } used && used != model ? Fail($"Es hat ein anderes Modell geantwortet ({used}).") : new(label, a.Text, Math.Round(a.Took.TotalSeconds, 2), a.Ok) { Online = b is IRemoteKiBackend };
                     }
                 }
                 catch (OperationCanceledException) when (!cts.IsCancellationRequested) { answers[order[p]] = Fail(ModelBatch.TimedOut); } // die Quelle war zu langsam, niemand hat abgebrochen
                 catch (Exception ex) when (ex is not OperationCanceledException) { answers[order[p]] = Fail("Fehler: " + KreativSafe.Cut(Trendo.Core.FriendlyError.Say(ex), 200)); }
                 cts.Token.ThrowIfCancellationRequested();
-                lock (live) { live.Texts[p].Clear().Append(answers[order[p]].Text); live.States[p] = answers[order[p]].Ok ? "fertig" : "keine Antwort"; }
+                lock (live) { live.Texts[p].Clear().Append(answers[order[p]].Ok || open ? answers[order[p]].Text : "Keine Antwort."); live.States[p] = answers[order[p]].Ok ? "fertig" : "keine Antwort"; }
             }
             var round = new ModelCompare.Round(q, answers, order, new int[answers.Length], open) { Open = open, Follow = follow, Image = live.Image };
             var at = -1;
@@ -169,7 +185,12 @@ public partial class MainWindow
     /// <summary>Kennzeichen verdeckter Fragen in der Fortschrittsanzeige (siehe RefreshKiProgress).</summary>
     const string ArenaSecret = "Blindvergleich: Antwort ";
 
-    static string ArenaKey(string label) => label.IndexOf(" · ", StringComparison.Ordinal) is var i and >= 0 ? label[..i] + "|" + label[(i + 3)..] : label;
+    /// <summary>Welche KIs dieses Gesprächs nicht mehr ausgewählt sind – alphabetisch, ohne Buchstaben, damit verdeckte Runden verdeckt bleiben.</summary>
+    static string ArenaMissingText(ModelCompare.Round round, IReadOnlyCollection<string> picked)
+    {
+        var gone = round.Answers.Where((_, i) => ModelArena.StillPicked(round, picked, ModelsLabel)[i] is null).Select(a => KreativSafe.Cut(a.Source, 80)).Distinct().Order(StringComparer.CurrentCulture).ToList();
+        return $"Nicht mehr ausgewählt: {string.Join(", ", gone)}. Hake {(gone.Count == 1 ? "diese KI" : "diese KIs")} bei den Modellen wieder an (fehlt sie dort: „Modelle suchen“) oder stell eine neue Frage.";
+    }
 
     /// <summary>Neues Stück einer Antwort – gebündelt auf die Oberfläche, egal auf welchem Faden es ankommt. Leer = die Quelle beginnt von vorn.</summary>
     void ArenaText(ArenaLive live, int position, string piece)
@@ -318,7 +339,7 @@ public partial class MainWindow
     {
         var chat = new StackPanel { Name = "models-chat", Spacing = Raster.A16, Margin = new Thickness(0, 0, Raster.A16, 0) }; Control? focus = null;
         var live = _arenaLive is { } l && ReferenceEquals(l.Doc, d) ? l : null;
-        if (shown.Start >= 0 && (live is null || live.Follow)) for (var r = shown.Start; r <= shown.End; r++) chat.Children.Add(focus = ArenaRound(d, rounds[r], r));
+        if (shown.Start >= 0 && (live is null || live.Follow)) for (var r = shown.Start; r <= shown.End; r++) chat.Children.Add(focus = ArenaRound(d, rounds[r], r, r == shown.End));
         if (live is not null) chat.Children.Add(focus = ArenaLiveRound(live));
         var picked = ModelsPicked(d);
         if (chat.Children.Count == 0)
@@ -358,8 +379,9 @@ public partial class MainWindow
 
     static Border ArenaCard(Control child, bool best = false) => new() { Background = T29Inner, BorderBrush = best ? T29Good : Edge, BorderThickness = new Thickness(best ? 2 : 1), CornerRadius = new CornerRadius(Raster.Ecke), Padding = new Thickness(Raster.A12), Child = child };
 
-    StackPanel ArenaRound(ProgramDocument d, ModelCompare.Round round, int r)
+    StackPanel ArenaRound(ProgramDocument d, ModelCompare.Round round, int r, bool newest)
     {
+        var reselect = false;
         var sp = new StackPanel { Name = "models-round-" + r, Spacing = Raster.A12, Children = { ArenaQuestion(round.Question, round.Image) } };
         if (round.Order.Count == 0) { sp.Children.Add(T29Text(null, "⚠ Die Antworten dieser Runde sind beschädigt und lassen sich nicht zeigen.", T29Warn)); return sp; }
         var stars = ModelsStars(d) || round.Stars.Any(s => s > 0); var cells = new List<Control>();
@@ -371,6 +393,8 @@ public partial class MainWindow
             if (best) col.Children.Add(T29Text(null, "✓ Deine Wahl", T29Good, bold: true));
             col.Children.Add(a.Ok ? new SelectableTextBlock { Name = $"models-text-{r}-{p}", Text = KreativSafe.Cut(a.Text.Trim(), 12000), Foreground = Text, FontSize = Schrift.Text, LineHeight = 20, TextWrapping = TextWrapping.Wrap }
                 : T29Text($"models-text-{r}-{p}", "⚠ Keine Antwort" + (round.Revealed ? ": " + a.Text : "."), T29Warn, Schrift.Text));
+            if (!a.Ok && round.Revealed && newest && ModelArena.StillPicked(round, ModelsPicked(d), ModelsLabel)[i] is null && !ArenaBusy(d) && !reselect)
+            { reselect = true; col.Children.Add(T29Btn("models-round-reselect", "Wieder auswählen …", () => { _arenaSourcesOpen = true; ModelsRedraw(); }, "Öffnet die Auswahl der Modelle")); }
             // Dauer und Tempo könnten das Modell verraten – sie stehen erst nach der Auflösung da
             if (a.Ok && round.Revealed) col.Children.Add(T29Text($"models-time-{r}-{p}", $"{a.Seconds.ToString("0.0", De)} s · {ModelCompare.Words(a.Text)} Wörter · {ModelCompare.WordsPerSecond(a).ToString("0.0", De)} Wörter/s"));
             if (a.Ok && stars)
@@ -464,7 +488,7 @@ public partial class MainWindow
     /// <summary>Modelle wählen: eine Zeile, solange gewählt ist; aufgeklappt alle gefundenen zum Anhaken und was fehlt – mit dem Weg, es zu beheben.</summary>
     Control ArenaSources(ProgramDocument d, bool batch)
     {
-        var picked = ModelsPicked(d); var wide = _arenaSourcesOpen || picked.Count == 0;
+        var picked = ModelsPicked(d); var backends = ModelsBackends(); var closed = ModelsUnreleased(d, picked, backends); var wide = _arenaSourcesOpen || picked.Count == 0 || closed.Count > 0;
         var sp = new StackPanel { Name = "models-sources", Spacing = Raster.A8, Margin = new Thickness(0, 0, Raster.A8, 0) };
         var find = T29Btn("models-go-find", _modelsBusy && _modelsRunDoc is null ? "Sucht …" : "Modelle suchen", () => _ = ModelsFind(), "Fragt jede eingerichtete KI-Quelle nach ihren Modellen"); find.IsEnabled = !_modelsBusy;
         if (picked.Count == 0 && find.IsEnabled) { find.Classes.Add("accent"); find.Classes.Add("haupt"); }
@@ -474,16 +498,24 @@ public partial class MainWindow
         sp.Children.Add(new DockPanel { Children = { right, new TextBlock { Name = "models-picked", Text = picked.Count == 0 ? "Keine Modelle gewählt" : (picked.Count == 1 ? "1 Modell: " : $"{picked.Count} Modelle: ") + string.Join(", ", picked.Select(ModelsLabel)), Foreground = Text, FontSize = Schrift.Text, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center } } });
         if (!wide) return sp;
         var shown = (_modelsFound ?? []).ToList();
-        foreach (var k in picked.Where(k => shown.All(s => s.Key != k))) shown.Add((k, ModelsLabel(k), false)); // gewählt, aber noch nicht neu gesucht
+        foreach (var k in picked.Where(k => shown.All(s => s.Key != k))) shown.Add((k, ModelsLabel(k), ModelsBackend(backends, k) is IRemoteKiBackend)); // gewählt, aber noch nicht neu gesucht
         if (shown.Count == 0) sp.Children.Add(T29Text("models-none", _modelsFound is null ? "„Modelle suchen“ zeigt die KIs auf diesem PC und deine verbundenen Zugänge." : "Keine KI gefunden. Richte zuerst eine KI auf diesem PC ein oder verbinde Claude mit deinem Zugang.", T29Muted, Schrift.Text));
         var boxes = new WrapPanel();
         for (var i = 0; i < shown.Count; i++)
         {
-            var (key, label, remote) = shown[i];
-            var cb = new CheckBox { Name = "models-src-" + i, Content = label + (remote ? " (Internet)" : ""), IsChecked = picked.Contains(key), IsEnabled = !ArenaBusy(d), Margin = new Thickness(0, 0, 16, 0) };
+            var (key, label, _) = shown[i]; var remote = shown[i].Remote || ModelsBackend(backends, key) is IRemoteKiBackend;
+            var cb = new CheckBox { Name = "models-src-" + i, Content = label + (remote ? " (Internet)" : ""), IsChecked = picked.Contains(key) && !closed.Contains(key), IsEnabled = !ArenaBusy(d), Margin = new Thickness(0, 0, 16, 0) };
+            if (remote) ToolTip.SetTip(cb, "Deine Fragen, die Anweisung und der bisherige Verlauf mit dieser KI gehen ins Internet");
             cb.IsCheckedChanged += (_, _) => ProgramRun(ModelsKey, () =>
             {
-                _arenaSourcesOpen = true;
+                _arenaSourcesOpen = true; var on = cb.IsChecked == true;
+                if (ModelsBackend(ModelsBackends(), key) is IRemoteKiBackend net)
+                {
+                    if (on && !remote) return; // war beim Zeichnen noch eine KI auf diesem PC: neu zeigen, nicht still freigeben
+                    if (on && NurPersonSperre(ModelsKey, "KI im Internet auswählen")) return;
+                    ModelsRelease(d, key, net, on);
+                }
+                if (ModelsPicked(d).Contains(key) == on) return;
                 d.Edit("Quellen", x =>
                 {
                     var cur = (x["sources"] as JsonArray)?.Select(Js).ToList() ?? [];
@@ -494,6 +526,7 @@ public partial class MainWindow
             boxes.Children.Add(cb);
         }
         sp.Children.Add(new ScrollViewer { Content = boxes, MaxHeight = 132, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled });
+        if (closed.Count > 0) sp.Children.Add(T29Text("models-release", $"Im Dokument eingetragen, aber auf diesem PC nicht freigegeben: {string.Join(", ", closed.Select(ModelsLabel))}. Erst nach dem Anhaken geht etwas ins Internet.", T29Warn));
         foreach (var m in _modelsMissing) sp.Children.Add(T29Text(null, "⚠ " + m, T29Warn));
         if (_modelsMissing.Count > 0 || _modelsFound is { Count: 0 }) sp.Children.Add(T29Btn("models-go-setup", "KI-Quellen einrichten", () => Show("ki-quellen"), "Eine KI auf diesem PC einrichten oder Claude verbinden"));
         if (picked.Count == 1 && !batch) sp.Children.Add(T29Text(null, "Für einen Vergleich fehlt noch ein zweites Modell.", T29Muted));
