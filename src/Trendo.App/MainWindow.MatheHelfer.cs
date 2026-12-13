@@ -586,7 +586,7 @@ public partial class MainWindow
     {
         double a = -10, b = 10;
         try { a = Calc.Eval(d.Text("graphVon", "-10")); b = Calc.Eval(d.Text("graphBis", "10")); } catch (Exception e) when (e is FormatException or DivideByZeroException or OverflowException) { }
-        if (b <= a) (a, b) = (-10, 10);
+        if (!(b > a) || !double.IsFinite(b - a)) (a, b) = (-10, 10);
         var gv = new GraphView { Name = "mh-graph", Height = 190, Background = Brush.Parse(C("#15171B", "#FFFFFF")), Foreground = Text, Farben = ThemeIsLight ? ["#8A6A00", "#0B7A6F"] : ["#D4A017", "#2BB3A3"] };
         var legende = new WrapPanel();
         var namen = l.Art switch { MatheArt.Ableiten => new[] { "f(x)", "f'(x)" }, MatheArt.Integrieren => ["f(x)", "F(x)"], MatheArt.Gleichung => ["linke Seite", "rechte Seite"], _ => ["vorher", "nachher"] };

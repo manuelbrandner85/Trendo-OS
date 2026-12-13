@@ -15,7 +15,10 @@ public sealed record PlotObjekt(string Name, string Art, GraphWert Wert, Color F
 /// <summary>Ausschnitt der Graphfläche: x-Bereich, Mitte der y-Achse und Maßstab (y-Einheiten je x-Einheit bei gleicher Pixelzahl; 1 = unverzerrt).</summary>
 public readonly record struct PlotBlick(double X0, double X1, double YMitte, double Skala)
 {
-    public bool Gueltig => double.IsFinite(X0) && double.IsFinite(X1) && X1 - X0 is > 1e-9 and < 1e9 && Math.Abs(X0) < 1e9 && Math.Abs(X1) < 1e9 && double.IsFinite(YMitte) && Math.Abs(YMitte) < 1e12 && Skala is > 1e-9 and < 1e9;
+    /// <summary>T-0829c3 (Sicherheit): ein Ausschnitt muss breit genug für seine Größenordnung sein, sonst unterscheiden Kommazahlen benachbarte Bildpunkte nicht mehr.</summary>
+    const double Feinheit = 1e-11;
+    bool FeinGenug => X1 - X0 > Feinheit * Math.Max(Math.Abs(X0), Math.Abs(X1)) && (X1 - X0) * Skala > Feinheit * Math.Abs(YMitte);
+    public bool Gueltig => FeinGenug && double.IsFinite(X0) && double.IsFinite(X1) && X1 - X0 is > 1e-9 and < 1e9 && Math.Abs(X0) < 1e9 && Math.Abs(X1) < 1e9 && double.IsFinite(YMitte) && Math.Abs(YMitte) < 1e12 && Skala is > 1e-9 and < 1e9;
 }
 
 /// <summary>T-0829c: interaktive Graphfläche des Mathe-Helfers. Ziehen verschiebt, das Mausrad zoomt zum Mauszeiger (Umschalt: nur waagerecht, Strg: nur senkrecht),
@@ -244,8 +247,8 @@ public sealed class FunctionPlotView : Control, IWorkSurface
         var schrift = new SolidColorBrush(Gedaempft); var (rx, ry) = Raster; double y0 = Y0, y1 = Y1;
         void Linien(double von, double bis, double s, bool senkrecht, Pen p)
         {
-            for (var i = Math.Ceiling(von / s); i * s <= bis && i - Math.Ceiling(von / s) < 400; i++)
-                if (senkrecht) { var x = Math.Round(Pixel(i * s, 0).X) + 0.5; g.DrawLine(p, new(x, 0), new(x, Ho)); } else { var y = Math.Round(Pixel(0, i * s).Y) + 0.5; g.DrawLine(p, new(0, y), new(W, y)); }
+            foreach (var v in GraphView.Gitter(von, bis, s))
+                if (senkrecht) { var x = Math.Round(Pixel(v, 0).X) + 0.5; g.DrawLine(p, new(x, 0), new(x, Ho)); } else { var y = Math.Round(Pixel(0, v).Y) + 0.5; g.DrawLine(p, new(0, y), new(W, y)); }
         }
         Linien(Blick.X0, Blick.X1, rx / 5, true, fein); Linien(y0, y1, ry / 5, false, fein);
         Linien(Blick.X0, Blick.X1, rx, true, grob); Linien(y0, y1, ry, false, grob);
@@ -264,8 +267,8 @@ public sealed class FunctionPlotView : Control, IWorkSurface
             if (p.X < 0 || p.X + f.Width > W || p.Y < 0 || p.Y + f.Height > Ho) return;
             g.FillRectangle(new SolidColorBrush(Grund, 0.72), new Rect(p.X - 1, p.Y, f.Width + 2, f.Height)); g.DrawText(f, p);
         }
-        for (var i = Math.Ceiling(Blick.X0 / rx); i * rx <= Blick.X1; i++) if (i != 0) Zahl(Skalentext(i * rx, rx), new(Pixel(i * rx, 0).X, zeileY), false);
-        for (var i = Math.Ceiling(y0 / ry); i * ry <= y1; i++) if (i != 0) Zahl(Skalentext(i * ry, ry), new(spalteX, Pixel(0, i * ry).Y), true);
+        foreach (var v in GraphView.Gitter(Blick.X0, Blick.X1, rx)) if (v != 0) Zahl(Skalentext(v, rx), new(Pixel(v, 0).X, zeileY), false);
+        foreach (var v in GraphView.Gitter(y0, y1, ry)) if (v != 0) Zahl(Skalentext(v, ry), new(spalteX, Pixel(0, v).Y), true);
         if (o0.X is > 14 && o0.X < W && o0.Y > 0 && o0.Y < Ho - 16) Zahl("0", new(o0.X - 4, o0.Y + 10), true);
 
         Marken(g);

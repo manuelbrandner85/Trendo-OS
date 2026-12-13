@@ -103,7 +103,7 @@ public static class Vereinfacher
     {
         for (var k = 0; k < 6; k++)
         {
-            var n = Einmal(t);
+            var n = Term.Begrenzt(Einmal(Term.Begrenzt(t, Term.MaxArbeit)), Term.MaxArbeit);
             if (n.Schluessel == t.Schluessel) return n;
             t = n;
         }

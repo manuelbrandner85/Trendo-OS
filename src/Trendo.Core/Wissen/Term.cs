@@ -11,6 +11,11 @@ public abstract class Term
     /// <summary>T-0829c: höchste Verschachtelung eines gelesenen oder eingesetzten Ausdrucks. Alle Regeln laufen rekursiv über den Baum – ein zu tiefer Baum würde das Programm beenden.</summary>
     public const int MaxTiefe = 200;
 
+    /// <summary>T-0829c3 (Sicherheit): höchste Größe eines gelesenen Ausdrucks und höchste Größe eines Zwischenergebnisses beim Ableiten und Vereinfachen. sinh, cosh und cot
+    /// brauchen ihr Argument doppelt – ineinander geschachtelt wächst der Baum sonst auf das Zwei- bis Vierfache je Stufe, und jeder Durchlauf friert ein. <see cref="Groesse"/> kostet nichts.</summary>
+    public const int MaxGroesse = 4000, MaxArbeit = 40_000;
+    internal static Term Begrenzt(Term t, int grenze = MaxGroesse) => t.Groesse <= grenze ? t : throw new FormatException("Der Ausdruck ist zu groß – bitte einfacher verschachteln.");
+
     protected Term(params IEnumerable<Term> teile)
     {
         long g = 1; var t = 0;
@@ -182,6 +187,7 @@ public static class TermLeser
         var p = new Leser(Normal(text));
         var t = p.Ausdruck();
         p.Ende();
+        Term.Begrenzt(t); // vor jedem Durchlauf durch den Baum
         return t.Tiefe <= Term.MaxTiefe ? t : throw new FormatException("Der Ausdruck ist zu tief verschachtelt.");
     }
 
@@ -366,7 +372,8 @@ public static class TermLeser
             if (Sieh() is '(' or '|') arg = Atom();
             else if (Sieh() is var c && (char.IsLetterOrDigit(c) || c is 'π')) arg = Nach(Atom()); // „sin x“, „ln 2“
             else throw new FormatException($"Nach „{wort}“ fehlt der Wert in Klammern, z. B. {wort}(x).");
-            return fn switch
+            Term.Begrenzt(arg);
+            return Term.Begrenzt(fn switch
             {
                 "sqrt" => new Potenz(arg, new Zahl(new Bruch(1, 2))),
                 "exp" => new Potenz(Konst.E, arg),
@@ -376,7 +383,7 @@ public static class TermLeser
                 "tanh" => Term.Plus(Term.Eins, Term.Mal(Term.N(-2), new Potenz(Term.Plus(new Potenz(Konst.E, Term.Mal(Term.N(2), arg)), Term.Eins), Term.MinusEins))),
                 "cot" => Term.Durch(new Fkt("cos", arg), new Fkt("sin", arg)),
                 _ => new Fkt(fn, arg),
-            };
+            });
         }
     }
 }

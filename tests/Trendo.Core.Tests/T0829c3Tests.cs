@@ -141,6 +141,53 @@ public class T0829c3Tests
         var th = V("tanh(x)").Stellen; Assert.Equal(["achse", "nullstelle"], th.Select(s => s.Art).Order()); Assert.Equal("(0 | 1)", Assert.Single(V("cosh(x)").Stellen, s => s.Art == "tiefpunkt").Text);
     }
 
+    // ---------- Sicherheit: Argument verdoppelnde Funktionen ----------
+    static string Tief(string fn, int n, string kern = "x") => string.Concat(Enumerable.Repeat(fn + "(", n)) + kern + new string(')', n);
+    /// <summary>Antwort samt Dauer; läuft abgeschirmt, damit ein Einfrieren den Test rot macht statt anzuhalten.</summary>
+    static string Antwort(Func<string> f, double sekunden = 1)
+    {
+        string r = ""; var uhr = System.Diagnostics.Stopwatch.StartNew(); var t = new Thread(() => { try { r = f(); } catch (Exception e) when (e is not OutOfMemoryException) { r = "✗ " + e.Message; } }) { IsBackground = true }; t.Start();
+        Assert.True(t.Join(TimeSpan.FromSeconds(sekunden)), $"nach {sekunden} s keine Antwort"); return r;
+    }
+
+    [Theory(DisplayName = "T-0829c3 (Sicherheit) 45-fach geschachtelt, auch aus einer fremden Datei: verständliche Meldung in unter 1 s, überall wo Ausdrücke gelesen werden")]
+    [InlineData("sinh", "x")] [InlineData("cosh", "x")] [InlineData("cot", "x")] [InlineData("cot", "1")] [InlineData("sinh", "r(x)")]
+    public void Baumbombe(string fn, string kern)
+    {
+        TermLeser.Lies("x"); var f = Tief(fn, 45, kern); var o = new GraphObjekt("f", "funktion", f);
+        string[] a = [Antwort(() => new GraphWelt([o, new("r", "funktion", "x")])["f"].Fehler!), Antwort(() => GraphWelt.Eingabe("f(x) = " + f, ["r"])?.Def ?? "leer")]; Assert.Contains("zu groß", a[0]);
+        if (kern != "r(x)") foreach (var art in new[] { MatheArt.Automatisch, MatheArt.Vereinfachen, MatheArt.Ableiten, MatheArt.Integrieren, MatheArt.Gleichung }) Assert.Contains("zu groß", Antwort(() => R(art == MatheArt.Gleichung ? f + " = 2" : f, art).Ergebnis));
+        Assert.Contains("zu groß", Antwort(() => TermLeser.Lies(Tief(fn, 45, kern == "1" ? "1" : "x")).Schluessel));
+    }
+
+    [Fact(DisplayName = "T-0829c3 (Sicherheit) Verweisketten und gemischte Schachtelung: Antwort in unter 1 s")]
+    public void Baumbombe_Verweise()
+    {
+        var l = Enumerable.Range(0, 20).Select(i => new GraphObjekt(((char)('A' + i)).ToString().ToLowerInvariant(), "funktion", i == 0 ? "sinh(x)" : $"cosh({(char)('a' + i - 1)}(x))")).Where(o => o.Name is not ("e" or "x")).ToList();
+        Assert.Contains("zu groß", Antwort(() => string.Join("|", new GraphWelt(l).Objekte.Select(o => new GraphWelt(l)[o.Name].Fehler)))); Assert.Contains("zu groß", Antwort(() => new GraphWelt([new("f", "funktion", "sinh(cosh(sinh(x)))"), new("g", "funktion", "f(f(f(f(f(x)))))")])["g"].Fehler!));
+        Assert.Contains("zu groß", Antwort(() => new GraphWelt([new("f", "funktion", "sinh(cosh(sinh(cosh(x))))"), new("g", "funktion", "f'''(x)")])["g"].Fehler!, 3.5));
+    }
+
+    [Fact(DisplayName = "T-0829c3 (Sicherheit) Jede Schachtelung bis 12 gibt beim Ableiten, Vereinfachen, Integrieren und Lösen in höchstens 4 s eine Antwort")]
+    public void Schachtelung_rechnet_oder_meldet()
+    {
+        foreach (var fn in new[] { "sinh", "cosh", "cot", "tanh" }) foreach (var n in new[] { 3, 5, 7, 9, 12 }) foreach (var art in new[] { MatheArt.Vereinfachen, MatheArt.Ausmultiplizieren, MatheArt.Ableiten, MatheArt.Integrieren, MatheArt.Gleichung }) Assert.NotEqual("", Antwort(() => R(Tief(fn, n) + (art == MatheArt.Gleichung ? " = 2" : ""), art).Ergebnis, 4));
+    }
+
+    [Theory(DisplayName = "T-0829c3 (Sicherheit) Gewöhnliche Schachtelung bis Tiefe 3 rechnet weiter: Wert, Ableitung und Graph")]
+    [InlineData("sinh")] [InlineData("cosh")] [InlineData("tanh")] [InlineData("cot")]
+    public void Schachtelung_bleibt(string fn)
+    {
+        double F(double x) => fn switch { "sinh" => Math.Sinh(x), "cosh" => Math.Cosh(x), "tanh" => Math.Tanh(x), _ => 1 / Math.Tan(x) };
+        for (var n = 1; n <= 3; n++)
+        {
+            double Soll(double x) { for (var k = 0; k < n; k++) x = F(x); return x; }
+            double Steigung(double x) { var m = 1.0; for (var k = 0; k < n; k++) { var y = F(x); m *= fn switch { "sinh" => Math.Cosh(x), "cosh" => Math.Sinh(x), "tanh" => 1 - y * y, _ => -1 - y * y }; x = y; } return m; }
+            var w = W(Tief(fn, n)); var ab = GraphWelt.Uebersetze(MatheKern.Ableitung(w.Term!, "x")); foreach (var x in new[] { 0.31, 0.74 }) { Assert.Equal(1, w.F!(x) / Soll(x), 9); Assert.Equal(1, ab(x) / Steigung(x), 8); }
+            Assert.StartsWith("f'(x)", R(Tief(fn, n), MatheArt.Ableiten).Ergebnis); Assert.NotEmpty(V(Tief(fn, n), -1, 1).Stellen);
+        }
+    }
+
     // ---------- 6 ----------
     [Fact(DisplayName = "T-0829c3 (6) Einzahl bei genau einer Einheit: „1 Minute“, nie „1 Minuten“")]
     public void Einzahl()

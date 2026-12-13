@@ -1134,6 +1134,7 @@ public static partial class MatheKern
                 }
             default: throw new ArgumentException("Diesen Ausdruck kann der Mathe-Helfer nicht ableiten.");
         }
+        Term.Begrenzt(roh, Term.MaxArbeit);
         if (merken)
         {
             var kurz = V(roh);

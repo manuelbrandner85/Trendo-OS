@@ -76,6 +76,46 @@ public class T0829c3_Ui
         var d = Oeffne(w); Enter(w, "f(x) = x^2"); var t = w.Find<TextBox>("mh-eingabe"); t.Focus(); w.KeyTextInput("5x"); Settle(); StrgZ(w); Assert.Single(d.List("objekte")); Assert.Equal("", w.Find<TextBox>("mh-eingabe").Text ?? "");
     });
 
+    // ---------- Sicherheit: Ausschnitt weit weg oder extrem schmal ----------
+    static void Zeichne(Control c) { c.Measure(new Size(1200, 800)); c.Arrange(new Rect(0, 0, 1200, 800)); using var bild = new Avalonia.Media.Imaging.RenderTargetBitmap(new PixelSize(1200, 800)); bild.Render(c); }
+
+    [AvaloniaTheory(DisplayName = "T-0829c3 (Sicherheit) Graphfläche lehnt Ausschnitte ab, die für ihre Größenordnung zu schmal oder keine Zahlen sind")]
+    [InlineData(1e17, 1e17 + 10, 0, 1)] [InlineData(1000 - 5e-15, 1000 + 5e-15, 0, 1)] [InlineData(9e8, 9e8 + 1e-6, 0, 1)] [InlineData(-1e-8, 1e-8, 9e11, 1)] [InlineData(-5, 5, 9e11, 1e-8)]
+    [InlineData(double.NaN, 1, 0, 1)] [InlineData(0, double.PositiveInfinity, 0, 1)] [InlineData(double.NegativeInfinity, 0, 0, 1)] [InlineData(0, 1, double.NaN, 1)] [InlineData(0, 1, 0, double.NaN)] [InlineData(0, 1, 0, double.PositiveInfinity)] [InlineData(1, 0, 0, 1)]
+    public void Ausschnitt_ungueltig(double x0, double x1, double y, double skala)
+    {
+        var b = new PlotBlick(x0, x1, y, skala); Assert.False(b.Gueltig); var v = new FunctionPlotView(); var vorher = v.Blick; v.SetzeBlick(b); Assert.Equal(vorher, v.Blick); Zeichne(v);
+    }
+
+    [AvaloniaFact(DisplayName = "T-0829c3 (Sicherheit) Hineinzoomen hält an der Genauigkeitsgrenze an: die Stelle unter dem Mauszeiger bleibt, nichts springt, Herauszoomen geht weiter")]
+    public void Zoom_haelt_an()
+    {
+        foreach (var start in new PlotBlick[] { new(990, 1010, 1e6, 1), new(-10, 10, 0, 1), new(9e8, 9.1e8, -9e11, 1) }) foreach (var art in new[] { 0, 1, 2 })
+        {
+            var v = new FunctionPlotView(); v.Measure(new Size(1200, 800)); v.Arrange(new Rect(0, 0, 1200, 800)); v.SetzeBlick(start); Assert.Equal(start, v.Blick); var um = new Point(300, 200); var anker = v.Welt(um); var steht = 0;
+            for (var i = 0; i < 400; i++)
+            {
+                var vor = v.Blick; v.Zoom(1.18, um, art == 1, art == 2); if (v.Blick == vor) steht++; else Assert.Equal(0, steht); var p = v.Pixel(anker.X, anker.Y); Assert.True(v.Blick.Gueltig && Math.Abs(p.X - um.X) < 2 && Math.Abs(p.Y - um.Y) < 2, $"{start} {art} nach {i}: {p}");
+            }
+            Assert.True(steht > 100); Zeichne(v); var eng = v.Blick; v.Zoom(1 / 1.18, um, art == 1, art == 2); Assert.NotEqual(eng, v.Blick);
+        }
+    }
+
+    [AvaloniaTheory(DisplayName = "T-0829c3 (Sicherheit) Kleiner Graph im Rechenweg und im Rechner: ferne und schmale Bereiche sowie riesige Werte werden gezeichnet statt einzufrieren")]
+    [InlineData("x", 1e17, 1e17 + 10)] [InlineData("x", 1000, 1000 + 1e-12)] [InlineData("10^17", -10, 10)] [InlineData("x", -1e300, 1e300)] [InlineData("x^2", 0, 1e-300)]
+    public void Kleiner_Graph(string f, double a, double b) { var v = new GraphView(); v.Series.Add((f, Trendo.Core.Calc.Plot(f, a, b))); Zeichne(v); }
+
+    [AvaloniaTheory(DisplayName = "T-0829c3 (Sicherheit) Fremdes Dokument mit fernem, schmalem oder ungültigem Ausschnitt: die Graphfläche öffnet mit einem brauchbaren Bereich")]
+    [InlineData("10^17", "10^17+10", "", "")] [InlineData("1000", "1000+10^(-14)", "", "")] [InlineData("-10", "10", "900000000", "900000000.000001")] [InlineData("-10", "10", "NaN", "Infinity")] [InlineData("-10", "10", "1e999", "1e17")] [InlineData("10^400", "1", "", "")]
+    public void Fremdes_Dokument(string von, string bis, string x0, string x1) => Mit(w =>
+    {
+        var d = Oeffne(w); Enter(w, "f(x) = x^2"); Enter(w, "3x + 7 = 22"); d.Edit("Bereich", x => { x["graphVon"] = von; x["graphBis"] = bis; });
+        static JsonNode N(string s) => double.TryParse(s, System.Globalization.CultureInfo.InvariantCulture, out var z) && double.IsFinite(z) ? z : s;
+        if (x0.Length > 0) d.EditMeta(m => m["graphBlick"] = new JsonObject { ["x0"] = N(x0), ["x1"] = N(x1), ["y"] = 0.0, ["skala"] = 1.0, ["von"] = -10.0, ["bis"] = 10.0 });
+        w.Show(M); Warte(w); w.CaptureRenderedFrame(); var v = w.GetVisualDescendants().OfType<FunctionPlotView>().First(); Assert.Equal(new PlotBlick(-10, 10, 0, 1), v.Blick); Zeichne(v);
+        var klein = w.GetVisualDescendants().OfType<GraphView>().ToList(); Assert.NotEmpty(klein); foreach (var g in klein) Zeichne(g);
+    });
+
     // ---------- 5 ----------
     [AvaloniaTheory(DisplayName = "T-0829c3 (5): Der Knopf für gekürzte Texte ist klein, verdeckt den Text nicht und liegt nicht in der Mitte")]
     [InlineData("mh-eingabe")] [InlineData("mh-titel")] [InlineData("mh-obj-def")] [InlineData("mh-prop-von")] [InlineData("nw-titel")] [InlineData("nw-ph-werte")]

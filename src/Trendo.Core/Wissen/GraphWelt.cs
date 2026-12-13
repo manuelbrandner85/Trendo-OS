@@ -36,7 +36,7 @@ public sealed partial class GraphWelt
 {
     public const int MaxObjekte = 60;
     /// <summary>T-0829c: Grenzen gegen präparierte Dokumente – Länge einer Festlegung, Verschachtelung samt Verweisketten, Größe eines Terms, Stellen einer Zahl, Zeit für den ganzen Aufbau.</summary>
-    const int MaxDef = 2000, MaxKette = 100, MaxGroesse = 4000, MaxZahlBits = 2000;
+    const int MaxDef = 2000, MaxKette = 100, MaxGroesse = Term.MaxGroesse, MaxZahlBits = 2000;
     static readonly TimeSpan Aufbauzeit = TimeSpan.FromSeconds(1);
     int _tiefe;
     readonly Dictionary<string, GraphObjekt> _obj = new(StringComparer.Ordinal);
@@ -155,7 +155,7 @@ public sealed partial class GraphWelt
             }
             sb.Append(text[i]); i++;
         }
-        var erg = TermLeser.Lies(sb.ToString());
+        var erg = Pruefe(TermLeser.Lies(sb.ToString())); // Größe vor dem ersten Durchlauf (Variablen)
         foreach (var v in erg.Variablen().ToList())
         {
             if (v == "x") continue;
