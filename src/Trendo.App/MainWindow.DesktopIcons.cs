@@ -60,7 +60,7 @@ public partial class MainWindow
     }
 
     /// <summary>Name, der auf dem Desktop steht: der eigene Name, sonst der des Programms.</summary>
-    string DeskTitle(string id) => _settings.DesktopLook.Names.GetValueOrDefault(id) ?? DeskIconInfo(id)?.Title ?? id;
+    internal string DeskTitle(string id) => _settings.DesktopLook.Names.GetValueOrDefault(id) ?? DeskIconInfo(id)?.Title ?? id;
 
     /// <summary>Ein Symbol öffnen (Programm, Systemseite, App) – derselbe Weg für Desktop und Ordner.</summary>
     async Task OpenDeskIcon(string id)

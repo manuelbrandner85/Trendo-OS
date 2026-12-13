@@ -299,7 +299,7 @@ public partial class MainWindow
             var now = PodcChapterLines(d);
             var line = (time.Trim() + " " + title.Trim()).Trim();
             if (i >= now.Count || now[i] == line) return;
-            if (line.Length == 0) now.RemoveAt(i); else now[i] = line;
+            if (line.Length == 0) { if (OffeneEingaben.Zwischen) return; now.RemoveAt(i); } else now[i] = line;
             d.Set("chapters", string.Join("\n", now), "Kapitel geändert");
         }
         for (var i = 0; i < lines.Count; i++)

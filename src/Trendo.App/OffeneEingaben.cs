@@ -38,7 +38,7 @@ public static class OffeneEingaben
         try
         {
             foreach (var x in l.Felder.ToList()) if (l.Felder.Contains(x)) // ein Feld kann beim Übernehmen andere ablösen
-                try { Gewaehlt(x.Wo); x.Tun(schliessen); } catch (Exception e) when (AlsMeldung(e)) { if (erster.Item1 is null) erster = (x.Wo, e); }
+                try { Gewaehlt(x.Wo); Schreiben(x.Wo, () => x.Tun(schliessen), fenster as MainWindow); } catch (Exception e) when (AlsMeldung(e)) { if (erster.Item1 is null) erster = (x.Wo, e); }
         }
         finally { l.Laeuft = false; }
         return erster;
@@ -55,10 +55,67 @@ public static class OffeneEingaben
     // T-0830: Was stand im Feld, als der Cursor hineinkam? Nur wer etwas geändert hat, wird beim Wechsel oder Sichern überhaupt angefasst.
     static readonly ConditionalWeakTable<TextBox, string> Anfang = [];
     static readonly bool Merkt = Merke();
-    static bool Merke() { InputElement.GotFocusEvent.AddClassHandler<TextBox>((t, _) => Anfang.AddOrUpdate(t, t.Text ?? "")); InputElement.LostFocusEvent.AddClassHandler<TextBox>((t, _) => Gewaehlt(t)); return true; } // Klassen-Handler laufen vor denen des Feldes
+    static bool Merke() { InputElement.GotFocusEvent.AddClassHandler<TextBox>((t, _) => { Anfang.AddOrUpdate(t, t.Text ?? ""); if (_kurz == 0) Sitzungen.Remove(t); }); InputElement.LostFocusEvent.AddClassHandler<TextBox>((t, _) => { Gewaehlt(t); Vorher(t); }); return true; } // Klassen-Handler laufen vor denen des Feldes
     /// <summary>Einen selbst getippten oder eingefügten Netzpfad hat die Person gewählt; er gilt, bevor das Feld ihn ins Dokument schreibt.</summary>
     internal static void Gewaehlt(Control c) { if (c is TextBox t && Getippt(t)) Trendo.Core.Buero.Fremdpfad.Vertrauen(t.Text); }
     internal static bool Getippt(TextBox t) => Merkt && t.PasswordChar == default && !t.IsReadOnly && Anfang.TryGetValue(t, out var a) && a != (t.Text ?? "");
+
+    // ---------- T-0830c: Eine Eingabe ist ein Rückgängig-Schritt, gleich wie oft unterwegs gesichert wurde, und Escape nimmt auch das Gesicherte zurück ----------
+    /// <summary>Die Rückgängig-Liste, in die die Felder einer Seite schreiben. <c>Oben</c>: Kennung des obersten Schritts; <c>Zusammen</c>: alles nach dieser Kennung wird ein Schritt; <c>Zurueck</c>: obersten Schritt verwerfen.</summary>
+    internal sealed record Schritte(object Ziel, Func<object?> Oben, Action<object?> Zusammen, Action Zurueck);
+    sealed class Sitzung { public required Schritte S; public object? Vor, Nach; public bool Ende; }
+    static readonly ConditionalWeakTable<Control, Sitzung> Sitzungen = [];
+    static readonly ConditionalWeakTable<Control, string> Urspruenge = [];
+    /// <summary>Was vor der Eingabe dastand. Ein Feld, das mit Escape verwirft, meldet das beim Öffnen; nach einem Neuzeichnen gilt weiter der Wert vom ersten Öffnen.</summary>
+    internal static void Ursprung(Control feld, string text) => Urspruenge.AddOrUpdate(feld, text);
+    internal static string Ursprung(Control feld) => Urspruenge.TryGetValue(feld, out var t) ? t : "";
+    static int _kurz;
+    static bool Gleich(object? a, object? b) => ReferenceEquals(a, b) || a is long x && b is long y && x == y;
+
+    /// <summary>Alles, was <paramref name="tun"/> für dieses Feld ins Dokument schreibt, gehört zu derselben Eingabe wie das, was seit dem Hineinklicken schon gesichert wurde.</summary>
+    internal static void Schreiben(Control feld, Action tun, MainWindow? fenster = null)
+    {
+        if (!Sitzungen.TryGetValue(feld, out var x))
+        {
+            if ((fenster ?? TopLevel.GetTopLevel(feld) as MainWindow)?.EingabeSchritte() is not { } s) { tun(); return; }
+            Sitzungen.Add(feld, x = new() { S = s }); x.Vor = x.Nach = s.Oben(); // schon vorher anlegen: Zeichnet „tun“ die Seite neu, geht dieselbe Sitzung auf das neue Feld über
+        }
+        var vor = x.S.Oben(); if (!Gleich(x.Nach, vor)) x.Vor = x.Nach = vor; // dazwischen kam etwas anderes: neuer Schritt
+        try { tun(); }
+        finally { if (!Gleich(x.S.Oben(), vor)) { x.S.Zusammen(x.Vor); x.Nach = x.S.Oben(); } }
+    }
+
+    /// <summary>Escape in einem Feld, das die Eingabe verwirft: auch zurücknehmen, was das Autosichern davon schon übernommen hat. Vor dem Schließen des Feldes aufrufen.
+    /// Hat inzwischen etwas anderes das Dokument geändert, wird nur der Wert dieses Feldes zurückgesetzt. <c>true</c> = das Dokument hat sich geändert.</summary>
+    internal static bool Zurueck(TextBox feld)
+    {
+        if (!Sitzungen.TryGetValue(feld, out var x) || Gleich(x.Vor, x.Nach)) return false;
+        if (Gleich(x.S.Oben(), x.Nach)) { Sitzungen.Remove(feld); x.S.Zusammen(x.Vor); if (!Gleich(x.S.Oben(), x.Vor)) x.S.Zurueck(); return true; }
+        if (TopLevel.GetTopLevel(feld) is not { } top || !Fenster.TryGetValue(top, out var l) || l.Felder.FirstOrDefault(f => f.Wo == feld) is not { } ich) return false;
+        feld.Text = Ursprung(feld); try { Schreiben(feld, () => ich.Tun(false)); } catch (Exception e) when (AlsMeldung(e)) { }
+        Sitzungen.Remove(feld); return true;
+    }
+
+    /// <summary>Der Cursor verlässt das Feld nur für einen Augenblick (übernehmen, neu zeichnen): Die Eingabe geht weiter.</summary>
+    internal static void Kurz(Action tun) { _kurz++; try { tun(); } finally { _kurz--; } }
+    /// <summary>Die Seite wurde neu gezeichnet; <paramref name="neu"/> ist jetzt das Feld.</summary>
+    internal static void Weiter(Control alt, Control neu)
+    {
+        if (alt == neu) return;
+        if (Sitzungen.TryGetValue(alt, out var x)) Sitzungen.AddOrUpdate(neu, x); if (Urspruenge.TryGetValue(alt, out var u)) Urspruenge.AddOrUpdate(neu, u);
+    }
+
+    // Viele Felder übernehmen selbst, wenn der Cursor sie verlässt oder mit der Eingabetaste: davor und danach nachsehen
+    internal static void Vorher(Control feld) { if (_kurz == 0 && Sitzungen.TryGetValue(feld, out var x)) x.Ende = Gleich(x.S.Oben(), x.Nach); }
+    internal static void Nachher(Control feld)
+    {
+        if (_kurz > 0 || !Sitzungen.TryGetValue(feld, out var x) || !x.Ende) return;
+        x.Ende = false; if (Gleich(x.S.Oben(), x.Nach)) return;
+        x.S.Zusammen(x.Vor); x.Nach = x.S.Oben();
+    }
+
+    /// <summary>Es wird gerade nur zwischengesichert, die Person tippt noch: Ein geleertes Feld darf seinen Eintrag jetzt nicht entfernen, sonst gehörte das Feld danach zum nächsten. Entfernt wird beim Verlassen.</summary>
+    internal static bool Zwischen { get; set; }
 
     /// <summary>Ist der Fokus nur kurz in einem Menü? Dann bleibt das Feld offen; der gewählte Befehl übernimmt selbst.</summary>
     public static bool FokusImMenue(Control feld) => TopLevel.GetTopLevel(feld)?.FocusManager?.GetFocusedElement() is ContextMenu or MenuItem or MenuFlyoutPresenter;
@@ -68,18 +125,36 @@ public partial class MainWindow
 {
     /// <summary>Was in einem Textfeld steht und wo der Cursor ist – um es nach dem Neuzeichnen der Seite genauso wiederherzustellen.</summary>
     sealed record EingabeStand(TextBox Feld, string Text, int Cursor, int Von, int Bis, bool Fokus, string Key, string? Dokument, int Nr = 0);
-    EingabeStand? EingabeMerken(Control? c) => c is TextBox { Name.Length: > 0 } t ? new(t, t.Text ?? "", t.CaretIndex, t.SelectionStart, t.SelectionEnd, t.IsFocused, CurrentView, ProgramActive(CurrentView)?.Id, Math.Max(0, GleicheFelder(t.Name!).IndexOf(t))) : null;
-    List<TextBox> GleicheFelder(string? name) => ActivePageRoot?.GetLogicalDescendants().OfType<TextBox>().Where(t => t.Name == name).ToList() ?? [];
+    EingabeStand? EingabeMerken(Control? c) => c is TextBox { Name.Length: > 0 } t ? new(t, t.Text ?? "", t.CaretIndex, t.SelectionStart, t.SelectionEnd, t.IsFocused, CurrentView, ProgramActive(CurrentView)?.Id, Math.Max(0, GleicheFelder(t).IndexOf(t))) : null;
+    /// <summary>Alle Felder der Seite mit demselben Namen. Das Textfeld in einem Zahlenfeld mit Pfeilen hat keinen eigenen; es zählt der Name des Zahlenfelds (T-0830c).</summary>
+    List<TextBox> GleicheFelder(TextBox wie)
+    {
+        var aussen = wie.TemplatedParent as Control; var name = (aussen ?? wie).Name; if (name is null or "") return [];
+        return ActivePageRoot?.GetLogicalDescendants().OfType<Control>().Where(c => c.Name == name)
+            .Select(c => aussen is null ? c as TextBox : c.GetVisualDescendants().OfType<TextBox>().FirstOrDefault(t => t.Name == wie.Name)).OfType<TextBox>().ToList() ?? [];
+    }
 
     /// <summary>Dasselbe Feld auf der neu gezeichneten Seite wieder so hinstellen wie gemerkt (nur im selben Dokument).</summary>
     void EingabeZurueck(EingabeStand? m, bool mitText)
     {
         if (m is null || CurrentView != m.Key || ProgramActive(m.Key)?.Id != m.Dokument || ActivePageRoot is null) return;
-        var gleich = GleicheFelder(m.Feld.Name); if (gleich.Count == 0) return; var t = gleich[Math.Min(m.Nr, gleich.Count - 1)]; // T-0830: bei Zeilen mit gleichem Feldnamen dieselbe Zeile
-        if (mitText && t.Text != m.Text) t.Text = m.Text;
-        if (!m.Fokus) return;
-        void Hin() { if (!t.IsFocused) t.Focus(); var n = t.Text?.Length ?? 0; t.SelectionStart = Math.Min(m.Von, n); t.SelectionEnd = Math.Min(m.Bis, n); if (m.Von == m.Bis) t.CaretIndex = Math.Min(m.Cursor, n); }
-        Hin(); if (!t.IsFocused) _ui.Post(() => { if (t.IsAttachedToVisualTree()) Hin(); }, Avalonia.Threading.DispatcherPriority.Loaded); // die neue Seite hängt erst nach dem Anordnen im Fenster
+        TextBox? t = null;
+        bool Hin()
+        {
+            if (CurrentView != m.Key) return true;
+            if (t is null || !t.IsAttachedToVisualTree()) // noch nicht gefunden, oder die Seite wurde inzwischen noch einmal gezeichnet
+            {
+                var gleich = GleicheFelder(m.Feld); if (gleich.Count == 0) return false; t = gleich[Math.Min(m.Nr, gleich.Count - 1)]; // T-0830: bei Zeilen mit gleichem Feldnamen dieselbe Zeile
+                if (mitText && t.Text != m.Text) t.Text = m.Text;
+            }
+            if (!m.Fokus) return true;
+            if (!t.IsFocused) OffeneEingaben.Kurz(() => t.Focus()); OffeneEingaben.Weiter(m.Feld, t);
+            var n = t.Text?.Length ?? 0; t.SelectionStart = Math.Min(m.Von, n); t.SelectionEnd = Math.Min(m.Bis, n); if (m.Von == m.Bis) t.CaretIndex = Math.Min(m.Cursor, n);
+            return t.IsFocused;
+        }
+        if (!Hin()) _ui.Post(() => Hin(), Avalonia.Threading.DispatcherPriority.Loaded); // die neue Seite hängt erst nach dem Anordnen im Fenster
+        // T-0830c: Manche Programme holen den Cursor nach jedem Zeichnen auf ihre Fläche (Messwerte, Folie, Zeichnung). Wer gerade schreibt, behält ihn.
+        if (m.Fokus) _ui.Post(() => { if (t is not { IsFocused: true } && FocusManager?.GetFocusedElement() is not (TextBox or MenuItem)) Hin(); }, Avalonia.Threading.DispatcherPriority.Background);
     }
 
     /// <summary>Rückfrage „Trotzdem schließen?“ je Programm: eine Eingabe passt nicht und ginge beim Schließen verloren. <c>Was</c> = Dokument-Kennung oder „fenster“.</summary>
@@ -106,9 +181,29 @@ public partial class MainWindow
     {
         if (FocusManager is not { } fm || fm.GetFocusedElement() is not TextBox t || OffeneEingaben.Kennt(this, t) || ActivePageRoot is not { } seite || !seite.IsVisualAncestorOf(t)) return default;
         var m = EingabeMerken(t);
-        try { fm.Focus(null); } catch (Exception e) when (OffeneEingaben.AlsMeldung(e)) { return (m, e); }
-        if (m is not null && t.IsAttachedToVisualTree() && !t.IsFocused) { t.Focus(); t.SelectionStart = m.Von; t.SelectionEnd = m.Bis; if (m.Von == m.Bis) t.CaretIndex = m.Cursor; }
+        try { OffeneEingaben.Kurz(() => OffeneEingaben.Schreiben(t, () => fm.Focus(null), this)); } catch (Exception e) when (OffeneEingaben.AlsMeldung(e)) { return (m, e); }
+        if (m is not null && t.IsAttachedToVisualTree() && !t.IsFocused) { OffeneEingaben.Kurz(() => t.Focus()); t.SelectionStart = m.Von; t.SelectionEnd = m.Bis; if (m.Von == m.Bis) t.CaretIndex = m.Cursor; }
         return default;
+    }
+
+    /// <summary>T-0830c: die Rückgängig-Liste der Seite, die gerade vorn ist.</summary>
+    internal OffeneEingaben.Schritte? EingabeSchritte()
+    {
+        static OffeneEingaben.Schritte Liste<T>(List<T> l, Action<T> zurueck, Func<T, T, T?>? zusammen = null) where T : class => new(l, () => l.Count > 0 ? l[^1] : null, seit =>
+        {
+            var i = seit is null ? -1 : l.FindLastIndex(x => ReferenceEquals(x, seit)); if (seit is not null && i < 0 || l.Count - i < 3) return;
+            var (erster, letzter) = (l[i + 1], l[^1]); l.RemoveRange(i + 1, l.Count - i - 1); if ((zusammen is null ? erster : zusammen(erster, letzter)) is { } eins) l.Add(eins);
+        }, () => { if (l.Count == 0) return; var x = l[^1]; l.RemoveAt(l.Count - 1); zurueck(x); });
+        switch (CurrentView)
+        {
+            case "tabelle": return Liste(_shUndo, x => { SheetDocument = x; AfterDocSwap(); });
+            case "praesentation": return Liste(_dkUndo, x => { var (seite, sel) = (DeckIndex, _dkSel); Deck = x; AfterDeckSwap(); DeckIndex = Math.Min(seite, Deck.Slides.Count - 1); _dkSel = sel < CurrentSlide.Shapes.Count ? sel : -1; });
+            case DePage: return Liste(_deUndo, DeskVerwerfen, (a, b) => a.Before == b.After ? null : b with { Before = a.Before });
+            case "baukasten":
+                var slot = BuilderLink; var doc = slot.Link.Doc;
+                return new(doc, () => { if (!System.Text.Json.Nodes.JsonNode.DeepEquals(slot.Get()?["daten"], slot.Link.State?["daten"])) LinkCommitJetzt(slot, "Geändert"); return doc.TopStep; }, seit => doc.Zusammenfassen((long)seit!), () => { if (doc.SchrittVerwerfen()) slot.Apply(slot.Link.State); });
+            default: return Programs.ContainsKey(CurrentView) && ProgramActive(CurrentView) is { } d ? new(d, () => d.TopStep, seit => d.Zusammenfassen((long)seit!), () => { d.SchrittVerwerfen(); ProgramGeaendert(CurrentView, d); }) : null;
+        }
     }
 
     // ---------- T-0830: alles, was ein Feld ausblendet oder ersetzt (Fenster minimieren, wechseln, schließen, andere Seite) ----------
@@ -120,12 +215,13 @@ public partial class MainWindow
         if (_eingabeLauf > 0 || _eingabeAus || FocusManager is not { } fm || fm.GetFocusedElement() is not TextBox t || !OffeneEingaben.Getippt(t) || OffeneEingaben.Kennt(this, t) || !t.IsEffectivelyVisible) return default;
         var m = EingabeMerken(t); _eingabeLauf++;
         Exception? fehler = null; var text = t.Text; var (von, bis, cursor) = (t.SelectionStart, t.SelectionEnd, t.CaretIndex);
-        try { fm.Focus(null); } catch (Exception e) when (OffeneEingaben.AlsMeldung(e)) { fehler = e; } finally { _eingabeLauf--; }
+        try { OffeneEingaben.Kurz(() => OffeneEingaben.Schreiben(t, () => fm.Focus(null), this)); } catch (Exception e) when (OffeneEingaben.AlsMeldung(e)) { fehler = e; } finally { _eingabeLauf--; }
         if (zurueck && t.IsAttachedToVisualTree() && !t.IsFocused)
         {
-            t.Focus(); if (t.Text != text) t.Text = text; // setzt das Feld Halbfertiges zurück („3,“), schreibt die Person trotzdem weiter, wo sie war
+            OffeneEingaben.Kurz(() => t.Focus()); if (t.Text != text) t.Text = text; // setzt das Feld Halbfertiges zurück („3,“), schreibt die Person trotzdem weiter, wo sie war
             t.SelectionStart = von; t.SelectionEnd = bis; if (von == bis) t.CaretIndex = cursor;
         }
+        else if (zurueck && fehler is null && !t.IsAttachedToVisualTree()) EingabeZurueck(m, false); // T-0830c: Beim Übernehmen hat das Programm seine Eigenschaften neu gebaut, das Feld gibt es nur noch als neues
         return fehler is null ? default : (m, fehler);
     }
 
@@ -207,8 +303,13 @@ public partial class MainWindow
     /// <summary>Für Autosichern, Menü und Pausen beim Tippen: übernimmt still, was passt. Was nicht passt, bleibt unverändert im Feld stehen und hält das Sichern des übrigen Stands nicht auf.</summary>
     void EingabenFuersSichern(bool zeigen = true)
     {
-        var fehler = EingabenLauf(false, false).Fehler;
-        if (!_mittenImWort) GetipptesUebernehmen(true); // T-0830: auch Felder, die erst beim Verlassen übernehmen
+        Exception? fehler; OffeneEingaben.Zwischen = true;
+        try
+        {
+            fehler = EingabenLauf(false, false).Fehler;
+            if (!_mittenImWort) GetipptesUebernehmen(true); // T-0830: auch Felder, die erst beim Verlassen übernehmen
+        }
+        finally { OffeneEingaben.Zwischen = false; }
         if (zeigen && fehler is null && !_mittenImWort && !OffeneEingaben.CursorDarin(this)) EingabeZeigen();
     }
 
@@ -224,7 +325,7 @@ public partial class MainWindow
     void EingabeVerlassen(TextBox feld, Action uebernehmen)
     {
         var key = CurrentView; Exception? fehler = null; _eingabeLauf++;
-        try { uebernehmen(); } catch (Exception e) when (OffeneEingaben.AlsMeldung(e)) { fehler = e; } finally { _eingabeLauf--; }
+        try { OffeneEingaben.Schreiben(feld, uebernehmen, this); } catch (Exception e) when (OffeneEingaben.AlsMeldung(e)) { fehler = e; } finally { _eingabeLauf--; }
         if (fehler is not null) _eingabeFrisch = feld;
         if (_eingabeLauf > 0 || _befehl > 0) return; // der laufende Befehl meldet und zeichnet selbst
         if (fehler is null) { if (_eingabeNeu is not null) NachKlick(EingabeZeigen); return; }
@@ -240,6 +341,7 @@ public partial class MainWindow
     void EingabeAbloesen(TextBox feld, string? dokument, bool fokus, Action uebernehmen)
     {
         var key = CurrentView; var m = new EingabeStand(feld, feld.Text ?? "", feld.CaretIndex, feld.SelectionStart, feld.SelectionEnd, fokus, key, dokument);
+        var tun = uebernehmen; uebernehmen = () => OffeneEingaben.Schreiben(feld, tun, this);
         if (_eingabeLauf > 0) { try { uebernehmen(); } catch (Exception e) when (OffeneEingaben.AlsMeldung(e)) { } return; }
         _abloesen = true; _eingabeSchlecht = null; bool schlecht; _abloesenDok = ProgramActive(key)?.Id == dokument ? null : ProgramDocs(key).FirstOrDefault(x => x.Id == dokument)?.Title;
         try { uebernehmen(); }
@@ -310,7 +412,9 @@ public partial class MainWindow
         AddHandler(KeyDownEvent, (_, _) => _taste = _enter = false, RoutingStrategies.Bubble, true);
         // T-0830: Was die Person selbst hineinzieht, eintippt oder einfügt, darf im Netz liegen; nur Pfade aus fremden Dokumenten nicht
         AddHandler(DragDrop.DropEvent, (_, e) => { foreach (var f in e.DataTransfer.TryGetFiles() ?? []) Trendo.Core.Buero.Fremdpfad.Vertrauen(Avalonia.Platform.Storage.StorageProviderExtensions.TryGetLocalPath(f)); }, RoutingStrategies.Tunnel, true);
-        AddHandler(KeyDownEvent, (_, e) => { if (e.Key == Key.Enter && e.Source is TextBox t) OffeneEingaben.Gewaehlt(t); }, RoutingStrategies.Tunnel, true);
+        AddHandler(KeyDownEvent, (_, e) => { if (e.Key == Key.Enter && e.Source is TextBox t) { OffeneEingaben.Gewaehlt(t); OffeneEingaben.Vorher(t); } }, RoutingStrategies.Tunnel, true);
+        AddHandler(KeyDownEvent, (_, e) => { if (e.Key == Key.Enter && e.Source is TextBox t) OffeneEingaben.Nachher(t); }, RoutingStrategies.Bubble, true);
+        AddHandler(LostFocusEvent, (_, e) => { if (e.Source is TextBox t) OffeneEingaben.Nachher(t); }, RoutingStrategies.Bubble, true);
         // Speichern, Drucken, Öffnen, Neu und Schließen per Taste auf Seiten außerhalb der Hülle (Briefe, CAD, Tabelle, Präsentation …): erst das Getippte
         AddHandler(KeyDownEvent, (_, e) =>
         {

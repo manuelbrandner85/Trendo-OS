@@ -62,10 +62,15 @@ public partial class MainWindow
             if (CurrentView != DePage) Toast("Der Desktop ist geändert, aber noch nicht gespeichert. " + FriendlyError.Say(e));
         }
         if (pins) { FillStartMenu(); RefreshPins(); }
-        RefreshDesktop(); DeRefresh();
+        RefreshDesktop(); if (_deTippt) _deOffen = true; else DeRefresh();
+    }
+    bool _deTippt, _deOffen; // T-0830c: Während der Name noch getippt wird, bleibt die Seite mit dem Feld stehen
+    void DeskVerwerfen(DeskStep s)
+    {
+        var state = JsonSerializer.Deserialize<DeskState>(s.Before)!; _settings.DesktopIcons = state.Icons; _settings.DesktopLook = state.Look; DeskChanged("Name nicht geändert.", false);
     }
 
-    public bool DesktopCanUndo => _deUndo.Count > 0;
+    public bool DesktopCanUndo => _deUndo.Count > 0; internal int DesktopUndoCount => _deUndo.Count;
     public bool DesktopCanRedo => _deRedo.Count > 0;
     public void DesktopUndo() => DeskTravel(_deUndo, _deRedo, true);
     public void DesktopRedo() => DeskTravel(_deRedo, _deUndo, false);
@@ -690,12 +695,15 @@ public partial class MainWindow
                     var n = DesktopRules.CleanName(name.Text); var orig = DeskIconInfo(id)?.Title ?? id;
                     if (OnDesktop(id) && n != DeskTitle(id)) DeskChange("Umbenannt: " + (n.Length > 0 ? n : orig), () => DesktopRules.Rename(_settings.DesktopLook, id, name.Text, orig));
                 }
+                OffeneEingaben.Ursprung(name, DeskTitle(id));
+                void Fertig() { OffeneEingaben.Schreiben(name, Commit, this); if (_deOffen) { _deOffen = false; DeRefresh(); } }
                 name.KeyDown += (_, e) =>
                 {
-                    if (e.Key == Key.Enter) { e.Handled = true; Commit(); DeFocusIcon(id); }
-                    else if (e.Key == Key.Escape) { e.Handled = true; name.Text = DeskTitle(id); DeFocusIcon(id); }
+                    if (e.Key == Key.Enter) { e.Handled = true; Fertig(); DeFocusIcon(id); }
+                    else if (e.Key == Key.Escape) { e.Handled = true; _deOffen = false; OffeneEingaben.Zurueck(name); name.Text = DeskTitle(id); DeFocusIcon(id); }
                 };
-                name.LostFocus += (_, _) => { if (_eingabeLauf > 0) Commit(); else _ui.Post(Commit, DispatcherPriority.Input); }; // T-0830: beim Sichern und Schließen sofort
+                name.LostFocus += (_, _) => _ui.Post(Fertig, DispatcherPriority.Input);
+                OffeneEingaben.Anmelden(name, zu => { if (zu) { Commit(); return; } _deTippt = true; try { Commit(); } finally { _deTippt = false; } }, darin: true); // T-0830: beim Sichern und Schließen sofort
                 sp.Children.Add(Small("Name auf dem Desktop")); sp.Children.Add(name);
                 if (look.Names.ContainsKey(id)) sp.Children.Add(Wide(DeButton("de-name-reset", "Programmnamen verwenden", () => DeskChange("Programmname wiederhergestellt", () => _settings.DesktopLook.Names.Remove(id)))));
             }

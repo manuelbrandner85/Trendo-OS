@@ -160,6 +160,21 @@ public sealed class ProgramDocument
         _undo.Pop(); return 0; // wieder wie am Anfang: kein leerer Schritt
     }
 
+    /// <summary>T-0830c: Alle Schritte nach Nummer <paramref name="seit"/> werden ein Schritt; er behält die Nummer des obersten. Steht danach wieder genau der Stand von vorher da, entfällt er.</summary>
+    public void Zusammenfassen(long seit)
+    {
+        var n = _undo.TakeWhile(x => x.Seq > seit).Count(); if (n == 0) return;
+        var (_, label, seq, _) = _undo.Peek(); (string Data, string Label, long Seq, long Von) erster = default; for (var i = 0; i < n; i++) erster = _undo.Pop();
+        if (Data.ToJsonString() != erster.Data) _undo.Push((erster.Data, label, seq, erster.Von));
+    }
+
+    /// <summary>T-0830c: Den obersten Schritt zurücknehmen, ohne dass „Wiederholen“ ihn anbietet – für Escape nach einem Zwischensichern: Die Person hat die Eingabe verworfen.</summary>
+    public bool SchrittVerwerfen()
+    {
+        if (_undo.Count == 0) return false;
+        var (data, _, _, von) = _undo.Pop(); Data = JsonNode.Parse(data)!.AsObject(); Nachher(); Herkunft = von; Dirty = true; Changed = DateTime.Now; Restored?.Invoke(this); return true;
+    }
+
     /// <summary>T-0708: Der Stand wurde außerhalb gespeichert (eigenes Dateiformat eines angeschlossenen Programms, siehe <see cref="ProgramLink"/>) – gilt als gespeichert.</summary>
     public void MarkClean() => Dirty = false;
 
@@ -332,11 +347,11 @@ public sealed class ProgramDocument
 
     public static ProgramDocument Load(string path, string? expectStudio = null)
     {
-        JsonObject root; string studio, title; JsonObject? data, meta; int version;
+        JsonObject root; string studio, title, text; JsonObject? data, meta; int version;
         var bytes = File.ReadAllBytes(path); var stamp = Stamp(path);
         try
         {
-            string text; using (var reader = new StreamReader(new MemoryStream(bytes), System.Text.Encoding.UTF8, detectEncodingFromByteOrderMarks: true)) text = reader.ReadToEnd();
+            using (var reader = new StreamReader(new MemoryStream(bytes), System.Text.Encoding.UTF8, detectEncodingFromByteOrderMarks: true)) text = reader.ReadToEnd();
             root = JsonNode.Parse(text) as JsonObject ?? throw new InvalidDataException();
             if (root["format"] is not JsonValue fv || !fv.TryGetValue<string>(out var format) || format != "tdoc") throw Fail(LoadProblem.Foreign, "Diese Datei ist keine Projektdatei.");
             version = root["version"] is JsonValue vv && vv.TryGetValue<int>(out var n) ? n : 1; // ältere Dateien ohne Angabe gelten als Fassung 1
@@ -349,7 +364,8 @@ public sealed class ProgramDocument
         if (version > FormatVersion) throw Fail(LoadProblem.Newer, $"Diese Datei wurde mit einer neueren Trendo-Fassung gespeichert (Dateiformat {version}, dieses Trendo kennt {FormatVersion}). Bitte aktualisiere Trendo – die Datei bleibt so lange unverändert.");
         if (expectStudio is not null && !studio.Equals(expectStudio, StringComparison.OrdinalIgnoreCase)) throw Fail(LoadProblem.OtherStudio, "Diese Projektdatei gehört zu einem anderen Studio.");
         var d = new ProgramDocument(studio, title, data);
-        d.Nachher(); d.Path = path; d.Meta = meta ?? []; d._disk = stamp; d._diskHash = System.Security.Cryptography.SHA256.HashData(bytes); return d;
+        if (text.Contains(@"\u00", StringComparison.Ordinal) || Buero.Fremdpfad.Moeglich(text)) d.Nachher(); // der Text der Datei genügt für die Frage, solange kein Buchstabe darin maskiert ist
+        d.Path = path; d.Meta = meta ?? []; d._disk = stamp; d._diskHash = System.Security.Cryptography.SHA256.HashData(bytes); return d;
     }
 
     /// <summary>T-0680: Warum sich eine Datei nicht laden ließ. Die Ausnahme bleibt <see cref="InvalidDataException"/>; der Grund hängt daran.</summary>

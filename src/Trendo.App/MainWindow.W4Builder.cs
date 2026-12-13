@@ -163,14 +163,6 @@ public partial class MainWindow
         if (idx < 0 || idx >= BuilderBlocks(BuilderPage).Count || !BuilderInlineKind(BuilderBlocks(BuilderPage)[idx].Kind)) return;
         BuilderSel = idx; BuilderInline = idx; Show("baukasten");
     }
-    void BuilderInlineDone(int idx, string? text)
-    {
-        if (BuilderInline != idx) return;
-        BuilderInline = -1;
-        if (text is not null && idx < BuilderBlocks(BuilderPage).Count && text != BuilderBlocks(BuilderPage)[idx].Text) BuilderSetBlock(idx, b => b with { Text = text });
-        else Show("baukasten");
-    }
-
     // ── T-0765: Seiten ──
     public void BuilderGoTo(int screen) { BuilderScreen = Math.Clamp(screen, 0, BuilderPage.Pages.Count - 1); BuilderSel = -1; BuilderInline = -1; Show("baukasten"); }
     public void BuilderAddPage(string name)
@@ -310,9 +302,10 @@ public partial class MainWindow
         }
     }
 
+    TextBox? _buFeld; (string, int) _buOrt; // T-0830c: das offene Textfeld auf der Seite und wo es steht
     private Control BuilderView()
     {
-        const string V = "baukasten";
+        const string V = "baukasten"; if (BuilderInline < 0) _buFeld = null;
         ReloadBuilder();
         var link = BuilderLink; LiveSync(link); // T-0716: gespeicherte Änderung → Rückgängig-Schritt
         var pg = BuilderPage;
@@ -379,15 +372,26 @@ public partial class MainWindow
                     ("TextControlForeground", BuilderInk), ("TextControlForegroundFocused", BuilderInk), ("TextControlForegroundPointerOver", BuilderInk), ("TextControlBorderBrushFocused", acc), ("TextControlBorderBrushPointerOver", acc) })
                     tb.Resources[key] = brush;
                 var done = false;
-                void Finish(string? t) { if (done) return; done = true; BuilderInlineDone(idx, t); }
-                tb.KeyDown += (_, e) =>
+                if (_buFeld is { } davor && _buOrt == (pg.Pages[BuilderScreen].Id, idx)) OffeneEingaben.Weiter(davor, tb); else { davor = null; OffeneEingaben.Ursprung(tb, b.Text); }
+                _buFeld = tb; _buOrt = (pg.Pages[BuilderScreen].Id, idx);
+                var mein = b; // T-0830c: Das Feld gehört zu diesem Baustein, auch wenn davor einer dazukommt oder wegfällt
+                int Ort() { var l = BuilderBlocks(BuilderPage); var i = l.FindIndex(x => ReferenceEquals(x, mein)); return i >= 0 ? i : idx < l.Count && l[idx] == mein ? idx : l.IndexOf(mein); }
+                void Nehmen() { var i = Ort(); var t = tb.Text ?? ""; if (i >= 0 && BuilderBlocks(BuilderPage)[i].Text != t) BuilderSetBlock(i, x => mein = x with { Text = t }); }
+                void Finish(string? t)
+                {
+                    if (done || _buFeld != tb) return; if (t is null) OffeneEingaben.Zurueck(tb); done = true; if (BuilderInline == idx) BuilderInline = -1;
+                    if (t is not null) OffeneEingaben.Schreiben(tb, Nehmen, this); _buFeld = null;
+                    LiveInputs(BuilderLink).Remove(tb.Name!); // sonst stünde das Feld mit dem verworfenen Text gleich wieder da
+                    Show("baukasten");
+                }
+                tb.AddHandler(KeyDownEvent, (_, e) => // T-0830c: vor dem Feld selbst – sonst wird aus Strg+Enter eine neue Zeile
                 {
                     if (e.Key == Key.Escape) { e.Handled = true; Finish(null); }
                     else if (e.Key == Key.Enter && (!multi || e.KeyModifiers == KeyModifiers.Control)) { e.Handled = true; Finish(tb.Text ?? ""); }
-                };
+                }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
                 tb.LostFocus += (_, _) => Finish(tb.Text ?? "");
-                OffeneEingaben.Anmelden(tb, zu => { if (done || BuilderInline != idx) return; if (zu) Finish(tb.Text ?? ""); else BuilderSetBlock(idx, x => x with { Text = tb.Text ?? "" }); }, darin: true); // T-0830
-                tb.AttachedToVisualTree += (_, _) => Trendo.App.UiThread.Post(() => { tb.Focus(); tb.SelectAll(); });
+                OffeneEingaben.Anmelden(tb, zu => { if (done || BuilderInline != idx) return; if (zu) Finish(tb.Text ?? ""); else Nehmen(); }, darin: true); // T-0830
+                tb.AttachedToVisualTree += (_, _) => Trendo.App.UiThread.Post(() => { if (davor is null) { tb.Focus(); tb.SelectAll(); } else OffeneEingaben.Kurz(() => tb.Focus()); });
                 ToolTip.SetTip(tb, multi ? "Strg+Enter übernimmt · Esc bricht ab" : "Enter übernimmt · Esc bricht ab");
                 inner = tb;
             }

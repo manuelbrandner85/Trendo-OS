@@ -38,19 +38,19 @@ public partial class MainWindow
     {
         var shown = value; var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         // T-0829a2: Was nicht übernommen wurde, gilt nicht als übernommen – sonst hieße es beim nächsten Strg+S „Gespeichert“. Gemeldetes meldet das Ablösen nicht noch einmal.
-        MainWindow? w = null; string? dok = null, gemeldet = null; bool laeuft = false, fokus = false;
+        MainWindow? w = null; string? dok = null, gemeldet = null; bool laeuft = false, fokus = false, leer = false; // leer: geleert und bisher nur zwischengesichert – beim Verlassen noch einmal, erst dann darf ein Eintrag wegfallen (T-0830c)
         void Commit()
         {
-            timer.Stop(); var now = t.Text ?? ""; if (now == shown || laeuft) return;
-            var alt = shown; shown = now; laeuft = true;
-            try { commit(now); } catch { shown = alt; throw; } finally { laeuft = false; }
+            timer.Stop(); var now = t.Text ?? ""; if (now == shown && !(leer && !OffeneEingaben.Zwischen) || laeuft) return;
+            var (alt, vorher) = (shown, leer); shown = now; laeuft = true; leer = OffeneEingaben.Zwischen && now.Trim().Length == 0;
+            try { commit(now); } catch { (shown, leer) = (alt, vorher); throw; } finally { laeuft = false; }
         }
         if (pause) timer.Tick += (_, _) => { timer.Stop(); if (w is not null) w.EingabenFuersSichern(); else Commit(); }; // eine Pause beim Tippen ist kein Befehl: was nicht passt, bleibt still stehen
         t.AttachedToVisualTree += (_, _) => { w = TopLevel.GetTopLevel(t) as MainWindow; dok = w?.ProgramActive(w.CurrentView)?.Id; };
         t.GotFocus += (_, _) => fokus = true;
         t.TextChanged += (_, _) => { timer.Stop(); if (pause && (t.Text ?? "") != shown) timer.Start(); };
         t.LostFocus += (_, _) => { fokus = false; if (OffeneEingaben.FokusImMenue(t)) return; if (w is not null) w.EingabeVerlassen(t, Commit); else Commit(); };
-        t.DetachedFromVisualTree += (_, _) => { timer.Stop(); var now = t.Text ?? ""; if (now == shown || now == gemeldet || laeuft) return; if (w is not null) w.EingabeAbloesen(t, dok, fokus, Commit); else Commit(); };
+        t.DetachedFromVisualTree += (_, _) => { timer.Stop(); var now = t.Text ?? ""; if (now == shown && !leer || now == gemeldet || laeuft) return; if (w is not null) w.EingabeAbloesen(t, dok, fokus, Commit); else Commit(); };
         OffeneEingaben.Anmelden(t, zu => { try { Commit(); } catch { if (zu) gemeldet = t.Text ?? ""; throw; } }, () => t.Text = shown); BueroAnzeigen.Add(t, v => { shown = v; t.Text = v; });
         if (!pause) OnEnter(t, () => { if (w is not null) w.EingabeVerlassen(t, Commit); else Commit(); });
     }
@@ -58,10 +58,9 @@ public partial class MainWindow
     /// <summary>Zahl aus einem Feld. Passt der Text nicht, sagt die Meldung, welches Feld gemeint ist – der Wert springt nicht mehr still zurück.</summary>
     static double FeldZahl(string text, string feld, double min = double.NegativeInfinity, double max = double.PositiveInfinity, bool ueber = false)
     {
-        var s = (text ?? "").Trim(); var name = feld.Trim().TrimEnd(':');
-        if (System.Text.RegularExpressions.Regex.IsMatch(s, @"^-?\d{1,3}(\.\d{3})+$")) throw new ArgumentException($"{name}: Bitte ohne Tausenderpunkt schreiben, zum Beispiel 1000 oder 1,5.");
-        if (!s.Contains(',')) s = s.Replace('.', ',');
-        if (!double.TryParse(s, System.Globalization.NumberStyles.Float, De, out var v) || !double.IsFinite(v)) throw new ArgumentException($"{name}: Bitte eine Zahl eintragen, zum Beispiel 3 oder 1,5.");
+        var name = feld.Trim().TrimEnd(':'); var gelesen = Trendo.Core.Buero.Zahltext.Lies(text, out var v);
+        if (gelesen == Trendo.Core.Buero.Zahltext.Ergebnis.Mehrdeutig) throw new ArgumentException($"{name}: Bitte ohne Tausenderpunkt schreiben, zum Beispiel 1000 oder 1,5.");
+        if (gelesen != Trendo.Core.Buero.Zahltext.Ergebnis.Zahl) throw new ArgumentException($"{name}: Bitte eine Zahl eintragen, zum Beispiel 3 oder 1,5.");
         if (v < min || v > max || ueber && v <= min) throw new ArgumentException(max < double.PositiveInfinity ? $"{name}: Möglich sind {min.ToString("0.##", De)} bis {max.ToString("0.##", De)}." : $"{name}: Die Zahl muss {(ueber ? "größer als" : "mindestens")} {min.ToString("0.##", De)} sein.");
         return v;
     }
