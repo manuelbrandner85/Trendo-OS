@@ -1021,7 +1021,7 @@ public partial class MainWindow
         void SetL(string label, Action<KursLektion> a) => CourseChange(d, label, x => { if (KursKit.Lektion(x, lid) is { } y) a(y); });
         var head = new Grid { ColumnDefinitions = new ColumnDefinitions("*,10,Auto,4,Auto") };
         head.Children.Add(BueroBox("cs-lek-title", l.Titel, "Titel der Lektion", v => SetL("Titel der Lektion", y => y.Titel = v)).Also(t => t.FontSize = 18));
-        head.Children.Add(Pos(BueroBox("cs-lek-min", l.Minuten.ToString(CultureInfo.InvariantCulture), "Minuten", v => { if (int.TryParse(v, out var m) && m is >= 1 and <= 600) SetL("Dauer", y => y.Minuten = m); }, false, 50), 2));
+        head.Children.Add(Pos(BueroBox("cs-lek-min", l.Minuten.ToString(CultureInfo.InvariantCulture), "Minuten", v => { var m = FeldGanz(v, "Dauer in Minuten", 1, 600); SetL("Dauer", y => y.Minuten = m); }, false, 50), 2));
         head.Children.Add(Pos(new TextBlock { Text = "Min.", Foreground = Muted, FontSize = 11, VerticalAlignment = VerticalAlignment.Center }, 4));
         main.Children.Add(new TextBlock { Text = ci >= 0 ? k.Kapitel[ci].Titel : "", Foreground = Muted, FontSize = 11, Margin = new Thickness(0, 0, 0, 2) });
         main.Children.Add(WkCard(head, "cs-lek-head"));
@@ -1137,7 +1137,7 @@ public partial class MainWindow
         sp.Children.Add(BueroLabeled("Beschreibung", BueroBox("cs-desc", k.Beschreibung, "Worum geht es, für wen ist der Kurs?", v => CourseChange(d, "Beschreibung", x => x.Beschreibung = v), true)));
         if (CourseLesson(d) is { } l && CourseWhere(k, l.Id) is var (ci, _) && ci >= 0)
             sp.Children.Add(BueroLabeled("Kapitel der gewählten Lektion", BueroBox("cs-chapter-title", k.Kapitel[ci].Titel, "Name des Kapitels", v => CourseChange(d, "Kapitel umbenannt", x => x.Kapitel[ci].Titel = v))));
-        sp.Children.Add(BueroLabeled("Quiz bestanden ab (%)", BueroBox("cs-pass", k.Bestehen.ToString(CultureInfo.InvariantCulture), "0 bis 100", v => { if (int.TryParse(v, out var p) && p is >= 0 and <= 100) CourseChange(d, "Bestanden ab", x => x.Bestehen = p); }, false, 60)));
+        sp.Children.Add(BueroLabeled("Quiz bestanden ab (%)", BueroBox("cs-pass", k.Bestehen.ToString(CultureInfo.InvariantCulture), "0 bis 100", v => { var p = FeldGanz(v, "Quiz bestanden ab (%)", 0, 100); CourseChange(d, "Bestanden ab", x => x.Bestehen = p); }, false, 60)));
         var order = new CheckBox { Name = "cs-order", Content = "Lektionen der Reihe nach", IsChecked = k.Reihenfolge, Foreground = Text, FontSize = 12 };
         order.IsCheckedChanged += (_, _) => { if ((order.IsChecked == true) != k.Reihenfolge) ProgramRun(CourseKey, () => CourseChange(d, "Reihenfolge", x => x.Reihenfolge = order.IsChecked == true)); };
         sp.Children.Add(order);

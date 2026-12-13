@@ -66,6 +66,8 @@ public partial class MainWindow
         return v;
     }
 
+    static int FeldGanz(string text, string feld, int min, int max) => FeldZahl(text, feld, min, max) is var v && v == Math.Floor(v) ? (int)v : throw new ArgumentException($"{feld}: Bitte eine ganze Zahl eintragen.");
+
     ComboBox BueroCombo(string key, string name, IEnumerable<(string Id, string Name)> items, string current, Action<string> set, double minWidth = 140)
     {
         var list = items.ToList();

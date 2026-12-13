@@ -126,6 +126,24 @@ public class T0830Felder_Ui
         finally { w.Close(); }
     }
 
+    [AvaloniaFact(DisplayName = "T-0830b Quiz: Kommazahl bei ganzen Sekunden und Text im Schätz-Feld werden mit Feldname gemeldet und bleiben stehen; Speichern wartet, bis es verbessert ist")]
+    public void Quiz()
+    {
+        var (w, _, root) = Ui.Open(); w.Width = 1600; w.Height = 1200; w.ProgramSetLevel(Trendo.Core.Programs.UserLevel.Profi);
+        try
+        {
+            const string key = MainWindow.QuizKey; var d = w.ProgramNew(key, "beispiel"); d.Save(Path.Combine(root, "q.tdoc")); w.Show(key); Settle(); w.QuizAdd(d, "schieber"); Settle(); var s = MainWindow.QuizOf(d).Fragen.FindIndex(f => f.Typ == "schieber"); Assert.True(s >= 0); V<Control>(w, $"quiz-q-{s}").BringIntoView(); Settle(); RealClick(w, V<Control>(w, $"quiz-q-{s}")); Settle();
+            foreach (var (feld, falsch, wort, gut) in new[] { ("quiz-q-time", "7,5", "Zeit der Frage", "8"), ($"quiz-q-{s}-s-ziel", "viel", "", "") })
+            {
+                var t = V<TextBox>(w, feld); t.BringIntoView(); Settle(); var alt = t.Text!; t.Focus(); t.SelectAll(); w.KeyTextInput(falsch); Settle(); Taste(w, PhysicalKey.S);
+                Assert.NotNull(w.ProgramError(key)); Assert.Contains(wort, w.ProgramMessage(key)); Assert.Equal(falsch, V<TextBox>(w, feld).Text); Assert.Equal(feld, (w.FocusManager?.GetFocusedElement() as TextBox)?.Name);
+                t = V<TextBox>(w, feld); t.SelectAll(); w.KeyTextInput(gut.Length > 0 ? gut : alt); Settle(); Taste(w, PhysicalKey.S); Assert.Null(w.ProgramError(key)); Assert.False(d.Dirty);
+            }
+            Assert.Equal(8, MainWindow.QuizOf(ProgramDocument.Load(d.Path!)).Fragen[s].Sekunden);
+        }
+        finally { w.Close(); }
+    }
+
     [AvaloniaFact(DisplayName = "T-0830 (4) Reiterwechsel mit einer ungültigen Angabe: die Meldung nennt das Dokument, in dem sie steht")]
     public void Reiter()
     {
