@@ -149,6 +149,10 @@ public class UebersichtEinfach_Ui(ITestOutputHelper log)
         // SimplifyPage (MainWindow.SimpleMode.cs) die Seite nach den ersten Bereichen – die Liste „ql-list“ liegt hinter „Mehr anzeigen …“ (page-more) und erscheint
         // nach einem Klick vollständig (geprüft in Quality_list_behind_more). Jedes Programm öffnet außerdem über Start/Suche. Statt die eingefrorene Liste
         // (Daten/einfach-vorher-ausgeblendet.txt, nur ql-open-0…124) zu verlängern, gilt dieser Präfix nur für ql-open-.
+        // T-0829a: Gestaltung des Lebenslaufs – in „Einfach“ öffnet der Knopf „Vorlage und Farbe“ über der Seite die Eigenschaften (geprüft in T0829aBewerbung_Ui)
+        ("cv-accent-6", "Knopf „Vorlage und Farbe“ (cv-design) über der Seite"), ("cv-accent-7", "Knopf „Vorlage und Farbe“ (cv-design) über der Seite"), ("cv-accent-eigen", "Knopf „Vorlage und Farbe“ (cv-design) über der Seite"), ("cv-font", "Knopf „Vorlage und Farbe“ (cv-design) über der Seite"), ("cv-kopfsprache", "Knopf „Vorlage und Farbe“ (cv-design) über der Seite"),
+        ("cv-layout-klassisch", "Knopf „Vorlage und Farbe“ (cv-design) über der Seite"), ("cv-layout-kompakt", "Knopf „Vorlage und Farbe“ (cv-design) über der Seite"), ("cv-layout-modern", "Knopf „Vorlage und Farbe“ (cv-design) über der Seite"), ("cv-size", "Knopf „Vorlage und Farbe“ (cv-design) über der Seite"), ("cv-spacing", "Knopf „Vorlage und Farbe“ (cv-design) über der Seite"),
+        ("prog-export-jsonresume", "Menüleiste „Datei ▸ Exportieren ▸ Lebenslauf (JSON Resume)“"), ("prog-export-umschlaege", "Menüleiste „Datei ▸ Exportieren ▸ Umschläge mit Anschrift (PDF)“ und Knopf „Umschläge als PDF“ in der Gästeliste"),
         ("ql-open-", "Seite „Qualitäts-Ampel“: „Mehr anzeigen …“ (page-more) blendet die Programmliste ein; jedes Programm auch über Start/Suche"),
     ];
 

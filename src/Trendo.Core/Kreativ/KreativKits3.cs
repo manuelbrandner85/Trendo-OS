@@ -444,7 +444,18 @@ public sealed partial record AgentBlueprint(string Name, string Description, str
 public static partial class ModelCompare
 {
     public sealed record Answer(string Source, string Text, double Seconds, bool Ok);
-    public sealed record Round(string Question, IReadOnlyList<Answer> Answers, IReadOnlyList<int> Order, IReadOnlyList<int> Stars, bool Revealed);
+    public sealed record Round(string Question, IReadOnlyList<Answer> Answers, IReadOnlyList<int> Order, IReadOnlyList<int> Stars, bool Revealed)
+    {
+        /// <summary>T-0829b: offen gefragt (Namen von Anfang an sichtbar) – zählt in der Rangliste nicht als Blindstimme.</summary>
+        public bool Open { get; init; }
+        /// <summary>T-0829b: Stimme – Stelle der besten Antwort in <see cref="Answers"/>, sonst <see cref="VoteTie"/>, <see cref="VoteBad"/> oder null (nicht abgestimmt).</summary>
+        public int? Vote { get; init; }
+        /// <summary>T-0829b: gehört zum Gespräch der Runde davor.</summary>
+        public bool Follow { get; init; }
+        /// <summary>T-0829b: Name des angehängten Bildes (leer = keins).</summary>
+        public string Image { get; init; } = "";
+    }
+    public const int VoteTie = -1, VoteBad = -2;
     public sealed record Row(string Source, int Rounds, int Rated, double AvgStars, int Wins, double AvgSeconds, double AvgWordsPerSecond, int Failures);
 
     [GeneratedRegex(@"[\p{L}\p{N}][\p{L}\p{N}'’\-]*")]
@@ -584,12 +595,13 @@ public sealed partial class TextClassifier
 
     public sealed record Example(string Text, string Label);
 
-    public static TextClassifier Train(IEnumerable<Example> examples, double alpha = 1.0, bool removeStopwords = true)
+    public static TextClassifier Train(IEnumerable<Example> examples, double alpha = 1.0, bool removeStopwords = true, Action? onEach = null)
     {
         if (alpha <= 0 || !double.IsFinite(alpha)) throw new ArgumentException("Die Glättung muss größer als 0 sein.");
         var m = new TextClassifier { Alpha = alpha, RemoveStopwords = removeStopwords };
         foreach (var e in examples)
         {
+            onEach?.Invoke(); // T-0829b: echter Fortschritt und Abbrechen (wirft)
             var label = (e.Label ?? "").Trim(); if (label.Length == 0) continue;
             m._docs[label] = m._docs.GetValueOrDefault(label) + 1;
             if (!m._counts.TryGetValue(label, out var c)) m._counts[label] = c = new(StringComparer.Ordinal);
@@ -666,13 +678,14 @@ public sealed partial class TextClassifier
     public sealed record Evaluation(double Accuracy, int Count, IReadOnlyList<string> Labels, int[,] Confusion, IReadOnlyList<ClassStats> PerClass);
 
     /// <summary>Genauigkeit, Verwechslungstabelle (Zeile = richtige, Spalte = vorhergesagte Kategorie), Präzision und Trefferquote je Kategorie.</summary>
-    public Evaluation Evaluate(IReadOnlyList<Example> test)
+    public Evaluation Evaluate(IReadOnlyList<Example> test, Action? onEach = null)
     {
         var labels = Labels.Union(test.Select(e => e.Label.Trim())).Distinct().OrderBy(x => x, StringComparer.Ordinal).ToList();
         var idx = labels.Select((l, i) => (l, i)).ToDictionary(x => x.l, x => x.i, StringComparer.Ordinal);
         var cm = new int[labels.Count, labels.Count]; var right = 0;
         foreach (var e in test)
         {
+            onEach?.Invoke();
             var p = Predict(e.Text).Label; var a = e.Label.Trim();
             cm[idx[a], idx[p]]++; if (p == a) right++;
         }

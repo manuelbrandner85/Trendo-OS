@@ -763,6 +763,7 @@ public partial class MainWindow
 
     ProgramDocument BridgeOpenDoc(ProgramSpec spec)
     {
+        EingabenUebernehmen(true); // T-0829a2: Claude sieht und ändert den Stand mit dem Text aus einem offenen Feld
         var doc = ProgramActive(spec.Key) ?? ProgramNew(spec.Key);
         if (CurrentView != spec.Key) Show(spec.Key);
         return doc;

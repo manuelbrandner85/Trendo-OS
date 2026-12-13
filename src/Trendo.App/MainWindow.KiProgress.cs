@@ -58,7 +58,8 @@ public partial class MainWindow
                 Foreground = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 0, RelativeUnit.Relative),
                     GradientStops = { new GradientStop(Color.Parse("#7A5512"), 0), new GradientStop(Color.Parse("#F5C451"), 0.75), new GradientStop(Color.Parse("#FFF1B8"), 1) } } };
             var secs = (int)a.Elapsed.TotalSeconds;
-            var info = $"{(pct is { } p ? $"ca. {p:P0} · " : "")}{(secs < 60 ? $"{secs} s" : $"{secs / 60} min {secs % 60} s")}{(a.Model is { } m ? " · " + m : "")}";
+            var secret = a.Label.StartsWith(ArenaSecret, StringComparison.Ordinal); // T-0829b: im Blindvergleich nennt auch diese Anzeige kein Modell
+            var info = $"{(pct is { } p ? $"ca. {p:P0} · " : "")}{(secs < 60 ? $"{secs} s" : $"{secs / 60} min {secs % 60} s")}{(!secret && a.Model is { } m ? " · " + m : "")}";
             var stop = new Button { Name = "ki-progress-cancel-" + a.Id, Content = "Abbrechen", FontSize = 11.5, Padding = new Thickness(10, 3), CornerRadius = new CornerRadius(8),
                 Background = Brushes.Transparent, Foreground = Text, BorderBrush = Brush.Parse("#66F5C451"), BorderThickness = new Thickness(1), VerticalAlignment = VerticalAlignment.Center };
             var act = a; stop.Click += (_, _) => act.Cancel();
@@ -70,7 +71,7 @@ public partial class MainWindow
                     new Viewbox { Width = 28, Height = 28, Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center, Child = TrendoLogo.Build(tile: false) },
                     Pos(new StackPanel { Spacing = 4, Children = {
                         new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = {
-                            new TextBlock { Name = "ki-progress-label", Text = $"{a.Label}: {a.Phase}", Foreground = Text, FontSize = 12.5, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis },
+                            new TextBlock { Name = "ki-progress-label", Text = $"{a.Label}: {(secret && !a.Streaming ? "denkt nach …" : a.Phase)}", Foreground = Text, FontSize = 12.5, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis },
                             Pos(new TextBlock { Name = "ki-progress-info", Text = info, Foreground = Muted, FontSize = 11.5, Margin = new Thickness(8, 0, 0, 0) }, 1) } },
                         bar } }, 1),
                     Pos(new Border { Margin = new Thickness(10, 0, 0, 0), Child = stop }, 2) } },

@@ -800,14 +800,20 @@ public partial class MainWindow
     /// <summary>Gefundene Quellen: Schlüssel „Quelle|Modell“, Anzeige, ob Internet.</summary>
     List<(string Key, string Label, bool Remote)>? _modelsFound; List<string> _modelsMissing = []; bool _modelsBusy;
 
-    static JsonObject ModelsDoc(string question, string series = "") => new() { ["question"] = question, ["sources"] = new JsonArray(), ["rounds"] = new JsonArray(), ["seed"] = "42", ["system"] = "", ["series"] = series, ["batch"] = new JsonArray() };
+    static JsonObject ModelsDoc(string question, string series = "") => new() { ["question"] = question, ["sources"] = new JsonArray(), ["rounds"] = new JsonArray(), ["seed"] = "42", ["system"] = "", ["series"] = series, ["batch"] = new JsonArray(), ["starsOn"] = false };
 
-    static JsonObject RoundJson(ModelCompare.Round r) => new()
+    static JsonObject RoundJson(ModelCompare.Round r)
     {
-        ["q"] = r.Question, ["revealed"] = r.Revealed,
-        ["answers"] = new JsonArray(r.Answers.Select(a => (JsonNode)new JsonObject { ["source"] = a.Source, ["text"] = a.Text, ["sec"] = Math.Round(a.Seconds, 2), ["ok"] = a.Ok }).ToArray()),
-        ["order"] = new JsonArray(r.Order.Select(i => (JsonNode)i).ToArray()), ["stars"] = new JsonArray(r.Stars.Select(i => (JsonNode)i).ToArray()),
-    };
+        var o = new JsonObject
+        {
+            ["q"] = r.Question, ["revealed"] = r.Revealed,
+            ["answers"] = new JsonArray(r.Answers.Select(a => (JsonNode)new JsonObject { ["source"] = a.Source, ["text"] = a.Text, ["sec"] = Math.Round(a.Seconds, 2), ["ok"] = a.Ok }).ToArray()),
+            ["order"] = new JsonArray(r.Order.Select(i => (JsonNode)i).ToArray()), ["stars"] = new JsonArray(r.Stars.Select(i => (JsonNode)i).ToArray()),
+        };
+        // T-0829b: nur gesetzte Angaben schreiben – alte Runden bleiben Zeichen für Zeichen gleich
+        if (r.Open) o["open"] = true; if (r.Follow) o["follow"] = true; if (r.Vote is { } v) o["vote"] = v; if (r.Image.Length > 0) o["image"] = r.Image;
+        return o;
+    }
 
     /// <summary>Runden aus dem Dokument; eine beschädigte Runde (Reihenfolge passt nicht zu den Antworten) wird übersprungen.</summary>
     static List<ModelCompare.Round> ModelsRounds(ProgramDocument d)
@@ -821,7 +827,9 @@ public partial class MainWindow
             var order = (o["order"] as JsonArray ?? []).Select(n => (int)ProgramDocument.ToNumber(n, -1)).ToList();
             var stars = (o["stars"] as JsonArray ?? []).Select(n => Math.Clamp((int)ProgramDocument.ToNumber(n, 0), 0, 5)).ToList();
             if (order.Count != ans.Count || stars.Count != ans.Count || order.Distinct().Count() != ans.Count || order.Any(i => i < 0 || i >= ans.Count)) { list.Add(new(Js(o["q"]), [], [], [], true)); continue; }
-            list.Add(new(Js(o["q"]), ans, order, stars, o["revealed"]?.GetValueKind() == System.Text.Json.JsonValueKind.True));
+            bool On(string f) => o[f]?.GetValueKind() == System.Text.Json.JsonValueKind.True;
+            int? vote = o["vote"] is null ? null : (int)ProgramDocument.ToNumber(o["vote"], -99); if (vote is { } v && (v < ModelCompare.VoteBad || v >= ans.Count)) vote = null;
+            list.Add(new(Js(o["q"]), ans, order, stars, On("revealed")) { Open = On("open"), Follow = On("follow") && list.Count > 0, Vote = vote, Image = Js(o["image"]) });
         }
         return list;
     }
@@ -836,7 +844,7 @@ public partial class MainWindow
     {
         if (_modelsBusy) return;
         var found = new List<(string, string, bool)>(); var missing = new List<string>();
-        _modelsBusy = true; _progMsg[ModelsKey] = "KI-Quellen werden gesucht …"; Show(ModelsKey);
+        _modelsBusy = true; _arenaSourcesOpen = true; _progMsg[ModelsKey] = "KI-Quellen werden gesucht …"; ModelsRedraw();
         try
         {
             foreach (var b in ModelsBackends())
@@ -854,47 +862,7 @@ public partial class MainWindow
         finally { _modelsBusy = false; }
         _modelsFound = found; _modelsMissing = missing;
         _progMsg[ModelsKey] = found.Count == 0 ? "Keine KI-Quelle erreichbar. Unter „KI-Quellen“ richtest du eine KI auf diesem PC ein oder verbindest Claude mit deinem Zugang." : $"{found.Count} Modelle gefunden. Wähle mindestens zwei aus.";
-        Show(ModelsKey);
-    }
-
-    /// <summary>Stellt die Frage nacheinander an jede gewählte Quelle (über den gemeinsamen KI-Kern), misst die Dauer und legt eine neue, gemischte Runde an.</summary>
-    public async Task<bool> ModelsAsk(ProgramDocument d)
-    {
-        if (_modelsBusy) { _progMsg[ModelsKey] = "Es wird schon gefragt – einen Moment."; Show(ModelsKey); return false; }
-        var q = d.Text("question").Trim();
-        if (q.Length == 0) { _progMsg[ModelsKey] = "Schreib zuerst eine Frage."; Show(ModelsKey); return false; }
-        var picked = d.List("sources").Select(Js).Where(s => s.Contains('|')).Distinct().ToList();
-        if (picked.Count == 0) { _progMsg[ModelsKey] = "Wähle zuerst die KI-Quellen aus (oben „Quellen suchen“)."; Show(ModelsKey); return false; }
-        var backends = ModelsBackends();
-        var system = d.Text("system").Trim();
-        var answers = new List<ModelCompare.Answer>();
-        _modelsBusy = true;
-        try
-        {
-            for (var i = 0; i < picked.Count; i++)
-            {
-                var (name, model) = (picked[i][..picked[i].IndexOf('|')], picked[i][(picked[i].IndexOf('|') + 1)..]);
-                var label = $"{name} · {model}";
-                _progMsg[ModelsKey] = $"Frage geht an {label} ({i + 1} von {picked.Count}) …"; Show(ModelsKey);
-                var b = backends.FirstOrDefault(x => x.Name == name);
-                if (b is null) { answers.Add(new(label, "Diese Quelle ist nicht mehr eingerichtet.", 0, false)); continue; }
-                try
-                {
-                    if (!await b.IsUpAsync() || !(await b.ModelsAsync()).Contains(model)) { answers.Add(new(label, "Quelle oder Modell gerade nicht erreichbar.", 0, false)); continue; }
-                    var core = new IntelligenceCore(_core.DataRoot, _core.Audit, () => [b]); // derselbe Kern wie überall, auf diese eine Quelle beschränkt
-                    var a = await core.AskAsync(new KiRequest(q, system.Length > 0 ? system : IntelligenceCore.DefaultSystem, model, UseKnowledge: false, AllowRemote: true));
-                    answers.Add(new(label, a.Text, Math.Round(a.Took.TotalSeconds, 2), a.Ok));
-                }
-                catch (Exception ex) when (ex is not OperationCanceledException) { answers.Add(new(label, "Fehler: " + KreativSafe.Cut(Trendo.Core.FriendlyError.Say(ex), 200), 0, false)); }
-            }
-            var baseSeed = int.TryParse(d.Text("seed"), out var s) ? s : 42;
-            var round = ModelCompare.NewRound(q, answers, unchecked(baseSeed + d.List("rounds").Count * 7919));
-            d.Edit("Frage gestellt", x => { if (x["rounds"] is not JsonArray a) x["rounds"] = a = []; a.Add(RoundJson(round)); });
-            var ok = answers.Count(a => a.Ok);
-            _progMsg[ModelsKey] = ok == 0 ? "Keine Quelle hat geantwortet. Unter „KI-Quellen“ siehst du, was fehlt." : $"{ok} von {answers.Count} Antworten da. Bewerte jede mit Sternen – danach wird aufgedeckt.";
-            return ok > 0;
-        }
-        finally { _modelsBusy = false; Show(ModelsKey); }
+        ModelsRedraw();
     }
 
     public void ModelsRate(ProgramDocument d, int round, int position, int stars)
@@ -908,15 +876,15 @@ public partial class MainWindow
     {
         var rs = ModelsRounds(d);
         if (round < 0 || round >= rs.Count) throw new InvalidOperationException("Diese Frage gibt es nicht.");
-        ModelsSaveRound(d, round, ModelCompare.Reveal(rs[round]), "Aufgedeckt");
-        _progMsg[ModelsKey] = "Aufgedeckt. Unten steht die Ergebnistabelle über alle Fragen.";
+        ArenaStore(d, rs, round, ModelCompare.Reveal(rs[round]), "Aufgedeckt");
+        _progMsg[ModelsKey] = "Aufgedeckt. Unter „Rangliste“ steht die Ergebnistabelle über alle Fragen.";
     }
 
     private void InitModels() => RegisterProgram(FachTabs, new ProgramSpec(ModelsKey, "STUDIO-MODELS-01", "KI-Modelle vergleichen")
     {
-        Sentence = "Dieselbe Frage an mehrere KIs: Antworten nebeneinander mit Dauer und Tempo, blind bewerten, erst dann aufdecken – mit Ergebnistabelle über alle Fragen.",
+        Sentence = "Dieselbe Frage an mehrere KIs: Antworten nebeneinander, blind abstimmen, dann die Namen sehen – mit eigener Rangliste.",
         Folder = "KI-Vergleiche",
-        ScrollWorkspace = true,
+        FillHeight = true,
         Templates =
         [
             new("leer", "Neuer Vergleich", "Eigene Frage stellen", () => ModelsDoc("")),
@@ -926,13 +894,15 @@ public partial class MainWindow
         Ribbon =
         [
             ("Vergleich", [
-                new ProgramCmd("models-ask", "Frage stellen", d => _ = ModelsAsk(d), Primary: true, Tip: "Geht nacheinander an jede gewählte Quelle. KIs auf diesem PC antworten ohne Internet."),
-                new ProgramCmd("models-find", "Quellen suchen", d => _ = ModelsFind(), Tip: "Zeigt die eingerichteten KI-Quellen und ihre Modelle."),
-                new ProgramCmd("models-next", "Nächste Frage", d => d.Set("question", "", "Neue Frage"), Tip: "Feld leeren – die bisherigen Runden bleiben."),
+                new ProgramCmd("models-ask", "Frage stellen", d => _ = ModelsAsk(d), Tip: "Geht nacheinander an jede gewählte Quelle. KIs auf diesem PC antworten ohne Internet."),
+                new ProgramCmd("models-find", "Modelle suchen", d => _ = ModelsFind(), Tip: "Zeigt die eingerichteten KI-Quellen und ihre Modelle."),
+                new ProgramCmd("models-next", "Nächste Frage", d => ArenaNew(d), Tip: "Neuer Vergleich – die bisherigen bleiben im Verlauf."),
+                new ProgramCmd("models-stop", "Frage abbrechen", d => ModelsAskCancel(), Tip: "Hält die laufende Frage an. Es wird nichts übernommen, die Frage bleibt stehen."),
+                new ProgramCmd("models-delete", "Vergleich löschen", d => ModelsDeleteChat(d), Tip: "Löscht das gezeigte Gespräch. Strg+Z holt es zurück.") { NoKi = true },
             ]),
             ("Fragenreihe", [ // T-0739
-                new ProgramCmd("models-batch", "Fragenreihe starten", d => _ = ModelsBatchRun(d), Tip: "Jede Frage der Liste geht nacheinander an jedes gewählte Modell – Ergebnis als Tabelle."),
-                new ProgramCmd("models-batch-file", "Fragen aus Datei …", d => _ = ModelsBatchImport(d), Tip: "CSV (Spalte „Frage“ oder erste Spalte) oder TXT (eine Frage je Zeile)."),
+                new ProgramCmd("models-batch", "Fragenreihe starten", d => { _arenaView = "reihe"; _ = ModelsBatchRun(d); }, Tip: "Jede Frage der Liste geht nacheinander an jedes gewählte Modell – Ergebnis als Tabelle."),
+                new ProgramCmd("models-batch-file", "Fragen aus Datei …", d => { _arenaView = "reihe"; _ = ModelsBatchImport(d); }, Tip: "CSV (Spalte „Frage“ oder erste Spalte) oder TXT (eine Frage je Zeile)."),
                 new ProgramCmd("models-batch-stop", "Abbrechen", d => ModelsBatchCancel(), Tip: "Hält den Durchgang an. Erhaltene Antworten bleiben, „Fragenreihe starten“ setzt fort."),
             ]),
             ("KI-Quellen", [
@@ -941,120 +911,18 @@ public partial class MainWindow
         ],
         Exports =
         [
-            new("md", "Bericht (.md)", ".md", (d, f) => { File.WriteAllText(f, ModelCompare.Markdown(ModelsRounds(d), d.Title)); return f; }),
+            new("md", "Bericht (.md)", ".md", (d, f) => { var rs = ModelsRounds(d); File.WriteAllText(f, ModelCompare.Markdown(rs, d.Title) + ModelArena.VotesMarkdown(rs) + ModelArena.RankingMarkdown(ModelArena.Ranking(rs))); return f; }),
             new("csv", "Rohdaten (.csv)", ".csv", (d, f) => { File.WriteAllText(f, ModelCompare.Csv(ModelsRounds(d)), new System.Text.UTF8Encoding(true)); return f; }),
+            new("rang-csv", "Rangliste (.csv)", ".csv", (d, f) => { var ranks = ModelArena.Ranking(ModelsRounds(d)); if (ranks.Count == 0) throw new InvalidOperationException("Noch keine Stimme – die Rangliste ist leer."); File.WriteAllText(f, ModelArena.RankingCsv(ranks), new System.Text.UTF8Encoding(true)); return f; }),
             new("reihe-csv", "Fragenreihe (.csv)", ".csv", (d, f) => { File.WriteAllText(f, ModelBatch.Csv(ModelsBatchResults(d)), new System.Text.UTF8Encoding(true)); return f; }),
             new("reihe-md", "Fragenreihe (.md)", ".md", (d, f) => { File.WriteAllText(f, ModelBatch.Markdown(ModelsBatchResults(d), d.Title, (int)d.Number("batchQuestions", 0), d.Flag("batchCancelled"))); return f; }),
         ],
         Workspace = ModelsWorkspace,
-        Properties = ModelsProperties,
-        Status = d => { var r = ModelsRounds(d); return $"{r.Count} Fragen · {r.Count(x => x.Revealed)} aufgedeckt · {d.List("sources").Count} Quellen gewählt · Fragenreihe: {d.List("batch").Count} Antworten"; },
-        Help = "1. „Quellen suchen“ und mindestens zwei Modelle anhaken. 2. Frage eintragen und „Frage stellen“. 3. Die Antworten stehen gemischt als A, B, C nebeneinander – bewerte jede mit 1 bis 5 Sternen. 4. „Aufdecken“ zeigt, welche KI was geschrieben hat. Unten wächst die Ergebnistabelle über alle Fragen. Viele Fragen auf einmal: unter „Fragenreihe“ eine Frage je Zeile eintragen oder eine CSV-/TXT-Datei laden, „Fragenreihe starten“ – jede Frage geht an jedes gewählte Modell, mit Zeit, Zeichen und Fehlern in einer Tabelle; „Abbrechen“ behält die erhaltenen Antworten. Claude nutzt deinen eigenen Zugang; KIs auf diesem PC bleiben offline.",
+        SimpleExports = 5, // auch „Einfach“ zeigt alle Dateien – die Rangliste ist sonst nirgends zu speichern
+        Menus = ModelsMenus,
+        Status = d => { var r = ModelsRounds(d); string N(int n, string one, string many) => n == 1 ? "1 " + one : $"{n} {many}"; return $"{N(r.Count, "Frage", "Fragen")} · {N(r.Count(x => x.Vote is not null), "Stimme", "Stimmen")} · {N(d.List("sources").Count, "Modell", "Modelle")} gewählt" + (d.List("batch").Count is > 0 and var b ? $" · Fragenreihe: {N(b, "Antwort", "Antworten")}" : ""); },
+        Help = "1. „Modelle suchen“ und mindestens zwei anhaken. 2. Unten eine Frage eintippen und die Eingabetaste drücken. 3. Die Antworten erscheinen gemischt als A und B nebeneinander, während sie entstehen. Wähl „A ist besser“, „B ist besser“, „Gleich gut“ oder „Beide schlecht“ (Alt+1, Alt+2, Alt+0, Alt+9) – danach stehen die Namen darüber. „Offen“ zeigt die Namen sofort. „Nachfrage“ setzt das Gespräch fort; jede KI kennt ihre bisherigen Antworten. Links steht der Verlauf, unter „Rangliste“ zählen deine Stimmen. Unter „Einstellungen“ gibst du allen KIs dieselbe Anweisung, schaltest Sterne ein und stellst Temperatur und Länge je Modell ein. Viele Fragen auf einmal: „Fragenreihe“. Claude nutzt deinen eigenen Zugang; KIs auf diesem PC antworten ohne Internet, nacheinander, damit der Grafikspeicher reicht.",
     }, "modelle vergleichen", "ki vergleich", "llm vergleich", "blindtest", "ki test", "welche ki ist besser", "modell vergleich", "benchmark", "chatbot vergleich");
-
-    Control ModelsWorkspace(ProgramDocument d)
-    {
-        var sp = new StackPanel { Name = "models-workspace", Spacing = 12, Margin = new Thickness(4, 0, 10, 4) };
-        // Quellen
-        var src = new StackPanel { Name = "models-sources", Spacing = 6 };
-        var find = new Button { Name = "models-go-find", Content = _modelsBusy ? "Sucht …" : "Quellen suchen", Padding = new Thickness(12, 5), IsEnabled = !_modelsBusy };
-        find.Click += (_, _) => _ = ModelsFind();
-        src.Children.Add(new DockPanel { Children = { new Border { [DockPanel.DockProperty] = Avalonia.Controls.Dock.Right, Child = find }, H("KI-Quellen", 14) } });
-        var picked = d.List("sources").Select(Js).ToHashSet();
-        var shown = (_modelsFound ?? []).ToList();
-        foreach (var k in picked.Where(k => shown.All(s => s.Key != k) && k.Contains('|'))) shown.Add((k, k.Replace("|", " · "), false)); // gewählt, aber noch nicht neu gesucht
-        if (shown.Count == 0) src.Children.Add(P(_modelsFound is null ? "Noch nicht gesucht. „Quellen suchen“ zeigt die eingerichteten KIs." : "Keine KI-Quelle erreichbar.", Muted, 12));
-        var boxes = new WrapPanel();
-        for (var i = 0; i < shown.Count; i++)
-        {
-            var (key, label, remote) = shown[i];
-            var cb = new CheckBox { Name = "models-src-" + i, Content = label + (remote ? " (Internet)" : ""), IsChecked = picked.Contains(key), Margin = new Thickness(0, 0, 16, 0) };
-            cb.IsCheckedChanged += (_, _) => ProgramRun(ModelsKey, () => d.Edit("Quellen", x =>
-            {
-                var cur = (x["sources"] as JsonArray)?.Select(Js).ToList() ?? [];
-                if (cb.IsChecked == true) { if (!cur.Contains(key)) cur.Add(key); } else cur.Remove(key);
-                x["sources"] = new JsonArray(cur.Select(c => (JsonNode)c).ToArray());
-            }));
-            boxes.Children.Add(cb);
-        }
-        src.Children.Add(boxes);
-        foreach (var m in _modelsMissing) src.Children.Add(P("⚠ " + m, WarnBrush, 11));
-        sp.Children.Add(KrCard(src, "models-sources-card"));
-        // Frage
-        var q = KrBox(d, "question", "models-question", "Deine Frage an alle gewählten KIs", true); q.MinHeight = 70;
-        var ask = new Button { Name = "models-go-ask", Content = _modelsBusy ? "Fragt …" : "Frage stellen", Padding = new Thickness(16, 7), IsEnabled = !_modelsBusy }; ask.Classes.Add("accent");
-        ask.Click += (_, _) => _ = ModelsAsk(d);
-        sp.Children.Add(KrCard(new StackPanel { Spacing = 8, Children = { q, ask } }, "models-question-card"));
-        sp.Children.Add(ModelsBatchCard(d)); // T-0739: Fragenreihe
-        // Runden, neueste zuerst
-        var rounds = ModelsRounds(d);
-        for (var r = rounds.Count - 1; r >= 0; r--)
-        {
-            var round = rounds[r]; var ri = r;
-            var card = new StackPanel { Name = "models-round-" + r, Spacing = 8 };
-            card.Children.Add(H($"Frage {r + 1}: {KreativSafe.Cut(round.Question, 140)}", 14));
-            var cols = new Grid { ColumnDefinitions = new ColumnDefinitions(string.Join(",", round.Order.Select(_ => "*"))) };
-            for (var p = 0; p < round.Order.Count; p++)
-            {
-                var pos = p; var a = round.Answers[round.Order[p]]; var stars = round.Stars[round.Order[p]];
-                var col = new StackPanel { Spacing = 4, Margin = new Thickness(p == 0 ? 0 : 8, 0, 0, 0) };
-                col.Children.Add(new TextBlock { Name = $"models-head-{r}-{p}", Text = $"Antwort {ModelCompare.Letter(p)}" + (round.Revealed ? " – " + a.Source : ""), Foreground = Accent, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
-                col.Children.Add(P(a.Ok ? $"{a.Seconds.ToString("0.0", De)} s · {ModelCompare.Words(a.Text)} Wörter · {ModelCompare.WordsPerSecond(a).ToString("0.0", De)} Wörter/s" : "⚠ keine Antwort", a.Ok ? Muted : WarnBrush, 11));
-                col.Children.Add(new TextBlock { Text = KreativSafe.Cut(a.Text.Trim(), 4000), Foreground = Text, TextWrapping = TextWrapping.Wrap, FontSize = 13 });
-                if (a.Ok)
-                {
-                    var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2 };
-                    for (var n = 1; n <= 5; n++)
-                    {
-                        var val = n;
-                        var star = new Button { Name = $"models-star-{r}-{p}-{n}", Content = n <= stars ? "★" : "☆", Padding = new Thickness(6, 2), IsEnabled = !round.Revealed, FontSize = 15, Foreground = n <= stars ? Accent : Muted, Background = Brushes.Transparent };
-                        ToolTip.SetTip(star, $"{n} von 5 Sternen");
-                        star.Click += (_, _) => ProgramRun(ModelsKey, () => ModelsRate(d, ri, pos, val));
-                        row.Children.Add(star);
-                    }
-                    col.Children.Add(row);
-                }
-                cols.Children.Add(Pos(col, p));
-            }
-            card.Children.Add(cols);
-            if (!round.Revealed)
-            {
-                var rev = new Button { Name = "models-reveal-" + r, Content = "Aufdecken", Padding = new Thickness(12, 5), IsEnabled = ModelCompare.CanReveal(round) };
-                if (!rev.IsEnabled) ToolTip.SetTip(rev, "Bewerte zuerst jede Antwort.");
-                rev.Click += (_, _) => ProgramRun(ModelsKey, () => ModelsReveal(d, ri));
-                card.Children.Add(rev);
-            }
-            sp.Children.Add(KrCard(card));
-        }
-        // Ergebnistabelle
-        var table = ModelCompare.Table(rounds);
-        if (table.Any(t => t.Rated > 0))
-        {
-            var g = new Grid { Name = "models-table", ColumnDefinitions = new ColumnDefinitions("2*,*,*,*,*,*") };
-            string[] head = ["Quelle", "Sterne", "Siege", "Bewertet", "Dauer", "Wörter/s"];
-            var rowsN = table.Count + 1;
-            for (var i = 0; i < rowsN; i++) g.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
-            for (var c = 0; c < head.Length; c++) { var tb = new TextBlock { Text = head[c], Foreground = Muted, FontSize = 12 }; Grid.SetColumn(tb, c); g.Children.Add(tb); }
-            for (var i = 0; i < table.Count; i++)
-            {
-                var t = table[i];
-                string[] cells = [t.Source, t.Rated > 0 ? t.AvgStars.ToString("0.0#", De) : "–", t.Wins.ToString(De), t.Rated.ToString(De), t.AvgSeconds.ToString("0.0", De) + " s", t.AvgWordsPerSecond.ToString("0.0", De)];
-                for (var c = 0; c < cells.Length; c++) { var tb = new TextBlock { Text = cells[c], Foreground = i == 0 && t.Rated > 0 ? Accent : Text, FontSize = 13, Margin = new Thickness(0, 3, 6, 3), TextTrimming = TextTrimming.CharacterEllipsis }; Grid.SetColumn(tb, c); Grid.SetRow(tb, i + 1); g.Children.Add(tb); }
-            }
-            sp.Children.Add(KrCard(new StackPanel { Spacing = 6, Children = { H("Ergebnis über alle aufgedeckten Fragen", 14), g, P("Sterne = Schnitt deiner Bewertungen; Sieg = beste Bewertung einer Frage (Gleichstand zählt für alle).", Muted, 11) } }, "models-result-card"));
-        }
-        return sp;
-    }
-
-    Control ModelsProperties(ProgramDocument d)
-    {
-        var sp = new StackPanel { Spacing = 4 };
-        sp.Children.Add(P("Anweisung an alle KIs (optional)", null, 11)); sp.Children.Add(KrBox(d, "system", "models-p-system", "z. B. Antworte kurz und auf Deutsch.", true));
-        sp.Children.Add(P("Startwert fürs Mischen", null, 11)); sp.Children.Add(KrBox(d, "seed", "models-p-seed", "42"));
-        sp.Children.Add(H("Fair vergleichen", 13));
-        sp.Children.Add(P("Alle bekommen dieselbe Frage und dieselbe Anweisung. Die Reihenfolge ist gemischt, damit du nicht weißt, wer was geschrieben hat. Die Dauer hängt auch von deinem Rechner ab.", Muted, 11));
-        return sp;
-    }
 
     // ---------------- Eigene KI trainieren ----------------
 
@@ -1083,7 +951,8 @@ public partial class MainWindow
     static List<TextClassifier.Example> TrainExamples(ProgramDocument d) =>
         d.List("examples").Select(n => n as JsonObject ?? new JsonObject()).Select(o => new TextClassifier.Example(KreativSafe.Cut(Js(o["text"]), 5000), KreativSafe.Cut(Js(o["label"]).Trim(), 80))).ToList();
 
-    static string TrainHash(ProgramDocument d) => Sha256Text(string.Join("\n", TrainExamples(d).Select(e => e.Text + "\t" + e.Label)) + "|" + d.Text("share") + "|" + d.Text("seed"));
+    static string TrainHash(ProgramDocument d) => Sha256Text(string.Join("\n", TrainExamples(d).Select(e => e.Text + "\t" + e.Label)) + "|" + d.Text("share") + "|" + d.Text("seed")
+        + (TrainAlpha(d) == 1 ? "" : "|glättung " + TrainAlpha(d).ToString(CultureInfo.InvariantCulture)) + (d.Flag("keepFill") ? "|füllwörter" : "")); // T-0829b: nur wenn nicht Standard – alte Dokumente behalten ihre Prüfung
 
     static double TrainShare(ProgramDocument d) => double.TryParse(d.Text("share").Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var s) ? Math.Clamp(s, 0, 50) / 100 : 0.2;
     static int TrainSeed(ProgramDocument d) => int.TryParse(d.Text("seed"), out var s) ? s : 42;
@@ -1096,40 +965,21 @@ public partial class MainWindow
     }
 
     /// <summary>Auswertung des gespeicherten Modells mit derselben festen Prüfmenge – nur, wenn die Beispiele seit dem Training gleich geblieben sind.</summary>
-    static (TextClassifier.Evaluation Eval, int Train)? TrainEval(ProgramDocument d)
-    {
-        if (TrainModel(d) is not { } m || d.Text("trained") != TrainHash(d)) return null;
-        var (tr, te) = TextClassifier.Split(TrainExamples(d), TrainShare(d), TrainSeed(d));
-        return te.Count == 0 ? null : (m.Evaluate(te), tr.Count);
-    }
-
-    public TextClassifier.Evaluation? TrainRun(ProgramDocument d)
-    {
-        var ex = TrainExamples(d);
-        var warnings = TextClassifier.Warnings(ex);
-        if (warnings.FirstOrDefault(w => w.StartsWith('✕')) is { } stop) throw new InvalidOperationException(stop.TrimStart('✕', ' '));
-        var (tr, te) = TextClassifier.Split(ex, TrainShare(d), TrainSeed(d));
-        var m = TextClassifier.Train(tr);
-        var hash = TrainHash(d); // Fingerabdruck der Beispiele: ändern sie sich, gilt die Prüfung nicht mehr
-        d.Edit("Trainiert", x => { x["model"] = m.ToJson(); x["trained"] = hash; });
-        _core.Audit.Append(Principal.LocalOwner.Name, "ki-training", $"{tr.Count} Beispiele, {m.Labels.Count} Kategorien");
-        if (te.Count == 0) { _progMsg[TrainKey] = $"✓ Trainiert mit {tr.Count} Beispielen. ⚠ Ohne Prüfanteil gibt es keine Genauigkeit."; return null; }
-        var e = m.Evaluate(te);
-        _progMsg[TrainKey] = $"✓ Trainiert mit {tr.Count} Beispielen, geprüft mit {te.Count}: Genauigkeit {(e.Accuracy * 100).ToString("0.#", De)} %." + (warnings.Count > 0 ? " " + warnings[0] : "");
-        return e;
-    }
+    static (TextClassifier.Evaluation Eval, int Train)? TrainEval(ProgramDocument d) => TrainChecked(d) is { Eval: { } e } c ? (e, c.Train) : null;
 
     async Task TrainImport(ProgramDocument d)
     {
         if (await PickMediaFile("train-csv", "Beispiele (CSV)", ["*.csv", "*.txt"]) is not { } f) return;
-        ProgramRun(TrainKey, () =>
-        {
-            if (!KreativSafe.LocalFile(f, 20L * 1024 * 1024)) throw new ArgumentException("Bitte eine CSV-Datei auf diesem Rechner (höchstens 20 MB).");
-            var ex = TextClassifier.FromCsv(File.ReadAllText(f));
-            if (ex.Count == 0) throw new InvalidDataException("In der Datei stehen keine Beispiele. Erwartet: erste Spalte Text, zweite Spalte Kategorie.");
-            d.Edit("CSV importiert", x => { if (x["examples"] is not JsonArray a) x["examples"] = a = []; foreach (var e in ex) a.Add(new JsonObject { ["text"] = e.Text, ["label"] = e.Label }); });
-            _progMsg[TrainKey] = $"{ex.Count} Beispiele importiert. Jetzt „Trainieren“.";
-        });
+        ProgramRun(TrainKey, () => TrainImportFile(d, f));
+    }
+
+    void TrainImportFile(ProgramDocument d, string f)
+    {
+        if (!KreativSafe.LocalFile(f, 20L * 1024 * 1024)) throw new ArgumentException("Bitte eine CSV-Datei auf diesem Rechner (höchstens 20 MB).");
+        var ex = TextClassifier.FromCsv(File.ReadAllText(f));
+        if (ex.Count == 0) throw new InvalidDataException("In der Datei stehen keine Beispiele. Erwartet: erste Spalte Text, zweite Spalte Kategorie.");
+        d.Edit("CSV importiert", x => { if (x["examples"] is not JsonArray a) x["examples"] = a = []; foreach (var e in ex) a.Add(new JsonObject { ["text"] = e.Text, ["label"] = e.Label }); });
+        _progMsg[TrainKey] = $"{ex.Count} Beispiele importiert. Jetzt „Trainieren“.";
     }
 
     async Task TrainLoad(ProgramDocument d)
@@ -1150,17 +1000,18 @@ public partial class MainWindow
     {
         Sentence = "Eine kleine KI mit eigenen Beispielen trainieren, die Texte in Kategorien sortiert – mit ehrlicher Prüfung und auf deinem Rechner.",
         Folder = "KI-Training",
-        ScrollWorkspace = true,
+        FillHeight = true,
         Templates =
         [
-            new("leer", "Neues Modell", "Beispiele selbst eintragen", () => TrainDoc([("", ""), ("", "")])),
+            new("leer", "Neues Modell", "Beispiele selbst eintragen", () => { var x = TrainDoc([]); TrainSetClasses(x, ["Kategorie 1", "Kategorie 2"]); return x; }),
             new("beispiel", "Beispiel: E-Mails sortieren", "30 Beispiele: Rechnung, Termin, Werbung", () => TrainDoc(TrainSample)),
         ],
         Ribbon =
         [
             ("Training", [
-                new ProgramCmd("train-run", "Trainieren", d => TrainRun(d), Primary: true, Tip: "Feste Aufteilung: ein Teil zum Lernen, der Rest zum Prüfen."),
-                new ProgramCmd("train-add", "Beispiel hinzufügen", d => d.Edit("Beispiel hinzugefügt", x => { if (x["examples"] is not JsonArray a) x["examples"] = a = []; a.Add(new JsonObject { ["text"] = "", ["label"] = "" }); })),
+                new ProgramCmd("train-run", "Trainieren", d => TrainStart(d), Tip: "Feste Aufteilung: ein Teil zum Lernen, der Rest zum Prüfen."),
+                new ProgramCmd("train-class", "Kategorie hinzufügen", d => TrainAddClass(d), Tip: "Eine neue, leere Kategorie."),
+                new ProgramCmd("train-add", "Beispiel hinzufügen", d => TrainNewExample(d), Tip: "Springt in das Eingabefeld der ersten Kategorie."),
                 new ProgramCmd("train-import", "CSV importieren …", d => _ = TrainImport(d), Tip: "Erste Spalte Text, zweite Kategorie."),
             ]),
             ("Modell", [
@@ -1178,106 +1029,12 @@ public partial class MainWindow
         Exports =
         [
             new("json", "Modell (.json)", ".json", (d, f) => { File.WriteAllText(f, TrainModel(d)?.ToJson() ?? throw new InvalidOperationException("Noch nicht trainiert.")); return f; }),
-            new("md", "Auswertung (.md)", ".md", (d, f) => { var e = TrainEval(d) ?? throw new InvalidOperationException("Erst trainieren (mit Prüfanteil)."); File.WriteAllText(f, TextClassifier.Report(e.Eval, e.Train, TextClassifier.Warnings(TrainExamples(d)), d.Title)); return f; }),
+            new("md", "Auswertung (.md)", ".md", (d, f) => { var e = TrainEval(d) ?? throw new InvalidOperationException("Erst trainieren (mit Prüfanteil)."); File.WriteAllText(f, TextClassifier.Report(e.Eval, e.Train, TextClassifier.Warnings(TrainExamples(d)), d.Title) + (TrainCross(d) is { } cv ? "\n" + TrainCrossText(cv) + "\n" : "")); return f; }),
             new("pred", "Vorhersagen (.csv)", ".csv", (d, f) => TrainWriteBatch(d, f)), // T-0740
             new("csv", "Beispiele (.csv)", ".csv", (d, f) => { File.WriteAllText(f, "text;kategorie\n" + string.Join("\n", TrainExamples(d).Where(e => e.Text.Length > 0 || e.Label.Length > 0).Select(e => $"\"{e.Text.Replace("\"", "\"\"")}\";\"{e.Label.Replace("\"", "\"\"")}\"")) + "\n", new System.Text.UTF8Encoding(true)); return f; }),
         ],
         Workspace = TrainWorkspace,
-        Properties = TrainProperties,
-        Status = d => { var ex = TrainExamples(d); var e = TrainEval(d); return $"{ex.Count(x => x.Label.Length > 0)} Beispiele · {ex.Select(x => x.Label).Where(l => l.Length > 0).Distinct().Count()} Kategorien · " + (e is { } v ? $"Genauigkeit {(v.Eval.Accuracy * 100).ToString("0.#", De)} %" : TrainModel(d) is not null ? "Modell da" : "noch nicht trainiert"); },
-        Help = "Trag Beispiele ein: links der Text, rechts die Kategorie (z. B. Rechnung, Termin, Werbung) – oder importiere eine CSV. „Trainieren“ lernt mit einem Teil der Beispiele und prüft mit dem Rest: Genauigkeit, Verwechslungen und je Kategorie Präzision und Trefferquote. Rechts kannst du einen neuen Text eingeben und siehst, wie sicher die KI ist. Gut wird es ab etwa 20 Beispielen je Kategorie. Ist das Modell fertig, ordnet „CSV einordnen“ jede Zeile einer CSV-Datei ein und „Ordner einordnen“ jede Textdatei eines Ordners (oder Datei bzw. Ordner auf die Fläche ziehen) – mit Fortschritt und „Abbrechen“; „Vorhersagen speichern“ legt die Tabelle als CSV ab. Alles bleibt auf deinem Rechner.",
+        Status = d => { var ex = TrainExamples(d); var e = TrainEval(d); return $"{ex.Count(x => x.Label.Length > 0)} Beispiele · {TrainClasses(d, ex).Count} Kategorien · " + (e is { } v ? $"Genauigkeit {(v.Eval.Accuracy * 100).ToString("0.#", De)} %" : TrainModel(d) is not null ? "Modell da" : "noch nicht trainiert"); },
+        Help = "1. Leg links je Kategorie eine Karte an (z. B. Rechnung, Termin, Werbung) und gib Beispiele ein: tippen und Eingabetaste, Dateien auf die Karte ziehen oder eine CSV importieren. Beispiele lassen sich in eine andere Kategorie ziehen; F2 bearbeitet, Entf entfernt. 2. „Trainieren“ lernt mit einem Teil der Beispiele und prüft mit dem Rest. 3. Rechts gibst du einen neuen Text ein und siehst je Kategorie, wie sicher die KI ist. Lag sie falsch, übernimmt „Richtig ist …“ den Text als Beispiel. Darunter stehen Genauigkeit, Verwechslungen und die falsch erkannten Beispiele. Gut wird es ab etwa 20 Beispielen je Kategorie. „CSV-Datei einordnen“ und „Ordner einordnen“ wenden die fertige KI auf viele Texte an, „Vorhersagen speichern“ legt die Tabelle als CSV ab. Alles bleibt auf deinem Rechner.",
     }, "ki trainieren", "eigene ki", "textklassifikator", "klassifizieren", "maschinelles lernen", "machine learning", "naive bayes", "kategorien lernen", "texte sortieren", "modell trainieren");
-
-    Control TrainWorkspace(ProgramDocument d)
-    {
-        var ex = TrainExamples(d);
-        var left = new StackPanel { Name = "train-examples", Spacing = 4 };
-        left.Children.Add(H($"Beispiele ({ex.Count(e => e.Label.Length > 0)})", 14));
-        left.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("*,150,Auto"), Children = { P("Text", Muted, 11), Pos(P("Kategorie", Muted, 11), 1) } });
-        const int MaxRows = 300;
-        for (var i = 0; i < Math.Min(ex.Count, MaxRows); i++)
-        {
-            var idx = i;
-            void SetField(string field, string v) => d.Edit("Beispiel geändert", x => { if (x["examples"] is JsonArray a && idx < a.Count && a[idx] is JsonObject o) o[field] = v; });
-            var t = KrField(TrainKey, $"train-text-{i}", ex[i].Text, "Text", v => SetField("text", v));
-            var l = KrField(TrainKey, $"train-label-{i}", ex[i].Label, "Kategorie", v => SetField("label", v.Trim()));
-            l.Margin = new Thickness(6, 0);
-            var del = new Button { Name = $"train-del-{i}", Content = "✕", Padding = new Thickness(6, 2) };
-            ToolTip.SetTip(del, "Beispiel entfernen");
-            del.Click += (_, _) => ProgramRun(TrainKey, () => d.Edit("Beispiel entfernt", x => { if (x["examples"] is JsonArray a && idx < a.Count) a.RemoveAt(idx); }));
-            left.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("*,150,Auto"), Children = { t, Pos(l, 1), Pos(del, 2) } });
-        }
-        if (ex.Count > MaxRows) left.Children.Add(P($"… und {ex.Count - MaxRows} weitere (alle werden trainiert, Export als CSV zeigt alle).", Muted, 11));
-        var add = new Button { Name = "train-go-add", Content = "+ Beispiel", Padding = new Thickness(10, 4) };
-        add.Click += (_, _) => ProgramRun(TrainKey, () => d.Edit("Beispiel hinzugefügt", x => { if (x["examples"] is not JsonArray a) x["examples"] = a = []; a.Add(new JsonObject { ["text"] = "", ["label"] = "" }); }));
-        var run = new Button { Name = "train-go-run", Content = "Trainieren", Padding = new Thickness(14, 6), Margin = new Thickness(8, 0, 0, 0) }; run.Classes.Add("accent");
-        run.Click += (_, _) => ProgramRun(TrainKey, () => TrainRun(d));
-        left.Children.Add(new WrapPanel { Margin = new Thickness(0, 6, 0, 0), Children = { add, run } });
-        foreach (var w in TextClassifier.Warnings(ex)) left.Children.Add(P(w, StatusBrush(w), 12));
-
-        var right = new StackPanel { Name = "train-result", Spacing = 8 };
-        var model = TrainModel(d); var ev = TrainEval(d);
-        if (model is null) right.Children.Add(P("Noch nicht trainiert. Beispiele eintragen und „Trainieren“.", Muted, 12));
-        else
-        {
-            if (ev is { } e)
-            {
-                right.Children.Add(H($"Genauigkeit {(e.Eval.Accuracy * 100).ToString("0.#", De)} %", 18));
-                right.Children.Add(P($"Gelernt aus {e.Train} Beispielen, geprüft mit {e.Eval.Count}, die die KI vorher nicht gesehen hat.", Muted, 11));
-                var labels = e.Eval.Labels;
-                var g = new Grid { Name = "train-confusion", ColumnDefinitions = new ColumnDefinitions("Auto," + string.Join(",", labels.Select(_ => "*"))) };
-                for (var r = 0; r <= labels.Count; r++) g.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
-                for (var c = 0; c < labels.Count; c++) { var tb = new TextBlock { Text = labels[c], Foreground = Muted, FontSize = 11, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(4, 0) }; Grid.SetColumn(tb, c + 1); g.Children.Add(tb); }
-                var max = Math.Max(1, Enumerable.Range(0, labels.Count).SelectMany(r => Enumerable.Range(0, labels.Count).Select(c => e.Eval.Confusion[r, c])).Max());
-                for (var r = 0; r < labels.Count; r++)
-                {
-                    var rl = new TextBlock { Text = labels[r], Foreground = Muted, FontSize = 11, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) }; Grid.SetRow(rl, r + 1); g.Children.Add(rl);
-                    for (var c = 0; c < labels.Count; c++)
-                    {
-                        var n = e.Eval.Confusion[r, c];
-                        var cell = new Border { Margin = new Thickness(2), Padding = new Thickness(4, 3), CornerRadius = new CornerRadius(4), Background = new SolidColorBrush(Color.FromArgb((byte)(n == 0 ? 20 : 50 + 180 * n / max), r == c ? (byte)74 : (byte)248, r == c ? (byte)222 : (byte)113, r == c ? (byte)128 : (byte)113)),
-                            Child = new TextBlock { Text = n.ToString(De), Foreground = Text, HorizontalAlignment = HorizontalAlignment.Center } };
-                        Grid.SetRow(cell, r + 1); Grid.SetColumn(cell, c + 1); g.Children.Add(cell);
-                    }
-                }
-                right.Children.Add(P("Verwechslungstabelle: Zeile = richtige Kategorie, Spalte = erkannt als.", Muted, 11));
-                right.Children.Add(g);
-                foreach (var c in e.Eval.PerClass)
-                    right.Children.Add(P($"{c.Label}: Präzision {(c.Precision * 100).ToString("0", De)} % · Trefferquote {(c.Recall * 100).ToString("0", De)} % · {c.Support} Prüfbeispiele", Text, 12));
-            }
-            else right.Children.Add(P(d.Text("trained").Length == 0 ? "Geladenes Modell – ohne eigene Prüfung." : "⚠ Die Beispiele haben sich seit dem Training geändert. „Trainieren“ macht die Prüfung neu.", WarnBrush, 12));
-            right.Children.Add(H("Ausprobieren", 14));
-            var result = new StackPanel { Name = "train-probe-result", Spacing = 3 };
-            void Predict(string text)
-            {
-                result.Children.Clear();
-                if (text.Trim().Length == 0) { result.Children.Add(P("Schreib einen neuen Text – die KI sagt, wohin er gehört.", Muted, 11)); return; }
-                var p = model.Predict(text);
-                result.Children.Add(new TextBlock { Name = "train-probe-label", Text = $"{p.Label} – {(p.Confidence * 100).ToString("0", De)} % sicher", Foreground = Accent, FontWeight = FontWeight.SemiBold, FontSize = 15 });
-                if (p.KnownWords == 0) result.Children.Add(P("⚠ Kein Wort aus dem Text kam in den Beispielen vor – das ist geraten.", WarnBrush, 11));
-                foreach (var (l, pr) in p.All.Take(6))
-                    result.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("110,*,50"), Children = {
-                        new TextBlock { Text = l, Foreground = Text, FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis },
-                        Pos(new ProgressBar { Minimum = 0, Maximum = 1, Value = pr, Height = 6, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0) }, 1),
-                        Pos(new TextBlock { Text = (pr * 100).ToString("0", De) + " %", Foreground = Muted, FontSize = 11, HorizontalAlignment = HorizontalAlignment.Right }, 2) } });
-            }
-            var probe = KrBox(d, "probe", "train-probe", "Neuer Text, z. B. „Bitte zahlen Sie bis Montag“", true, Predict); probe.MinHeight = 60;
-            right.Children.Add(probe); right.Children.Add(result);
-            Predict(d.Text("probe"));
-        }
-        if (model is not null) { var batch = TrainBatchCard(d); batch.ContextMenu = TrainBatchMenu(d); right.Children.Add(batch); } // T-0740: Modell anwenden
-        var ws = new Grid { ColumnDefinitions = new ColumnDefinitions("3*,14,2*"), Margin = new Thickness(4, 0, 10, 4), Children = { KrCard(left, "train-card"), Pos(KrCard(right, "train-result-card"), 2) } };
-        TrainDropTarget(ws, d); // T-0740: CSV oder Ordner auf die Arbeitsfläche ziehen
-        return ws;
-    }
-
-    Control TrainProperties(ProgramDocument d)
-    {
-        var sp = new StackPanel { Spacing = 4 };
-        sp.Children.Add(P("Prüfanteil in Prozent (0–50)", null, 11)); sp.Children.Add(KrBox(d, "share", "train-p-share", "20"));
-        sp.Children.Add(P("Startwert der Aufteilung (gleich = gleiche Prüfmenge)", null, 11)); sp.Children.Add(KrBox(d, "seed", "train-p-seed", "42"));
-        sp.Children.Add(H("So lernt die KI", 13));
-        sp.Children.Add(P("Sie zählt, welche Wörter in welcher Kategorie vorkommen (Naive Bayes). Die Prüfbeispiele sieht sie beim Lernen nicht – so ist die Genauigkeit ehrlich. Präzision: wie oft „Rechnung“ stimmt, wenn sie „Rechnung“ sagt. Trefferquote: wie viele echte Rechnungen sie findet.", Muted, 11));
-        return sp;
-    }
 }

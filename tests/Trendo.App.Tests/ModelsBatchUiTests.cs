@@ -50,7 +50,7 @@ public class ModelsBatch_Ui
             var csv = Path.Combine(root, "fragen.csv");
             File.WriteAllText(csv, "Nr;Frage;Soll\n1;Was ist 2+2?;4\n2;\"Nenne eine Farbe; kurz\";rot\n3;Wie heißt die Hauptstadt von Frankreich?;Paris\n", new UTF8Encoding(true));
             w.PickOverride = _ => Task.FromResult<string[]?>([csv]);
-            w.Show(K); Settle(); RealClick(w, w.Find<Button>("prog-tpl-leer")); Settle();
+            w.Show(K); Settle(); RealClick(w, w.Find<Button>("prog-tpl-leer")); Settle(); w.ModelsShow("reihe"); Settle();
             var d = w.ProgramActive(K)!;
             Assert.False(w.Find<Button>("models-batch-run").IsEnabled); // leer: erst Fragen und Modelle
             Tap(w, "models-batch-import"); WaitFor(() => d.Text("series").Length > 0);
@@ -149,7 +149,7 @@ public class ModelsBatch_Ui
         w.KiBackendsOverride = () => [a];
         try
         {
-            w.Show(K); Settle(); RealClick(w, w.Find<Button>("prog-tpl-leer")); Settle();
+            w.Show(K); Settle(); RealClick(w, w.Find<Button>("prog-tpl-leer")); Settle(); w.ModelsShow("reihe"); Settle();
             var d = w.ProgramActive(K)!;
             // Stand wie nach einem Absturz mitten im Lauf: Notsicherung hat zwei Antworten, der Merker „abgebrochen“ wurde nie geschrieben
             d.Edit("Stand nach Absturz", x =>
@@ -195,7 +195,7 @@ public class ModelsBatch_Ui
         w.KiBackendsOverride = () => [a];
         try
         {
-            w.Show(K); Settle(); RealClick(w, w.Find<Button>("prog-tpl-leer")); Settle();
+            w.Show(K); Settle(); RealClick(w, w.Find<Button>("prog-tpl-leer")); Settle(); w.ModelsShow("reihe"); Settle();
             var d = w.ProgramActive(K)!;
             d.Edit("Fragen", x => { x["series"] = "Eins?\nZwei?\nDrei?"; x["sources"] = new JsonArray("Quelle A|a1"); });
             w.Show(K); Settle();
@@ -254,7 +254,7 @@ public class ModelsBatchLive_Ui
             var txt = Path.Combine(dir, "fragen.txt");
             File.WriteAllText(txt, "# T-0739 Echtlauf: zehn Fragen, eine je Zeile\n" + string.Join("\n", questions) + "\n", new UTF8Encoding(false));
             w.PickOverride = _ => Task.FromResult<string[]?>([txt]);
-            w.Show(K); Settle(); Click(w, "prog-tpl-leer"); Settle();
+            w.Show(K); Settle(); Click(w, "prog-tpl-leer"); Settle(); w.ModelsShow("reihe"); Settle();
             var d = w.ProgramActive(K)!;
             d.Set("system", "Antworte auf Deutsch in höchstens zwei Sätzen.", "Anweisung");
             w.Show(K); Settle();

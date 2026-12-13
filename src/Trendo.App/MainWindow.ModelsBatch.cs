@@ -23,6 +23,7 @@ public partial class MainWindow
     /// zurückgeholten Stand still weiterbeschreiben – darum ist Rückgängig/Wiederholen in diesem Programm bis zum Ende oder „Abbrechen“ gesperrt.</summary>
     void ModelsUndoGuard(string key)
     {
+        if (key == ModelsKey && _arenaCts is not null) throw new InvalidOperationException("Rückgängig ist gesperrt, solange die KIs antworten – erst „Abbrechen“ drücken, dann geht es wieder.");
         if (key == ModelsKey && _modelsCts is not null)
             throw new InvalidOperationException("Rückgängig ist gesperrt, solange die Fragenreihe läuft – erst „Abbrechen“ drücken, dann geht es wieder.");
     }
@@ -43,7 +44,7 @@ public partial class MainWindow
     /// <summary>„Neu starten“: verwirft vorhandene Antworten erst nach Rückfrage und fragt dann alle Paare neu (ein Rückgängig-Schritt holt sie zurück).</summary>
     public async Task<bool> ModelsBatchRestart(ProgramDocument d)
     {
-        if (_modelsBusy) { _progMsg[ModelsKey] = "Es läuft schon eine Abfrage – einen Moment."; Show(ModelsKey); return false; }
+        if (_modelsBusy) { _progMsg[ModelsKey] = "Es läuft schon eine Abfrage – einen Moment."; ModelsRedraw(); return false; }
         var n = ModelsBatchResults(d).Count;
         if (n > 0)
         {
@@ -52,7 +53,7 @@ public partial class MainWindow
             bool yes;
             try { yes = await (ModelsRestartConfirm ?? ModelsRestartDialog)(text); }
             catch (Exception ex) when (ex is InvalidOperationException or OperationCanceledException) { yes = false; }
-            if (!yes) { _progMsg[ModelsKey] = "Nicht neu gestartet – die vorhandenen Antworten bleiben. „Fragenreihe fortsetzen“ fragt nur, was fehlt."; Show(ModelsKey); return false; }
+            if (!yes) { _progMsg[ModelsKey] = "Nicht neu gestartet – die vorhandenen Antworten bleiben. „Fragenreihe fortsetzen“ fragt nur, was fehlt."; ModelsRedraw(); return false; }
         }
         return await ModelsBatchRun(d, restart: true);
     }
@@ -106,18 +107,17 @@ public partial class MainWindow
     /// Ist keines der gewählten Modelle erreichbar, meldet das Programm BLOCKIERT und fragt nichts.</summary>
     public async Task<bool> ModelsBatchRun(ProgramDocument d, bool restart = false)
     {
-        if (_modelsBusy) { _progMsg[ModelsKey] = "Es läuft schon eine Abfrage – einen Moment."; Show(ModelsKey); return false; }
+        if (_modelsBusy) { _progMsg[ModelsKey] = "Es läuft schon eine Abfrage – einen Moment."; ModelsRedraw(); return false; }
         IReadOnlyList<string> questions;
         try { questions = ModelBatch.ParseQuestions(d.Text("series")); }
-        catch (InvalidOperationException ex) { _progMsg[ModelsKey] = ex.Message; Show(ModelsKey); return false; }
-        if (questions.Count == 0) { _progMsg[ModelsKey] = "Trag zuerst Fragen ein (eine je Zeile) oder importiere eine CSV-/TXT-Datei."; Show(ModelsKey); return false; }
+        catch (InvalidOperationException ex) { _progMsg[ModelsKey] = ex.Message; ModelsRedraw(); return false; }
+        if (questions.Count == 0) { _progMsg[ModelsKey] = "Trag zuerst Fragen ein (eine je Zeile) oder importiere eine CSV-/TXT-Datei."; ModelsRedraw(); return false; }
         var picked = ModelsPicked(d);
-        if (picked.Count == 0) { _progMsg[ModelsKey] = "Wähle zuerst die Modelle aus (oben „Quellen suchen“ und anhaken)."; Show(ModelsKey); return false; }
+        if (picked.Count == 0) { _progMsg[ModelsKey] = "Wähle zuerst die Modelle aus (oben „Modelle suchen“ und anhaken)."; ModelsRedraw(); return false; }
         var backends = ModelsBackends();
-        var system = d.Text("system").Trim();
         _modelsBusy = true; _modelsCts = new CancellationTokenSource();
         _modelsBatchProgress = new(0, questions.Count * picked.Count, 1, questions.Count, picked[0]);
-        _progMsg[ModelsKey] = "Modelle werden geprüft …"; Show(ModelsKey);
+        _progMsg[ModelsKey] = "Modelle werden geprüft …"; ModelsRedraw();
         try
         {
             // Erreichbarkeit einmal vorab: ein fehlendes Modell steht dann je Frage als Fehler in der Tabelle, statt jedes Mal neu zu warten
@@ -158,8 +158,7 @@ public partial class MainWindow
                 var (b, why) = reach[key];
                 if (b is null) return (false, why ?? "nicht erreichbar", 0);
                 var model = key[(key.IndexOf('|') + 1)..];
-                var core = new IntelligenceCore(_core.DataRoot, _core.Audit, () => [b]); // derselbe Kern wie überall, auf diese eine Quelle beschränkt
-                var a = await core.AskAsync(new KiRequest(q, system.Length > 0 ? system : IntelligenceCore.DefaultSystem, model, UseKnowledge: false, AllowRemote: true), ct);
+                var a = await ModelsAskOne(d, key, b, q, [], null, null, ct);
                 if (a.Ok && a.Model is { } used && used != model) return (false, $"Es hat ein anderes Modell geantwortet ({used}).", a.Took.TotalSeconds);
                 return (a.Ok, a.Text, a.Took.TotalSeconds);
             }
@@ -169,7 +168,7 @@ public partial class MainWindow
                 if (r is not null && Mine()) d.Track(x => { if (x["batch"] is not JsonArray a) x["batch"] = a = []; a.Add(BatchJson(r)); }); // sofort im Dokument: Notsicherung verliert höchstens die laufende Frage
                 _progMsg[ModelsKey] = r is null ? $"Frage {p.Question} von {p.Questions} geht an {p.Source.Replace("|", " · ")} ({p.Done + 1} von {p.Total}) …"
                     : $"{p.Done} von {p.Total} erledigt.";
-                if (CurrentView == ModelsKey) Show(ModelsKey);
+                ModelsRedraw();
             }, before, _modelsCts.Token);
             if (!Mine())
             {
@@ -185,7 +184,7 @@ public partial class MainWindow
             return !cancelled && ok > 0;
         }
         catch (OperationCanceledException) { _progMsg[ModelsKey] = "Abgebrochen, bevor die erste Frage gestellt wurde."; return false; }
-        finally { _modelsBusy = false; _modelsCts?.Dispose(); _modelsCts = null; _modelsBatchProgress = null; Show(ModelsKey); }
+        finally { _modelsBusy = false; _modelsCts?.Dispose(); _modelsCts = null; _modelsBatchProgress = null; ModelsRedraw(); }
     }
 
     /// <summary>Karte „Fragenreihe“: Fragenliste, Datei-Import, Start/Fortsetzen, Abbrechen, Fortschritt, Ergebnistabelle je Frage und Modell.</summary>
@@ -200,7 +199,7 @@ public partial class MainWindow
         ToolTip.SetTip(import, "CSV (Spalte „Frage“ oder erste Spalte) oder TXT (eine Frage je Zeile).");
         import.Click += (_, _) => _ = ModelsBatchImport(d);
         head.Children.Add(import);
-        head.Children.Add(H("Fragenreihe – alle Fragen an alle gewählten Modelle", 14));
+        head.Children.Add(T29Text(null, "Alle Fragen an alle gewählten Modelle", Text, Schrift.Zwischentitel, true));
         sp.Children.Add(head);
         var box = KrBox(d, "series", "models-batch-series", "Eine Frage je Zeile. Zeilen mit # am Anfang sind Notizen.", true); box.MinHeight = 90;
         sp.Children.Add(box);
@@ -216,11 +215,11 @@ public partial class MainWindow
         var cancel = new Button { Name = "models-batch-cancel", Content = "Abbrechen", Padding = new Thickness(12, 6), IsEnabled = _modelsCts is not null };
         cancel.Click += (_, _) => ModelsBatchCancel();
         sp.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { run, restart, cancel,
-            new TextBlock { Name = "models-batch-count", Text = parseError ?? $"{questions} Fragen × {picked} Modelle = {questions * picked} Antworten", Foreground = parseError is null ? Muted : WarnBrush, FontSize = 12, VerticalAlignment = VerticalAlignment.Center } } });
+            new TextBlock { Name = "models-batch-count", Text = parseError ?? $"{questions} Fragen × {picked} Modelle = {questions * picked} Antworten", Foreground = parseError is null ? T29Muted : T29Warn, FontSize = 12, VerticalAlignment = VerticalAlignment.Center } } });
         if (_modelsBatchProgress is { } p && _modelsCts is not null)
         {
             sp.Children.Add(new ProgressBar { Name = "models-batch-progress", Minimum = 0, Maximum = Math.Max(1, p.Total), Value = p.Done, Height = 6 });
-            sp.Children.Add(P($"Frage {p.Question} von {p.Questions} · {p.Source.Replace("|", " · ")} · {p.Done} von {p.Total} erledigt", Muted, 11));
+            sp.Children.Add(P($"Frage {p.Question} von {p.Questions} · {p.Source.Replace("|", " · ")} · {p.Done} von {p.Total} erledigt", T29Muted, 11));
         }
         var results = ModelsBatchResults(d);
         if (results.Count > 0)
@@ -230,12 +229,12 @@ public partial class MainWindow
             var g = new Grid { Name = "models-batch-summary", ColumnDefinitions = new ColumnDefinitions("2*,*,*,*,*,*") };
             string[] sh = ["Modell", "Antworten", "Fehler", "Dauer (Schnitt)", "Zeichen (Schnitt)", "Zeichen/s"];
             for (var i = 0; i <= sum.Count; i++) g.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
-            for (var c = 0; c < sh.Length; c++) { var tb = new TextBlock { Text = sh[c], Foreground = Muted, FontSize = 12 }; Grid.SetColumn(tb, c); g.Children.Add(tb); }
+            for (var c = 0; c < sh.Length; c++) { var tb = new TextBlock { Text = sh[c], Foreground = T29Muted, FontSize = 12 }; Grid.SetColumn(tb, c); g.Children.Add(tb); }
             for (var i = 0; i < sum.Count; i++)
             {
                 var s = sum[i];
                 string[] cells = [s.Source.Replace("|", " · "), s.Ok.ToString(De), s.Failed.ToString(De), s.AvgSeconds.ToString("0.0", De) + " s", s.AvgChars.ToString("0", De), s.CharsPerSecond.ToString("0.0", De)];
-                for (var c = 0; c < cells.Length; c++) { var tb = new TextBlock { Text = cells[c], Foreground = c == 2 && s.Failed > 0 ? WarnBrush : Text, FontSize = 13, Margin = new Thickness(0, 3, 6, 3), TextTrimming = TextTrimming.CharacterEllipsis }; Grid.SetColumn(tb, c); Grid.SetRow(tb, i + 1); g.Children.Add(tb); }
+                for (var c = 0; c < cells.Length; c++) { var tb = new TextBlock { Text = cells[c], Foreground = c == 2 && s.Failed > 0 ? T29Warn : Text, FontSize = 13, Margin = new Thickness(0, 3, 6, 3), TextTrimming = TextTrimming.CharacterEllipsis }; Grid.SetColumn(tb, c); Grid.SetRow(tb, i + 1); g.Children.Add(tb); }
             }
             sp.Children.Add(g);
             // Tabelle je Frage und Modell
@@ -243,22 +242,22 @@ public partial class MainWindow
             string[] th = ["Nr.", "Frage", "Modell", "Antwort / Fehler", "Zeit", "Zeichen"];
             var shown = results.OrderBy(r => r.Question).Take(400).ToList();
             for (var i = 0; i <= shown.Count; i++) t.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
-            for (var c = 0; c < th.Length; c++) { var tb = new TextBlock { Text = th[c], Foreground = Muted, FontSize = 12 }; Grid.SetColumn(tb, c); t.Children.Add(tb); }
+            for (var c = 0; c < th.Length; c++) { var tb = new TextBlock { Text = th[c], Foreground = T29Muted, FontSize = 12 }; Grid.SetColumn(tb, c); t.Children.Add(tb); }
             for (var i = 0; i < shown.Count; i++)
             {
                 var r = shown[i];
                 string[] cells = [r.Question.ToString(De), KreativSafe.Cut(r.Text, 120), r.Source.Replace("|", " · "), r.Ok ? KreativSafe.Cut(r.Answer.Trim().Replace('\n', ' '), 300) : "⚠ " + KreativSafe.Cut(r.Error, 200), r.Seconds.ToString("0.0", De) + " s", r.Chars.ToString(De)];
                 for (var c = 0; c < cells.Length; c++)
                 {
-                    var tb = new TextBlock { Name = c == 3 ? $"models-batch-cell-{i}" : null, Text = cells[c], Foreground = c == 3 && !r.Ok ? WarnBrush : Text, FontSize = 12, Margin = new Thickness(0, 3, 8, 3), TextWrapping = c is 1 or 3 ? TextWrapping.Wrap : TextWrapping.NoWrap };
+                    var tb = new TextBlock { Name = c == 3 ? $"models-batch-cell-{i}" : null, Text = cells[c], Foreground = c == 3 && !r.Ok ? T29Warn : Text, FontSize = 12, Margin = new Thickness(0, 3, 8, 3), TextWrapping = c is 1 or 3 ? TextWrapping.Wrap : TextWrapping.NoWrap };
                     Grid.SetColumn(tb, c); Grid.SetRow(tb, i + 1); t.Children.Add(tb);
                 }
             }
             sp.Children.Add(t);
-            if (results.Count > shown.Count) sp.Children.Add(P($"Hier stehen die ersten {shown.Count} von {results.Count} Antworten – vollständig im Export.", Muted, 11));
+            if (results.Count > shown.Count) sp.Children.Add(P($"Hier stehen die ersten {shown.Count} von {results.Count} Antworten – vollständig im Export.", T29Muted, 11));
             if (resume && _modelsCts is null)
-                sp.Children.Add(P($"⚠ {(d.Flag("batchCancelled") ? "Abgebrochen" : "Unterbrochen")} – {kept.Count} Antworten liegen vor, {missing} fehlen noch. „Fragenreihe fortsetzen“ fragt nur, was noch fehlt; „Neu starten“ fragt alles neu.", WarnBrush, 11));
+                sp.Children.Add(P($"⚠ {(d.Flag("batchCancelled") ? "Abgebrochen" : "Unterbrochen")} – {kept.Count} Antworten liegen vor, {missing} fehlen noch. „Fragenreihe fortsetzen“ fragt nur, was noch fehlt; „Neu starten“ fragt alles neu.", T29Warn, 11));
         }
-        return KrCard(sp, "models-batch-card");
+        return new Border { Name = "models-batch-card", Child = sp };
     }
 }

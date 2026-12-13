@@ -28,7 +28,7 @@ public partial class MainWindow
         foreach (var f in files)
         {
             var ext = Path.GetExtension(f).ToLowerInvariant();
-            if (new FileInfo(f).Length > Trendo.Core.Kreativ.KreativSafe.MaxImageBytes) throw new InvalidDataException("Die Datei ist zu groß.");
+            if (ext == ".svg" && new FileInfo(f).Length > KreativSafe.MaxImageBytes) throw new InvalidDataException("Die Datei ist zu groß.");
             if (ext == ".svg")
             {
                 var (src, _) = VectorKit.FromSvg(File.ReadAllText(f));
@@ -36,11 +36,9 @@ public partial class MainWindow
             }
             else if (ext is ".png" or ".jpg" or ".jpeg")
             {
-                var bytes = File.ReadAllBytes(f);
-                double w, h;
-                using (var data = SkiaSharp.SKData.CreateCopy(bytes)) using (var codec = SkiaSharp.SKCodec.Create(data) ?? throw new InvalidDataException("Das Bild ließ sich nicht lesen.")) { w = codec.Info.Width; h = codec.Info.Height; }
+                var (bytes, endung, w0, h0) = BildEinsatz.Eingebettet(f, KreativSafe.MaxImageBytes / 4); double w = w0, h = h0; // nach Inhalt geprüft (kaputt, WebP als .png), zu Großes verkleinert
                 var k = Math.Min(1, Math.Min(doc.W * 0.6 / w, doc.H * 0.6 / h));
-                var s = new VShape { Id = VectorKit.NextId(doc, "bild"), Kind = "image", Name = Path.GetFileNameWithoutExtension(f), Fill = "", W = w * k, H = h * k, Image = VectorKit.ToDataUri(bytes, f) };
+                var s = new VShape { Id = VectorKit.NextId(doc, "bild"), Kind = "image", Name = Path.GetFileNameWithoutExtension(f), Fill = "", W = w * k, H = h * k, Image = VectorKit.ToDataUri(bytes, endung) };
                 s.X = cx - s.W / 2; s.Y = cy - s.H / 2;
                 doc.Shapes.Add(s); ids.Add(s.Id);
             }
