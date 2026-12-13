@@ -307,11 +307,14 @@ public partial class MainWindow
         try
         {
             fehler = EingabenLauf(false, false).Fehler;
-            if (!_mittenImWort) GetipptesUebernehmen(true); // T-0830: auch Felder, die erst beim Verlassen übernehmen
+            if (!_mittenImWort && !InSicherung(FocusManager?.GetFocusedElement())) GetipptesUebernehmen(true); // T-0830: auch Felder, die erst beim Verlassen übernehmen
         }
         finally { OffeneEingaben.Zwischen = false; }
         if (zeigen && fehler is null && !_mittenImWort && !OffeneEingaben.CursorDarin(this)) EingabeZeigen();
     }
+
+    /// <summary>T-0830c: Programme, die jede übernommene Angabe sofort in ihre Datei schreiben (Anlagen-Monitor, Baukasten), legen halb Getipptes von selbst in die Notsicherung. In die Datei kommt es erst mit Enter oder beim Verlassen.</summary>
+    bool InSicherung(object? feld) => feld is TextBox { Name.Length: > 0 } t && _liveSlots.Keys.Select(k => _slots[k]).Any(s => s.Page == CurrentView && LiveInputs(s).ContainsKey(t.Name));
 
     /// <summary>Hat ein Feld beim Übernehmen einen Befehl ausgeführt, die Seite jetzt einmal neu zeichnen (innerhalb eines Befehls macht der es selbst). Der Cursor bleibt, wo er war.</summary>
     void EingabeZeigen()
@@ -389,6 +392,7 @@ public partial class MainWindow
     internal bool EingabeVorSchliessen(WindowCloseReason grund, bool programm)
     {
         var (feld, fehler) = EingabenLauf(false, true); _eingabeNeu = null; var key = CurrentView;
+        foreach (var k in _liveSlots.Keys) if (_slots[k].Page == key) LiveSync(_slots[k]); // T-0830c: eben übernommen und in der Datei – die Notsicherung dieser Eingabe entfällt, sonst böte der nächste Start sie noch einmal an
         if (fehler is null || programm || grund is WindowCloseReason.OSShutdown or WindowCloseReason.ApplicationShutdown || !Programs.ContainsKey(key) || !MayClose(programm) || _eingabeFrage.TryGetValue(key, out var f) && f.Was == "fenster") return false;
         ProgramAutosaveAll(); var satz = Trendo.Core.FriendlyError.From(fehler).Sentence;
         _eingabeFrage[key] = ("fenster", satz, () => EingabeOhne(Close), feld); Show(key); EingabeZurueck(feld, true);

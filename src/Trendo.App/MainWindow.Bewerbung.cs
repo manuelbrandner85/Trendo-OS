@@ -51,7 +51,7 @@ public partial class MainWindow
         t.TextChanged += (_, _) => { timer.Stop(); if (pause && (t.Text ?? "") != shown) timer.Start(); };
         t.LostFocus += (_, _) => { fokus = false; if (OffeneEingaben.FokusImMenue(t)) return; if (w is not null) w.EingabeVerlassen(t, Commit); else Commit(); };
         t.DetachedFromVisualTree += (_, _) => { timer.Stop(); var now = t.Text ?? ""; if (now == shown && !leer || now == gemeldet || laeuft) return; if (w is not null) w.EingabeAbloesen(t, dok, fokus, Commit); else Commit(); };
-        OffeneEingaben.Anmelden(t, zu => { try { Commit(); } catch { if (zu) gemeldet = t.Text ?? ""; throw; } }, () => t.Text = shown); BueroAnzeigen.Add(t, v => { shown = v; t.Text = v; });
+        OffeneEingaben.Anmelden(t, zu => { if (OffeneEingaben.Zwischen && w?.InSicherung(t) == true) return; try { Commit(); } catch { if (zu) gemeldet = t.Text ?? ""; throw; } }, () => t.Text = shown); BueroAnzeigen.Add(t, v => { shown = v; t.Text = v; });
         if (!pause) OnEnter(t, () => { if (w is not null) w.EingabeVerlassen(t, Commit); else Commit(); });
     }
 
