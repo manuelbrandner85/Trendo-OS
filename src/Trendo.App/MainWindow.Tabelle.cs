@@ -889,7 +889,7 @@ public partial class MainWindow
         _shOverlay.Children.Add(_shListBtn);
         ShowSheetPrompt();
         var host = new Panel { Children = { grid, charts, _shOverlay } };
-        return new Border { Child = host, BorderBrush = Edge, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6), ClipToBounds = true, MinHeight = _shAusCsv ? 180 : 320 }; // mit CSV-Hinweis weniger, sonst verdeckt das Gitter Formelleiste und Blattreiter
+        return new Border { Child = host, BorderBrush = Edge, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6), ClipToBounds = true }; // T-0829c10: keine Mindesthöhe – ist sie größer als die Zeile, ragt das Gitter über Formelleiste und Blattreiter
     }
 
     private void OpenEditor(string? first)

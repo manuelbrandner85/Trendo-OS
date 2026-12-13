@@ -50,7 +50,8 @@ public static partial class CsvSpalten
             var titel = zellen.Count > 0 && s.Raw(kopf, c) is { Length: > 0 } t && !ZahlOderNummer(t.Trim()) ? t : ""; if (titel.Length > 0) zellen.RemoveAt(0);
             var werte = zellen.Select(z => z.Raw.Trim()).Where(w => w.Length > 0).ToList(); if (!werte.Any(Verliert)) continue;
             var kenn = Kennkopf(titel); if (kenn == false) continue;
-            if (!(kenn == true && werte.All(WieKennziffer) || werte[0].Length >= 5 && werte.All(w => w.Length == werte[0].Length && NurZiffern(w))
+            // T-0829c10: unter eindeutiger Überschrift stören Texte ohne Ziffern („unbekannt“, „-“) nicht – als Zahl ginge die Null der anderen Werte verloren
+            if (!(kenn == true && werte.All(w => WieKennziffer(w) || !w.Any(char.IsDigit)) || werte[0].Length >= 5 && werte.All(w => w.Length == werte[0].Length && NurZiffern(w))
                 || werte.Any(Telefonform) && werte.All(w => Telefonform(w) || w.Length >= 6 && w[0] == '0' && NurZiffern(w)))) continue;
             foreach (var z in zellen) { z.Format = NumFmt.Text; z.AusCsv = true; }
         }
