@@ -24,7 +24,7 @@ public sealed class MatheLoesungAdapter : IStudioActionAdapter
     {
         if (!FieldKit.Has(parameters, "aufgabe")) return [];
         try { MatheKern.Rechne(Auftrag(parameters)); return []; }
-        catch (Exception e) when (e is FormatException or ArgumentException or DivideByZeroException or OverflowException) { return [new("aufgabe", e.Message, true)]; }
+        catch (Exception e) when (e is FormatException or ArgumentException or DivideByZeroException or OverflowException or OperationCanceledException) { return [new("aufgabe", e.Message, true)]; }
     }
     public AdapterOutcome Produce(AdapterCall call)
     {
@@ -73,7 +73,7 @@ public sealed class NaturRechnungAdapter : IStudioActionAdapter
         if (!FieldKit.Has(parameters, "art") || !FieldKit.Has(parameters, "eingabe")) return [];
         if (!Arten.Contains(FieldKit.Text(parameters, "art").ToLowerInvariant())) return [new("art", "Art: molmasse, reaktion oder einheiten.", true)];
         try { Rechne(parameters); return []; }
-        catch (Exception e) when (e is FormatException or ArgumentException or DivideByZeroException or OverflowException) { return [new("eingabe", e.Message, true)]; }
+        catch (Exception e) when (e is FormatException or ArgumentException or DivideByZeroException or OverflowException or OperationCanceledException) { return [new("eingabe", e.Message, true)]; }
     }
     public AdapterOutcome Produce(AdapterCall call)
     {

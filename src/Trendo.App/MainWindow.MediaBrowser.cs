@@ -163,7 +163,7 @@ public partial class MainWindow
             var b = new Button { Name = $"mb-theme-{i++}", Width = 170, Height = 104, Margin = new Thickness(0, 0, 10, 10), CornerRadius = new CornerRadius(12), Padding = new Thickness(0), BorderThickness = new Thickness(0),
                 Background = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative), GradientStops = { new GradientStop(Color.Parse(col), 0), new GradientStop(Color.Parse("#0B1424"), 1) } },
                 Content = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Spacing = 4, Children = {
-                    new TextBlock { Text = icon, FontSize = 30, HorizontalAlignment = HorizontalAlignment.Center }, new TextBlock { Text = n, Foreground = Brushes.White, FontSize = 14, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center } } } };
+                    new TextBlock { Text = icon, Foreground = Brushes.White, FontSize = 30, HorizontalAlignment = HorizontalAlignment.Center }, new TextBlock { Text = n, Foreground = Brushes.White, FontSize = 14, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center } } } }.BehaeltFarbe();
             b.Click += (_, _) => { _mbQuery = n; _ = MediaSearch(n); };
             wp.Children.Add(b);
         }

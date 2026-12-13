@@ -267,7 +267,7 @@ public partial class MainWindow
     {
         var key = $"{file}|{page}|{File.GetLastWriteTimeUtc(file).Ticks}";
         if (_foPages.TryGetValue(key, out var b)) return b;
-        try { b = PdfView.Render(file, page, (int)(72 * FoScale * 1.6)); } catch (Exception) { b = null; }
+        try { b = PdfView.Render(file, page, (int)(72 * FoScale * 1.6)); } catch (PdfBesetztException) { PdfNachzeichnen(); return null; } catch (Exception) { b = null; }
         return _foPages[key] = b;
     }
 
@@ -327,9 +327,16 @@ public partial class MainWindow
                 P("Öffne ein PDF-Formular – mit Feldern (Anträge, Verträge) oder ohne (eingescannte Formulare). Du füllst direkt auf der Seite aus; das Original bleibt unverändert.", Muted, 12), open } }, "fo-empty");
         }
         var fields = FoFieldsSafe(d); var values = FoValues(d); var profile = FoProfile(); var missing = PdfFormular.MissingRequired(fields, values).ToHashSet();
-        int count; try { count = PdfView.PageCount(file); } catch (Exception) { count = 1; }
+        IReadOnlyList<(double W, double H)> masse;
+        try { masse = PdfView.Sizes(file); }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            if (ex is PdfBesetztException) PdfNachzeichnen();
+            return KrCard(new StackPanel { Spacing = 10, Children = { H("Formular ausfüllen", 16), P(ex is PdfBesetztException ? ex.Message : $"„{Path.GetFileName(file)}“ lässt sich nicht lesen – ist die Datei beschädigt oder geschützt?", null, 12) } }, "fo-empty");
+        }
+        var count = masse.Count;
         var page = Math.Clamp((int)d.Number("page"), 0, Math.Max(0, count - 1));
-        var (pw, ph) = PdfView.Sizes(file)[page];
+        var (pw, ph) = count > 0 ? masse[page] : (595d, 842d);
 
         // Seite mit Feldern
         var canvas = new Canvas { Name = "fo-page", Width = pw * FoScale, Height = ph * FoScale, Background = Brushes.White, ClipToBounds = true, Cursor = FoMode == "fill" ? Cursor.Default : new Cursor(StandardCursorType.Cross) };

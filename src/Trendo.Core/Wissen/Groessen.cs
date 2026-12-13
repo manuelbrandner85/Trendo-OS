@@ -210,6 +210,7 @@ public static class Einheiten
     public static Groesse Rechne(string ausdruck, bool nurEinheit = false)
     {
         if (ausdruck.Length > MaxEingabe) throw new FormatException($"Die Eingabe ist zu lang (höchstens {MaxEingabe} Zeichen).");
+        using var grenze = Rechenzeit.Grenze(Rechenzeit.Standard); // gilt für jeden Aufrufer, auch ohne Oberfläche
         var map = new Dictionary<string, Groesse>(StringComparer.Ordinal); var winkel = new Dictionary<string, Term>(StringComparer.Ordinal); // T-0829c6: 90° ist genau π/2
         var unbekannt = new List<string>();
         var text = Wort.Replace(ausdruck.Replace("°C", "°C").Trim(), m =>
@@ -243,7 +244,7 @@ public static class Einheiten
         Potenz w when w.Exponent is Zahl e => Werte(w.Basis, werte, winkel) is var basis && basis.Wert == 0 && e.Wert.Vorzeichen < 0 && Winkelfunktion(w.Basis) ? throw new ArgumentException("Das ist nicht definiert: Der Nenner ist 0, und durch 0 kann man nicht teilen.") : basis.Hoch(e.Wert),
         Potenz w when w.Basis is Konst { Name: "e" } => Expo(Werte(w.Exponent, werte, winkel)),
         Potenz w => Ohne(Werte(w.Basis, werte, winkel), "hoch") is var b && Ohne(Werte(w.Exponent, werte, winkel), "hoch") is var ex ? Groesse.Zahl(Math.Pow(b.Wert, ex.Wert)) : default,
-        Fkt f when Werte(f.Argument, werte, winkel) is var a => a.Dim.IstEins && a.Unsicherheit == 0 && PiVielfache.Winkel(f.Name, f.Argument, null, winkel) is (true, var genau)
+        Fkt f when Werte(f.Argument, werte, winkel) is var a => a.Dim.IstEins && a.Unsicherheit == 0 && PiVielfache.Winkel(f.Name, f.Argument, a.Wert, winkel) is (true, var genau)
             ? Groesse.Zahl((genau ?? throw new ArgumentException("Der Tangens ist hier nicht definiert: Bei 90° (π/2) und jedem weiteren halben Umlauf ist der Kosinus 0.")).AlsDouble()) : Fn(f.Name, a),
         _ => throw new ArgumentException("Unbekannter Ausdruck."),
     };
@@ -273,6 +274,7 @@ public static class Einheiten
         var e = (eingabe ?? "").Trim();
         if (e.Length > MaxEingabe) throw new FormatException($"Die Eingabe ist zu lang (höchstens {MaxEingabe} Zeichen).");
         if (e.Length == 0) throw new FormatException("Bitte eine Rechnung mit Einheiten eingeben, z. B. 100 km/h in m/s.");
+        using var grenze = Rechenzeit.Grenze(Rechenzeit.Standard);
         string? ziel = null;
         var pos = e.LastIndexOf(" in ", StringComparison.Ordinal);
         if (pos > 0) { ziel = e[(pos + 4)..].Trim(); e = e[..pos].Trim(); }

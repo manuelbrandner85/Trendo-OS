@@ -79,4 +79,16 @@ public class T0829c6Tests
     {
         foreach (var f in new[] { "sin", "tan", "log", "cos" }) { var e = string.Concat(Enumerable.Repeat(f + "(", 60)) + "pi/2" + new string(')', 60); var uhr = System.Diagnostics.Stopwatch.StartNew(); try { R(e); } catch (ArgumentException) { } Assert.True(uhr.Elapsed.TotalSeconds < 15, $"{f}: {uhr.Elapsed}"); }
     }
+
+    [Fact(DisplayName = "T-0829c6 Einheiten über die KI-Eingabe: ist die Rechenzeit um, kommt eine Meldung statt eines Absturzes; verschachtelte Riesenzahlen halten nie an")]
+    public void Zeitgrenze()
+    {
+        var a = new Trendo.Core.PromptAction.NaturRechnungAdapter(); Dictionary<string, string> P(string e) => new() { ["art"] = "einheiten", ["eingabe"] = e };
+        Assert.Empty(a.Validate(P("sin(30°)"))); Assert.Contains("nicht definiert", Assert.Single(a.Validate(P("tan(90°)"))).Message);
+        using (Rechenzeit.Grenze(TimeSpan.FromMilliseconds(-1))) Assert.Contains("dauert zu lange", Assert.Single(a.Validate(P("tan(90°)"))).Message);
+        foreach (var e in new[] { "sin(" + string.Join("*", Enumerable.Repeat("(1,0000001+pi)^60", 12)) + ")", string.Concat(Enumerable.Repeat("sin(", 60)) + "(1/3+pi)^64" + new string(')', 60), "tan(" + string.Join("+", Enumerable.Range(3, 60).Select(i => $"(1/{i}+pi)^16")) + ")" })
+        {
+            var uhr = System.Diagnostics.Stopwatch.StartNew(); a.Validate(P(e)); Assert.True(uhr.Elapsed.TotalSeconds < 20, $"{uhr.Elapsed.TotalSeconds:0.0} s");
+        }
+    }
 }

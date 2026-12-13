@@ -126,4 +126,15 @@ public class T0832cPdfTests
     {
         var (f, o) = Ebenen(""); var verlust = new List<string>(); Tun(f, o, true, verlust); Assert.Contains("(offen) Tj", Alles(o)); Assert.Empty(verlust);
     }
+
+    // ---------- Medien ----------
+
+    [Theory]
+    [InlineData("RichMedia", "/RichMediaContent<</Assets<</Names[(film) 6 0 R]>>>>")] [InlineData("Screen", "/A<</S/Rendition/R<</S/MR/C<</S/MCD/D 6 0 R>>>>>>")] [InlineData("Movie", "/Movie<</F 6 0 R>>")] [InlineData("Sound", "/Sound 7 0 R")] [InlineData("3D", "/3DD 7 0 R")]
+    public void Medien_auf_behaltenen_Seiten_kommen_beim_Schwaerzen_nicht_mit(string art, string inhalt)
+    {
+        var (f, o) = Datei(Wurzel, Zwei, $"<</Type/Page/Parent 2 0 R/Resources<<>>/Annots[<</Type/Annot/Subtype/{art}/Rect[10 10 90 90]/Contents(GEHEIM){inhalt}/AP<</N 5 0 R>>>>]>>", "<</Type/Page/Parent 2 0 R/Resources<<>>>>",
+            Strom("/Type/XObject/Subtype/Form/BBox[0 0 80 80]", "0 0 70 70 re f"), "<</Type/Filespec/F(GEHEIM.mp4)/EF<</F 7 0 R>>>>", Strom("/Type/EmbeddedFile", "GEHEIM im Film"));
+        Tun(f, o, true); var a = Alles(o); Assert.DoesNotContain("GEHEIM", a); Assert.Contains("0 0 70 70 re", a); // das Vorschaubild bleibt
+    }
 }

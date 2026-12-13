@@ -6,7 +6,7 @@ namespace Trendo.Core.Sys;
 /// <summary>F3 PDF (Vorbild-Analyse „Nächste Schritte“): Unterschrift als Bild fest auf eine Seite setzen und Scans durchsuchbar machen (Tesseract).</summary>
 public static partial class PdfTools
 {
-    /// <summary>Bild (z. B. die gezeichnete Unterschrift) fest auf die Seite zeichnen. Lage in PDF-Punkten: <paramref name="x"/> von links,
+    /// <summary>Bild (z. B. die gezeichnete Unterschrift) fest auf die Seite zeichnen. Lage in PDF-Punkten auf der angezeigten Seite (Drehung und Zuschnitt eingerechnet): <paramref name="x"/> von links,
     /// <paramref name="yTop"/> von oben, Breite <paramref name="width"/>; die Höhe folgt dem Seitenverhältnis des Bilds. Gibt die Höhe zurück.</summary>
     public static double AddImage(string input, string output, int pageIndex, string image, double x, double yTop, double width, AuditLog? audit = null)
     {
@@ -17,10 +17,7 @@ public static partial class PdfTools
         EditCopy(input, output, d =>
         {
             if (pageIndex < 0 || pageIndex >= d.PageCount) throw new ArgumentException("Diese Seite gibt es nicht.");
-            var page = d.Pages[pageIndex];
-            using var g = XGraphics.FromPdfPage(page, XGraphicsPdfPageOptions.Append);
-            using var img = Sys.PdfOeffner.Bild(image);
-            g.DrawImage(img, x, yTop, width, height);
+            AufSeite(d.Pages[pageIndex], (g, _, _) => { using var img = Sys.PdfOeffner.Bild(image); g.DrawImage(img, x, yTop, width, height); });
         });
         audit?.Append("app", "pdf.sign", $"S.{pageIndex + 1} {Path.GetFileName(output)}");
         return height;

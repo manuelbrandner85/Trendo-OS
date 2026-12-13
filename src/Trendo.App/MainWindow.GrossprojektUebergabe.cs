@@ -90,7 +90,7 @@ public partial class MainWindow
         else if (key == PwKey && input is not null && (ext == ".pdf" || PwIsImage(input)))
         {
             if (PwIsImage(input)) PwSetTool(d, "bilder");
-            PwSetFiles(d, [input], "Eingabe aus dem Großprojekt");
+            PwSetFilesGelesen(d, [input], "Eingabe aus dem Großprojekt", null);
         }
     }
 

@@ -652,7 +652,7 @@ public partial class MainWindow
         // T-0811 Korrektur 3 (M): Claudes Schritt ist gekennzeichnet (KiActing) – Baum-Aktionen verschieben den Tastaturfokus dann nicht. Den Fokus der Person
         // (z. B. ein Feld, in dem sie gerade tippt, oder der Editor) gibt es nach dem Schritt zurück – auch wenn Claude ein Feld gefüllt oder „Felder verlassen“ ihn bewegt hat.
         var outer = _kiActing++ == 0;
-        if (outer) _nurPersonGestoppt = null; // T-0821i Nachtrag (Befund 4)
+        if (outer) { _nurPersonGestoppt = null; _ciEigene.Clear(); } // T-0821i Nachtrag (Befund 4); T-0829f2: frühere Abrufe zählen in diesem Schritt nicht
         // T-0813 Korrektur 1 (M2) / Korrektur 2 (N2): ändert Claude den Text einer Editor-Datei, fragt ihr Speichern danach. Nach Datei (Pfad) statt nach Objekt –
         // Rückgängig/Wiederholen bauen die Editor-Dokumente neu (EdApply), auch das zählt als Änderung durch Claude.
         var edVorher = EdDocs.Select(x => (Key: EdKey(x), x.Text, x.Info)).ToList(); // T-0813 Korrektur 3 (M1): auch Kodierung, BOM, Zeilenende

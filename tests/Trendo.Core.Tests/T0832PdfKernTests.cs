@@ -143,7 +143,7 @@ public class T0832PdfKernTests : IDisposable
         Pdf.Extract(a, 1, 1, F("sys10.pdf"));
         foreach (var (f, n) in new[] { (F("ordnen.pdf"), 2), (F("wahl.pdf"), 2), (teile[0], 1), (teile[1], 1), (je[0], 1), (je[2], 1), (F("sys10.pdf"), 1) })
         {
-            Assert.DoesNotContain("GEHEIM", Alles(f)); Assert.Equal(n, SeitenObjekte(f));
+            Assert.DoesNotContain("GEHEIM", Alles(f).Replace("GEHEIMANLAGE", "")); Assert.Equal(n, SeitenObjekte(f)); // Anlagen gehören zum ganzen Dokument und bleiben
         }
         Assert.Contains("GEHEIMTEXT", Alles(je[1])); Assert.Equal(1, SeitenObjekte(je[1]));
     }

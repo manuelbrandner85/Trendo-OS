@@ -461,7 +461,7 @@ public class BueroTests
             var done = wf.Los(project, wf.Start(req, ctx).RunId, ctx);
             Assert.Equal(RunStatus.Verified, done.Status);
             var text = File.ReadAllText(core.Projects.ResolveInProject(project, done.Artifacts.Single(a => a.RelativePath.EndsWith("vertrag.txt")).RelativePath));
-            Assert.Contains("Spätestens kündigen bis 14.02.2027 (in 91 Tagen) – dann endet er am 14.03.2027", text);
+            Assert.Contains("Die Kündigung muss bis 14.02.2027 (in 91 Tagen) beim Anbieter sein – dann endet er am 14.03.2027", text);
             Assert.Contains("Ampel: grün", text); Assert.Contains("29,99 € im Monat, 359,88 € im Jahr", text);
         }
         finally { Directory.Delete(root, true); }

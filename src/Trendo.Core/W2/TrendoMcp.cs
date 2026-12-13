@@ -43,6 +43,7 @@ public sealed class TrendoMcp(IReadOnlyList<McpTool> tools)
                 if (tools.FirstOrDefault(t => t.Name == name) is not { } tool) return Error(id, -32602, "Unbekanntes Werkzeug: " + name);
                 var args = r["params"]?["arguments"] as JsonObject ?? [];
                 McpResult result;
+                if (Programs.JsonDoppelt.Finden(args) is { } doppelt) return Ok(id, Content(McpResult.Fail(Programs.JsonDoppelt.Meldung(doppelt)))); // T-0829f4: vor jedem Werkzeug
                 try { result = await tool.Run(args); }
                 catch (Exception e) when (e is InvalidOperationException or ArgumentException or IOException or UnauthorizedAccessException or FormatException or KeyNotFoundException or JsonException) { result = McpResult.Fail(e.Message); }
                 return Ok(id, Content(result));
@@ -116,6 +117,7 @@ public static class DocPath
     {
         var parts = Parts(path);
         if (parts.Length == 0) throw new ArgumentException("Der Pfad darf nicht leer sein.");
+        if (Programs.JsonDoppelt.Finden(value) is { } doppelt) throw new ArgumentException(Programs.JsonDoppelt.Meldung(doppelt)); // T-0829f4
         JsonNode node = root;
         for (var i = 0; i < parts.Length - 1; i++)
         {

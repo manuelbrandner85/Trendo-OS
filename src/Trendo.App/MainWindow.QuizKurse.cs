@@ -477,7 +477,7 @@ public partial class MainWindow
                     Control wort = new TextBlock { Text = $"{k + 1}  " + QuizKit.AntwortName(cur, idx, order), FontSize = 16, FontWeight = FontWeight.SemiBold, Foreground = Brushes.White, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
                     inhalt.Children.Add(a.Bild is not null && QuizBildAnsicht(q, a.Bild, 500) is { } abild ? new StackPanel { Spacing = 6, Children = { new Image { Source = abild, Height = 110, Stretch = Stretch.Uniform }, wort } } : wort);
                     var b = new Button { Name = $"{n}-opt-{k}", Margin = new Thickness(4), Padding = new Thickness(14, 14), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch,
-                        Background = Brush.Parse(QuizFormen.Zu(k).Farbe), BorderBrush = on || richtig ? Text : Brushes.Transparent, BorderThickness = new Thickness(3), Opacity = !p.Shown || richtig || on ? 1 : 0.5, Content = inhalt };
+                        Background = Brush.Parse(QuizFormen.Zu(k).Farbe), BorderBrush = on || richtig ? Text : Brushes.Transparent, BorderThickness = new Thickness(3), Opacity = !p.Shown || richtig || on ? 1 : 0.5, Content = inhalt }.BehaeltFarbe();
                     Avalonia.Automation.AutomationProperties.SetName(b, $"{k + 1}, {QuizFormen.Zu(k).Name}: {QuizKit.AntwortName(cur, idx, order)}" + (on ? ", gewählt" : "") + (richtig ? ", richtig" : ""));
                     b.Click += (_, _) => { if (p.Shown) return; if (cur.Typ == "mehrfach") { if (!p.Sel.Remove(idx)) p.Sel.Add(idx); } else { p.Sel.Clear(); p.Sel.Add(idx); } redraw(); };
                     grid.Children.Add(b);
@@ -530,8 +530,7 @@ public partial class MainWindow
                     foreach (var (id, zeichen, by, was) in new[] { ("ab", "↓", 1, "nach unten"), ("auf", "↑", -1, "nach oben") })
                     {
                         if (p.Shown) break;
-                        var b = new Button { Name = $"{n}-{id}-{k}", Content = zeichen, Width = 36, Height = 34, Padding = new Thickness(0), HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center, Background = Brush.Parse("#33000000"), Foreground = Brushes.White, Margin = new Thickness(4, 0, 0, 0), IsEnabled = kk + by >= 0 && kk + by < reihe.Count };
-                        foreach (var rk in new[] { "ButtonForegroundPointerOver", "ButtonForegroundPressed" }) b.Resources[rk] = Brushes.White;
+                        var b = new Button { Name = $"{n}-{id}-{k}", Content = zeichen, Width = 36, Height = 34, Padding = new Thickness(0), HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center, Background = Brush.Parse("#33000000"), Foreground = Brushes.White, Margin = new Thickness(4, 0, 0, 0), IsEnabled = kk + by >= 0 && kk + by < reihe.Count }.BehaeltFarbe();
                         Avalonia.Automation.AutomationProperties.SetName(b, $"{QuizKit.AntwortName(cur, reihe[k], folge)} {was}"); DockPanel.SetDock(b, Avalonia.Controls.Dock.Right);
                         b.Click += (_, _) => { (reihe[kk], reihe[kk + by]) = (reihe[kk + by], reihe[kk]); var ziel = kk + by; p.Fokus = $"{n}-{(ziel == 0 ? "ab" : ziel == reihe.Count - 1 ? "auf" : id)}-{ziel}"; redraw(); };
                         row.Children.Add(b);

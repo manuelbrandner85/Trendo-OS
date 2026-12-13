@@ -87,11 +87,10 @@ public partial class MainWindow
     }
 
     /// <summary>Seite mit 300 dpi als PNG für die Texterkennung.</summary>
-    string PdfPagePng(int page, string dir)
+    Task<string> PdfPagePng(string datei, int page, string dir)
     {
-        var f = Path.Combine(dir, $"seite-{page + 1:0000}.png");
-        PdfView.SavePng(PdfPath!, page, 300, f, _pdfPassword);
-        return f;
+        var f = Path.Combine(dir, $"seite-{page + 1:0000}.png"); var pw = _pdfPassword;
+        return Task.Run(() => { PdfView.SavePng(datei, page, 300, f, pw); return f; });
     }
 
     public async Task PdfOcrPage()
@@ -102,7 +101,7 @@ public partial class MainWindow
         try
         {
             if (await OcrSetup(m => PdfSay(m)) is not { } o) return;
-            var r = await Ocr.RunAsync(new RealProcessRunner(), o.Tess, PdfPagePng(PdfPage, dir), default, o.Dir, o.Lang);
+            var r = await Ocr.RunAsync(new RealProcessRunner(), o.Tess, await PdfPagePng(PdfPath!, PdfPage, dir), default, o.Dir, o.Lang);
             if (!r.Ok) { PdfSay(r.Message); return; }
             _pdfOcrText = r.Text;
             if (Clipboard is { } cb && r.Text.Length > 0) _ = cb.SetTextAsync(r.Text);
@@ -122,7 +121,7 @@ public partial class MainWindow
         {
             if (await OcrSetup(m => PdfSay(m)) is not { } o) return null;
             var src = PdfPath; var pages = PdfPages;
-            var imgs = Enumerable.Range(0, pages).Select(i => PdfPagePng(i, dir)).ToList();
+            var imgs = new List<string>(); for (var i = 0; i < pages; i++) imgs.Add(await PdfPagePng(src, i, dir));
             var outFile = Beside(src, "-durchsuchbar");
             var (n, err) = await PdfTools.OcrSearchableAsync(new RealProcessRunner(), o.Tess, imgs, outFile, o.Dir, o.Lang, 300,
                 i => _ui.Post(() => { PdfSay($"Texterkennung: Seite {i + 1} von {pages} …"); }), _core.Audit);
