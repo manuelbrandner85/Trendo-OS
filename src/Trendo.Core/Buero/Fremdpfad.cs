@@ -92,19 +92,22 @@ public static partial class Fremdpfad
     static bool Gehen(JsonNode? wurzel, Func<string, string> neu)
     {
         var anders = false;
-        var offen = new Stack<JsonNode>(); if (wurzel is JsonObject or JsonArray) offen.Push(wurzel);
-        while (offen.TryPop(out var n))
+        var offen = new Stack<(JsonNode, string)>(); if (wurzel is JsonObject or JsonArray) offen.Push((wurzel, ""));
+        while (offen.TryPop(out var x))
         {
+            var (n, name) = x;
             if (n is JsonObject o)
             {
                 List<(string, string)>? tausch = null;
-                foreach (var (k, v) in o) if (v is JsonObject or JsonArray) offen.Push(v); else if (Text(v) is { } s && neu(s) is var t && t != s) (tausch ??= []).Add((k, t));
+                foreach (var (k, v) in o) if (v is JsonObject or JsonArray) offen.Push((v, k)); else if (Text(v) is { } s && !Rohdaten(k, s) && neu(s) is var t && t != s) (tausch ??= []).Add((k, t));
                 foreach (var (k, t) in tausch ?? []) { o[k] = t; anders = true; }
             }
             else if (n is JsonArray a)
-                for (var i = 0; i < a.Count; i++) if (a[i] is JsonObject or JsonArray) offen.Push(a[i]!); else if (Text(a[i]) is { } s && neu(s) is var t && t != s) { a[i] = t; anders = true; }
+                for (var i = 0; i < a.Count; i++) if (a[i] is JsonObject or JsonArray) offen.Push((a[i]!, name)); else if (Text(a[i]) is { } s && !Rohdaten(name, s) && neu(s) is var t && t != s) { a[i] = t; anders = true; }
         }
         return anders;
+        // Töne und Bilder im Dokument (Base64) können mit „//“ anfangen. Diese Felder werden nur entschlüsselt, nie als Datei geöffnet.
+        static bool Rohdaten(string feld, string s) => feld is "daten" or "png" or "symbol" && s.Length % 4 == 0 && Convert.TryFromBase64String(s, new byte[s.Length / 4 * 3], out _);
         static string? Text(JsonNode? v) => v is JsonValue x && x.TryGetValue<string>(out var s) ? s : null;
     }
 

@@ -46,6 +46,14 @@ public class T0830_Fremdpfad
         finally { dir.Delete(true); }
     }
 
+    [Fact(DisplayName = "T-0830 Fremdpfad: Töne und Bilder im Dokument (Base64), die zufällig mit // anfangen, sind kein Pfad; ein echter Pfad im selben Feld schon")]
+    public void Rohdaten()
+    {
+        var ton = Convert.ToBase64String([0xFF, 0xFF, 0x7A, .. Enumerable.Range(0, 300).Select(i => (byte)i)]); Assert.StartsWith("//", ton); Assert.True(Fremdpfad.IstFremd(ton));
+        var d = new ProgramDocument("S", "T", new JsonObject()); d.Edit("x", o => o["klang"] = new JsonObject { ["daten"] = new JsonArray(ton), ["png"] = ton }); Assert.Empty(d.Gesperrt); Assert.Equal(ton, (string?)d.Data["klang"]!["daten"]![0]);
+        d.Edit("x", o => o["klang"]!["daten"]![0] = "//rechner/bilder/a.wav"); Assert.Single(d.Gesperrt);
+    }
+
     [Fact(DisplayName = "T-0830 Fremdpfad: selbst gewählte Netzorte gehen weiter, je Rechner und Freigabe, auch nach einem Neustart")]
     public void Vertrauen()
     {

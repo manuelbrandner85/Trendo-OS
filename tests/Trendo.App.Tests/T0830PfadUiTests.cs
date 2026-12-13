@@ -63,6 +63,22 @@ public class T0830Pfad_Ui
         Assert.True(felder > 3, $"nur {felder} Dateifelder gefunden"); Assert.True(schlecht.Count == 0, string.Join("\n", schlecht));
     }
 
+    [AvaloniaFact(DisplayName = "T-0830 (2) Keine Vorlage eines Programms enthält etwas, das wie ein Pfad auf einen anderen Rechner aussieht – kein falscher Alarm")]
+    public void Kein_falscher_alarm()
+    {
+        var (w, _, _) = Ui.Open(); var falsch = new List<string>(); var n = 0;
+        try
+        {
+            foreach (var (key, spec) in MainWindow.Programs) foreach (var v in spec.Templates)
+            {
+                JsonObject data; try { data = v.Create(); } catch (Exception e) when (e is InvalidOperationException or IOException) { continue; }
+                n++; var d = new ProgramDocument(spec.Studio, "T", data); d.PfadePruefen(); foreach (var p in d.Gesperrt) falsch.Add($"{key} · {v.Id}: {p}");
+            }
+        }
+        finally { w.Close(); }
+        Assert.True(n > 100, $"{n} Vorlagen"); Assert.True(falsch.Count == 0, string.Join("\n", falsch));
+    }
+
     [AvaloniaFact(DisplayName = "T-0830 (2) Hinweis „anderer Rechner“: nennt den Ort; „Nicht öffnen“ räumt ihn weg, „Diesem Ort vertrauen“ gibt genau diesen Ort frei; selbst Getipptes ist erlaubt")]
     public void Hinweis()
     {
