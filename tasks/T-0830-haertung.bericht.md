@@ -190,7 +190,7 @@ Nur im Test: Die Testuhr aus T-0829f6 begann vor der echten Uhr. Je nach Reihenf
 | Vor den Korrekturen | rot: 7 in der App (Eingabe), 2 in der App (Zwischenwerte), 21 im Kern |
 | Kern, nach dem Zusammenführen: T-0829 bis T-0831, Finanzen, Rechnungen, Bank, Verträge, Pod, Dateien und Nachbarn | 1778 bestanden, 1 übersprungen, 0 rot |
 | App, nach dem Zusammenführen: T-0829, T-0830, T-0831, T-0825, T-0716, T-0774 und Nachbarn | 3 rot: 2 neue Tests zum Programmfenster, 1 Testuhr. Behoben und mit T-0829a2, a3 und f wiederholt: 310 bestanden, 0 rot |
-| App, Endstand: T-0830, Geld, Verträge, Mode, Garten, Heizung, Holz, Server, Stammbaum, Comic und Nachbarn | 376 bestanden, 9 übersprungen, 1 rot: „HTTP-Quelle mit echtem Server“ lief in 10 s Zeitgrenze; danach dreimal einzeln bestanden, Test und Programmteil sind hier nicht geändert |
+| App, Endstand: T-0830, Geld, Verträge, Mode, Garten, Heizung, Holz, Server, Stammbaum, Comic und Nachbarn | 376 bestanden, 9 übersprungen, 1 rot: „HTTP-Quelle mit echtem Server“ lief in 10 s Zeitgrenze; danach dreimal einzeln bestanden. Der Test ist hier nicht geändert, im Programmteil nur die Prüfung auf Netzpfade bei Dateiquellen |
 | App: Felder mit allen vier Arten (`TRENDO_T0830D_ALLES=1`), vor dem Zusammenführen | 87 bestanden, 1 rot (Sammlung in Quellen), behoben und mit eigenem Test belegt |
 | App: Zwischenwerte in allen Programmen, vor dem Zusammenführen | alle Teile bestanden, nach der Korrektur auch „Kleidung & Produkte“ |
 
