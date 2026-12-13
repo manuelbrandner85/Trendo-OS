@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 using Trendo.Core.Buero;
 
@@ -16,6 +17,19 @@ public sealed class QuizAntwort
 {
     public string Text { get; set; } = "";
     public bool Richtig { get; set; }
+    /// <summary>T-0829d: Kennung eines Bilds aus <see cref="Quiz.Bilder"/> (null = ohne Bild).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? Bild { get; set; }
+}
+
+/// <summary>T-0829d: Schieberegler – eine Zahl zwischen <see cref="Von"/> und <see cref="Bis"/> schätzen; richtig ist <see cref="Ziel"/> ± <see cref="Toleranz"/>.</summary>
+public sealed class QuizSchieber
+{
+    public double Von { get; set; }
+    public double Bis { get; set; } = 100;
+    public double Schritt { get; set; } = 1;
+    public double Ziel { get; set; } = 50;
+    public double Toleranz { get; set; }
+    public string Einheit { get; set; } = "";
 }
 
 /// <summary>Ein Paar beim Zuordnen: links der Begriff, rechts das, was dazugehört.</summary>
@@ -25,7 +39,8 @@ public sealed class QuizPaar
     public string Rechts { get; set; } = "";
 }
 
-/// <summary>Eine Frage. <see cref="Typ"/>: auswahl, mehrfach, wahrfalsch, luecke, zuordnen.
+/// <summary>Eine Frage. <see cref="Typ"/>: auswahl, mehrfach, wahrfalsch, luecke, zuordnen, reihenfolge, schieber, umfrage (die letzten drei seit T-0829d).
+/// Reihenfolge: <see cref="Antworten"/> stehen in der richtigen Reihenfolge. Umfrage: keine Antwort ist richtig, es gibt keine Punkte.
 /// Lückentext: Lücken stehen in eckigen Klammern im Text („Die Hauptstadt ist [Berlin].“), mehrere richtige Schreibweisen mit „|“ („[Rom|Roma]“).</summary>
 public sealed class QuizFrage
 {
@@ -39,6 +54,11 @@ public sealed class QuizFrage
     public int Sekunden { get; set; }
     /// <summary>Erklärung nach der Antwort (und auf dem Lösungsblatt).</summary>
     public string Erklaerung { get; set; } = "";
+    /// <summary>T-0829d: Kennung des Fragebilds aus <see cref="Quiz.Bilder"/> (null = ohne Bild). Alte Quizze kennen das Feld nicht und werden unverändert gelesen und geschrieben.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? Bild { get; set; }
+    /// <summary>T-0829d: was auf dem Fragebild zu sehen ist (für Vorlesehilfen).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? BildText { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public QuizSchieber? Schieber { get; set; }
 }
 
 /// <summary>Ein Quiz mit Einstellungen für den Spielmodus.</summary>
@@ -55,6 +75,9 @@ public sealed class Quiz
     public int Bestehen { get; set; } = 60;
     /// <summary>Wie bei Spiele-Quizzen: Wer schnell richtig antwortet, bekommt bis zu 50 % Bonus (nur mit Zeitlimit).</summary>
     public bool TempoBonus { get; set; }
+    /// <summary>T-0829d: Bilder der Fragen und Antworten (Kennung → data:-Adresse). Sie stecken im Quiz selbst: kein Dateipfad, und Webseite, PDF und Kurs nehmen sie mit.
+    /// Steht absichtlich zuletzt, damit die Fragen im Dokument vor den langen Bilddaten kommen.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string, string>? Bilder { get; set; }
 
     internal static readonly JsonSerializerOptions O = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }; // Umlaute lesbar; '</' entschärft QuizHtml.ScriptJson
     public JsonObject ToJson() => JsonSerializer.SerializeToNode(this, O)!.AsObject();
@@ -64,18 +87,23 @@ public sealed class Quiz
         try { return o.Deserialize<Quiz>(O) ?? new(); } catch (JsonException) { return new(); }
     }
     public Quiz Copy() => FromJson(ToJson());
+    /// <summary>T-0829d: Bilddaten zu einer Kennung, nur wenn sie gültig sind (sonst null).</summary>
+    public string? BildDaten(string? id) => id is not null && Bilder is not null && Bilder.TryGetValue(id, out var d) && QuizBild.Gueltig(d) ? d : null;
     public string ToJsonText() => JsonSerializer.Serialize(this, O);
-    public double MaxPunkte => Fragen.Sum(f => f.Punkte);
+    public double MaxPunkte => Fragen.Sum(QuizKit.PunkteVon);
     public int ZeitFuer(QuizFrage f) => f.Sekunden > 0 ? f.Sekunden : Sekunden;
 }
 
 /// <summary>Was die Person bei einer Frage eingegeben hat. Auswahl-Indizes beziehen sich auf die Reihenfolge in der Frage (nicht die gemischte Anzeige);
 /// Zuordnen: für jedes linke Element (Index) der gewählte rechte Index (-1 = leer).</summary>
-public sealed record QuizEingabe(IReadOnlyList<int>? Gewaehlt = null, IReadOnlyList<string>? Luecken = null, IReadOnlyList<int>? Zuordnung = null)
+public sealed record QuizEingabe(IReadOnlyList<int>? Gewaehlt = null, IReadOnlyList<string>? Luecken = null, IReadOnlyList<int>? Zuordnung = null, IReadOnlyList<int>? Reihe = null, double? Zahl = null)
 {
     public static QuizEingabe Auswahl(params int[] idx) => new(Gewaehlt: idx);
     public static QuizEingabe Text(params string[] luecken) => new(Luecken: luecken);
     public static QuizEingabe Paare(params int[] rechts) => new(Zuordnung: rechts);
+    /// <summary>Reihenfolge: Antwort-Indizes von oben nach unten, so wie die Person sie gelegt hat.</summary>
+    public static QuizEingabe Folge(params int[] reihe) => new(Reihe: reihe);
+    public static QuizEingabe Wert(double zahl) => new(Zahl: zahl);
 }
 
 public static partial class QuizKit
@@ -87,9 +115,16 @@ public static partial class QuizKit
         ("wahrfalsch", "Wahr oder falsch", "Eine Aussage bewerten"),
         ("luecke", "Lückentext", "Wörter in eckigen Klammern sind die Lücken"),
         ("zuordnen", "Zuordnen", "Paare verbinden"),
+        ("reihenfolge", "Reihenfolge", "Antworten in die richtige Reihenfolge bringen"),
+        ("schieber", "Schieberegler", "Eine Zahl schätzen"),
+        ("umfrage", "Umfrage", "Meinung abfragen – ohne richtige Antwort, ohne Punkte"),
     ];
     public static string TypName(string id) => Typen.FirstOrDefault(t => t.Id == id).Name ?? id;
     public static bool IstTyp(string id) => Typen.Any(t => t.Id == id);
+    /// <summary>T-0829d: Umfragen zählen nicht – alle anderen Arten bringen ihre Punkte.</summary>
+    public static double PunkteVon(QuizFrage f) => f.Typ == "umfrage" ? 0 : f.Punkte;
+    /// <summary>Arten mit Antwortflächen zum Antippen.</summary>
+    public static bool HatAntwortwahl(string typ) => typ is "auswahl" or "mehrfach" or "wahrfalsch" or "umfrage";
 
     /// <summary>Neue Frage mit sinnvollem Anfangsinhalt (die Person überschreibt nur noch).</summary>
     public static QuizFrage Neu(string typ) => typ switch
@@ -98,6 +133,9 @@ public static partial class QuizKit
         "wahrfalsch" => new() { Typ = typ, Text = "Diese Aussage stimmt.", Antworten = WahrFalsch(true) },
         "luecke" => new() { Typ = typ, Text = "Die Sonne geht im [Osten] auf und im [Westen] unter." },
         "zuordnen" => new() { Typ = typ, Text = "Ordne richtig zu.", Paare = [new() { Links = "Begriff 1", Rechts = "Bedeutung 1" }, new() { Links = "Begriff 2", Rechts = "Bedeutung 2" }, new() { Links = "Begriff 3", Rechts = "Bedeutung 3" }] },
+        "reihenfolge" => new() { Typ = typ, Text = "Bring es in die richtige Reihenfolge.", Antworten = [new() { Text = "Zuerst" }, new() { Text = "Danach" }, new() { Text = "Zuletzt" }] },
+        "schieber" => new() { Typ = typ, Text = "Schätze die Zahl.", Schieber = new() },
+        "umfrage" => new() { Typ = typ, Text = "Was meinst du?", Antworten = [new() { Text = "Ja" }, new() { Text = "Nein" }, new() { Text = "Weiß nicht" }] },
         _ => new() { Typ = "auswahl", Text = "Deine Frage?", Antworten = [new() { Text = "Richtige Antwort", Richtig = true }, new() { Text = "Falsche Antwort" }, new() { Text = "Falsche Antwort" }, new() { Text = "Falsche Antwort" }] },
     };
 
@@ -112,11 +150,17 @@ public static partial class QuizKit
         {
             case "wahrfalsch": f.Antworten = WahrFalsch(true); break;
             case "auswahl" or "mehrfach":
-                if (alt is not ("auswahl" or "mehrfach") || f.Antworten.Count < 2) f.Antworten = Neu(typ).Antworten;
+                if (alt is "umfrage" or "reihenfolge" && f.Antworten.Count >= 2) { for (var i = 0; i < f.Antworten.Count; i++) f.Antworten[i].Richtig = i == 0; } // T-0829d: Texte behalten, die erste gilt vorläufig als richtig
+                else if (alt is not ("auswahl" or "mehrfach") || f.Antworten.Count < 2) f.Antworten = Neu(typ).Antworten;
                 else if (typ == "auswahl" && f.Antworten.Count(a => a.Richtig) != 1) { var first = Math.Max(0, f.Antworten.FindIndex(a => a.Richtig)); for (var i = 0; i < f.Antworten.Count; i++) f.Antworten[i].Richtig = i == first; }
                 break;
             case "luecke": if (Luecken(f.Text).Count == 0) f.Text = f.Text.TrimEnd() + " [Antwort]"; break;
             case "zuordnen": if (f.Paare.Count < 2) f.Paare = Neu("zuordnen").Paare; break;
+            case "reihenfolge" or "umfrage":
+                if (alt == "wahrfalsch" && typ == "reihenfolge" || f.Antworten.Count < 2) f.Antworten = Neu(typ).Antworten;
+                foreach (var a in f.Antworten) a.Richtig = false;
+                break;
+            case "schieber": f.Schieber ??= new(); break;
         }
     }
 
@@ -154,15 +198,15 @@ public static partial class QuizKit
         {
             var f = q.Fragen[i]; var n = $"Frage {i + 1}";
             if (f.Text.Trim().Length == 0) r.Add(new(true, n, "Der Fragetext fehlt."));
-            if (f.Punkte is <= 0 or > 1000) r.Add(new(true, n, "Die Punkte müssen größer als 0 sein."));
+            if (f.Typ != "umfrage" && f.Punkte is <= 0 or > 1000) r.Add(new(true, n, "Die Punkte müssen größer als 0 sein."));
             switch (f.Typ)
             {
                 case "auswahl":
-                    if (f.Antworten.Count(a => a.Text.Trim().Length > 0) < 2) r.Add(new(true, n, "Es braucht mindestens zwei Antworten."));
+                    if (f.Antworten.Count(Voll) < 2) r.Add(new(true, n, "Es braucht mindestens zwei Antworten."));
                     if (f.Antworten.Count(a => a.Richtig) != 1) r.Add(new(true, n, "Bei „Auswahl“ ist genau eine Antwort richtig."));
                     break;
                 case "mehrfach":
-                    if (f.Antworten.Count(a => a.Text.Trim().Length > 0) < 2) r.Add(new(true, n, "Es braucht mindestens zwei Antworten."));
+                    if (f.Antworten.Count(Voll) < 2) r.Add(new(true, n, "Es braucht mindestens zwei Antworten."));
                     if (!f.Antworten.Any(a => a.Richtig)) r.Add(new(true, n, "Mindestens eine Antwort muss richtig sein."));
                     if (f.Antworten.All(a => a.Richtig)) r.Add(new(false, n, "Alle Antworten sind richtig – so ist die Frage zu leicht."));
                     break;
@@ -179,13 +223,45 @@ public static partial class QuizKit
                     else if (ok < 3) r.Add(new(false, n, "Moodle (GIFT) verlangt beim Zuordnen mindestens drei Paare."));
                     if (f.Paare.Select(p => p.Rechts.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count() < f.Paare.Count) r.Add(new(true, n, "Rechts steht etwas doppelt – so ist die Zuordnung nicht eindeutig."));
                     break;
+                case "reihenfolge":
+                    if (f.Antworten.Count(Voll) < 2) r.Add(new(true, n, "Für eine Reihenfolge braucht es mindestens zwei Einträge."));
+                    if (f.Antworten.Any(a => !Voll(a))) r.Add(new(true, n, "Ein Eintrag der Reihenfolge ist leer."));
+                    r.Add(new(false, n, "Moodle (GIFT) kennt keine Reihenfolge – dort fehlt diese Frage."));
+                    break;
+                case "umfrage":
+                    if (f.Antworten.Count(Voll) < 2) r.Add(new(true, n, "Es braucht mindestens zwei Antworten."));
+                    r.Add(new(false, n, "Umfrage: ohne Punkte; in der Moodle-Datei (GIFT) fehlt sie."));
+                    break;
+                case "schieber":
+                {
+                    var sr = f.Schieber ?? new();
+                    if (!double.IsFinite(sr.Von) || !double.IsFinite(sr.Bis) || sr.Bis <= sr.Von) r.Add(new(true, n, "Beim Schieberegler muss das Ende größer sein als der Anfang."));
+                    else if (sr.Ziel < sr.Von || sr.Ziel > sr.Bis) r.Add(new(true, n, "Die richtige Zahl liegt außerhalb des Schiebereglers."));
+                    else if (sr.Schritt <= 0 || (sr.Bis - sr.Von) / sr.Schritt > 10000) r.Add(new(true, n, "Die Schrittweite passt nicht zum Bereich."));
+                    else if (!SchieberErreichbar(sr)) r.Add(new(true, n, "Die richtige Zahl ist mit dieser Schrittweite nicht einstellbar."));
+                    if (sr.Toleranz < 0) r.Add(new(true, n, "Der Spielraum darf nicht negativ sein."));
+                    break;
+                }
                 default: r.Add(new(true, n, $"Unbekannter Fragetyp „{f.Typ}“.")); break;
             }
-            if (f.Typ is "auswahl" or "mehrfach" && f.Antworten.Select(a => a.Text.Trim()).Where(t => t.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).Count() < f.Antworten.Count(a => a.Text.Trim().Length > 0))
+            foreach (var b in new[] { f.Bild }.Concat(f.Antworten.Select(a => a.Bild)).Where(b => b is not null)) if (q.BildDaten(b) is null) r.Add(new(true, n, "Ein Bild fehlt oder ist beschädigt – bitte neu einfügen."));
+            if (f.Typ is "auswahl" or "mehrfach" or "umfrage" or "reihenfolge" && f.Antworten.Select(a => a.Text.Trim()).Where(t => t.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).Count() < f.Antworten.Count(a => a.Text.Trim().Length > 0))
                 r.Add(new(false, n, "Eine Antwort steht doppelt."));
         }
         return r;
     }
+
+    /// <summary>T-0829d: Eine Antwort braucht Text oder ein Bild.</summary>
+    static bool Voll(QuizAntwort a) => a.Text.Trim().Length > 0 || a.Bild is not null;
+
+    /// <summary>Lässt sich mit der Schrittweite eine richtige Zahl (Ziel ± Spielraum) einstellen?</summary>
+    public static bool SchieberErreichbar(QuizSchieber s)
+    {
+        var near = s.Von + Math.Round((s.Ziel - s.Von) / s.Schritt) * s.Schritt;
+        return near <= s.Bis + 1e-9 && Math.Abs(near - s.Ziel) <= s.Toleranz + 1e-9;
+    }
+    static string Zahl(double v) => v.ToString("0.####", CultureInfo.GetCultureInfo("de-DE"));
+    public static string ZahlText(double v, string einheit = "") => Zahl(v) + (einheit.Trim().Length > 0 ? " " + einheit.Trim() : "");
 
     // ---------- Bewerten ----------
 
@@ -223,6 +299,14 @@ public static partial class QuizKit
                     if (i < z.Count && z[i] >= 0 && z[i] < f.Paare.Count && string.Equals(f.Paare[z[i]].Rechts.Trim(), f.Paare[i].Rechts.Trim(), StringComparison.OrdinalIgnoreCase)) ok++;
                 return (double)ok / f.Paare.Count;
             }
+            case "reihenfolge": // Anteil der Einträge, die an der richtigen Stelle liegen (gleicher Text gilt als gleich)
+            {
+                var z = e.Reihe ?? []; if (f.Antworten.Count == 0 || z.Count != f.Antworten.Count || z.Distinct().Count() != z.Count) return 0;
+                var ok = 0;
+                for (var i = 0; i < z.Count; i++) if (z[i] >= 0 && z[i] < z.Count && string.Equals(f.Antworten[z[i]].Text.Trim(), f.Antworten[i].Text.Trim(), StringComparison.OrdinalIgnoreCase)) ok++;
+                return (double)ok / z.Count;
+            }
+            case "schieber": return f.Schieber is { } sr && e.Zahl is { } zahl && double.IsFinite(zahl) && Math.Abs(zahl - sr.Ziel) <= Math.Max(0, sr.Toleranz) + 1e-9 ? 1 : 0;
             default: return 0;
         }
     }
@@ -230,6 +314,7 @@ public static partial class QuizKit
     /// <summary>Punkte für eine Antwort; mit Tempo-Bonus bis zu +50 %, wenn voll richtig und schnell (nur mit Zeitlimit).</summary>
     public static double Punkte(Quiz q, QuizFrage f, QuizEingabe e, double sekunden)
     {
+        if (f.Typ == "umfrage") return 0;
         var a = Anteil(f, e); var p = a * f.Punkte; var limit = q.ZeitFuer(f);
         if (limit > 0 && sekunden > limit) return 0; // Zeit abgelaufen
         if (q.TempoBonus && limit > 0 && a >= 1) p += f.Punkte * 0.5 * Math.Clamp(1 - sekunden / limit, 0, 1);
@@ -257,6 +342,8 @@ public static partial class QuizKit
         "auswahl" or "wahrfalsch" or "mehrfach" => string.Join(", ", f.Antworten.Where(a => a.Richtig).Select(a => a.Text)),
         "luecke" => string.Join(", ", Luecken(f.Text).Select(g => g[0])),
         "zuordnen" => string.Join("; ", f.Paare.Select(p => $"{p.Links} → {p.Rechts}")),
+        "reihenfolge" => string.Join(" → ", f.Antworten.Select(a => a.Text)),
+        "schieber" when f.Schieber is { } s => ZahlText(s.Ziel, s.Einheit) + (s.Toleranz > 0 ? $" (± {ZahlText(s.Toleranz)})" : ""),
         _ => "",
     };
 
@@ -275,7 +362,9 @@ public static partial class QuizKit
     {
         var n = f.Typ == "zuordnen" ? f.Paare.Count : f.Antworten.Count;
         var idx = Enumerable.Range(0, n).ToList();
-        if ((q.AntwortenMischen || f.Typ == "zuordnen") && f.Typ != "wahrfalsch") { var r = new Random(seed ^ f.Id.GetHashCode(StringComparison.Ordinal)); idx = [.. idx.OrderBy(_ => r.Next())]; }
+        if ((q.AntwortenMischen || f.Typ is "zuordnen" or "reihenfolge") && f.Typ is not ("wahrfalsch" or "umfrage")) { var r = new Random(seed ^ f.Id.GetHashCode(StringComparison.Ordinal)); idx = [.. idx.OrderBy(_ => r.Next())]; }
+        // T-0829d: Eine Reihenfolge darf nie schon gelöst erscheinen
+        if (f.Typ == "reihenfolge" && n > 1 && idx.SequenceEqual(Enumerable.Range(0, n))) idx = [.. idx.Skip(1), idx[0]];
         return idx;
     }
 }
@@ -288,6 +377,10 @@ public sealed class QuizSpiel
     public int Seed { get; }
     public IReadOnlyList<int> Reihenfolge { get; }
     public List<Ergebnis> Ergebnisse { get; } = [];
+    /// <summary>T-0829d: was die Person eingegeben hat, je Ergebnis (bei Umfragen steht es statt einer Lösung in der Auswertung).</summary>
+    public List<QuizEingabe> Eingaben { get; } = [];
+    /// <summary>T-0829d: Das Quiz besteht nur aus Umfragen – dann gibt es kein „bestanden“.</summary>
+    public bool NurUmfrage => Quiz.Fragen.All(f => f.Typ == "umfrage");
     public QuizSpiel(Quiz q, int seed)
     {
         if (q.Fragen.Count == 0) throw new InvalidOperationException("Das Quiz hat noch keine Frage.");
@@ -305,28 +398,33 @@ public sealed class QuizSpiel
         var f = Aktuell ?? throw new InvalidOperationException("Das Quiz ist schon zu Ende.");
         var limit = Quiz.ZeitFuer(f); var um = limit > 0 && sekunden > limit;
         var r = new Ergebnis(Reihenfolge[Position], um ? 0 : QuizKit.Anteil(f, e), QuizKit.Punkte(Quiz, f, e, sekunden), Math.Round(sekunden, 1), um);
-        Ergebnisse.Add(r); return r;
+        Ergebnisse.Add(r); Eingaben.Add(e); return r;
     }
     /// <summary>Zeit abgelaufen: Frage zählt 0 Punkte.</summary>
-    public Ergebnis ZeitAbgelaufen() { var f = Aktuell ?? throw new InvalidOperationException("Das Quiz ist schon zu Ende."); var r = new Ergebnis(Reihenfolge[Position], 0, 0, Quiz.ZeitFuer(f), true); Ergebnisse.Add(r); return r; }
+    public Ergebnis ZeitAbgelaufen() { var f = Aktuell ?? throw new InvalidOperationException("Das Quiz ist schon zu Ende."); var r = new Ergebnis(Reihenfolge[Position], 0, 0, Quiz.ZeitFuer(f), true); Ergebnisse.Add(r); Eingaben.Add(new()); return r; }
 
     public double Punkte => Math.Round(Ergebnisse.Sum(r => r.Punkte), 2);
     public double Max => Quiz.MaxPunkte;
     /// <summary>Punkte ohne Tempo-Bonus.</summary>
-    public double Grundpunkte => Math.Round(Ergebnisse.Sum(r => r.Anteil * Quiz.Fragen[r.Frage].Punkte), 2);
+    public double Grundpunkte => Math.Round(Ergebnisse.Sum(r => r.Anteil * QuizKit.PunkteVon(Quiz.Fragen[r.Frage])), 2);
     /// <summary>Prozent der Grundpunkte (ohne Tempo-Bonus, damit „bestanden“ nicht von der Geschwindigkeit abhängt).</summary>
-    public int Prozent => Max <= 0 ? 0 : (int)Math.Round(100 * Ergebnisse.Sum(r => r.Anteil * Quiz.Fragen[r.Frage].Punkte) / Max);
-    public bool Bestanden => Fertig && Prozent >= Quiz.Bestehen;
+    public int Prozent => Max <= 0 ? 0 : (int)Math.Round(100 * Ergebnisse.Sum(r => r.Anteil * QuizKit.PunkteVon(Quiz.Fragen[r.Frage])) / Max);
+    public bool Bestanden => Fertig && (NurUmfrage || Prozent >= Quiz.Bestehen);
 }
 
 /// <summary>Einfaches Textformat für Fragen – zum Einfügen, für Dateien und für die KI:
 /// „? Frage“ (oder „F:“), darunter „+ richtig“ / „- falsch“; „L: Text mit [Lücke]“; „Z: Frage“ mit Zeilen „Begriff = Bedeutung“;
-/// „W: Aussage“ mit „+ Wahr“ oder „+ Falsch“; optional „E: Erklärung“ und „P: 2“ (Punkte). Fragen trennt eine Leerzeile oder die nächste Fragezeile.</summary>
+/// „W: Aussage“ mit „+ Wahr“ oder „+ Falsch“; „R: Frage“ mit „- Eintrag“ in der richtigen Reihenfolge; „S: Frage“ mit „0 bis 100 = 42 ± 2 m“;
+/// „U: Umfrage“ mit „- Antwort“; optional „E: Erklärung“ und „P: 2“ (Punkte). Fragen trennt eine Leerzeile oder die nächste Fragezeile.</summary>
 public static partial class QuizText
 {
-    [GeneratedRegex(@"^\s*(?:\d{1,3}[.)]\s*)?(\?|F:|Frage:|L:|Lücke:|Luecke:|Z:|Zuordnen:|W:|Wahr/Falsch:)\s*(.*)$", RegexOptions.IgnoreCase)] private static partial Regex Head();
+    [GeneratedRegex(@"^\s*(?:\d{1,3}[.)]\s*)?(\?|F:|Frage:|L:|Lücke:|Luecke:|Z:|Zuordnen:|W:|Wahr/Falsch:|R:|Reihenfolge:|S:|Schieberegler:|U:|Umfrage:)\s*(.*)$", RegexOptions.IgnoreCase)] private static partial Regex Head();
     [GeneratedRegex(@"^\s*([+\-*~=])\s+(.*)$")] private static partial Regex Opt();
     [GeneratedRegex(@"^\s*(.+?)\s*(?:=|->|→)\s*(.+)$")] private static partial Regex Pair();
+    /// <summary>Schieberegler: „0 bis 9000 Schritt 10 = 2962 ± 50 m“ (Schritt, Spielraum und Einheit freiwillig).</summary>
+    [GeneratedRegex(@"^\s*(-?[\d.,]+)\s*(?:bis|\.\.)\s*(-?[\d.,]+)(?:\s*Schritt\s*([\d.,]+))?\s*=\s*(-?[\d.,]+)(?:\s*(?:±|\+-|\+/-)\s*([\d.,]+))?\s*(.*)$", RegexOptions.IgnoreCase)] private static partial Regex Range();
+    static bool Num(string s, out double v) => double.TryParse(s.Trim().Replace(',', '.'), NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out v);
+    static string N(double v) => v.ToString("0.####", CultureInfo.InvariantCulture);
 
     public static (List<QuizFrage> Fragen, List<string> Ausgelassen) Parse(string text)
     {
@@ -352,6 +450,8 @@ public static partial class QuizText
                 if (f.Antworten.Count < 2 || right == 0) { skipped.Add(Short(f.Text) + " (keine richtige Antwort oder weniger als zwei Antworten)"); return; }
             }
             else if (kind == "l" && QuizKit.Luecken(f.Text).Count == 0) { skipped.Add(Short(f.Text) + " (keine Lücke in [ ])"); return; }
+            else if (kind is "r" or "u" && f.Antworten.Count < 2) { skipped.Add(Short(f.Text) + " (weniger als zwei Antworten)"); return; }
+            else if (kind == "s" && f.Schieber is null) { skipped.Add(Short(f.Text) + " (Schieberegler ohne Zeile wie „0 bis 100 = 42“)"); return; }
             else if (kind == "z" && f.Paare.Count < 2) { skipped.Add(Short(f.Text) + " (weniger als zwei Paare)"); return; }
             if (f.Text.Trim().Length == 0) { skipped.Add("(Frage ohne Text)"); return; }
             res.Add(f);
@@ -365,8 +465,8 @@ public static partial class QuizText
             {
                 Close();
                 var tag = h.Groups[1].Value.ToLowerInvariant();
-                kind = tag switch { "l:" or "lücke:" or "luecke:" => "l", "z:" or "zuordnen:" => "z", "w:" or "wahr/falsch:" => "w", _ => "q" };
-                cur = new QuizFrage { Typ = kind switch { "l" => "luecke", "z" => "zuordnen", "w" => "wahrfalsch", _ => "auswahl" }, Text = h.Groups[2].Value.Trim() };
+                kind = tag switch { "l:" or "lücke:" or "luecke:" => "l", "z:" or "zuordnen:" => "z", "w:" or "wahr/falsch:" => "w", "r:" or "reihenfolge:" => "r", "s:" or "schieberegler:" => "s", "u:" or "umfrage:" => "u", _ => "q" };
+                cur = new QuizFrage { Typ = kind switch { "l" => "luecke", "z" => "zuordnen", "w" => "wahrfalsch", "r" => "reihenfolge", "s" => "schieber", "u" => "umfrage", _ => "auswahl" }, Text = h.Groups[2].Value.Trim() };
                 continue;
             }
             if (cur is null) continue;
@@ -376,6 +476,12 @@ public static partial class QuizText
             { if (double.TryParse(t[(t.IndexOf(':') + 1)..].Trim().Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var p) && p is > 0 and <= 1000) cur.Punkte = p; continue; }
             if (kind is "q" or "w" && Opt().Match(t) is { Success: true } o)
             { cur.Antworten.Add(new QuizAntwort { Text = o.Groups[2].Value.Trim(), Richtig = o.Groups[1].Value is "+" or "*" or "=" }); continue; }
+            if (kind is "r" or "u" && Opt().Match(t) is { Success: true } ro) { cur.Antworten.Add(new QuizAntwort { Text = ro.Groups[2].Value.Trim() }); continue; }
+            if (kind == "s" && cur.Schieber is null && Range().Match(t) is { Success: true } rm && Num(rm.Groups[1].Value, out var von) && Num(rm.Groups[2].Value, out var bis) && Num(rm.Groups[4].Value, out var ziel))
+            {
+                cur.Schieber = new QuizSchieber { Von = von, Bis = bis, Ziel = ziel, Schritt = rm.Groups[3].Success && Num(rm.Groups[3].Value, out var st) && st > 0 ? st : 1, Toleranz = rm.Groups[5].Success && Num(rm.Groups[5].Value, out var tol) ? tol : 0, Einheit = rm.Groups[6].Value.Trim() };
+                continue;
+            }
             if (kind == "z" && Pair().Match(t.TrimStart('-', '+', '*', ' ')) is { Success: true } pm)
             { cur.Paare.Add(new QuizPaar { Links = pm.Groups[1].Value.Trim(), Rechts = pm.Groups[2].Value.Trim() }); continue; }
             cur.Text = (cur.Text + " " + t).Trim(); // Fortsetzung des Fragetexts
@@ -397,6 +503,9 @@ public static partial class QuizText
                 case "luecke": sb.AppendLine("L: " + f.Text); break;
                 case "zuordnen": sb.AppendLine("Z: " + f.Text); foreach (var p in f.Paare) sb.AppendLine($"{p.Links} = {p.Rechts}"); break;
                 case "wahrfalsch": sb.AppendLine("W: " + f.Text); sb.AppendLine("+ " + (f.Antworten.FirstOrDefault(a => a.Richtig)?.Text ?? "Wahr")); break;
+                case "reihenfolge": sb.AppendLine("R: " + f.Text); foreach (var a in f.Antworten) sb.AppendLine("- " + a.Text); break;
+                case "umfrage": sb.AppendLine("U: " + f.Text); foreach (var a in f.Antworten) sb.AppendLine("- " + a.Text); break;
+                case "schieber": { var s = f.Schieber ?? new(); sb.AppendLine("S: " + f.Text); sb.AppendLine($"{N(s.Von)} bis {N(s.Bis)}" + (s.Schritt != 1 ? $" Schritt {N(s.Schritt)}" : "") + $" = {N(s.Ziel)}" + (s.Toleranz > 0 ? $" ± {N(s.Toleranz)}" : "") + (s.Einheit.Trim().Length > 0 ? " " + s.Einheit.Trim() : "")); break; }
                 default: sb.AppendLine("? " + f.Text); foreach (var a in f.Antworten) sb.AppendLine((a.Richtig ? "+ " : "- ") + a.Text); break;
             }
             if (f.Punkte != 1) sb.AppendLine("P: " + f.Punkte.ToString("0.##", CultureInfo.InvariantCulture));
@@ -407,7 +516,7 @@ public static partial class QuizText
     }
 }
 
-/// <summary>Moodle-Austauschformat GIFT (Klartext, UTF-8). Export aller fünf Typen, Import der üblichen Teile (Auswahl, Mehrfach mit Prozent, Wahr/Falsch,
+/// <summary>Moodle-Austauschformat GIFT (Klartext, UTF-8). Export von Auswahl, Mehrfach, Wahr/Falsch, Lücken, Zuordnen und Schieberegler (als Zahlenfrage); Reihenfolge, Umfrage und Bilder kennt GIFT nicht (Hinweiszeile). Import der üblichen Teile (Auswahl, Mehrfach mit Prozent, Wahr/Falsch,
 /// Kurzantwort/fehlendes Wort, Zuordnen, Erklärung). Nicht unterstützt und gemeldet: Zahlenfragen, Freitext (Essay), Beschreibungen.</summary>
 public static partial class QuizGift
 {
@@ -469,6 +578,15 @@ public static partial class QuizGift
                     }
                     break;
                 }
+                case "schieber": // Zahlenfrage „{#Ziel:Spielraum}“
+                {
+                    var s = f.Schieber ?? new(); string G(double v) => v.ToString("0.####", CultureInfo.InvariantCulture);
+                    sb.Append(name).Append(Esc(f.Text + (s.Einheit.Trim().Length > 0 ? $" (in {s.Einheit.Trim()})" : ""))).Append(" {#").Append(G(s.Ziel)).Append(s.Toleranz > 0 ? ":" + G(s.Toleranz) : "").Append(fb).AppendLine("}");
+                    break;
+                }
+                case "reihenfolge" or "umfrage":
+                    sb.AppendLine($"// Frage {n} ({QuizKit.TypName(f.Typ)}) fehlt hier: Das Format GIFT kennt diese Art nicht.");
+                    break;
                 case "zuordnen":
                     sb.Append(name).Append(Esc(f.Text)).Append(" {");
                     foreach (var p in f.Paare.Where(p => p.Links.Trim().Length > 0)) sb.Append(" =").Append(Esc(p.Links.Trim())).Append(" -> ").Append(Esc(p.Rechts.Trim()));

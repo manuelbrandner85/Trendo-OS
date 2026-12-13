@@ -113,6 +113,9 @@ public static partial class Nachhilfe
                     var e = Norm(roh);
                     var hit = i.Antworten.FirstOrDefault(a => Norm(a) == e || Norm(a) == UmlautEingabe(e));
                     if (hit is null) return new(false, "Noch nicht richtig.");
+                    // T-0829d: „groß oder klein?“ – stehen beide Schreibweisen zur Wahl, entscheidet genau die Schreibweise
+                    if (i.Art == "wahl" && KlammerAmEnde().Match(i.Frage) is { Success: true } kl && kl.Groups[1].Value.Split([", ", " oder "], StringSplitOptions.TrimEntries).Count(w => Norm(w) == Norm(hit)) > 1 && !i.Antworten.Contains(roh.TrimEnd('.', '!'), StringComparer.Ordinal))
+                        return new(false, "Noch nicht richtig – hier kommt es auf den ersten Buchstaben an.");
                     // N5: Großschreibung – richtig, aber mit Hinweis, wenn die Musterantwort anders geschrieben ist (z. B. Nomen groß)
                     var exact = i.Antworten.Any(a => string.Equals(Spaces().Replace(a.Trim(), " "), Spaces().Replace(roh.Trim().Trim('.', '!'), " "), StringComparison.Ordinal)
                                                      || string.Equals(Spaces().Replace(a.Trim(), " "), UmlautEingabe(Spaces().Replace(roh.Trim().Trim('.', '!'), " ")), StringComparison.Ordinal));
@@ -291,6 +294,7 @@ public static partial class Nachhilfe
         var u = Uebung(d);
         var antworten = new List<string>();
         if (u is not null && !u["geloest"].AsBool() && !u["loesungGezeigt"].AsBool()) antworten.AddRange(ItemOf(u).Antworten);
+        if (EinstufungAufgabe(d) is { } ea) antworten.AddRange(ItemOf(ea).Antworten);
         foreach (var o in d.List("eigene").OfType<JsonObject>()) antworten.AddRange(ItemOf(o).Antworten);
         return antworten.Count > 0 && VerraetLoesung(t, antworten, u?["frage"].AsText()) ? "(ausgeblendet – darin stünde eine Lösung)" : t;
     }
@@ -325,7 +329,7 @@ public static partial class Nachhilfe
         var c = data.DeepClone().AsObject();
         if (c["uebung"] is JsonObject u) foreach (var k in new[] { "antworten", "erklaerung", "hinweise", "eingaben", "uid" }) u.Remove(k);
         if (c["eigene"] is JsonArray e) foreach (var o in e.OfType<JsonObject>()) foreach (var k in new[] { "antworten", "erklaerung", "hinweise" }) o.Remove(k);
-        c.Remove("verlauf");
+        c.Remove("verlauf"); c.Remove("nochmal"); c.Remove("einstufung"); /* T-0829d: enthalten Antworten und Lösungswege */
         return c;
     }
 }
