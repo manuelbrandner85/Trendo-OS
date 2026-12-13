@@ -56,7 +56,7 @@ public static partial class CiteKit
     public static List<string> Lines(string? list) => [.. (list ?? "").Split('\n').Select(x => x.Trim()).Where(x => x.Length > 0)];
 
     /// <summary>Eine Liste ohne Leeres und Doppeltes (Groß- und Kleinschreibung zählt nicht).</summary>
-    public static string OneEach(IEnumerable<string> list) => string.Join('\n', list.Select(x => KreativSafe.Cut(OneLine(x), 80)).Where(x => x.Length > 0).Distinct(StringComparer.CurrentCultureIgnoreCase));
+    public static string OneEach(IEnumerable<string> list) => string.Join('\n', list.Select(OneLine).Where(x => x.Length > 0).Distinct(StringComparer.CurrentCultureIgnoreCase));
 
     public static bool Has(string list, string entry) => Lines(list).Contains(entry, StringComparer.CurrentCultureIgnoreCase);
 
@@ -84,86 +84,24 @@ public static partial class CiteKit
     public static List<Source> Distinct(IEnumerable<Source> sources)
     {
         var list = sources.ToList(); var cmp = StringComparer.Create(De, CompareOptions.IgnoreCase);
-        foreach (var g in list.Select((s, i) => (s, i)).Where(x => Regex.IsMatch(x.s.Year.Trim(), @"^\d{4}$")).Select(x => (x.s, x.i, Who: string.Join('|', Lead(x.s).Select(p => p.Last + "," + p.First)).ToLower(De)))
-            .Where(x => x.Who.Length > 0).GroupBy(x => (x.Who, x.s.Year.Trim())).Where(g => g.Skip(1).Any()).ToList())
+        foreach (var g in list.Select((s, i) => (s, i)).Where(x => Regex.IsMatch(YearOf(x.s), @"^(\d{4}|o\. ?J\.)$")).Select(x => (x.s, x.i, Who: string.Join('|', Lead(x.s).Select(p => p.Last + "," + p.First)).ToLower(De)))
+            .Where(x => x.Who.Length > 0).GroupBy(x => (x.Who, YearOf(x.s).Replace(" ", ""))).Where(g => g.Skip(1).Any()).ToList())
         {
-            var n = 0; foreach (var x in g.OrderBy(x => x.s.Title, cmp)) { var letters = ""; for (var k = n++ + 1; k > 0; k = (k - 1) / 26) letters = (char)('a' + (k - 1) % 26) + letters; list[x.i] = x.s with { Year = x.s.Year.Trim() + letters }; }
+            var n = 0; foreach (var x in g.OrderBy(x => x.s.Title, cmp)) { var letters = ""; for (var k = n++ + 1; k > 0; k = (k - 1) / 26) letters = (char)('a' + (k - 1) % 26) + letters; list[x.i] = x.s with { Year = char.IsDigit(YearOf(x.s)[0]) ? YearOf(x.s) + letters : "o. J.-" + letters }; }
         }
         return list;
     }
 
-    // ---------- Doppelte zusammenführen ----------
-
-    /// <summary>Aus mehreren Einträgen derselben Quelle wird einer: der vollständigste gilt, die übrigen füllen nur Lücken. Schlagwörter, Sammlungen, Notizen und Anhänge kommen zusammen.</summary>
-    public static Source Merge(IReadOnlyList<Source> same)
-    {
-        if (same.Count == 0) throw new ArgumentException("Nichts zum Zusammenführen.", nameof(same));
-        static int Full(Source s) => new[] { s.Authors, s.Editors, s.Title, s.Year, s.Publisher, s.Place, s.Edition, s.Journal, s.Volume, s.Issue, s.Pages, s.Url, s.Doi, s.Accessed }.Count(v => v.Trim().Length > 0);
-        // eine KI-Angabe verdrängt nie eine andere
-        var order = same.OrderBy(s => FromKi(s) ? 1 : 0).ThenByDescending(Full).ToList(); var top = order[0];
-        string Fill(Func<Source, string> f) => order.Select(f).FirstOrDefault(v => v.Trim().Length > 0) ?? "";
-        var res = top with
-        {
-            Authors = Fill(s => s.Authors), Editors = Fill(s => s.Editors), Title = Fill(s => s.Title), Year = Fill(s => s.Year), Publisher = Fill(s => s.Publisher), Place = Fill(s => s.Place), Edition = Fill(s => s.Edition), Journal = Fill(s => s.Journal),
-            Volume = Fill(s => s.Volume), Issue = Fill(s => s.Issue), Pages = Fill(s => s.Pages), Url = Fill(s => s.Url), Doi = Fill(s => s.Doi), Accessed = Fill(s => s.Accessed),
-            Tags = OneEach(order.SelectMany(s => Lines(s.Tags))), Collections = OneEach(order.SelectMany(s => Lines(s.Collections))), Files = string.Join('\n', order.SelectMany(s => Lines(s.Files)).Distinct(StringComparer.OrdinalIgnoreCase)),
-            Notes = string.Join("\n\n", order.Select(s => s.Notes.Trim()).Where(n => n.Length > 0).Distinct()),
-        };
-        // Herkunft: wer Angaben beigesteuert hat, bleibt genannt
-        var froms = order.Where(s => s.Origin.Length > 0 && (ReferenceEquals(s, top) || Full(res) > Full(top))).Select(s => s.Origin).Distinct().ToList();
-        return res with { Origin = string.Join(" + ", froms) };
-    }
-
     // ---------- Herkunft ----------
-
-    /// <summary>So beginnt die Herkunft einer Angabe, die eine KI gemacht hat.</summary>
-    public const string KiOrigin = "KI";
-    /// <summary>Stammen Angaben dieser Quelle von einer KI und hat sie noch niemand geprüft?</summary>
-    public static bool FromKi(Source s) => Regex.IsMatch(s.Origin, @"(^|\+ )KI\b(?! · von dir geprüft)");
-    public static string Checked(string origin, DateTime at) => Regex.Replace(origin, @"(^|\+ )KI\b(?! · von dir geprüft)", $"$1KI · von dir geprüft am {at:dd.MM.yyyy}");
 
     const string ByHand = " · danach von Hand geändert";
     /// <summary>Wer Angaben aus dem Netz oder aus einer Datei ändert, hat nicht mehr genau das, was dort stand.</summary>
     public static string Edited(string origin) => origin.Length == 0 || origin.EndsWith(ByHand, StringComparison.Ordinal) ? origin : origin + ByHand;
 
-    static string Facts(Source s) => string.Join('\u001F', s.Kind, s.Authors, s.Editors, s.Title, s.Year, s.Publisher, s.Place, s.Edition, s.Journal, s.Volume, s.Issue, s.Pages, s.Url, s.Doi, s.Accessed);
+    static string Facts(Source s) => string.Join('\u001F', s.Kind, s.Authors, s.Editors, s.Title, s.Year, s.Publisher, s.Place, s.Edition, s.Journal, s.Volume, s.Issue, s.Pages, s.Url, s.Doi, s.Accessed, s.Isbn);
 
     /// <summary>Haben sich die Angaben selbst geändert – nicht nur Notizen, Schlagwörter, Sammlungen oder Anhänge?</summary>
     public static bool SameFacts(Source a, Source b) => Facts(a) == Facts(b);
-
-    /// <summary>Kennung einer Angabe, die Trendo selbst geholt hat. Sie gilt nur für genau diesen Inhalt: Ändert die KI danach etwas daran, zählt sie nicht mehr.</summary>
-    public static string OwnKey(Source s) => "q\u001F" + s.Id + "\u001F" + s.Origin + "\u001F" + s.Notes + "\u001F" + Facts(s);
-    public static string OwnKey(Quote q) => string.Join('\u001F', "z", q.Id, q.SourceId, q.Text, q.Page, q.Note);
-
-    /// <summary>Prüft, was eine KI am Dokument geändert hat: Neue oder geänderte Quellenangaben und Zitate müssen als KI-Angabe gekennzeichnet sein. <paramref name="own"/> = Kennungen (<see cref="OwnKey(Source)"/>) der Angaben, die Trendo selbst aus Crossref, einer Datei oder dem Recherche-Studio geholt hat.</summary>
-    /// <returns>null = in Ordnung, sonst ein Satz für die Person.</returns>
-    public static string? KiProblem(IReadOnlyList<Source> before, IReadOnlyList<Quote> quotesBefore, IReadOnlyList<Source> after, IReadOnlyList<Quote> quotesAfter, IReadOnlySet<string> own)
-    {
-        var had = before.GroupBy(s => s.Id).ToDictionary(g => g.Key, g => g.First()); var empty = Facts(new Source());
-        foreach (var s in after)
-        {
-            var old = had.GetValueOrDefault(s.Id);
-            if (s.Files != (old?.Files ?? "")) return "Anhänge legst nur du selbst an.";
-            if (old is null && own.Contains(OwnKey(s))) continue;
-            if (s.Notes != (old?.Notes ?? "") && !KiNotiz(s.Notes, old?.Notes ?? "")) return "Deine Notizen bleiben: Die KI darf nur etwas anhängen, und ihr Zusatz muss mit „KI“ beginnen. Nichts wurde übernommen.";
-            if (own.Contains(OwnKey(s)) || (old is null ? Facts(s with { Kind = "buch", Accessed = "" }) == empty && s.Origin.Length == 0 : Facts(s) == Facts(old) && s.Origin == old.Origin)) continue;
-            if (!KiHerkunft(s.Origin, old?.Origin ?? "")) return $"Die Angaben zu „{Short(s.Title)}“ kommen von der KI und müssen so gekennzeichnet sein (Herkunft beginnt mit „KI“). Nichts wurde übernommen.";
-        }
-        var quotes = quotesBefore.GroupBy(q => q.Id).ToDictionary(g => g.Key, g => g.First());
-        foreach (var q in quotesAfter)
-            if (!(quotes.TryGetValue(q.Id, out var o) && o == q) && !own.Contains(OwnKey(q)) && !q.Note.StartsWith(KiOrigin, StringComparison.Ordinal)) return "Ein Zitat von der KI muss so gekennzeichnet sein (Notiz beginnt mit „KI“). Nichts wurde übernommen.";
-        return null;
-    }
-
-    /// <summary>Kennzeichnet diese Herkunft die Angabe ehrlich als KI-Angabe? Erlaubt sind „KI …“ allein oder hinter der unveränderten alten Herkunft – kein behaupteter Abruf, kein „geprüft“.</summary>
-    static bool KiHerkunft(string neu, string alt)
-    {
-        if (neu == alt) return Regex.IsMatch(alt, @"(^|\+ )KI\b(?! · von dir geprüft)");
-        var rest = alt.Length > 0 && neu.StartsWith(alt + " + ", StringComparison.Ordinal) ? neu[(alt.Length + 3)..] : neu;
-        return Regex.IsMatch(rest, @"^KI\b") && !rest.Contains(" + ", StringComparison.Ordinal) && !rest.Contains("geprüft", StringComparison.OrdinalIgnoreCase) && !rest.Contains(ByHand, StringComparison.Ordinal);
-    }
-    /// <summary>Notiz nach einer KI-Änderung: Was dastand, bleibt vorn stehen; der Zusatz beginnt in einer neuen Zeile mit „KI“.</summary>
-    static bool KiNotiz(string neu, string alt) => neu.StartsWith(alt, StringComparison.Ordinal) && Regex.IsMatch(neu[alt.Length..], alt.Trim().Length == 0 ? @"^\s*KI\b" : @"^[ \t\r]*\n\s*KI\b");
 
     // ---------- fremde Dateien lesen ----------
 

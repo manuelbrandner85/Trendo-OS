@@ -446,7 +446,7 @@ public static partial class ImageAiKit
     public static string? Blocked(string prompt)
     {
         if (string.IsNullOrWhiteSpace(prompt)) return "Beschreibe, was auf dem Bild sein soll.";
-        if (prompt.Length > 1500) return "Die Beschreibung ist zu lang (höchstens 1500 Zeichen).";
+        if (TooLong(prompt, "Die Beschreibung") is { } lang) return lang;
         return BlockRx().IsMatch(prompt) ? "Solche Bilder malt Trendo nicht." : null;
     }
 

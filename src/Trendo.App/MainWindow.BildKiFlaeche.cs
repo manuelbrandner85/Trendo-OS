@@ -88,6 +88,7 @@ public partial class MainWindow
         int Nein(string why) { DokMeldung(ImgAiKey, d, why); SeiteNeu(ImgAiKey); return 0; }
         if (_imgLauf is { } other) return Nein(other.Dok == d ? "Es wird schon gemalt – einen Moment." : $"In „{other.Dok.Title}“ wird gerade gemalt. Warte, bis das fertig ist, oder brich es dort ab.");
         if (ImageAiKit.Blocked(a.Prompt) is { } why) return Nein(a.Base is not null && a.Prompt.Trim().Length == 0 ? "Beschreibe, was sich am Bild ändern soll." : why);
+        if (ImageAiKit.TooLong(a.Negative, "Der Text, was nicht ins Bild soll,") is { } zuLang) return Nein(zuLang);
         var cm = ImageAiOverride is null ? CoverModel() : null;
         if (ImgAiMissing() is { } miss) return Nein(miss.Long);
         if (ImageAiOverride is null && cm is null) return Nein("Die Bild-KI ist noch nicht eingerichtet.");
@@ -284,7 +285,38 @@ public partial class MainWindow
 
     // ---------------- Vorschaubilder ----------------
 
-    readonly Dictionary<(string, int), Bitmap> _imgKlein = []; readonly Queue<(string, int)> _imgKleinReihe = []; readonly SemaphoreSlim _imgLesen = new(2);
+    readonly SemaphoreSlim _imgLesen = new(2);
+
+    /// <summary>T-0829f2: Entpackte Bilder, begrenzt nach Speicher statt nach Anzahl – ein großes Bild wiegt so viel wie 40 kleine. Das am längsten nicht gebrauchte geht zuerst und wird sofort freigegeben,
+    /// aber nie eins, das gerade zu sehen ist.</summary>
+    internal sealed class ImgSpeicher(long grenze)
+    {
+        sealed class Eintrag { public required Bitmap Bild; public long Bytes, Zuletzt; public readonly List<WeakReference<Image>> Zeigt = []; }
+        readonly Dictionary<(string, int), Eintrag> _l = []; long _uhr;
+        public long Bytes { get; private set; }
+        public int Anzahl => _l.Count;
+        public Bitmap? Zeigen((string, int) k, Image wo)
+        {
+            if (!_l.TryGetValue(k, out var e)) return null;
+            e.Zuletzt = ++_uhr; e.Zeigt.RemoveAll(w => !w.TryGetTarget(out var i) || i == wo || !ReferenceEquals(i.Source, e.Bild)); e.Zeigt.Add(new(wo)); wo.Source = e.Bild; return e.Bild;
+        }
+        public void Merken((string, int) k, Bitmap b, Image wo)
+        {
+            if (_l.ContainsKey(k)) b.Dispose(); // inzwischen hat ein anderer Platz dasselbe Bild gelesen
+            else { var e = new Eintrag { Bild = b, Bytes = 4L * b.PixelSize.Width * b.PixelSize.Height }; _l[k] = e; Bytes += e.Bytes; }
+            Zeigen(k, wo);
+            foreach (var (alt, e) in _l.OrderBy(x => x.Value.Zuletzt).ToList())
+            {
+                if (Bytes <= grenze) return; if (alt == k) continue;
+                var bilder = e.Zeigt.Select(w => w.TryGetTarget(out var i) && ReferenceEquals(i.Source, e.Bild) ? i : null).OfType<Image>().ToList();
+                if (bilder.Exists(i => i.IsAttachedToVisualTree())) continue; // wird gerade gezeigt
+                foreach (var i in bilder) i.Source = null; // abgelöste Seite; kommt sie zurück, lädt sie das Bild neu
+                _l.Remove(alt); Bytes -= e.Bytes; e.Bild.Dispose();
+            }
+        }
+    }
+    internal const long ImgVorschauGrenze = 96L << 20;
+    internal readonly ImgSpeicher ImgVorschau = new(ImgVorschauGrenze);
 
     /// <summary>Bild im Hintergrund lesen. Der Kopf wird vorher geprüft: zu große oder kaputte Dateien werden nie entpackt, stattdessen steht ein Hinweis da.</summary>
     Panel ImgBild(string datei, int breite, string name, string sprechen)
@@ -292,12 +324,12 @@ public partial class MainWindow
         var bild = new Image { Name = name, Stretch = Stretch.Uniform, StretchDirection = breite > 400 ? StretchDirection.DownOnly : StretchDirection.Both }; AutomationProperties.SetName(bild, sprechen);
         var text = T29Text(name + "-text", "", T29Muted); text.HorizontalAlignment = HorizontalAlignment.Center; text.VerticalAlignment = VerticalAlignment.Center; text.TextAlignment = TextAlignment.Center;
         var k = (datei, breite);
-        if (_imgKlein.TryGetValue(k, out var da)) bild.Source = da;
-        else { text.Text = "Lädt …"; _ = Lesen(); }
+        var laedt = false; if (ImgVorschau.Zeigen(k, bild) is null) _ = Lesen();
+        bild.AttachedToVisualTree += (_, _) => { if (bild.Source is null && !laedt && string.IsNullOrEmpty(text.Text) && ImgVorschau.Zeigen(k, bild) is null) _ = Lesen(); };
         return new Panel { Children = { text, bild } };
         async Task Lesen()
         {
-            Bitmap? b = null; await _imgLesen.WaitAsync();
+            laedt = true; text.Text = "Lädt …"; Bitmap? b = null; await _imgLesen.WaitAsync();
             try
             {
                 b = await Task.Run(() =>
@@ -308,9 +340,8 @@ public partial class MainWindow
                 });
             }
             finally { _imgLesen.Release(); }
-            if (b is null) { text.Text = "Nicht lesbar"; return; }
-            if (_imgKlein.TryAdd(k, b)) { _imgKleinReihe.Enqueue(k); while (_imgKleinReihe.Count > 300) _imgKlein.Remove(_imgKleinReihe.Dequeue()); }
-            bild.Source = b; text.Text = "";
+            laedt = false; if (b is null) { text.Text = "Nicht lesbar"; return; }
+            ImgVorschau.Merken(k, b, bild); text.Text = "";
         }
     }
 
@@ -334,7 +365,7 @@ public partial class MainWindow
             At(mitte, 2, 0); At(verlauf, 0, 2); At(rechts, 4, 4);
         }
         Arrange(new(1200, 700)); outer.SizeChanged += (_, e) => Arrange(e.NewSize);
-        T29Refocus(outer, () => { var f = _imgFokus; _imgFokus = null; return f; });
+        T29Refocus(outer, ImgAiKey, d, () => { var f = _imgFokus; _imgFokus = null; return f; });
         return WorkSurface.Mark(outer, "Großes Bild mit Beschreibung, Verlauf aller Bilder und Einstellungen (wie Fooocus)");
     }
 
@@ -478,9 +509,9 @@ public partial class MainWindow
             void Zeile(string k, string v) { if (v.Length == 0) return; tab.Children.Add(new StackPanel { Children = { T29Text(null, k), new SelectableTextBlock { Text = v, Foreground = Text, FontSize = Schrift.Text, TextWrapping = TextWrapping.Wrap } } }); }
             if (ImageAiKit.ReadProvenance(sel) is { } p)
             {
-                Zeile(p.BasedOn is { Length: > 0 } ? "Änderung" : "Beschreibung", p.Prompt); if (p.BasedOn is { Length: > 0 } b) Zeile("Entstanden aus", KreativSafe.Cut(b, 120));
+                Zeile(p.BasedOn is { Length: > 0 } ? "Änderung" : "Beschreibung", p.Prompt); if (p.BasedOn is { Length: > 0 } b) Zeile("Entstanden aus", b);
                 Zeile("Stil", p.BasedOn is { Length: > 0 } ? "" : (ImageAiKit.Styles.FirstOrDefault(s => s.Id == p.Style) ?? ImageAiKit.Styles[^1]).Label); Zeile("Nicht im Bild", p.Negative); Zeile("Größe", $"{p.Width} × {p.Height}"); Zeile("Startwert", p.Seed.ToString(CultureInfo.InvariantCulture));
-                Zeile("Bild-KI", KiLibrary.Models.FirstOrDefault(m => m.Id == p.Model)?.Name ?? KreativSafe.Cut(p.Model, 80)); Zeile("Gemalt am", p.CreatedUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm", De)); Zeile("Lizenz des Modells", KreativSafe.Cut(p.License ?? "", 120));
+                Zeile("Bild-KI", KiLibrary.Models.FirstOrDefault(m => m.Id == p.Model)?.Name ?? p.Model); Zeile("Gemalt am", p.CreatedUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm", De)); Zeile("Lizenz des Modells", p.License ?? "");
             }
             else tab.Children.Add(T29Text("img-info-missing", "Zu diesem Bild gibt es keinen lesbaren Nachweis. Seine Einstellungen sind nicht bekannt.", T29Warn));
         }

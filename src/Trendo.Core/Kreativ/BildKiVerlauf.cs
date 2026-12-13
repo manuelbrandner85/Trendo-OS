@@ -12,7 +12,12 @@ public static partial class ImageAiKit
     /// <summary>Größer darf kein Bild sein, das die Galerie entpackt (Kantenlänge).</summary>
     public const int MaxSide = 4096;
 
-    /// <summary>Liest den Herkunftsnachweis neben einem Bild. Fremde oder kaputte Nachweise ergeben null, zu lange Texte werden gekürzt.</summary>
+    /// <summary>So lang dürfen Beschreibung und „Nicht im Bild“ sein. Darüber lehnt Trendo ab und sagt es – gekürzt wird nie.</summary>
+    public const int MaxPrompt = 4000;
+    static readonly System.Globalization.CultureInfo Deutsch = System.Globalization.CultureInfo.GetCultureInfo("de-DE");
+    public static string? TooLong(string text, string was) => text.Length <= MaxPrompt ? null : $"{was} ist zu lang: {text.Length.ToString("N0", Deutsch)} Zeichen, höchstens {MaxPrompt.ToString("N0", Deutsch)}. Es wurde nichts gekürzt und nichts gemalt.";
+
+    /// <summary>Liest den Herkunftsnachweis neben einem Bild. Fremde oder kaputte Nachweise ergeben null; Texte bleiben ganz (die Datei darf höchstens 256 KB haben).</summary>
     public static Provenance? ReadProvenance(string png)
     {
         try
@@ -23,7 +28,7 @@ public static partial class ImageAiKit
             if (p?.Prompt is null) return null;
             return p with
             {
-                Generator = p.Generator ?? "", Model = p.Model ?? "", Prompt = KreativSafe.Cut(p.Prompt, 1500), Negative = KreativSafe.Cut(p.Negative ?? "", 1500), Style = Styles.Any(s => s.Id == p.Style) ? p.Style : "ohne",
+                Generator = p.Generator ?? "", Model = p.Model ?? "", Negative = p.Negative ?? "", Style = Styles.Any(s => s.Id == p.Style) ? p.Style : "ohne",
                 Seed = p.Seed & int.MaxValue, Sha256 = p.Sha256 ?? "",
             };
         }

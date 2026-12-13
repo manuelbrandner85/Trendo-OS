@@ -3,6 +3,7 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json.Nodes;
 using Trendo.Core;
+using Trendo.Core.Buero;
 using Trendo.Core.Kreativ;
 using Trendo.Core.Programs;
 using Path = System.IO.Path;
@@ -19,7 +20,11 @@ public partial class MainWindow
     sealed class CiSicht
     {
         public string? Sel; public string Suche = "", Sort = "person", Filter = "alle", Ansicht = "liste", Tab = "angaben", Doi = ""; public bool Ab;
-        public readonly HashSet<string> Tags = new(StringComparer.CurrentCultureIgnoreCase); public CancellationTokenSource? Abruf;
+        public readonly HashSet<string> Tags = new(StringComparer.CurrentCultureIgnoreCase); public CancellationTokenSource? Abruf, Einlesen;
+        /// <summary>T-0829f2: Zusammenführen, das gerade auf die Wahl der Person wartet: Quelle und je Angabe der gewählte Wert.</summary>
+        public (string Id, Dictionary<string, string> Wahl)? Eins;
+        /// <summary>T-0829f2: Was Trendo beim Öffnen an einer fremden Datei richten musste – bleibt stehen, bis die Person es gelesen hat.</summary>
+        public string Gerichtet = "";
     }
     static readonly ConditionalWeakTable<ProgramDocument, CiSicht> CiSichten = [];
     static CiSicht CiS(ProgramDocument d)
@@ -31,12 +36,18 @@ public partial class MainWindow
     /// <summary>Dokument oder Trendo schließt: ein laufender Abruf dazu endet.</summary>
     void CiDokumentZu(ProgramDocument? d)
     {
-        foreach (var x in d is null ? ProgramDocs(CiteKey).ToList() : [d]) if (CiSichten.TryGetValue(x, out var s)) s.Abruf?.Cancel();
+        foreach (var x in d is null ? ProgramDocs(CiteKey).ToList() : [d]) if (CiSichten.TryGetValue(x, out var s)) { s.Abruf?.Cancel(); s.Einlesen?.Cancel(); }
     }
 
     // ---------------- Daten ----------------
 
-    const int CiMaxFeld = 2000, CiMaxNotiz = 20_000;
+    // T-0829f2: großzügige Grenzen gegen unbedienbare Felder. Gekürzt wird nie: Was darüber liegt, lehnt Trendo ab und lässt es im Feld stehen (CiPasst).
+    public const int CiMaxFeld = 20_000, CiMaxNotiz = 200_000, CiMaxZitat = 100_000, CiMaxName = 200;
+
+    /// <summary>Text unverändert zurückgeben oder mit klarer Meldung ablehnen. <paramref name="bisher"/>: Was eingelesen schon länger war, darf so lang bleiben.</summary>
+    static string CiPasst(string v, int max, string was, int bisher = 0) => v.Length <= Math.Max(max, bisher) ? v
+        : throw new InvalidOperationException($"„{was}“ ist zu lang: {v.Length.ToString("N0", De)} Zeichen, höchstens {max.ToString("N0", De)}. Es wurde nichts gekürzt und nichts übernommen.");
+    static string CiName(string key, string kind) => key switch { "notes" => "Notizen", "tags" => "Schlagwörter", "collections" => "Sammlungen", "files" => "Anhänge", "kind" => "Art", _ => CiFields.FirstOrDefault(f => f.Key == key && f.Kinds.Contains(kind)).Label ?? CiFields.First(f => f.Key == key).Label };
 
     static readonly (string Key, string Label, string Hint, string[] Kinds)[] CiFields =
     [
@@ -53,6 +64,7 @@ public partial class MainWindow
         ("publisher", "Verlag", "", ["buch", "beitrag"]),
         ("place", "Ort", "", ["buch", "beitrag"]),
         ("edition", "Auflage", "z. B. 2", ["buch", "beitrag"]),
+        ("isbn", "ISBN", "z. B. 978-3-…", ["buch", "beitrag"]),
         ("url", "Adresse (URL)", "https://…", ["webseite", "artikel", "beitrag", "buch"]),
         ("doi", "DOI", "10.…/…", ["artikel", "beitrag", "buch"]),
         ("accessed", "Abgerufen am", "TT.MM.JJJJ", ["webseite"]),
@@ -63,7 +75,7 @@ public partial class MainWindow
         Id = Js(o["id"]), Kind = CiteKit.Kinds.Any(k => k.Id == Js(o["kind"])) ? Js(o["kind"]) : "buch", Authors = Js(o["authors"]), Title = Js(o["title"]), Year = Js(o["year"]),
         Publisher = Js(o["publisher"]), Place = Js(o["place"]), Edition = Js(o["edition"]), Journal = Js(o["journal"]), Volume = Js(o["volume"]), Issue = Js(o["issue"]),
         Pages = Js(o["pages"]), Url = Js(o["url"]), Doi = Js(o["doi"]), Accessed = Js(o["accessed"]), Origin = Js(o["origin"]),
-        Editors = Js(o["editors"]), Notes = Js(o["notes"]), Tags = Js(o["tags"]), Collections = Js(o["collections"]), Files = Js(o["files"]),
+        Editors = Js(o["editors"]), Notes = Js(o["notes"]), Tags = Js(o["tags"]), Collections = Js(o["collections"]), Files = Js(o["files"]), Isbn = Js(o["isbn"]),
     };
 
     static JsonObject CiJson(CiteKit.Source s)
@@ -74,7 +86,7 @@ public partial class MainWindow
             ["journal"] = s.Journal, ["volume"] = s.Volume, ["issue"] = s.Issue, ["pages"] = s.Pages, ["url"] = s.Url, ["doi"] = s.Doi, ["accessed"] = s.Accessed,
         };
         // T-0735/T-0829f: nur, wenn etwas drinsteht – ältere Dateien bleiben gleich
-        foreach (var (k, v) in new[] { ("origin", s.Origin), ("editors", s.Editors), ("notes", s.Notes), ("tags", s.Tags), ("collections", s.Collections), ("files", s.Files) }) if (v.Length > 0) o[k] = v;
+        foreach (var (k, v) in new[] { ("origin", s.Origin), ("editors", s.Editors), ("notes", s.Notes), ("tags", s.Tags), ("collections", s.Collections), ("files", s.Files), ("isbn", s.Isbn) }) if (v.Length > 0) o[k] = v;
         return o;
     }
 
@@ -136,9 +148,10 @@ public partial class MainWindow
         if (i < 0) throw new InvalidOperationException("Diese Quelle gibt es nicht mehr.");
         if (!CiErlaubt.Contains(key)) throw new ArgumentException("Unbekanntes Feld.");
         if (key == "kind" && CiteKit.Kinds.All(k => k.Id != value)) throw new ArgumentException("Art: Buch, Buchbeitrag, Artikel oder Webseite.");
-        var v = KreativSafe.Cut((value ?? "").Trim(), key is "notes" or "files" or "tags" or "collections" ? CiMaxNotiz : CiMaxFeld);
+        var o = CiJson(list[i]);
+        var v = CiPasst((value ?? "").Trim(), key is "notes" or "files" or "tags" or "collections" ? CiMaxNotiz : CiMaxFeld, CiName(key, list[i].Kind), Js(o[key]).Length);
         if (key == "accessed" && v.Length > 0 && CiteKit.Date(v) is { } dt) v = dt.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-        var o = CiJson(list[i]); o[key] = v; var neu = CiSource(o); if (neu == list[i]) return schritt;
+        o[key] = v; var neu = CiSource(o); if (neu == list[i]) return schritt;
         list[i] = CiteKit.SameFacts(neu, list[i]) ? neu : neu with { Origin = CiteKit.Edited(neu.Origin) };
         return d.EditWeiter("Quelle geändert", x => x["sources"] = CiJsonList(list), schritt);
     }
@@ -156,7 +169,7 @@ public partial class MainWindow
     {
         if (CiteSources(d).All(s => s.Id != sourceId)) throw new InvalidOperationException("Wähle zuerst eine Quelle.");
         if (string.IsNullOrWhiteSpace(text)) throw new ArgumentException("Trag das Zitat ein.");
-        var q = new CiteKit.Quote(NewId("z"), sourceId, KreativSafe.Cut(text.Trim(), 4000), KreativSafe.Cut((page ?? "").Trim(), 40), KreativSafe.Cut((note ?? "").Trim(), 1000)); var all = CiteQuotes(d).Append(q).ToList();
+        var q = new CiteKit.Quote(NewId("z"), sourceId, CiPasst(text.Trim(), CiMaxZitat, "Zitat"), CiPasst((page ?? "").Trim(), CiMaxFeld, "Seite"), CiPasst((note ?? "").Trim(), CiMaxFeld, "Notiz zum Zitat")); var all = CiteQuotes(d).Append(q).ToList();
         d.Edit("Zitat", x => { x["quotes"] = CiJsonList(all); (x["drafts"] as JsonObject)?.Remove(sourceId); });
         DokMeldung(CiteKey, d, string.IsNullOrWhiteSpace(page) ? "⚠ Zitat gespeichert – ohne Seitenangabe." : "✓ Zitat gespeichert.");
         return q;
@@ -164,16 +177,33 @@ public partial class MainWindow
 
     /// <summary>Angefangenes Zitat einer Quelle. Es steht im Dokument, damit nichts Getipptes verloren geht.</summary>
     static string CiEntwurf(ProgramDocument d, string id, string feld) => (d.Data["drafts"] as JsonObject)?[id] is JsonObject o ? Js(o[feld]) : "";
-    static long CiEntwurfSetzen(ProgramDocument d, string id, string feld, string v, long schritt) => d.EditWeiter("Zitat geschrieben", x =>
+    static long CiEntwurfSetzen(ProgramDocument d, string id, string feld, string v, long schritt)
     {
-        if (x["drafts"] is not JsonObject all) x["drafts"] = all = []; if (all[id] is not JsonObject o) all[id] = o = []; o[feld] = KreativSafe.Cut(v, 4000);
+        CiPasst(v, feld == "text" ? CiMaxZitat : CiMaxFeld, feld switch { "text" => "Zitat", "page" => "Seite", _ => "Notiz zum Zitat" }, CiEntwurf(d, id, feld).Length);
+        return d.EditWeiter("Zitat geschrieben", x =>
+    {
+        if (x["drafts"] is not JsonObject all) x["drafts"] = all = []; if (all[id] is not JsonObject o) all[id] = o = []; o[feld] = v;
     }, schritt);
+    }
 
-    /// <summary>Doppelte Einträge der Quelle zu einem zusammenführen. Zitate und angefangene Zitate ziehen mit um.</summary>
-    public int CiteMerge(ProgramDocument d, string id)
+    static List<CiteKit.Source> CiGleiche(ProgramDocument d, string id) => CiteKit.Duplicates(CiteSources(d)).FirstOrDefault(g => g.Any(s => s.Id == id)) ?? [];
+
+    /// <summary>T-0829f2: Knopf „Zusammenführen“. Stimmen alle Angaben überein, geschieht es sofort; sonst zeigt die rechte Spalte jeden Unterschied, und die Person wählt.</summary>
+    public void CiteMergeStart(ProgramDocument d, string id)
     {
-        var all = CiteSources(d); var same = CiteKit.Duplicates(all).FirstOrDefault(g => g.Any(s => s.Id == id)) ?? throw new InvalidOperationException("Zu dieser Quelle gibt es keine doppelte.");
-        var ids = same.Select(s => s.Id).ToHashSet(); var eins = CiteKit.Merge(same); var at = all.FindIndex(s => ids.Contains(s.Id));
+        if (NurPersonSperre(CiteKey, "Doppelte zusammenführen")) return;
+        var same = CiGleiche(d, id); if (same.Count == 0 || CiteKit.Differences(same).Count == 0) { CiteMerge(d, id); return; }
+        var v = CiS(d); v.Sel = id; v.Eins = (id, []); _ciFokus = "cite-merge-do"; DokMeldung(CiteKey, d, "Die Einträge unterscheiden sich. Wähle rechts, welche Angaben gelten.");
+    }
+
+    /// <summary>Doppelte Einträge der Quelle zu einem zusammenführen. Zitate, angefangene Zitate, Notizen, Anhänge, Schlagwörter und Sammlungen kommen zusammen;
+    /// was von den Angaben nicht übernommen wird, steht danach in den Notizen. Ein Schritt im Rückgängig-Verlauf.</summary>
+    /// <param name="wahl">Je Angabe der gewählte Wert; fehlt einer, gilt der vorgeschlagene (vollständigster Eintrag, KI zuletzt).</param>
+    public int CiteMerge(ProgramDocument d, string id, IReadOnlyDictionary<string, string>? wahl = null)
+    {
+        if (NurPersonSperre(CiteKey, "Doppelte zusammenführen")) return 0;
+        var all = CiteSources(d); var same = CiGleiche(d, id); if (same.Count == 0) throw new InvalidOperationException("Zu dieser Quelle gibt es keine doppelte.");
+        var ids = same.Select(s => s.Id).ToHashSet(); var eins = CiteKit.Merge(same, wahl); var at = all.FindIndex(s => ids.Contains(s.Id));
         var rest = all.Where(s => !ids.Contains(s.Id)).ToList(); rest.Insert(Math.Min(at, rest.Count), eins);
         var quotes = CiteQuotes(d).Select(q => ids.Contains(q.SourceId) ? q with { SourceId = eins.Id } : q).ToList();
         d.Edit("Doppelte zusammengeführt", x =>
@@ -182,12 +212,16 @@ public partial class MainWindow
             if (x["drafts"] is not JsonObject dr) return;
             foreach (var w in ids.Where(w => w != eins.Id))
             {
-                var o = dr[w]?.DeepClone() as JsonObject; dr.Remove(w); if (o is null || Js(o["text"]).Trim().Length == 0) continue;
-                if (dr[eins.Id] is JsonObject da && Js(da["text"]).Trim().Length > 0) da["text"] = Js(da["text"]) + "\n" + Js(o["text"]); else dr[eins.Id] = o;
+                var o = dr[w]?.DeepClone() as JsonObject; dr.Remove(w); if (o is null || o.All(p => Js(p.Value).Trim().Length == 0)) continue;
+                if (dr[eins.Id] is not JsonObject da) { dr[eins.Id] = o; continue; }
+                foreach (var (feld, trenner) in new[] { ("text", "\n"), ("page", "; "), ("note", " · ") }) // auch Seite und Notiz des zweiten Entwurfs bleiben
+                {
+                    var mehr = Js(o[feld]).Trim(); var schon = Js(da[feld]).Trim(); if (mehr.Length > 0 && mehr != schon) da[feld] = schon.Length > 0 ? schon + trenner + mehr : mehr;
+                }
             }
         });
-        var v = CiS(d); v.Sel = eins.Id; if (v.Filter == "doppelt" && CiteKit.Duplicates(rest).Count == 0) v.Filter = "alle";
-        DokMeldung(CiteKey, d, $"✓ {same.Count} Einträge zu einem zusammengeführt.");
+        var v = CiS(d); v.Eins = null; v.Sel = eins.Id; if (v.Filter == "doppelt" && CiteKit.Duplicates(rest).Count == 0) v.Filter = "alle";
+        DokMeldung(CiteKey, d, $"✓ {same.Count} Einträge zu einem zusammengeführt." + (CiteKit.Differences(same).Count > 0 ? " Was du nicht übernommen hast, steht in den Notizen." : ""));
         return same.Count;
     }
 
@@ -207,12 +241,13 @@ public partial class MainWindow
     static void CiListe(ProgramDocument d, string id, string key, Func<CiteKit.Source, string> feld, string eintrag, bool an)
     {
         if (CiteSources(d).FirstOrDefault(s => s.Id == id) is not { } q) throw new InvalidOperationException("Wähle zuerst eine Quelle.");
+        if (an) CiPasst(eintrag.Trim(), CiMaxName, key == "tags" ? "Schlagwort" : "Sammlung");
         var l = CiteKit.Lines(feld(q)).Where(x => !x.Equals(eintrag.Trim(), StringComparison.CurrentCultureIgnoreCase)); CiSetze(d, id, key, CiteKit.OneEach(an ? l.Append(eintrag) : l), 0);
     }
 
     public string CiteCollectionAdd(ProgramDocument d, string name)
     {
-        var n = CiteKit.OneEach([name]); if (n.Length == 0) throw new ArgumentException("Gib der Sammlung einen Namen.");
+        var n = CiPasst(CiteKit.OneEach([name]), CiMaxName, "Sammlung"); if (n.Length == 0) throw new ArgumentException("Gib der Sammlung einen Namen.");
         if (CiSammlungen(d, CiteSources(d)).FirstOrDefault(x => x.Equals(n, StringComparison.CurrentCultureIgnoreCase)) is { } da) { CiS(d).Filter = "s:" + da; return da; }
         d.Edit("Sammlung angelegt", x => { if (x["collections"] is not JsonArray a) x["collections"] = a = []; a.Add(n); }); CiS(d).Filter = "s:" + n; return n;
     }
@@ -220,7 +255,7 @@ public partial class MainWindow
     /// <summary>Sammlung umbenennen oder (neuer Name null) auflösen. Die Quellen bleiben.</summary>
     public void CiteCollectionRename(ProgramDocument d, string alt, string? neu)
     {
-        var n = neu is null ? "" : CiteKit.OneEach([neu]); if (neu is not null && n.Length == 0) throw new ArgumentException("Gib der Sammlung einen Namen."); if (n == alt) return;
+        var n = neu is null ? "" : CiPasst(CiteKit.OneEach([neu]), CiMaxName, "Sammlung"); if (neu is not null && n.Length == 0) throw new ArgumentException("Gib der Sammlung einen Namen."); if (n == alt) return;
         string Um(string l) => CiteKit.OneEach(CiteKit.Lines(l).Select(x => x.Equals(alt, StringComparison.CurrentCultureIgnoreCase) ? n : x));
         var all = CiteSources(d).Select(s => CiteKit.Has(s.Collections, alt) ? s with { Collections = Um(s.Collections) } : s).ToList();
         d.Edit(n.Length == 0 ? "Sammlung aufgelöst" : "Sammlung umbenannt", x => { x["sources"] = CiJsonList(all); x["collections"] = new JsonArray([.. CiteKit.Lines(Um(string.Join('\n', (x["collections"] as JsonArray ?? []).Select(Js)))).Select(y => (JsonNode)y)]); });
@@ -236,11 +271,10 @@ public partial class MainWindow
     {
         if (NurPersonSperre(CiteKey, "Datei anhängen")) return;
         if (!CiAnhangArten.Contains(Path.GetExtension(file).ToLowerInvariant())) throw new InvalidOperationException("Anhängen lassen sich PDF, Text, Tabellen, Präsentationen und Bilder.");
-        if (!KreativSafe.LocalFile(file)) throw new InvalidOperationException("Wähle eine Datei auf diesem Rechner.");
+        if (CiAnhangProblem(file) is { } p) throw new InvalidOperationException($"„{Path.GetFileName(file)}“: {p}. Wähle eine Datei auf diesem Rechner.");
         var q = CiteSources(d).FirstOrDefault(s => s.Id == id) ?? throw new InvalidOperationException("Diese Quelle gibt es nicht mehr.");
         if (CiteKit.Lines(q.Files).Contains(file, StringComparer.OrdinalIgnoreCase)) throw new InvalidOperationException("Diese Datei hängt schon an der Quelle.");
-        var neu = string.Join('\n', CiteKit.Lines(q.Files).Append(file)); if (neu.Length > CiMaxNotiz) throw new InvalidOperationException("An dieser Quelle hängen schon sehr viele Dateien. Nimm erst eine weg.");
-        CiSetze(d, id, "files", neu, 0);
+        CiSetze(d, id, "files", string.Join('\n', CiteKit.Lines(q.Files).Append(file)), 0);
     }
 
     public void CiteDetach(ProgramDocument d, string id, string file)
@@ -252,7 +286,8 @@ public partial class MainWindow
     /// <summary>null = lässt sich öffnen, sonst warum nicht. Der Pfad steht in einer Datei, die jemand anders geschrieben haben kann – deshalb vor jedem Zugriff geprüft.</summary>
     static string? CiAnhangProblem(string file) =>
         !KreativSafe.LocalPath(file) ? "liegt nicht auf diesem Rechner und wird nicht geöffnet" : !CiAnhangArten.Contains(Path.GetExtension(file).ToLowerInvariant()) ? "diese Art Datei wird nicht geöffnet"
-        : !KreativSafe.LocalFile(file) ? "nicht gefunden – verschoben oder gelöscht?" : Verknuepfung.Lesen(file) != Verknuepfung.Art.Daten ? "ist nur eine Verknüpfung und wird nicht geöffnet" : null;
+        : Dokumentdatei.Grund(file, CiAnhangArten, out _) is not null ? "liegt hinter einer Verknüpfung oder an keinem sicheren Ort und wird nicht geöffnet" // prüft jeden Teil des Pfades, bevor die Datei angefasst wird
+        : !KreativSafe.LocalFile(file) ? "nicht gefunden – verschoben oder gelöscht?" : null;
 
     /// <summary>Anhang zeigen. Nur die Person: Sonst käme eine KI so an den Inhalt beliebiger Dateien dieses Rechners.</summary>
     public void CiteOpenFile(string file)
@@ -279,14 +314,15 @@ public partial class MainWindow
 
     // ---------------- Einlesen ----------------
 
-    /// <summary>Angaben, die Trendo selbst geholt hat: Löst die KI so einen Abruf aus, braucht das Ergebnis keine KI-Kennzeichnung.</summary>
+    /// <summary>Angaben, die Trendo selbst geholt hat und die deshalb keine KI-Kennzeichnung brauchen. Gilt nur bis zum nächsten KI-Schritt (<c>KiStepGuarded</c> leert sie davor)
+    /// und bei vorhandenen Quellen nur für den genauen Übergang – sonst ließe sich damit ein alter Importstand über die Berichtigung der Person schreiben.</summary>
     readonly HashSet<string> _ciEigene = [];
 
     int CiEinlesen(ProgramDocument d, string file, List<CiteKit.Source> got, List<string> warn, string art)
     {
-        var all = CiteSources(d); var von = $"Datei „{KreativSafe.Cut(Path.GetFileName(file), 80)}“ · eingelesen am {DateTime.Now:dd.MM.yyyy}";
+        var all = CiteSources(d); var von = $"Datei „{Path.GetFileName(file)}“ · eingelesen am {DateTime.Now:dd.MM.yyyy}";
         // neue Kennungen, damit nichts überschrieben wird; steht in der Datei schon eine Herkunft, bleibt sie sichtbar – als Angabe dieser Datei
-        var neu = got.Select(s => s with { Id = NewId("q"), Origin = s.Origin.Length > 0 ? $"{von} + {KreativSafe.Cut(s.Origin, 600)}" : von }).ToList();
+        var neu = got.Select(s => s with { Id = NewId("q"), Origin = s.Origin.Length > 0 ? $"{von} + {s.Origin}" : von }).ToList();
         if (neu.Count == 0) { DokMeldung(CiteKey, d, "In dieser Datei steht keine lesbare Quelle." + (warn.Count > 0 ? " " + warn[0] : "")); return 0; }
         all.AddRange(neu); CiSave(d, all, art + " eingelesen"); foreach (var s in neu) _ciEigene.Add(CiteKit.OwnKey(s));
         var v = CiS(d); CiZeige(v, neu[0].Id); v.Filter = "alle"; var dups = CiteKit.Duplicates(all).Count;
@@ -302,13 +338,38 @@ public partial class MainWindow
     public int CiteImportFile(ProgramDocument d, string file) => NurPersonSperre(CiteKey, "Datei einlesen") ? 0 : Path.GetExtension(file).ToLowerInvariant() switch
     {
         ".ris" => CiteImportRis(d, file), ".bib" or ".bibtex" => CiteImportBib(d, file),
-        _ => System.Text.RegularExpressions.Regex.IsMatch(KreativSafe.Cut(CiteKit.ReadText(file), 4096), @"(?m)^TY  ?- ") ? CiteImportRis(d, file) : CiteImportBib(d, file),
+        _ => CiIstRis(file, CiteKit.ReadText(file)) ? CiteImportRis(d, file) : CiteImportBib(d, file),
     };
+    static bool CiIstRis(string file, string text) => Path.GetExtension(file).ToLowerInvariant() switch { ".ris" => true, ".bib" or ".bibtex" => false, _ => System.Text.RegularExpressions.Regex.IsMatch(text[..Math.Min(text.Length, 4096)], @"(?m)^TY  ?- ") };
+
+    /// <summary>T-0829f2: Datei im Hintergrund lesen (höchstens 30 Sekunden) – eine riesige oder präparierte Datei hält Trendo nicht an. Gehört zu seinem Dokument: wird es geschlossen, endet das Lesen.</summary>
+    public async Task<int> CiteImportFileAsync(ProgramDocument d, string file)
+    {
+        if (NurPersonSperre(CiteKey, "Datei einlesen")) return 0;
+        var v = CiS(d); if (v.Einlesen is not null) { DokMeldung(CiteKey, d, "Es wird schon eine Datei eingelesen."); SeiteNeu(CiteKey); return 0; }
+        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(30)); v.Einlesen = cts; DokMeldung(CiteKey, d, $"„{Path.GetFileName(file)}“ wird eingelesen …"); SeiteNeu(CiteKey);
+        void Sagen(string text) { if (CurrentView == CiteKey && ProgramActive(CiteKey) == d) DokMeldung(CiteKey, d, text); else Toast($"„{d.Title}“: {text}"); SeiteNeu(CiteKey); }
+        try
+        {
+            var (got, warn, art) = await Task.Run(() =>
+            {
+                var text = CiteKit.ReadText(file); var ris = CiIstRis(file, text); var (l, w) = ris ? CiteKit.ParseRis(text, cts.Token) : CiteKit.ParseBibTex(text, cts.Token); return (l, w, ris ? "RIS" : "BibTeX");
+            });
+            v.Einlesen = null; if (_ddZu || !DokOffen(CiteKey, d)) return 0;
+            var vorn = CurrentView == CiteKey && ProgramActive(CiteKey) == d; if (vorn) EingabenFuersSichern();
+            var n = CiEinlesen(d, file, got, warn, art); if (!vorn) Sagen($"{(n == 1 ? "1 Quelle" : n + " Quellen")} eingelesen."); else SeiteNeu(CiteKey); return n;
+        }
+        catch (Exception e) when (OffeneEingaben.AlsMeldung(e) || e is OperationCanceledException)
+        {
+            v.Einlesen = null; if (!_ddZu && DokOffen(CiteKey, d)) Sagen(e is OperationCanceledException ? "Die Datei war nach 30 Sekunden noch nicht gelesen und wurde nicht übernommen. Ist sie beschädigt?" : FriendlyError.Say(e)); return 0;
+        }
+        finally { v.Einlesen = null; }
+    }
 
     async Task CiPickImport(ProgramDocument d)
     {
         if (NurPersonSperre(CiteKey, "Datei einlesen")) return;
-        if (await PickMediaFile("cite-bib", "BibTeX- oder RIS-Datei", ["*.bib", "*.bibtex", "*.ris", "*.txt"]) is { } f && DokOffen(CiteKey, d)) ProgramRun(CiteKey, () => CiteImportFile(d, f));
+        if (await PickMediaFile("cite-bib", "BibTeX- oder RIS-Datei", ["*.bib", "*.bibtex", "*.ris", "*.txt"]) is { } f && DokOffen(CiteKey, d)) await CiteImportFileAsync(d, f);
     }
     async Task CiPickAnhang(ProgramDocument d, string id)
     {
@@ -358,9 +419,9 @@ public partial class MainWindow
             if (_ddZu || !DokOffen(CiteKey, d)) return null;
             if (CurrentView == CiteKey) EingabenFuersSichern();
             var all = CiteSources(d); var same = all.FindIndex(s => s.Doi.Length > 0 && CiteKit.NormDoi(s.Doi) == CiteKit.NormDoi(doi));
-            var got = CiteKit.FromCrossref(bytes, final, DateTimeOffset.Now, same >= 0 ? all[same].Id : NewId("q"));
+            var alt = same >= 0 ? all[same] : null; var got = CiteKit.FromCrossref(bytes, final, DateTimeOffset.Now, alt?.Id ?? NewId("q"));
             if (same >= 0) all[same] = got = CiErgaenzt(got, all[same]); else all.Add(got);
-            CiSave(d, all, "Quelle aus DOI"); _ciEigene.Add(CiteKit.OwnKey(got));
+            CiSave(d, all, "Quelle aus DOI"); _ciEigene.Add(alt is null ? CiteKit.OwnKey(got) : CiteKit.OwnKey(alt, got));
             CiZeige(v, got.Id); if (v.Filter.StartsWith("s:", StringComparison.Ordinal) && !CiteKit.Has(got.Collections, v.Filter[2..])) v.Filter = "alle"; v.Tab = "angaben"; v.Doi = "";
             _core.Audit.Append(Principal.LocalOwner.Name, "cite.doi", CiteKit.NormDoi(got.Doi));
             v.Abruf = null; Sagen($"✓ Angaben aus Crossref übernommen: {CiteKit.Kinds.First(k => k.Id == got.Kind).Label} „{KreativSafe.Cut(got.Title, 60)}“. Herkunft steht an der Quelle.");
@@ -386,7 +447,7 @@ public partial class MainWindow
         return got with
         {
             Authors = F(got.Authors, old.Authors), Editors = F(got.Editors, old.Editors), Year = F(got.Year, old.Year), Publisher = F(got.Publisher, old.Publisher), Place = F(got.Place, old.Place), Edition = F(got.Edition, old.Edition),
-            Journal = F(got.Journal, old.Journal), Volume = F(got.Volume, old.Volume), Issue = F(got.Issue, old.Issue), Pages = F(got.Pages, old.Pages), Url = F(old.Url, got.Url), Accessed = old.Accessed,
+            Journal = F(got.Journal, old.Journal), Volume = F(got.Volume, old.Volume), Issue = F(got.Issue, old.Issue), Pages = F(got.Pages, old.Pages), Url = F(old.Url, got.Url), Isbn = F(got.Isbn, old.Isbn), Accessed = old.Accessed,
         };
     }
 
@@ -398,11 +459,58 @@ public partial class MainWindow
         var v = CiS(d); var s = CiteSources(d).FirstOrDefault(x => x.Id == v.Sel); var claim = d.Text("claim").Trim();
         if (s is null) { DokMeldung(CiteKey, d, "Wähle zuerst eine Quelle."); Show(CiteKey); return; }
         if (claim.Length == 0) { v.Tab = "zitate"; _ciFokus = "cite-p-claim"; DokMeldung(CiteKey, d, "Schreib rechts unter „Aussage prüfen“, was die Quelle belegen soll."); Show(CiteKey); return; }
-        var qs = CiteQuotes(d).Where(q => q.SourceId == s.Id).Take(10).Select(q => $"- „{KreativSafe.Cut(q.Text, 800)}“" + (q.Page.Length > 0 ? $" (S. {q.Page})" : "")).ToList();
-        _ = KrClaude(CiteKey, "STUDIO-CITE-01",
-            $"Belegt diese Quelle die Aussage? Antworte mit „belegt“, „teilweise belegt“ oder „nicht belegt“ und begründe kurz. Erfinde nichts: Wenn du die Quelle nicht kennst oder nicht lesen kannst, sag das.\n\nAussage: {KreativSafe.Cut(claim, 2000)}\nQuelle: {CiteKit.Plain(CiteKit.Format(s, CiStyle(d)))}" + (qs.Count > 0 ? "\nZitate daraus:\n" + string.Join("\n", qs) : ""));
+        var qs = CiteQuotes(d).Where(q => q.SourceId == s.Id).Select(q => $"- „{q.Text}“" + (q.Page.Length > 0 ? $" (S. {q.Page})" : "")).ToList();
+        var text = $"Belegt diese Quelle die Aussage? Antworte mit „belegt“, „teilweise belegt“ oder „nicht belegt“ und begründe kurz. Erfinde nichts: Wenn du die Quelle nicht kennst oder nicht lesen kannst, sag das.\n\nAussage: {claim}\nQuelle: {CiteKit.Plain(CiteKit.Format(s, CiStyle(d)))}" + (qs.Count > 0 ? "\nZitate daraus:\n" + string.Join("\n", qs) : "");
+        // T-0829f2: nie still einen Teil weglassen – Claude würde sonst „nicht belegt“ sagen, obwohl die Stelle gar nicht dabei war
+        if (text.Length > 60_000) throw new InvalidOperationException($"Aussage und Zitate sind zusammen zu lang für eine Prüfung ({text.Length.ToString("N0", De)} Zeichen, höchstens 60.000). Es wurde nichts verschickt.");
+        _ = KrClaude(CiteKey, "STUDIO-CITE-01", text);
     }
 
     /// <summary>Jede Änderung durch eine KI. Angefangene Zitate (drafts) sind ganz gesperrt (<see cref="ProgramSpec.KiLocked"/>): Beim Übernehmen würden sie sonst zu Angaben der Person.</summary>
-    string? CiKiCheck(JsonObject vorher, JsonObject nachher) => CiteKit.KiProblem(CiSourcesOf(vorher), CiQuotesOf(vorher), CiSourcesOf(nachher), CiQuotesOf(nachher), _ciEigene);
+    string? CiKiCheck(JsonObject vorher, JsonObject nachher) => CiRohProblem(vorher, nachher) ?? CiteKit.KiProblem(CiSourcesOf(vorher), CiQuotesOf(vorher), CiSourcesOf(nachher), CiQuotesOf(nachher), _ciEigene);
+
+    static readonly HashSet<string> CiQuelleKeys = [.. CiJson(new() { Origin = "x", Editors = "x", Notes = "x", Tags = "x", Collections = "x", Files = "x", Isbn = "x" }).Select(p => p.Key)], CiZitatKeys = ["id", "source", "text", "page", "note"];
+
+    /// <summary>T-0829f2: Was Trendo beim Lesen übergeht (anders geschriebene Schlüssel wie „Origin“, Listen statt Text), könnte an der Prüfung vorbei ins Dokument. Neue oder geänderte Einträge müssen deshalb genau die bekannte Form haben.</summary>
+    static string? CiRohProblem(JsonObject vorher, JsonObject nachher)
+    {
+        const string nein = "Angaben zu Quellen und Zitaten müssen Text sein und die bekannten Feldnamen tragen. Nichts wurde übernommen."; string[] eigene = ["sources", "quotes"];
+        if (nachher.Any(p => !eigene.Contains(p.Key) && eigene.Contains(p.Key.ToLowerInvariant()) && !vorher.ContainsKey(p.Key))) return nein;
+        foreach (var (key, erlaubt) in new[] { ("sources", CiQuelleKeys), ("quotes", CiZitatKeys) })
+        {
+            if (nachher[key] is not JsonArray neu) { if (nachher[key] is null && vorher[key] is null or JsonArray { Count: 0 }) continue; return nein; }
+            var da = (vorher[key] as JsonArray ?? []).Select(x => x?.ToJsonString() ?? "").ToHashSet(StringComparer.Ordinal);
+            foreach (var x in neu) if (!da.Contains(x?.ToJsonString() ?? "") && (x is not JsonObject o || Js(o["id"]).Length == 0 || o.Any(p => !erlaubt.Contains(p.Key) || p.Value is not JsonValue w || !w.TryGetValue<string>(out _)))) return nein;
+        }
+        return null;
+    }
+
+    /// <summary>T-0829f2: Datei aus einer fremden Quelle richten, bevor etwas damit geschieht: doppelte und fehlende Kennungen neu vergeben, Zahlen und Listen in Text wandeln. Zitate bleiben bei der ersten Quelle mit ihrer Kennung.
+    /// Was geschah, steht sichtbar über der Liste.</summary>
+    static void CiRichten(ProgramDocument d)
+    {
+        var kennungen = 0; var werte = 0;
+        static bool Krumm(JsonNode? x) => x is JsonArray || x is JsonValue v && !v.TryGetValue<string>(out _);
+        static string Wort(JsonNode? x) => x is JsonArray a ? string.Join('\n', a.Select(Wort)) : x is JsonValue v && v.TryGetValue<string>(out var s) ? s : x?.ToJsonString() ?? "";
+        static IEnumerable<JsonObject> L(JsonObject x, string k) => (x[k] as JsonArray)?.OfType<JsonObject>() ?? [];
+        bool Noetig(string k, HashSet<string> keys) { var da = new HashSet<string>(StringComparer.Ordinal); return L(d.Data, k).Any(o => Js(o["id"]).Length == 0 || !da.Add(Js(o["id"])) || o.Any(p => keys.Contains(p.Key) && Krumm(p.Value))); }
+        if (!Noetig("sources", CiQuelleKeys) && !Noetig("quotes", CiZitatKeys)) return;
+        d.Track(x =>
+        {
+            foreach (var (k, keys, p) in new[] { ("sources", CiQuelleKeys, "q"), ("quotes", CiZitatKeys, "z") })
+            {
+                var da = new HashSet<string>(StringComparer.Ordinal);
+                foreach (var o in L(x, k).ToList())
+                {
+                    foreach (var f in o.Where(y => keys.Contains(y.Key) && Krumm(y.Value)).Select(y => y.Key).ToList()) { o[f] = Wort(o[f]); werte++; }
+                    if (Js(o["id"]) is { Length: > 0 } id && da.Add(id)) continue; o["id"] = NewId(p); da.Add(Js(o["id"])); kennungen++;
+                }
+            }
+        });
+        CiS(d).Gerichtet = string.Join(" ", new[]
+        {
+            kennungen == 0 ? "" : $"In dieser Datei {(kennungen == 1 ? "hatte 1 Eintrag keine eigene Kennung" : $"hatten {kennungen} Einträge keine eigene Kennung")}. Trendo hat neue vergeben. Prüf, ob die Zitate bei der richtigen Quelle stehen.",
+            werte == 0 ? "" : $"{(werte == 1 ? "1 Angabe war" : werte + " Angaben waren")} in einer fremden Form gespeichert und {(werte == 1 ? "ist" : "sind")} jetzt lesbar.",
+        }.Where(t => t.Length > 0));
+    }
 }

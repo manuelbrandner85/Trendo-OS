@@ -10,7 +10,7 @@ Funktionen nach den Vorbildern (Fooocus, Draw Things, Stable Diffusion WebUI, Kr
 | BK-03 | Varianten mit Startwert (gleich = gleiches Bild) | Draw Things Seed | umgesetzt | zwei Bilder, verschiedene Startwerte | KreativStudios2_Ui, KreativKits2Tests |
 | BK-04 | „Nicht im Bild“ (Negativ-Beschreibung) | WebUI Negative Prompt | umgesetzt | Argument an sd-cli | T0790FluxBildKiTests |
 | BK-05 | Herkunftsnachweis je Bild mit Prüfsumme | – | umgesetzt | JSON neben jedem PNG | KreativStudios2_Ui, KreativKits2Tests |
-| BK-06 | Verlauf bleibt nach Wiederöffnen, großes Bild mit allen Einstellungen; Export PNG und ZIP mit Nachweisen | Fooocus History, WebUI Gallery | umgesetzt | Bilder nach dem Laden da, Angaben zum gewählten Bild, ZIP mit 4 Einträgen | KreativStudios2_Ui, T0829fBilder_Ui |
+| BK-06 | Verlauf bleibt nach Wiederöffnen, großes Bild mit allen Einstellungen; Export PNG und ZIP mit Nachweisen | Fooocus History, WebUI Gallery | umgesetzt | Bilder nach dem Laden da, Angaben zum gewählten Bild ungekürzt, ZIP mit 4 Einträgen; Vorschau-Speicher nach Größe begrenzt | KreativStudios2_Ui, T0829fBilder_Ui, T0829f2_Ui |
 | BK-07 | Sperre für unzulässige Beschreibungen | – | umgesetzt | gesperrte Beschreibung malt nichts | KreativStudios2_Ui, KreativKits2Tests |
 | BK-08 | Fehlende Bild-KI ehrlich benannt, Weg zur KI-Bibliothek | – | umgesetzt | Meldung nennt Programm und Modell | KreativStudios2_Ui, T0790_FluxBildKi_Ui |
 | BK-09 | Ohne Grafikkarte Warnung mit Dauer; Fortschritt aus den Schritten von sd-cli; Abbrechen | Draw Things Abbrechen | umgesetzt | kein Bild nach Abbruch, Schritt 2 von 4 aus echter Ausgabe, Schließen bricht ab | T0790_FluxBildKi_Ui, T0829fBilder_Ui |

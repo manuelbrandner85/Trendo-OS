@@ -30,7 +30,7 @@ public partial class MainWindow
         MainStep = _ => ProgramBand ? "cite-add-buch" : "", // ohne Knopfleiste ist „Neue Quelle“ über der Liste die goldene Aktion
         SimplePrefer = ["cite-import"], // die Kopfzeile bietet neben „Neue Quelle“ das Einlesen an
         Menus = CiMenus,
-        KiLocked = ["drafts"], KiCheck = CiKiCheck,
+        KiLocked = ["drafts"], KiCheck = CiKiCheck, DataCheck = CiRichten,
         Templates =
         [
             new("leer", "Leere Quellenliste", "Quellen anlegen oder einlesen", () => CiteDoc()),
@@ -75,7 +75,7 @@ public partial class MainWindow
             new("Gewählte Quelle",
             [
                 new("cite-key-copy", "Literaturangabe kopieren", () => CiKopiere(d, false), "", Da), new("cite-key-intext", "Beleg für den Text kopieren", () => CiKopiere(d, true), "", Da), MenuCmd.Separator,
-                new("cite-key-merge", "Mit Doppelten zusammenführen", () => ProgramRun(CiteKey, () => CiteMerge(d, v.Sel!)), "", () => Da() && CiteKit.Duplicates(CiteSources(d)).Any(g => g.Any(s => s.Id == v.Sel))),
+                new("cite-key-merge", "Mit Doppelten zusammenführen", () => ProgramRun(CiteKey, () => CiteMergeStart(d, v.Sel!)), "", () => Da() && CiteKit.Duplicates(CiteSources(d)).Any(g => g.Any(s => s.Id == v.Sel))),
                 new("cite-key-file", "Datei anhängen …", () => _ = CiPickAnhang(d, v.Sel!), "", Da), new("cite-key-remove", "Quelle entfernen", () => ProgramRun(CiteKey, () => CiteRemove(d, v.Sel!)), "", Da),
             ]),
             new("Zeigen",
@@ -108,7 +108,7 @@ public partial class MainWindow
 
     static string CiPersonen(CiteKit.Source s)
     {
-        var l = CiteKit.Lead(s); static string N(CiteKit.Person p) => p.Last;
+        var l = CiteKit.Lead(s); static string N(CiteKit.Person p) => p.Last; if (l.Count > 1 && CiteKit.IsMore(l[^1])) l = [l[0], l[^1], l[^1]]; // „u. a.“ ist keine Person
         return l.Count switch { 0 => "", 1 => N(l[0]), 2 => $"{N(l[0])}, {N(l[1])}", _ => $"{N(l[0])} u. a." } + (l.Count > 0 && s.Authors.Trim().Length == 0 && s.Kind != "beitrag" ? " (Hrsg.)" : "");
     }
 
@@ -140,6 +140,7 @@ public partial class MainWindow
 
     Control CiteWorkspace(ProgramDocument d)
     {
+        if (!KiActing) CiRichten(d); // auch aus der automatischen Sicherung; bei einem KI-Schritt lehnt CiKiCheck doppelte Kennungen ab
         var v = CiS(d); var all = CiteSources(d); if (v.Sel is null || all.All(s => s.Id != v.Sel)) v.Sel = CiGefiltert(d, all).FirstOrDefault()?.Id ?? CiteKit.Sorted(all).FirstOrDefault()?.Id;
         if (v.Filter.StartsWith("s:", StringComparison.Ordinal) && !CiSammlungen(d, all).Contains(v.Filter[2..], StringComparer.CurrentCultureIgnoreCase)) v.Filter = "alle"; // z. B. nach Rückgängig
         v.Tags.RemoveWhere(t => all.All(s => !CiteKit.Has(s.Tags, t)));
@@ -204,7 +205,7 @@ public partial class MainWindow
             At(mitte, 2, 0); At(rechtsRahmen, 4, 2); At(links, 0, 4);
         }
         Arrange(new(1200, 700)); outer.SizeChanged += (_, e) => Arrange(e.NewSize);
-        T29Refocus(outer, () => { var f = _ciFokus; _ciFokus = null; return f; });
+        T29Refocus(outer, CiteKey, d, () => { var f = _ciFokus; _ciFokus = null; return f; });
         return WorkSurface.Mark(outer, "Sammlungen und Schlagwörter, sortierbare Quellenliste, Angaben mit Zitaten, Notizen und Anhängen (wie Zotero)");
     }
 
@@ -221,6 +222,7 @@ public partial class MainWindow
     Border CiMitte(ProgramDocument d, List<CiteKit.Source> all, Control inhalt, TextBlock anzahl, Action liste)
     {
         var v = CiS(d); var kopf = new StackPanel { Spacing = Raster.A8, Margin = new Thickness(0, 0, 0, Raster.A8) }; DockPanel.SetDock(kopf, Avalonia.Controls.Dock.Top);
+        if (v.Gerichtet.Length > 0) kopf.Children.Add(CiHinweis("cite-gerichtet", "⚠ " + v.Gerichtet, T29Btn("cite-gerichtet-ok", "Verstanden", () => { v.Gerichtet = ""; Show(CiteKey); })));
         var neu = T29Btn("cite-new", "Neue Quelle", () => { }, "Buch, Buchbeitrag, Artikel oder Webseite anlegen"); neu.Classes.Add("accent"); neu.Classes.Add("haupt"); neu.FontWeight = FontWeight.SemiBold;
         MenuItem M(string n, string t, Action a) { var m = new MenuItem { Name = n, Header = t }; m.Click += (_, _) => a(); return m; }
         var menu = new MenuFlyout(); foreach (var (id, label) in new[] { ("buch", "Buch"), ("beitrag", "Buchbeitrag (Kapitel in einem Sammelband)"), ("artikel", "Artikel in einer Zeitschrift"), ("webseite", "Webseite") }) { var k = id; menu.Items.Add(M("cite-new-" + id, label, () => ProgramRun(CiteKey, () => CiteAdd(d, k)))); }
@@ -262,7 +264,7 @@ public partial class MainWindow
     sealed record CiZitatZeile(CiteKit.Quote Q, string Text, string Note);
     Control CiAlleZitate(ProgramDocument d)
     {
-        var all = CiteSources(d); var style = CiStyle(d); var shown = CiGefiltert(d, all).Select((s, i) => (s.Id, i)).ToDictionary(x => x.Id, x => x.i); var dist = CiteKit.Distinct(all).GroupBy(s => s.Id).ToDictionary(g => g.Key, g => g.First());
+        var all = CiteSources(d); var style = CiStyle(d); var shown = CiGefiltert(d, all).Select((s, i) => (s.Id, i)).GroupBy(x => x.Id).ToDictionary(g => g.Key, g => g.First().i); var dist = CiteKit.Distinct(all).GroupBy(s => s.Id).ToDictionary(g => g.Key, g => g.First());
         var rows = CiteQuotes(d).Where(q => shown.ContainsKey(q.SourceId)).OrderBy(q => shown[q.SourceId]).Select(q => new CiZitatZeile(q, CiteKit.QuoteLine(q, dist[q.SourceId], style), q.Note)).ToList();
         if (rows.Count == 0) { var t = T29Text("cite-quotes-none", "Hier stehen alle Zitate der gezeigten Quellen. Du sammelst sie rechts bei einer Quelle unter „Zitate“.", null, Schrift.Text); t.VerticalAlignment = VerticalAlignment.Top; return t; }
         var l = T29List(new ListBox { Name = "cite-quotes", ItemsSource = rows, Background = Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(0) }); AutomationProperties.SetName(l, "Alle Zitate");
@@ -309,9 +311,10 @@ public partial class MainWindow
     TextBox CiKurz(string name, string label, string hint, string start, Action<string> nimm)
     {
         var t = new TextBox { Name = name, Text = start, PlaceholderText = hint, FontSize = Schrift.Text }; AutomationProperties.SetName(t, label); var fertig = start;
-        void Nimm(bool neu) { var x = (t.Text ?? "").Trim(); if (x == fertig || x.Length == 0) return; fertig = x; nimm(x); if (neu) SeiteNeu(CiteKey); }
-        t.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; _ciFokus = name; Nimm(true); } else if (e.Key == Key.Escape) { t.Text = start; e.Handled = true; } };
-        t.LostFocus += (_, _) => { if (t.IsAttachedToVisualTree() && !OffeneEingaben.FokusImMenue(t)) Nimm(true); };
+        // T-0829f2: Lehnt Trendo den Text ab, gilt er nicht als übernommen und bleibt im Feld
+        void Nimm(bool neu) { var x = (t.Text ?? "").Trim(); if (x == fertig || x.Length == 0) return; var vorher = fertig; fertig = x; try { nimm(x); } catch { fertig = vorher; throw; } if (neu) SeiteNeu(CiteKey); }
+        t.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; _ciFokus = name; EingabeVerlassen(t, () => Nimm(true)); } else if (e.Key == Key.Escape) { t.Text = start; e.Handled = true; } };
+        t.LostFocus += (_, _) => { if (t.IsAttachedToVisualTree() && !OffeneEingaben.FokusImMenue(t)) EingabeVerlassen(t, () => Nimm(true)); };
         OffeneEingaben.Anmelden(t, _ => Nimm(false));
         return t;
     }
@@ -341,13 +344,15 @@ public partial class MainWindow
         void Vorschau()
         {
             var alle = CiteSources(d); var cur = alle.FirstOrDefault(x => x.Id == id); if (cur is null) return;
-            CiRichSetzen(preview, CiteKit.Format(CiteKit.Distinct(alle).First(x => x.Id == id), style)); var m = CiteKit.Missing(cur, style);
+            var ganz = CiteKit.Format(CiteKit.Distinct(alle).First(x => x.Id == id), style); CiRichSetzen(preview, ganz.Length > 20_000 ? KreativSafe.Cut(ganz, 20_000) + " … (gekürzte Vorschau, kopiert wird alles)" : ganz);
+            var m = CiteKit.Missing(cur, style);
             warn.Text = m.Count > 0 ? "⚠ Fehlt für diesen Stil: " + string.Join(", ", m) : "✓ Vollständig für diesen Stil."; warn.Foreground = m.Count > 0 ? T29Warn : T29Good;
         }
         Vorschau();
         kopf.Children.Add(new Border { Padding = new Thickness(Raster.A12, Raster.A8), CornerRadius = new CornerRadius(Raster.EckeKlein), Background = T29Inner, Child = new StackPanel { Spacing = 6, Children = { new ScrollViewer { MaxHeight = 120, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Content = preview }, warn, new WrapPanel { Children = { CiRand(T29Btn("cite-copy", "Angabe kopieren", () => { EingabenFuersSichern(); CiKopiere(d, false); }, "So steht sie im Literaturverzeichnis")), CiRand(T29Btn("cite-copy-intext", "Beleg kopieren", () => { EingabenFuersSichern(); CiKopiere(d, true); }, CiteKit.InText(CiteKit.Distinct(all).First(x => x.Id == id), style))) } } } } });
         if (CiteKit.FromKi(sel)) kopf.Children.Add(CiHinweis("cite-ki", "⚠ Diese Angaben stammen von der KI und sind ungeprüft. Vergleich sie mit der echten Quelle.", T29Btn("cite-ki-ok", "Habe ich geprüft", () => ProgramRun(CiteKey, () => CiteKiChecked(d, id)))));
-        if (CiteKit.Duplicates(all).FirstOrDefault(g => g.Any(s => s.Id == id)) is { } dup) kopf.Children.Add(CiHinweis("cite-dup", $"⚠ {dup.Count}-mal vorhanden.", T29Btn("cite-merge", "Zusammenführen", () => ProgramRun(CiteKey, () => CiteMerge(d, id)), "Der vollständigste Eintrag bleibt, die anderen füllen Lücken. Zitate, Notizen und Schlagwörter kommen zusammen.")));
+        if (v.Eins?.Id != id && CiteKit.Duplicates(all).FirstOrDefault(g => g.Any(s => s.Id == id)) is { } dup) kopf.Children.Add(CiHinweis("cite-dup", $"⚠ {dup.Count}-mal vorhanden.", T29Btn("cite-merge", "Zusammenführen", () => ProgramRun(CiteKey, () => CiteMergeStart(d, id)), "Unterscheiden sich die Angaben, wählst du zuerst, welche gelten. Zitate, Notizen, Anhänge und Schlagwörter kommen zusammen.")));
+        if (v.Eins is { } eins) { if (eins.Id == id && CiGleiche(d, id) is { Count: > 0 } g && CiteKit.Differences(g) is { Count: > 0 } ab) return new DockPanel { Children = { kopf, CiEins(d, id, g.Count, ab, eins.Wahl) } }; v.Eins = null; }
         if (sel.Origin.Length > 0) { var o = T29Text("cite-origin", "Herkunft: " + sel.Origin); o.MaxLines = 3; o.TextTrimming = TextTrimming.CharacterEllipsis; ToolTip.SetTip(o, sel.Origin); kopf.Children.Add(o); }
         var mine = CiteQuotes(d).Where(q => q.SourceId == id).ToList(); var dateien = CiteKit.Lines(sel.Files);
         var reiter = new WrapPanel(); foreach (var (t, label) in new[] { ("angaben", "Angaben"), ("zitate", mine.Count > 0 ? $"Zitate ({mine.Count})" : "Zitate"), ("notizen", "Notizen"), ("anhaenge", dateien.Count > 0 ? $"Anhänge ({dateien.Count})" : "Anhänge") })
@@ -358,6 +363,28 @@ public partial class MainWindow
         var sp = new StackPanel { Name = "cite-tab", Spacing = Raster.A8, Margin = new Thickness(0, 0, Raster.A12, 0) };
         switch (v.Tab) { case "zitate": CiZitate(d, sel, mine, sp); break; case "notizen": CiNotizen(d, sel, sp, Feldaenderung); break; case "anhaenge": CiAnhaenge(d, sel, dateien, sp); break; default: CiAngaben(d, sel, sp, Feldaenderung); break; }
         return new DockPanel { Children = { kopf, new ScrollViewer { Content = sp, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled } } };
+    }
+
+    /// <summary>T-0829f2: Doppelte mit verschiedenen Angaben – die Person wählt je Angabe, was gilt. Der Vorschlag steht oben; nichts geht verloren.</summary>
+    Control CiEins(ProgramDocument d, string id, int wieViele, List<(string Key, string Label, List<string> Values)> ab, Dictionary<string, string> wahl)
+    {
+        var sp = new StackPanel { Name = "cite-merge-choice", Spacing = Raster.A12, Margin = new Thickness(0, 0, Raster.A12, 0) };
+        sp.Children.Add(T29Text(null, $"Was gilt für die {wieViele} Einträge?", Text, Schrift.Zwischentitel, true)); sp.Children.Add(T29Text(null, "Was du nicht wählst, schreibt Trendo in die Notizen. Zitate, Notizen, Anhänge, Schlagwörter und Sammlungen kommen zusammen."));
+        foreach (var (key, label, werte) in ab)
+        {
+            if (!wahl.TryGetValue(key, out var w) || !werte.Contains(w)) wahl[key] = werte[0]; var feld = new StackPanel { Spacing = 0 }; var i = 0;
+            foreach (var wert in werte)
+            {
+                var zeigen = key == "kind" ? CiteKit.Kinds.FirstOrDefault(k => k.Id == wert).Label ?? wert : key == "accessed" && CiteKit.Date(wert) is { } dt ? dt.ToString("dd.MM.yyyy", De) : wert;
+                if (zeigen.Length > 600) zeigen = KreativSafe.Cut(zeigen, 600) + $" … ({wert.Length.ToString("N0", De)} Zeichen)"; // nur die Anzeige; übernommen wird der ganze Wert
+                var r = new RadioButton { Name = $"cite-m-{key}-{i++}", GroupName = "cite-m-" + key, IsChecked = wahl[key] == wert, MinHeight = 28, Content = new TextBlock { Text = zeigen, TextWrapping = TextWrapping.Wrap, FontSize = Schrift.Text, Foreground = Text } };
+                AutomationProperties.SetName(r, label + ": " + zeigen); r.IsCheckedChanged += (_, _) => { if (r.IsChecked == true) wahl[key] = wert; }; feld.Children.Add(r);
+            }
+            sp.Children.Add(ImgFeld(label, feld));
+        }
+        var tun = T29Btn("cite-merge-do", "Zusammenführen", () => ProgramRun(CiteKey, () => CiteMerge(d, id, new Dictionary<string, string>(wahl)))); var zurueck = T29Btn("cite-merge-cancel", "Getrennt lassen", () => { CiS(d).Eins = null; _ciFokus = "cite-merge"; DokMeldung(CiteKey, d, "Es wurde nichts geändert."); Show(CiteKey); });
+        var fuss = new WrapPanel { Margin = new Thickness(0, Raster.A8, 0, 0), Children = { CiRand(tun), CiRand(zurueck) } }; DockPanel.SetDock(fuss, Avalonia.Controls.Dock.Bottom);
+        return new DockPanel { Children = { fuss, new ScrollViewer { Content = sp, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled } } };
     }
 
     static Border CiHinweis(string name, string text, Button tun)
@@ -400,7 +427,7 @@ public partial class MainWindow
             var q = mine[i]; var x = T29IconBtn("cite-q-del-" + i, "Zitat entfernen", T29Cross, () => ProgramRun(CiteKey, () => CiSaveQuotes(d, CiteQuotes(d).Where(z => z.Id != q.Id), "Zitat entfernt")), 9); x.VerticalAlignment = VerticalAlignment.Top;
             var c = T29Btn("cite-q-copy-" + i, "Kopieren", () => { ResearchCopy(CiteKit.QuoteLine(q, dist, style)); DokMeldung(CiteKey, d, "✓ Zitat mit Beleg kopiert."); SeiteNeu(CiteKey); }, "Zitat mit Beleg kopieren"); c.Height = Raster.KnopfKlein; c.HorizontalAlignment = HorizontalAlignment.Left; AutomationProperties.SetName(c, "Zitat mit Beleg kopieren");
             var text = new StackPanel { Spacing = 4, Children = { new SelectableTextBlock { Name = "cite-q-" + i, Text = CiteKit.QuoteLine(q, dist, style), Foreground = Text, FontSize = Schrift.Text, TextWrapping = TextWrapping.Wrap } } };
-            if (q.Page.Length == 0) text.Children.Add(T29Text(null, "⚠ ohne Seitenangabe", T29Warn)); if (q.Note.Length > 0) text.Children.Add(T29Text(null, q.Note, q.Note.StartsWith(CiteKit.KiOrigin, StringComparison.Ordinal) ? T29Warn : null)); text.Children.Add(c);
+            if (q.Page.Length == 0) text.Children.Add(T29Text(null, "⚠ ohne Seitenangabe", T29Warn)); if (q.Note.Length > 0) text.Children.Add(T29Text(null, q.Note, CiteKit.KiMarke(q.Note) ? T29Warn : null)); text.Children.Add(c);
             sp.Children.Add(new Border { Background = T29Inner, CornerRadius = new CornerRadius(Raster.EckeKlein), Padding = new Thickness(Raster.A12, Raster.A8, Raster.A4, Raster.A8), Child = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 4, Children = { text, Pos(x, 1) } } });
         }
         TextBox E(string feld, string name, string label, string hint, bool multi = false) { long s = 0; var t = BueroBox(name, CiEntwurf(d, id, feld), hint, w => { if (CiteSources(d).All(y => y.Id != id)) return; s = CiEntwurfSetzen(d, id, feld, w, s); ProgramGeaendert(CiteKey, d); }, multi); t.FontSize = Schrift.Text; AutomationProperties.SetName(t, label); return t; }
@@ -442,6 +469,7 @@ public partial class MainWindow
             var auf = T29Btn("cite-file-open-" + i, "Öffnen", () => { try { EingabenFuersSichern(); CiteOpenFile(f); } catch (InvalidOperationException e) { DokMeldung(CiteKey, d, e.Message); SeiteNeu(CiteKey); } }, f); auf.IsEnabled = problem is null; auf.VerticalAlignment = VerticalAlignment.Center; AutomationProperties.SetName(auf, Path.GetFileName(f) + " öffnen");
             sp.Children.Add(new Border { Background = T29Inner, CornerRadius = new CornerRadius(Raster.EckeKlein), Padding = new Thickness(Raster.A12, 6, Raster.A4, 6), Child = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), ColumnSpacing = 6, Children = { text, Pos(auf, 1), Pos(x, 2) } } });
         }
+        if (dateien.Count > 100) sp.Children.Add(T29Text("cite-files-more", $"… und {(dateien.Count - 100).ToString("N0", De)} weitere. Nimm oben welche weg, um sie zu sehen."));
         sp.Children.Add(CiLinks(T29Btn("cite-file-add", "Datei anhängen …", () => _ = CiPickAnhang(d, id))));
     }
 }

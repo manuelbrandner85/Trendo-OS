@@ -27,16 +27,20 @@ public static partial class CiteKit
             static string Who(Person p) => p.First.Length > 0 ? p.Last + ", " + p.First : p.Last.Contains(',') ? "{" + p.Last + "}" : p.Last;
             foreach (var p in People(s.Authors)) T("AU", Who(p));
             foreach (var p in People(s.Editors)) T(s.Kind == "beitrag" ? "A2" : "ED", Who(p));
-            T("TI", s.Title); T("PY", s.Year);
+            T("TI", s.Title);
+            // vierstelliges Jahr wie üblich; „o. J.“, „2020a“ oder „um 1900“ stehen im freien Teil hinter dem dritten Schrägstrich
+            var jahr = s.Year.Trim(); T("PY", jahr.Length == 0 || System.Text.RegularExpressions.Regex.IsMatch(jahr, @"^\d{4}$") ? jahr : System.Text.RegularExpressions.Regex.Match(jahr, @"\d{4}").Value + "///" + jahr);
             if (s.Kind == "artikel") T("JO", s.Journal); else T("T2", s.Journal);
             T("PB", s.Publisher); T("CY", s.Place); T("ET", s.Edition); T("VL", s.Volume); T("IS", s.Issue);
+            // ein einfacher Bereich geht in Anfang und Ende, alles andere („12–15, 20–22“) bleibt ganz in einem Feld
             var pages = PageRange(s.Pages).Split('–');
-            if (pages[0].Length > 0) T("SP", pages[0]);
-            if (pages.Length > 1) T("EP", pages[1]);
+            if (pages.Length == 2 && !s.Pages.Contains(',') && !s.Pages.Contains(';')) { T("SP", pages[0]); T("EP", pages[1]); } else T("SP", string.Join('–', pages));
+            if (s.Kind is "buch" or "beitrag") T("SN", s.Isbn);
             T("UR", s.Url); T("DO", s.Doi.Trim().Length > 0 ? NormDoi(s.Doi) : "");
             if (Date(s.Accessed) is { } d) T("Y2", d.ToString("yyyy/MM/dd", CultureInfo.InvariantCulture));
-            T("N1", s.Origin.Length > 0 ? "Herkunft: " + s.Origin : "");
-            foreach (var l in s.Notes.Split('\n')) T("N1", l);
+            // die Herkunft ist immer die erste Notiz; beginnt sonst eine eigene Notiz so, steht davor „eigene Eingabe“
+            if (s.Origin.Length > 0 || s.Notes.StartsWith(RisHerkunft, StringComparison.Ordinal)) T("N1", RisHerkunft + (s.Origin.Length > 0 ? s.Origin : RisEigen));
+            if (s.Notes.Length > 0) foreach (var l in s.Notes.ReplaceLineEndings("\n").Split('\n')) sb.Append("N1  - ").Append(l.Trim()).Append("\r\n"); // Leerzeilen bleiben
             foreach (var t in Lines(s.Tags)) T("KW", t);
             sb.Append("ER  - \r\n\r\n");
         }
@@ -45,18 +49,19 @@ public static partial class CiteKit
 
     static string OneLine(string? v) => System.Text.RegularExpressions.Regex.Replace((v ?? "").Replace("\r", " ").Replace("\n", " "), @"\s+", " ").Trim();
 
+    const string RisHerkunft = "Herkunft: ", RisEigen = "eigene Eingabe";
     public const int MaxRisChars = 5_000_000;
-    /// <summary>T-0829f: Ein einzelner Wert samt Fortsetzungszeilen wird höchstens so lang gelesen.</summary>
-    public const int MaxRisValue = 100_000;
+    /// <summary>T-0829f: Ein einzelner Wert samt Fortsetzungszeilen wird höchstens so lang gelesen; was darüber hinausgeht, nennt ein Hinweis.</summary>
+    public const int MaxRisValue = 1_000_000;
 
     /// <summary>Liest RIS (Zotero, Citavi, EndNote …). Unbekannte Kennzeichen werden übergangen; ein Block ohne „TY“ wird übersprungen und gemeldet.</summary>
-    public static (List<Source> Sources, List<string> Warnings) ParseRis(string text)
+    public static (List<Source> Sources, List<string> Warnings) ParseRis(string text, CancellationToken ct = default)
     {
-        var res = new List<Source>(); var warn = new List<string>();
+        var res = new List<Source>(); var warn = new Hinweise();
         text ??= "";
-        if (text.Length > MaxRisChars) { warn.Add("Die Datei ist zu groß (höchstens 5 MB)."); return (res, warn); }
-        Dictionary<string, List<string>>? cur = null; var n = 0; string? lastTag = null; StringBuilder? more = null;
-        void Join() { if (more is not null && cur is not null && lastTag is not null) cur[lastTag][^1] = more.ToString(); more = null; }
+        if (text.Length > MaxRisChars) { warn.Add("Die Datei ist zu groß (höchstens 5 MB)."); return (res, warn.Fertig()); }
+        Dictionary<string, List<string>>? cur = null; var n = 0; string? lastTag = null; StringBuilder? more = null; var voll = false; var rest = 0;
+        void Join() { if (more is not null && cur is not null && lastTag is not null) cur[lastTag][^1] = more.ToString(); more = null; voll = false; }
         void Flush()
         {
             Join();
@@ -68,6 +73,7 @@ public static partial class CiteKit
         }
         foreach (var raw in text.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n'))
         {
+            ct.ThrowIfCancellationRequested();
             var line = raw.TrimStart('﻿');
             var m = System.Text.RegularExpressions.Regex.Match(line, @"^([A-Z][A-Z0-9])  -(?: (.*))?$");
             if (!m.Success)
@@ -76,21 +82,23 @@ public static partial class CiteKit
                 if (cur is not null && lastTag is not null && line.Trim().Length > 0 && cur[lastTag].Count > 0)
                 {
                     more ??= new StringBuilder(cur[lastTag][^1]); // sammeln statt anhängen: viele Fortsetzungszeilen wären sonst quadratisch
-                    if (more.Length + line.Length < MaxRisValue) more.Append(' ').Append(line.Trim());
+                    if (!voll && more.Length + line.Length < MaxRisValue) more.Append(' ').Append(line.Trim());
+                    else if (!voll) { voll = true; warn.Add($"Eintrag {n + 1}: Der Wert von „{lastTag}“ ist zu lang – gelesen wurden die ersten {MaxRisValue.ToString("N0", De)} Zeichen."); }
                 }
                 continue;
             }
             Join();
             var tag = m.Groups[1].Value; var val = m.Groups[2].Value.Trim();
-            if (tag == "TY") { Flush(); cur = new(StringComparer.Ordinal); }
+            if (tag == "TY") { Flush(); if (res.Count >= MaxImport) { rest++; lastTag = null; continue; } cur = new(StringComparer.Ordinal); }
+            if (rest > 0) continue; // genug gelesen: nur noch zählen, was übrig bleibt
             if (tag == "ER") { if (cur is null) warn.Add("„ER“ ohne Anfang übersprungen."); Flush(); lastTag = null; continue; }
             if (cur is null) { warn.Add($"Zeile „{tag}“ außerhalb eines Eintrags übersprungen."); continue; }
             if (!cur.TryGetValue(tag, out var list)) cur[tag] = list = [];
             list.Add(val); lastTag = tag;
-            if (res.Count >= 5000) break;
         }
         if (cur is not null) { warn.Add($"Eintrag {n + 1} ohne „ER“ am Ende – trotzdem gelesen."); Flush(); }
-        return (res, warn);
+        if (rest > 0) warn.Add(ZuViele(rest));
+        return (res, warn.Fertig());
     }
 
     static Source FromRis(Dictionary<string, List<string>> f, int index)
@@ -110,21 +118,24 @@ public static partial class CiteKit
         string Who(params string[] tags) => string.Join("; ", tags.Where(f.ContainsKey).SelectMany(t => f[t]).Select(x => x.Trim()).Where(x => x.Length > 0)
             .Select(x => x.StartsWith('{') && x.EndsWith('}') ? x : x.Contains(',') ? x.TrimEnd(',') : "{" + x + "}"));
         var year = G("PY", "Y1", "DA");
-        var ym = System.Text.RegularExpressions.Regex.Match(year, @"\d{4}"); year = ym.Success ? ym.Value : "";
+        // Aufbau JJJJ/MM/TT/frei: Der freie Teil zählt, wenn er das Jahr genauer sagt („2020a“) oder keins da ist („o. J.“); „Frühjahr“ gehört nicht ins Jahr
+        var ym = System.Text.RegularExpressions.Regex.Match(year, @"\d{4}"); var teile = year.Split('/', 4); var frei = teile.Length == 4 ? teile[3].Trim() : teile.Length == 1 ? year.Trim() : "";
+        year = frei.Length > 0 && (!ym.Success || teile.Length == 4 && frei.Contains(ym.Value, StringComparison.Ordinal) || System.Text.RegularExpressions.Regex.IsMatch(frei, @"^\d{4}[a-z]$")) ? frei : ym.Value;
         var sp = G("SP"); var ep = G("EP");
-        var pages = sp.Contains('-') || sp.Contains('–') ? PageRange(sp) : sp.Length > 0 && ep.Length > 0 ? sp + "–" + ep : sp;
+        var pages = PageRange(sp); if (ep.Length > 0 && ep != sp && !pages.EndsWith("–" + ep, StringComparison.Ordinal)) pages = sp.Length > 0 ? pages + "–" + ep : ep;
         var acc = G("Y2");
         var am = System.Text.RegularExpressions.Regex.Match(acc, @"(\d{4})/(\d{1,2})/(\d{1,2})");
         var accessed = am.Success ? $"{am.Groups[1].Value}-{int.Parse(am.Groups[2].Value, CultureInfo.InvariantCulture):00}-{int.Parse(am.Groups[3].Value, CultureInfo.InvariantCulture):00}" : "";
-        const string from = "Herkunft: "; var notes = f.GetValueOrDefault("N1") ?? [];
-        var origin = notes.FirstOrDefault(x => x.StartsWith(from, StringComparison.Ordinal)) is { } o ? o[from.Length..] : "";
-        var remarks = notes.Where(x => x.Length > 0 && !x.StartsWith(from, StringComparison.Ordinal)).Concat(G("AB", "N2") is { Length: > 0 } ab ? ["Zusammenfassung: " + ab] : []);
+        var notes = f.GetValueOrDefault("N1") ?? [];
+        var origin = notes.Count > 0 && notes[0].StartsWith(RisHerkunft, StringComparison.Ordinal) ? notes[0][RisHerkunft.Length..] : ""; // nur die erste: weitere Zeilen sind Notizen
+        var remarks = string.Join('\n', origin.Length > 0 ? notes.Skip(1) : notes).Trim('\n'); if (origin == RisEigen) origin = "";
+        if (G("AB", "N2") is { Length: > 0 } ab) remarks = (remarks + "\nZusammenfassung: " + ab).TrimStart('\n');
         var doi = G("DO", "M3");
         return new Source
         {
             Id = "q" + (index + 1).ToString(CultureInfo.InvariantCulture) + "-ris",
             Kind = kind, Authors = Who("AU", "A1"), Editors = Who("A2", "ED"), Title = G("TI", "T1", "CT", "BT"), Year = year, // T-0829f: Herausgeber bleiben Herausgeber
-            Tags = OneEach(f.GetValueOrDefault("KW") ?? []), Notes = string.Join('\n', remarks),
+            Tags = OneEach(f.GetValueOrDefault("KW") ?? []), Notes = remarks, Isbn = kind is "buch" or "beitrag" ? G("SN") : "",
             Publisher = G("PB"), Place = G("CY", "PP"), Edition = G("ET"),
             Journal = kind == "artikel" ? G("JO", "JF", "T2", "JA", "J2") : kind == "webseite" ? G("T2", "PB") : kind == "beitrag" ? G("T2", "BT") : "",
             Volume = G("VL"), Issue = G("IS"), Pages = pages, Url = url,
@@ -144,13 +155,14 @@ public static partial class CiteKit
             void F(string name, string v) { v = OneLine(v); if (v.Length > 0) o[name] = v; }
             F("title", s.Title);
             foreach (var (role, people) in new[] { ("author", People(s.Authors)), ("editor", People(s.Editors)) })
-                if (people.Count > 0) o[role] = new JsonArray(people.Select(p => (JsonNode)(p.First.Length == 0 ? new JsonObject { ["literal"] = p.Last } : new JsonObject { ["family"] = p.Last, ["given"] = p.First })).ToArray());
+                if (people.Count > 0) o[role] = new JsonArray(people.Select(p => (JsonNode)(p.First.Length == 0 ? new JsonObject { ["literal"] = IsMore(p) ? "others" : p.Last } : new JsonObject { ["family"] = p.Last, ["given"] = p.First })).ToArray());
             var y = System.Text.RegularExpressions.Regex.Match(s.Year, @"^\d{4}");
             if (y.Success) o["issued"] = new JsonObject { ["date-parts"] = new JsonArray(new JsonArray(int.Parse(y.Value, CultureInfo.InvariantCulture))) };
             F("publisher", s.Publisher); F("publisher-place", s.Place); F("edition", s.Edition); F("container-title", s.Journal);
             F("volume", s.Volume); F("issue", s.Issue); F("page", PageRange(s.Pages).Replace('–', '-')); F("URL", s.Url);
             F("DOI", s.Doi.Trim().Length > 0 ? NormDoi(s.Doi) : "");
             if (Date(s.Accessed) is { } d) o["accessed"] = new JsonObject { ["date-parts"] = new JsonArray(new JsonArray(d.Year, d.Month, d.Day)) };
+            if (s.Kind is "buch" or "beitrag") F("ISBN", s.Isbn);
             F("keyword", string.Join(", ", Lines(s.Tags)));
             F("note", string.Join(" · ", new[] { s.Origin.Length > 0 ? "Herkunft: " + s.Origin : "", s.Notes }.Where(x => x.Length > 0)));
             arr.Add(o);
@@ -185,7 +197,7 @@ public static partial class CiteKit
             {
                 var people = new List<string>();
                 if (!m.TryGetProperty(role, out var arr) || arr.ValueKind != JsonValueKind.Array) return "";
-                foreach (var a in arr.EnumerateArray().Where(x => x.ValueKind == JsonValueKind.Object).Take(1000))
+                foreach (var a in arr.EnumerateArray().Where(x => x.ValueKind == JsonValueKind.Object))
                 {
                     string P(string n) => a.TryGetProperty(n, out var v) && v.ValueKind == JsonValueKind.String ? (v.GetString() ?? "").Replace(';', ',').Trim() : "";
                     var fam = P("family"); var giv = P("given"); var lit = P("name");
@@ -210,7 +222,7 @@ public static partial class CiteKit
                 Publisher = kind == "artikel" ? "" : Str("publisher"), Place = kind == "artikel" ? "" : Str("publisher-location"), Edition = Str("edition-number"),
                 Journal = kind is "artikel" or "beitrag" ? OneLine(Str("container-title")) : "",
                 Volume = Str("volume"), Issue = Str("issue"), Pages = PageRange(Str("page")),
-                Url = "", Doi = ValidDoi(doi) ? NormDoi(doi) : "",
+                Url = "", Doi = ValidDoi(doi) ? NormDoi(doi) : "", Isbn = kind is "buch" or "beitrag" ? Str("ISBN") : "",
                 Origin = $"Crossref · {from} · abgerufen {at.ToString("dd.MM.yyyy HH:mm", CultureInfo.InvariantCulture)} · SHA-256 {sha[..16]}…",
             };
         }

@@ -137,7 +137,8 @@ public class T0829fQuellenBilderTests
         var a = new CiteKit.Source { Id = "1", Kind = "buch", Title = "T", Year = "2024", Notes = "Eins", Tags = "A", Files = @"C:\x.pdf" };
         var ki = new CiteKit.Source { Id = "2", Kind = "buch", Title = "Falsch", Year = "1999", Authors = "Erfunden, Eva", Publisher = "V", Place = "O", Notes = "Zwei", Tags = "a\nB", Origin = "KI · Vorschlag" };
         var m = CiteKit.Merge([ki, a]);
-        Assert.Equal(("1", "T", "2024", "Eins\n\nZwei", "A\nB", @"C:\x.pdf"), (m.Id, m.Title, m.Year, m.Notes, m.Tags, m.Files));
+        Assert.Equal(("1", "T", "2024", "A\nB", @"C:\x.pdf"), (m.Id, m.Title, m.Year, m.Tags, m.Files));
+        Assert.StartsWith("Eins\n\nZwei", m.Notes); Assert.Contains("Titel: Falsch", m.Notes); Assert.Contains("Jahr: 1999", m.Notes); // T-0829f2: nicht Übernommenes geht nicht verloren
         Assert.Equal("Erfunden, Eva", m.Authors); Assert.True(CiteKit.FromKi(m), "Lücken aus KI-Angaben müssen erkennbar bleiben");
     }
 
@@ -234,7 +235,7 @@ public class T0829fQuellenBilderTests
             ImageAiKit.WriteProvenance(png, new ImageAiKit.Provenance("Trendo", "Modell", "Ein Garten", "foto", "Text", 7, 1024, 768, DateTime.UtcNow, "") with { BasedOn = "vorher.png" });
             var p = ImageAiKit.ReadProvenance(png); Assert.Equal(("Ein Garten", "Text", 7L, "vorher.png"), (p!.Prompt, p.Negative, (long)p.Seed, p.BasedOn));
             foreach (var bad in new[] { "{", "null", "[]", "{\"Prompt\":null}", new string('[', 100_000), new string(' ', 300_000) }) { File.WriteAllText(png + ".json", bad); Assert.Null(ImageAiKit.ReadProvenance(png)); }
-            File.WriteAllText(png + ".json", "{\"Prompt\":\"" + new string('x', 5000) + "\",\"Style\":\"gibtesnicht\"}"); p = ImageAiKit.ReadProvenance(png); Assert.True(p!.Prompt.Length <= 1501); Assert.Contains(ImageAiKit.Styles, s => s.Id == p.Style || p.Style == "ohne");
+            File.WriteAllText(png + ".json", "{\"Prompt\":\"" + new string('x', 5000) + "\",\"Style\":\"gibtesnicht\"}"); p = ImageAiKit.ReadProvenance(png); Assert.Equal(5000, p!.Prompt.Length); Assert.Contains(ImageAiKit.Styles, s => s.Id == p.Style || p.Style == "ohne");
             Assert.Null(ImageAiKit.PngSize(png));
             byte[] head = [137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, .. "IHDR"u8, 0, 0, 4, 0, 0, 0, 3, 0]; File.WriteAllBytes(png, head); Assert.Equal((1024, 768), ImageAiKit.PngSize(png));
             head[16] = 0x7F; File.WriteAllBytes(png, head); Assert.Null(ImageAiKit.PngSize(png));

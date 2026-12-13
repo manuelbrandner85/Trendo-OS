@@ -18,7 +18,7 @@ public class T0829fKiWege_Ui
 {
     const string Quellen = "quellen-programm", Bilder = "bild-ki-programm";
 
-    sealed class Lauf : IDisposable
+    internal sealed class Lauf : IDisposable
     {
         public readonly MainWindow W; public readonly string Root; public readonly ProgramDocument D; public readonly List<string> Fragen = []; readonly TrendoMcp _m; readonly string _k;
         public Lauf(string key, string vorlage = "beispiel", bool malen = true)
