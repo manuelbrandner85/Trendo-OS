@@ -208,7 +208,7 @@ static class MoneyFields
         sb.Append("An ").Append(invoice.Buyer.Replace("\n", ", ")).Append('\n');
         foreach (var line in invoice.Lines)
         {
-            var sum = Math.Round(line.Qty * line.UnitNet, 2);
+            var sum = Geld.Runden(line.Qty * line.UnitNet);
             sb.Append(line.Text).Append(": ").Append(line.Qty.ToString("0.##", De)).Append(" × ").Append(Euro(line.UnitNet)).Append(" = ").Append(Euro(sum)).Append('\n');
         }
         sb.Append("Netto ").Append(Euro(net)).Append('\n');

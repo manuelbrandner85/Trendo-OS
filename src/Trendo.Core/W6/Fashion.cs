@@ -84,6 +84,6 @@ public static class Fashion
         var cost = (material + labour) * (1 + overheadPct / 100); var net = cost * (1 + profitPct / 100); var gross = net * (1 + vatPct / 100);
         if (charm && gross >= 1) gross = Math.Ceiling(gross) - (gross < 10 ? 0.01 : 0.10);
         var netFinal = gross / (1 + vatPct / 100);
-        return new(Math.Round(cost, 2), Math.Round(netFinal, 2), Math.Round(gross, 2), Math.Round(gross - netFinal, 2), Math.Round(netFinal <= 0 ? 0 : (netFinal - cost) / netFinal * 100, 1));
+        return new(Geld.Runden(cost), Geld.Runden(netFinal), Geld.Runden(gross), Geld.Runden(gross - netFinal), Math.Round(netFinal <= 0 ? 0 : (netFinal - cost) / netFinal * 100, 1));
     }
 }

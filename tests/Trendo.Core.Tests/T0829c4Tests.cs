@@ -81,29 +81,25 @@ public class T0829c4Tests
     public void Geschachtelt(string vor, string nach, int n)
     {
         while (n > 5) { try { TermLeser.Lies(Stufen(vor, nach, n)); break; } catch (FormatException) { n--; } } // tiefste erlaubte Schachtelung
-        Assert.True(n >= 30, $"nur {n} Stufen erlaubt"); var t = TermLeser.Lies(Stufen(vor, nach, n)); Exception? fehler = null;
-        var faden = new Thread(() => { try { var f = GraphWelt.Uebersetze(t); var m = Messung.Uebersetze(t); foreach (var x in new[] { 0.7, 1, -2.3, 40 }) { f(x); m(x); } } catch (Exception e) { fehler = e; } }, 16 << 20) { IsBackground = true };
-        faden.Start(); Assert.True(faden.Join(1000), $"{n} Stufen: über 1 s für vier Stellen"); Assert.Null(fehler);
+        Assert.True(n >= 30, $"nur {n} Stufen erlaubt"); var t = TermLeser.Lies(Stufen(vor, nach, n));
+        var ms = Fadenzeit.Miss(() => { var f = GraphWelt.Uebersetze(t); var m = Messung.Uebersetze(t); foreach (var x in new[] { 0.7, 1, -2.3, 40 }) { f(x); m(x); } }, 16 << 20); // T-0829c6: Rechenzeit statt Wanduhr
+        Assert.True(ms <= 1000, $"{n} Stufen: {ms:0} ms Rechenzeit für vier Stellen");
     }
 
     [Fact(DisplayName = "T-0829c4 (Sicherheit) Die ganze Untersuchung solcher Funktionen endet mit Antwort oder Meldung an der Zeitgrenze, auch über eine Kette von Funktionen")]
     public void GeschachteltGanz()
     {
-        var kette = new List<GraphObjekt> { new("a", "funktion", Stufen("10^(-200)*sin(", ")", 40)) }; kette.Add(new("b", "funktion", "10^(-200)*a(a(x))")); kette.Add(new("c", "funktion", "a'(x)")); Exception? fehler = null; var zeit = new List<string>();
-        var faden = new Thread(() =>
+        var kette = new List<GraphObjekt> { new("a", "funktion", Stufen("10^(-200)*sin(", ")", 40)) }; kette.Add(new("b", "funktion", "10^(-200)*a(a(x))")); kette.Add(new("c", "funktion", "a'(x)")); var zeit = new List<string>();
+        var gesamt = Fadenzeit.Miss(() =>
         {
-            try
+            var w = new GraphWelt(kette);
+            foreach (var n in new[] { "a", "b", "c" })
             {
-                var w = new GraphWelt(kette);
-                foreach (var n in new[] { "a", "b", "c" })
-                {
-                    var uhr = System.Diagnostics.Stopwatch.StartNew(); if (w[n].Fehler is null) try { using var grenze = Rechenzeit.Grenze(TimeSpan.FromMilliseconds(700)); FunktionsAnalyse.Voll(w[n].Term!, -10, 10); } catch (OperationCanceledException) { }
-                    if (uhr.ElapsedMilliseconds > 1500) zeit.Add($"{n}: {uhr.ElapsedMilliseconds} ms");
-                }
+                var ab = Fadenzeit.Jetzt(); if (w[n].Fehler is null) try { using var grenze = Rechenzeit.Grenze(TimeSpan.FromMilliseconds(700)); FunktionsAnalyse.Voll(w[n].Term!, -10, 10); } catch (OperationCanceledException) { }
+                if (Fadenzeit.Jetzt() - ab is > 1500 and var ms) zeit.Add($"{n}: {ms:0} ms Rechenzeit");
             }
-            catch (Exception e) { fehler = e; }
-        }, 16 << 20) { IsBackground = true };
-        faden.Start(); Assert.True(faden.Join(8000), "hängt"); Assert.Null(fehler); Assert.Empty(zeit);
+        }, 16 << 20);
+        Assert.True(gesamt <= 8000, $"{gesamt:0} ms Rechenzeit"); Assert.Empty(zeit);
     }
 
     [Fact(DisplayName = "T-0829c4 (Sicherheit) Gleichzeitiges Auswerten aus mehreren Threads liefert dieselben Werte wie nacheinander")]

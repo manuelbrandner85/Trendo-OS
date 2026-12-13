@@ -202,7 +202,7 @@ public static class SheetNumberFormat
             v /= Math.Pow(10, exp);
         }
         // wie Excel: auf 15 Stellen dezimal runden (1,2345 → 1,235 und nicht 1,234 wegen der binären Darstellung)
-        v = v < 1e15 && fracTok.Count <= 15 ? (double)Math.Round((decimal)v, fracTok.Count, MidpointRounding.AwayFromZero) : Math.Round(v, Math.Min(15, fracTok.Count), MidpointRounding.AwayFromZero);
+        v = v < 1e15 && fracTok.Count <= 15 ? (double)Math.Round((decimal)v, fracTok.Count, MidpointRounding.AwayFromZero) : v < 1 ? v : Math.Round(v, Math.Min(15, fracTok.Count), MidpointRounding.AwayFromZero); // T-0829c5: mehr als 15 Nachkommastellen kann Math.Round nicht – 2·10⁻¹⁸ wurde zu 0; gerundet wird unten
         if (expAt >= 0 && v >= 10 && intTok.Count <= 1) { v /= 10; exp++; }
         var digits = Math.Floor(v).ToString("0", CultureInfo.InvariantCulture);
         if (digits == "0") digits = "";

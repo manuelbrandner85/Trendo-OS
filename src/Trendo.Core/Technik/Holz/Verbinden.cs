@@ -63,7 +63,7 @@ public static class Verbinden
         var r = new List<EinkaufZeile>();
         foreach (var g in plan.Tafeln.Where(t => !t.Lager.Rest).GroupBy(t => t.Lager.Id))
         { var l = g.First().Lager; r.Add(new($"{l.Name} ({Holz.Mm(l.L)} × {Holz.Mm(l.B)} × {Holz.Mm(l.D)} mm)", $"{g.Count()} Stück", g.Count() * l.Preis, l.Art == "leiste" ? "Leiste" : "Platte")); }
-        if (Holz.KantenMeter(p) is > 0 and var m) { var mk = Math.Ceiling(m * 1.1 * 10) / 10; r.Add(new("Kantenumleimer (mit 10 % Zugabe)", $"{Holz.Mm(mk)} m", Math.Round((decimal)mk * p.KantenPreis, 2), "Kante")); }
+        if (Holz.KantenMeter(p) is > 0 and var m) { var mk = Math.Ceiling(m * 1.1 * 10) / 10; r.Add(new("Kantenumleimer (mit 10 % Zugabe)", $"{Holz.Mm(mk)} m", Geld.Runden((decimal)mk * p.KantenPreis), "Kante")); }
         var mittel = new Dictionary<string, int>(); var leim = false;
         foreach (var v in p.Verbindungen)
         {

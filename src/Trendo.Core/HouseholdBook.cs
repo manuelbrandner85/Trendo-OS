@@ -4,7 +4,7 @@ namespace Trendo.Core;
 public sealed record Recurring(string Name, string Category, decimal Amount, string Rhythm, DateOnly Last, DateOnly Next, int Count)
 {
     /// <summary>Kosten pro Monat (jährliche Zahlungen anteilig).</summary>
-    public decimal PerMonth => Rhythm == "jährlich" ? Math.Round(Amount / 12, 2) : Rhythm == "vierteljährlich" ? Math.Round(Amount / 3, 2) : Amount;
+    public decimal PerMonth => Rhythm == "jährlich" ? Geld.Runden(Amount / 12) : Rhythm == "vierteljährlich" ? Geld.Runden(Amount / 3) : Amount;
 }
 
 /// <summary>Haushaltsbuch (Masterprompt 131): Monatsansicht, Fixkosten/Abos erkennen, Import-Vorschau. Ohne Netz, rechnet nur mit den Buchungen.</summary>

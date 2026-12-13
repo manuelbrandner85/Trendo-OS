@@ -57,7 +57,7 @@ public static class SalesStats
         var top = ok.SelectMany(s => s.Lines).Where(l => !l.IsDiscount).GroupBy(l => l.Product).Select(g => (g.Key, g.Sum(l => l.Qty), g.Sum(l => l.Sum)))
             .OrderByDescending(x => x.Item3).ThenBy(x => x.Key, StringComparer.CurrentCulture).Take(10).ToList();
         var gross = ok.Sum(s => s.Gross);
-        return new(from, to, ok.Count, gross, ok.Count == 0 ? 0 : Math.Round(gross / ok.Count, 2), -ok.SelectMany(s => s.Lines).Where(l => l.IsDiscount).Sum(l => l.Sum),
+        return new(from, to, ok.Count, gross, ok.Count == 0 ? 0 : Geld.Runden(gross / ok.Count), -ok.SelectMany(s => s.Lines).Where(l => l.IsDiscount).Sum(l => l.Sum),
             list.Count(s => s.Cancelled && In(s, from, to)), top, wd, hr, prev);
     }
 

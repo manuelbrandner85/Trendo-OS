@@ -149,10 +149,20 @@ public static class Vereinfacher
             return new Zahl(name == "sin" ? viertel switch { 1 => 1, 3 => -1, _ => 0 } : viertel switch { 0 => 1, 2 => -1, _ => 0 });
         }
         if (name == "tan" && PiVielfaches(a) is { IstGanz: true }) return Term.Null; // T-0829c6
+        if (name is "sin" or "cos" or "tan" && PiVielfaches(a) is { } q && q * 12 is { IstGanz: true } zw && Bekannt(name, (int)((zw.Z % 24 + 24) % 24)) is { } wert) return wert;
         if (name == "ln" && a is Konst { Name: "e" }) return Term.Eins;
         if (name == "ln" && a is Potenz w && w.Basis is Konst { Name: "e" }) return w.Exponent;
         if (name == "abs" && a is Fkt { Name: "abs" }) return a;
         return new Fkt(name, a);
+    }
+
+    /// <summary>T-0829c6: die Schulwerte bei 30°, 45°, 60° … genau: sin(30°) = 1/2, cos(45°) = √2/2, tan(60°) = √3. <paramref name="z"/>: Zwölftel von π, 0 bis 23.</summary>
+    static Term? Bekannt(string name, int z)
+    {
+        static Term? Wurzel(Bruch k, int r) => new Produkt([new Zahl(k), new Potenz(new Zahl(r), new Zahl(new Bruch(1, 2)))]);
+        if (name == "tan") return (z % 12) switch { 2 => Wurzel(new Bruch(1, 3), 3), 3 => Term.Eins, 4 => new Potenz(new Zahl(3), new Zahl(new Bruch(1, 2))), 8 => Wurzel(Bruch.MinusEins, 3), 9 => Term.MinusEins, 10 => Wurzel(new Bruch(-1, 3), 3), _ => null };
+        if (name == "cos") z = (z + 6) % 24; var h = new Bruch(z < 12 ? 1 : -1, 2); z %= 12;
+        return z switch { 2 or 10 => new Zahl(h), 3 or 9 => Wurzel(h, 2), 4 or 8 => Wurzel(h, 3), _ => null };
     }
 
     /// <summary>Hauptwert von asin, acos und atan als Vielfaches von π, wo er eines ist.</summary>

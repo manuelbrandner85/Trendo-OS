@@ -76,7 +76,7 @@ public partial class MainWindow
             {
                 case "datum": x.Datum = BizJson.Iso(GeldDatum(v, "Belegdatum")); break;
                 case "haendler": x.Haendler = v.Length > 120 ? v[..120] : v; break;
-                case "brutto": var n = GeldBetrag(v, "Betrag"); if (n is < 0 or > 1_000_000) throw new ArgumentException("Betrag: 0 bis 1.000.000 €."); x.Brutto = Math.Round(n, 2); break;
+                case "brutto": var n = GeldBetrag(v, "Betrag"); if (n is < 0 or > 1_000_000) throw new ArgumentException("Betrag: 0 bis 1.000.000 €."); x.Brutto = Geld.Runden(n); break;
                 case "satz": x.Satz = v switch { "0" or "7" or "19" => decimal.Parse(v), _ => throw new ArgumentException("Steuersatz: 0, 7 oder 19 %.") }; break;
                 case "kategorie": x.Kategorie = Spesen.Kategorien.Contains(v) ? v : throw new ArgumentException("Unbekannte Kategorie."); break;
                 case "zahlart": x.Zahlart = Spesen.Zahlarten.Contains(v) ? v : throw new ArgumentException("Unbekannte Zahlart."); break;

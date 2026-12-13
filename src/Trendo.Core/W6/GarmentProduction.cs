@@ -321,7 +321,7 @@ public static class GarmentProduction
             var k = i - baseIdx;
             var nest = Nest(GarmentBlocks.Build(kind, basis with { Chest = basis.Chest + girthStep * k, Waist = basis.Waist + girthStep * k, Hip = basis.Hip + girthStep * k }), fabric.WidthCm);
             var m = Math.Round(nest.LengthCm / 100, 2);
-            res.Add((sizes[i], m, Math.Round(m * fabric.PricePerM, 2), nest.Efficiency));
+            res.Add((sizes[i], m, Geld.Runden(m * fabric.PricePerM), nest.Efficiency));
         }
         return res;
     }

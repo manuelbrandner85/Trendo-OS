@@ -2,6 +2,7 @@ using System.Globalization;
 using System.IO.Compression;
 using System.Security;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
 
@@ -840,26 +841,79 @@ public static class SheetFiles
     }
 
     // ---------- CSV ----------
+    // Ohne Rückverfolgung und höchstens an den letzten 4096 Zeichen einer Zeile: eine Zeile mit einer Million Leerzeichen hielt das Öffnen sonst minutenlang an
+    const int CsvMusterZeichen = 4096;
+    static readonly Regex KommaZahl = new(@"(^|\s)[+\-−]?([0-9]{1,3}(\.[0-9]{3})+|[0-9]+),[0-9]+(\s*(€|%|EUR))?$", RegexOptions.NonBacktracking | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    static readonly Regex SpalteZahl = new(@", *[+\-]?[0-9]+(\.[0-9]+)?$", RegexOptions.NonBacktracking | RegexOptions.CultureInvariant);
+    /// <summary>Stelle des nächsten dieser Zeichen ab <paramref name="ab"/>, sonst das Textende.</summary>
+    static int Bis(string text, int ab, ReadOnlySpan<char> zeichen) => text.AsSpan(ab).IndexOfAny(zeichen) is >= 0 and var k ? ab + k : text.Length;
+    static string Zeilenende(string x) { var s = x.AsSpan().TrimEnd(); return (s.Length > CsvMusterZeichen ? s[^CsvMusterZeichen..] : s).ToString(); }
+    static bool KommaMitAbstand(string x) { for (var i = x.IndexOf(','); i >= 0; i = x.IndexOf(',', i + 1)) if (i + 1 >= x.Length || x[i + 1] != ' ') return false; return true; }
+
+    /// <summary>T-0829c6: Trennzeichen einer CSV-Datei, '\0' bei nur einer Spalte. Entschieden wird an bis zu 200 Zeilen, Text in Anführungszeichen zählt nicht mit.
+    /// Ein Komma trennt nur, wenn es weder Dezimalkomma (19,99) noch Teil eines Textes ist (Müller, Hans).</summary>
+    internal static char CsvTrenner(string text)
+    {
+        if (text.StartsWith("sep=", StringComparison.OrdinalIgnoreCase) && text.Length > 4 && text[4] is not ('\r' or '\n')) return text[4];
+        // Zeilen ohne den Inhalt von Anführungszeichen; \u0001 steht für einen solchen Inhalt
+        var zeilen = new List<string>(); var z = new StringBuilder(); var zitat = false;
+        for (var i = 0; i < text.Length && zeilen.Count < 200; i++)
+        {
+            var ch = text[i];
+            if (zitat) { if (ch == '"') { if (i + 1 < text.Length && text[i + 1] == '"') i++; else zitat = false; } else i = Bis(text, i, ['"']) - 1; continue; }
+            if (ch == '"' && (z.Length == 0 || z[^1] is ';' or '\t' or ',' || z[^1] == ' ' && z.Length > 1 && z[^2] == ',')) { zitat = true; z.Append('\u0001'); continue; }
+            if (ch == '\r') continue;
+            if (ch == '\n') { if (z.ToString().Trim(' ').Length > 0) zeilen.Add(z.ToString()); z.Clear(); continue; }
+            var weiter = Bis(text, i + 1, ['"', '\r', '\n']); var lang = weiter - i;
+            if (lang > 2 * CsvMusterZeichen && text.AsSpan(i, lang).IndexOfAny(';', '\t', ',') < 0) z.Append(ch).Append(text, weiter - CsvMusterZeichen, CsvMusterZeichen); else z.Append(text, i, lang); // lange Zelle: Anfang und Ende genügen
+            i = weiter - 1;
+        }
+        if (zeilen.Count < 200 && z.ToString().Trim(' ').Length > 0) zeilen.Add(z.ToString()); if (zeilen.Count == 0) return '\0';
+
+        double Anteil(char t) => zeilen.Count(x => x.Contains(t)) / (double)zeilen.Count;
+        var best = new[] { ';', '\t' }.Select(t => (T: t, A: Anteil(t), N: zeilen.Sum(x => x.Count(y => y == t)))).OrderByDescending(x => x.A).ThenByDescending(x => x.N).First();
+        if (best.A >= 0.5) return best.T;
+        var mit = zeilen.Where(x => x.Contains(',')).ToList(); if (mit.Count * 2 < zeilen.Count) return best.N > 0 && mit.Count == 0 && zeilen[0].Contains(best.T) ? best.T : '\0';
+        if (mit.Any(x => x.Contains("\u0001,") || x.Contains(",\u0001"))) return ',';
+        // jedes Komma steht in einer Zahl: „19,99“, „1.234,50 €“, „Brot 2,50“
+        if (mit.All(x => x.Count(y => y == ',') == 1 && KommaZahl.IsMatch(Zeilenende(x)))) return '\0';
+        // nach jedem Komma ein Leerzeichen: Fließtext, außer alle Zeilen sind gleich gebaut und haben mehr als zwei Spalten oder Zahlen
+        if (mit.All(x => KommaMitAbstand(x)))
+        {
+            var gleich = zeilen.Count > 1 && zeilen.Select(x => x.Count(y => y == ',')).Distinct().ToList() is [var n] && (n >= 2 || zeilen.Any(x => SpalteZahl.IsMatch(Zeilenende(x))));
+            return gleich ? ',' : '\0';
+        }
+        return ',';
+    }
+
     public static SheetDoc ReadCsv(string path)
     {
         var text = File.ReadAllText(path, Encoding.UTF8);
-        var first = text.Split('\n')[0];
-        var sep = new[] { ';', '\t', ',' }.OrderByDescending(ch => first.Count(x => x == ch)).First();
+        var sep = CsvTrenner(text);
+        if (text.StartsWith("sep=", StringComparison.OrdinalIgnoreCase) && text.Length > 4) text = text.IndexOf('\n') is >= 0 and var ende ? text[(ende + 1)..] : ""; // Hinweiszeile anderer Tabellenprogramme
         var doc = new SheetDoc(); var sh = doc.Sheets[0]; sh.Name = Path.GetFileNameWithoutExtension(path) is { Length: > 0 and <= 31 } n && n.IndexOfAny(['[', ']', '*', '?', '/', '\\', ':']) < 0 ? n : "Tabelle1";
         int r = 0, c = 0; var cell = new StringBuilder(); var quoted = false;
-        void Put() { if (cell.Length > 0) sh.Set(r, c, cell.ToString().StartsWith('=') ? "'" + cell : cell.ToString()); cell.Clear(); }
+        void Put() { if (cell.Length > 0) sh.Set(r, c, cell[0] == '=' ? "'" + cell : cell.ToString()); cell.Clear(); }
         for (var i = 0; i < text.Length; i++)
         {
             var ch = text[i];
-            if (quoted) { if (ch == '"') { if (i + 1 < text.Length && text[i + 1] == '"') { cell.Append('"'); i++; } else quoted = false; } else cell.Append(ch); continue; }
+            if (quoted) { if (ch == '"') { if (i + 1 < text.Length && text[i + 1] == '"') { cell.Append('"'); i++; } else quoted = false; } else { var ende = Bis(text, i, ['"']); cell.Append(text, i, ende - i); i = ende - 1; } continue; }
             if (ch == '"' && cell.Length == 0) { quoted = true; continue; }
-            if (ch == sep) { Put(); c++; continue; }
+            if (ch == sep && sep != '\0') { Put(); c++; continue; }
             if (ch == '\r') continue;
             if (ch == '\n') { Put(); r++; c = 0; if (r >= Addr.MaxRows) break; continue; }
-            cell.Append(ch);
+            var weiter = sep == '\0' ? Bis(text, i + 1, ['\r', '\n']) : Bis(text, i + 1, [sep, '\r', '\n']); cell.Append(text, i, weiter - i); i = weiter - 1;
         }
         Put();
         return doc;
+    }
+
+    /// <summary>T-0829c6: Zellen ohne eigenes Zahlenformat mit allen Stellen, sonst wie angezeigt. Getippte Nummern über 15 Stellen bleiben, wie sie dastehen – als Zahl verlören sie Ziffern.</summary>
+    static string CsvText(SheetCalc calc, Sheet sh, int r, int c)
+    {
+        var zelle = sh.Get(r, c); var v = calc.Value(sh, r, c);
+        if (!v.IsNumber || zelle is { Format: not NumFmt.Standard } || zelle?.NumCode is { Length: > 0 } code && code is not ("General" or "Standard")) return calc.Display(sh, r, c);
+        return zelle?.Raw.Trim() is { Length: > 15 } raw && raw.TrimStart('-').All(char.IsAsciiDigit) ? raw : SheetFormat.Voll(v.Number);
     }
 
     /// <summary>CSV wie Excel auf Deutsch: Semikolon, UTF-8 mit BOM, angezeigte Werte (Formeln als Ergebnis).</summary>
@@ -871,8 +925,8 @@ public static class SheetFiles
             var parts = new List<string>();
             for (var c = 0; c <= sh.MaxCol; c++)
             {
-                var v = calc.Display(sh, r, c);
-                parts.Add(v.IndexOfAny([';', '"', '\n', '\r']) >= 0 ? "\"" + v.Replace("\"", "\"\"") + "\"" : v);
+                var v = CsvText(calc, sh, r, c);
+                parts.Add(v.IndexOfAny([';', '"', '\n', '\r', '\t']) >= 0 || sh.MaxCol == 0 && v.Contains(',') && !calc.Value(sh, r, c).IsNumber ? "\"" + v.Replace("\"", "\"\"") + "\"" : v);
             }
             sb.Append(string.Join(';', parts)).Append("\r\n");
         }

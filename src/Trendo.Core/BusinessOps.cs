@@ -43,7 +43,7 @@ public static class BusinessOps
         new("Stripe (Karte EU)", 1.5, 0.25, "Karten, Apple/Google Pay; Konto nötig"),
         new("SumUp (Karte vor Ort)", 1.39, 0, "für Verkauf vor Ort mit Kartenleser"),
     ];
-    public static double Fee(PayOption o, double amount) => Math.Round(amount * o.Percent / 100 + o.Fixed, 2);
+    public static double Fee(PayOption o, double amount) => Geld.Runden(amount * o.Percent / 100 + o.Fixed);
 
     public static bool IbanValid(string iban)
     {
