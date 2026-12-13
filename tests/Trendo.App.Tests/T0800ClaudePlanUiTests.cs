@@ -250,6 +250,7 @@ public class T0800ClaudePlanUi(ITestOutputHelper log)
         try
         {
             Open(w, key);
+            if (key == "pdf-werkstatt-programm") { var pdf = PdfWerkstatt_Ui.TextPdf(System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"trendo-ui-k1-{Guid.NewGuid():N}.pdf"), "Eins"); w.PwAddFiles(w.ProgramActive(key)!, [pdf, pdf]); w.Show(key); } // T-0829e: ohne Datei ist „Ausführen“ gesperrt
             var state = w.ClaudeReadPage(key)!;
             var prompt = ClaudeActions.Prompt(state);
             var knoepfe = prompt[(prompt.IndexOf("\nKnöpfe: ", StringComparison.Ordinal) + 1)..];

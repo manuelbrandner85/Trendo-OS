@@ -50,6 +50,19 @@ public static class PdfView
         lock (Gate) return PDFtoImage.Conversion.ToImage(File.ReadAllBytes(path), page, password, new PDFtoImage.RenderOptions(Dpi: dpi, WithAnnotations: true, WithFormFill: true, Rotation: rot, BackgroundColor: SKColors.White));
     }
 
+    /// <summary>T-0829e: Seite aus schon gelesenem Inhalt in fester Größe (<paramref name="b"/> × <paramref name="h"/> der ungedrehten Seite) – die Bildgröße hängt nie von Angaben in der Datei ab.</summary>
+    public static SKBitmap RenderSk(byte[] inhalt, int page, int b, int h, int rotation = 0)
+    {
+        var r = ((rotation % 360) + 360) % 360; var rot = r switch { 90 => PDFtoImage.PdfRotation.Rotate90, 180 => PDFtoImage.PdfRotation.Rotate180, 270 => PDFtoImage.PdfRotation.Rotate270, _ => PDFtoImage.PdfRotation.Rotate0 };
+        lock (Gate) return PDFtoImage.Conversion.ToImage(inhalt, page, null, new PDFtoImage.RenderOptions(Dpi: 72, Width: r is 90 or 270 ? h : b, Height: r is 90 or 270 ? b : h, WithAnnotations: true, WithFormFill: true, WithAspectRatio: false, Rotation: rot, BackgroundColor: SKColors.White));
+    }
+
+    /// <summary>T-0829e: Text aller Seiten in einem Durchgang (die Datei wird nur einmal gelesen).</summary>
+    public static List<string> Texts(string path, int max, CancellationToken ct = default) => WithDoc(path, null, d =>
+    {
+        var l = new List<string>(); for (var i = 0; i < Math.Min(max, FPDF_GetPageCount(d)); i++) { ct.ThrowIfCancellationRequested(); l.Add(PageText(d, i)); } return l;
+    });
+
     // ---------- PDFium: Text und Lesezeichen ----------
     const string Lib = "pdfium";
     [DllImport(Lib)] static extern void FPDF_InitLibrary();

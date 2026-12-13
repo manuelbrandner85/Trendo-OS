@@ -67,7 +67,7 @@ public sealed partial class MainWindow
             ("windows", true) => ("#F2F9F9F9", "#FFF3F3F3", "#FFFFFFFF", "#1A000000", "#FF5C5C5C", "#FF1B1B1B", "#FFB8901C", "0 8 16 0 #24000000"),
             ("mac", false) => ("#E6282828", "#FF1E1E1E", "#FF2C2C2E", "#26FFFFFF", "#FF98989D", "#E5FFFFFF", "#FFC9A227", "0 22 70 4 #59000000"),
             ("mac", true) => ("#E6F5F5F5", "#FFECECEC", "#FFFFFFFF", "#1A000000", "#FF6E6E73", "#D9000000", "#FFB8901C", "0 22 70 4 #40000000"),
-            ("linux", false) => ("#FF2E2E32", "#FF222226", "#FF36363A", "#26FFFFFF", "#FF9A9A9E", "#FFFFFFFF", "#FFC9A227", "0 2 8 0 #4D000000"),
+            ("linux", false) => ("#FF2E2E32", "#FF222226", "#FF36363A", "#26FFFFFF", "#FFA6A6AA", "#FFFFFFFF", "#FFC9A227", "0 2 8 0 #4D000000"),
             _ => ("#FFFFFFFF", "#FFFAFAFB", "#FFFFFFFF", "#1F000000", "#FF5E5C64", "#CC000006", "#FFB8901C", "0 2 8 0 #26000000"),
         };
         Glass = Brush.Parse(p.glass); GlassStrong = Brush.Parse(p.strong); TileBg = Brush.Parse(p.tile); Edge = Brush.Parse(p.edge); EdgeLit = Edge;

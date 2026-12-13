@@ -449,6 +449,8 @@ public static partial class PdfTools
 
     // ---------- Vergleichen ----------
 
+    /// <summary>Obergrenze der Vergleichstabelle: 64 Millionen Felder (256 MB), etwa 8.000 × 8.000 veränderte Zeilen.</summary>
+    public const long MaxVergleich = 64_000_000;
     static string Norm(string line) => Regex.Replace(line, @"\s+", " ").Trim();
 
     /// <summary>Zwei PDFs Zeile für Zeile vergleichen (Text je Seite). Leerzeilen und unterschiedliche Leerzeichen zählen nicht.
@@ -458,11 +460,16 @@ public static partial class PdfTools
         static List<(int Page, string Line)> Lines(IReadOnlyList<string> pages) =>
             [.. pages.SelectMany((t, i) => t.Replace("\r", "").Split('\n').Select(Norm).Where(l => l.Length > 0).Select(l => (i + 1, l)))];
         var a = Lines(pagesA); var b = Lines(pagesB);
-        var diff = Writing.Diff(string.Join('\n', a.Select(x => x.Line)), string.Join('\n', b.Select(x => x.Line)));
+        // T-0829e: gleichen Anfang und gleiches Ende abtrennen – nur der veränderte Teil braucht die Vergleichstabelle (Zeilen A × Zeilen B), und die ist begrenzt
+        int kopf = 0, fuss = 0; while (kopf < a.Count && kopf < b.Count && a[kopf].Line == b[kopf].Line) kopf++;
+        while (fuss < a.Count - kopf && fuss < b.Count - kopf && a[^(fuss + 1)].Line == b[^(fuss + 1)].Line) fuss++;
+        var ma = a.GetRange(kopf, a.Count - kopf - fuss).Select(x => x.Line).ToList(); var mb = b.GetRange(kopf, b.Count - kopf - fuss).Select(x => x.Line).ToList();
+        if ((long)ma.Count * mb.Count > MaxVergleich) throw new InvalidOperationException($"Die beiden Dateien unterscheiden sich in zu vielen Zeilen ({ma.Count} und {mb.Count}) – bitte kleinere Teile vergleichen (vorher mit „Teilen“).");
+        var diff = a.Take(kopf).Select(x => (Op: ' ', x.Line)).Concat(ma.Count == 0 ? mb.Select(l => (Op: '+', Line: l)) : mb.Count == 0 ? ma.Select(l => (Op: '−', Line: l)) : Writing.Diff(string.Join('\n', ma), string.Join('\n', mb)))
+            .Concat(a.Skip(a.Count - fuss).Select(x => (Op: ' ', x.Line)));
         var res = new List<PdfDiffLine>(); int ia = 0, ib = 0, add = 0, rem = 0, same = 0;
         foreach (var (op, line) in diff)
         {
-            if (a.Count == 0 && op != '+' || b.Count == 0 && op != '−') continue; // leere Seite liefert eine leere Zeile
             int pa = ia < a.Count ? a[ia].Page : a.Count > 0 ? a[^1].Page : 0, pb = ib < b.Count ? b[ib].Page : b.Count > 0 ? b[^1].Page : 0;
             switch (op)
             {

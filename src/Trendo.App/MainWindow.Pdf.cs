@@ -60,14 +60,17 @@ public partial class MainWindow
 
     /// <summary>PDF öffnen (auch per Test). Mit Passwortschutz erscheint zuerst die Passwortabfrage.</summary>
     /// <summary>Zuletzt geöffnete PDFs (für die Startseite) – nur Pfade, im eigenen Datenordner.</summary>
-    public List<string> PdfRecent()
+    public List<string> PdfRecent() => [.. PdfRecentRoh().Where(p => PfadLokal(p) && File.Exists(p))];
+    /// <summary>T-0829e: zuletzt geöffnete PDFs auf Netzlaufwerken – nur die Namen, ohne sie anzusprechen; geöffnet werden sie erst auf Klick.</summary>
+    public List<string> PdfRecentNetz() => [.. PdfRecentRoh().Where(p => PfadImNetz(p))];
+    List<string> PdfRecentRoh()
     {
-        try { var f = Path.Combine(_core.DataRoot, "pdf-zuletzt.json"); return File.Exists(f) ? (System.Text.Json.JsonSerializer.Deserialize<List<string>>(File.ReadAllText(f)) ?? []).Where(File.Exists).ToList() : []; }
+        try { var f = Path.Combine(_core.DataRoot, "pdf-zuletzt.json"); return File.Exists(f) ? [.. (System.Text.Json.JsonSerializer.Deserialize<List<string?>>(File.ReadAllText(f)) ?? []).OfType<string>()] : []; }
         catch (System.Text.Json.JsonException) { return []; }
     }
     void PdfRemember(string path)
     {
-        var l = PdfRecent(); l.RemoveAll(x => string.Equals(x, path, StringComparison.OrdinalIgnoreCase)); l.Insert(0, path);
+        var l = PdfRecentRoh(); l.RemoveAll(x => string.Equals(x, path, StringComparison.OrdinalIgnoreCase)); l.Insert(0, path);
         try { File.WriteAllText(Path.Combine(_core.DataRoot, "pdf-zuletzt.json"), System.Text.Json.JsonSerializer.Serialize(l.Take(12))); } catch (IOException) { }
     }
 

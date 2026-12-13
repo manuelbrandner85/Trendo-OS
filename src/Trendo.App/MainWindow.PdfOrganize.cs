@@ -33,6 +33,8 @@ public partial class MainWindow
         _pdfOrgSel.Clear();
         if (st?["pages"] is not System.Text.Json.Nodes.JsonArray a) { _pdfOrg = null; return; }
         var pdf = st["pdf"]?.GetValue<string>();
+        foreach (var x in a.OfType<System.Text.Json.Nodes.JsonObject>().Where(o => ((int?)o["page"] ?? -1) >= 0).Select(o => o["file"]?.GetValue<string>()).Append(pdf).OfType<string>().Distinct()) // T-0829e: vor jedem Zugriff
+            if (!string.Equals(x, PdfPath, StringComparison.OrdinalIgnoreCase)) PfadPruefen(x);
         if (pdf is not null && !string.Equals(pdf, PdfPath, StringComparison.OrdinalIgnoreCase))
         {
             if (!File.Exists(pdf)) throw new FileNotFoundException("Die PDF gibt es nicht mehr: " + Path.GetFileName(pdf));
@@ -110,6 +112,7 @@ public partial class MainWindow
     void PdfOrgBlank() { var at = _pdfOrgSel.Count > 0 ? _pdfOrgSel.Max() + 1 : _pdfOrg!.Count; PdfOrgChange(l => { l.Insert(at, new PageOp("", -1)); return l; }); _pdfOrgSel.Clear(); _pdfOrgSel.Add(at); }
     public void PdfOrgInsertFile(string file)
     {
+        PfadErlauben([file]); // selbst gewählt
         var n = PdfView.PageCount(file, null); var at = _pdfOrgSel.Count > 0 ? _pdfOrgSel.Max() + 1 : _pdfOrg!.Count;
         PdfOrgChange(l => { l.InsertRange(at, Enumerable.Range(0, n).Select(i => new PageOp(file, i))); return l; });
         _pdfOrgSel.Clear(); for (var k = 0; k < n; k++) _pdfOrgSel.Add(at + k);

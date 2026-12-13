@@ -26,5 +26,9 @@ Wiederverwendet: Kalenderdatei über `Trendo.Core.Sys.Ics.Export` (Kalender „E
 | CON-08 | Als gekündigt markieren | Ende wird gespeichert, Ampel grau, Kosten fallen ab Ende weg; rückgängig möglich | UI `Contracts` | Volders | 1 |
 | CON-09 | Nichts senden | Trendo kündigt und versendet nichts; Adapter ohne Nebenwirkung | Adapter-Test `Vertrag_Adapter` | Projektregel | 1 |
 
+## Arbeitsfläche seit T-0829e
+Links Verträge mit Ampel, Suche und Kategorie, in der Mitte Zeitstrahl oder Fristenkalender und die Kosten je Monat, rechts der gewählte Vertrag. Neu: Kündigung zum Monatsende, Quartalsende, Laufzeitende oder jederzeit, Hinweis auf verstrichene Fristen, Dokument in den Ordner kopieren, Prüfpunkte zur Sonderkündigung.
+Alte Ordner laden unverändert (`T0829eVertraegeTests`).
+
 ## Nicht gebaut (nächste Schritte)
-- Verträge aus Kontoauszügen erkennen (Bankanbindung), Sonderkündigungsrecht-Assistent, Faxversand (bewusst nicht).
+- Verträge aus Kontoauszügen erkennen (Bankanbindung), Sonderkündigungsrecht im Einzelfall prüfen, Faxversand (bewusst nicht).

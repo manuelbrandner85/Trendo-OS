@@ -11,19 +11,17 @@ namespace Trendo.App.Tests;
 /// der Erkenner prüft in der Stufe „Professionell“ und misst Texteditoren nach dem Anordnen. Eigener Datenordner je Test (Ui.Open), erfundene Namen.</summary>
 public class T0828aErkenner_Ui
 {
-    /// <summary>Die 14 Programme, die vor T-0828a trotz echter Fläche als „keine Arbeitsfläche“ galten (Prüfung T-0827, Gruppe A).</summary>
+    /// <summary>„Verträge“ (T-0829e) und die 14 Programme, die vor T-0828a trotz echter Fläche als „keine Arbeitsfläche“ galten (Prüfung T-0827, Gruppe A).</summary>
     public static readonly string[] GruppeA =
     [
-        "kuenstler-programm", "comic-programm", "stammbaum-programm", "zeitleisten-programm", "tagesplaner-programm", "pod-programm", "kurse-programm",
+        "vertraege-programm", "kuenstler-programm", "comic-programm", "stammbaum-programm", "zeitleisten-programm", "tagesplaner-programm", "pod-programm", "kurse-programm",
         "text", "film-programm", "spiele-programm", "aufgaben", "posteingang", "podcast-programm", "pdf-werkstatt-programm",
     ];
 
     /// <summary>Bekannte Ausnahmen (Gruppen B/C der Prüfung T-0827): Diese Programme sind heute Formular oder Liste und haben noch keine eigene
-    /// Arbeitsfläche. Ausbau V2/V3 geplant – bis dahin bleiben sie ehrlich rot und werden hier NICHT als erkannt gefälscht.
-    /// Die PDF-Werkstatt gehört nur mit ihrer Startseite (ohne Datei) dazu; mit Dateien zeigt sie die Seitenübersicht (Gruppe A).</summary>
+    /// Arbeitsfläche. Ausbau V2/V3 geplant – bis dahin bleiben sie ehrlich rot und werden hier NICHT als erkannt gefälscht.</summary>
     public static readonly HashSet<string> Ausnahmen = new(StringComparer.OrdinalIgnoreCase)
     {
-        "vertraege-programm",           // Ausbau V2/V3 geplant
         "mathe-helfer-programm",        // Ausbau V2/V3 geplant
         "nachhilfe-programm",           // Ausbau V2/V3 geplant
         "naturwissenschaft-programm",   // Ausbau V2/V3 geplant
@@ -59,7 +57,7 @@ public class T0828aErkenner_Ui
         finally { w.Close(); }
     }
 
-    [AvaloniaFact(DisplayName = "T-0828a Gruppe A: alle 14 Programme melden ihre Arbeitsfläche selbst")]
+    [AvaloniaFact(DisplayName = "T-0828a Gruppe A: alle Programme melden ihre Arbeitsfläche selbst")]
     public void GruppeA_meldet_sich_selbst()
     {
         var w = Fenster();
