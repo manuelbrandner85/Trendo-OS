@@ -32,19 +32,28 @@ public partial class MainWindow
 
     private static Control Head(string title, string? sub = null, Control? right = null, string? icon = null)
     {
-        var left = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Center };
+        var left = new DockPanel { HorizontalSpacing = 8, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Left }; // T-0829f6: der Zusatz kürzt sich, statt unter dem Knopf aus der Karte zu laufen
         if (icon is not null) left.Children.Add(Ico(icon, 16, Muted)); // T-0816 (D4): einfarbig ruhig
-        left.Children.Add(new TextBlock { Text = title, Foreground = Text, FontSize = Schrift.Zwischentitel, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center });
+        left.Children.Add(new TextBlock { Text = title, Foreground = Text, FontSize = Schrift.Zwischentitel, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
         if (sub is not null) left.Children.Add(new TextBlock { Text = sub, Foreground = Muted, FontSize = Schrift.Hilfe, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 1, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis });
         var g = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Margin = new Thickness(2, 0, 2, 6), Children = { left } };
         if (right is not null) g.Children.Add(Pos(right, 1));
         return g;
     }
 
+    /// <summary>T-0829f6: Schrift und Grund der kleinen Marken („Aktiv“, „Bereit“, „Einrichten“ …) – in beiden Designs mindestens 4,5:1.</summary>
+    private static (IBrush Schrift, IBrush Grund) Marke(bool on) => (Brush.Parse(on ? C("#4ADE80", "#166534") : C("#C9D6EA", "#41526E")), Brush.Parse(on ? "#2622C55E" : C("#22FFFFFF", "#14000000")));
+    /// <summary>T-0829f6: Was direkt auf dem Hintergrundbild steht, bekommt im hellen Design dieselbe helle Fläche wie die Suche: Die dunkle Schrift wäre auf einem dunklen Bild sonst nicht zu sehen. Im dunklen Design bleibt alles, wie es war.</summary>
+    private static Border AufBild(string name, Control c, Thickness rand) => new()
+    {
+        Name = name, Child = c, Margin = rand, CornerRadius = new CornerRadius(8), VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Left,
+        Background = Brush.Parse(C("#00FFFFFF", "#E6FFFFFF")), Padding = ThemeIsLight ? new Thickness(8, 3) : default,
+    };
+
     private static TextBlock StateBadge(string name, string text, bool on) => new()
     {
         Name = name, Text = text, FontSize = Schrift.Hilfe, FontWeight = FontWeight.SemiBold, Padding = new Thickness(7, 2), VerticalAlignment = VerticalAlignment.Center,
-        Foreground = Brush.Parse(on ? "#4ADE80" : "#C9D6EA"), Background = Brush.Parse(on ? "#2622C55E" : "#22FFFFFF"),
+        Foreground = Marke(on).Schrift, Background = Marke(on).Grund,
     };
 
     private static Border Pill(TextBlock badge) => new() { CornerRadius = new CornerRadius(8), Background = badge.Background, Child = badge, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right };
@@ -62,10 +71,10 @@ public partial class MainWindow
     private Control TopBar()
     {
         var bar = new Grid { Name = "top-bar", ColumnDefinitions = new ColumnDefinitions("212,*,Auto"), Height = 68, Background = Brushes.Transparent };
-        var brand = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Margin = new Thickness(16, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center,
+        var brand = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, VerticalAlignment = VerticalAlignment.Center,
             Children = { Logo(34), new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = {
                 new TextBlock { Text = "Trendo OS", Foreground = Text, FontSize = Schrift.Abschnitt, FontWeight = FontWeight.SemiBold } } } } };
-        bar.Children.Add(brand);
+        bar.Children.Add(AufBild("desk-brand", brand, new Thickness(ThemeIsLight ? 8 : 16, 0, 0, 0)));
 
         // KI-Eingabe: Enter fragt die Trendo KI (Antwort auf der KI-Seite), ohne KI öffnet sich die Einrichtung
         Detach(_prompt);
@@ -111,14 +120,14 @@ public partial class MainWindow
         ToolTip.SetTip(cloud, "Online-Dienste und Schlüssel"); cloud.Click += (_, _) => Show("keys");
         _clock.FontSize = Schrift.Abschnitt; _clock.FontWeight = FontWeight.SemiBold; _clock.HorizontalAlignment = HorizontalAlignment.Right; _clock.Foreground = Text;
         _date.FontSize = Schrift.Hilfe; _date.Foreground = Muted; _date.HorizontalAlignment = HorizontalAlignment.Right;
-        var clock = new StackPanel { Name = "desk-clock", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 0, 0), Children = { _date, _clock } };
+        var clock = new StackPanel { Name = "desk-clock", VerticalAlignment = VerticalAlignment.Center, Children = { _date, _clock } };
         var user = Flat("btn-user", new Border { Width = 38, Height = 38, CornerRadius = new CornerRadius(19), Background = Accent, BorderBrush = Brush.Parse(C("#33FFFFFF", "#22000000")), BorderThickness = new Thickness(1),
             Child = AvatarFace(_settings.Name, Schrift.Zwischentitel, 22) }, "Benutzer");
         user.Padding = new Thickness(0);
         var who = "Profil: " + ProfileName; // T-0816b (D7): derselbe Name wie im Startmenü
         ToolTip.SetTip(user, who + " – Konto und Einstellungen"); Avalonia.Automation.AutomationProperties.SetName(user, who + " – Einstellungen öffnen");
         user.Click += (_, _) => Show("settings");
-        var tools = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 14, 0), Children = { HaltButton(), search, bell, cloud, clock, user } };
+        var tools = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 14, 0), Children = { HaltButton(), search, bell, cloud, AufBild("desk-clock-grund", clock, new Thickness(4, 0, 0, 0)), user } };
         Grid.SetColumn(tools, 2); bar.Children.Add(tools);
         _shellParts.Add(bar);
         return bar;
@@ -454,7 +463,7 @@ public partial class MainWindow
     private void RefreshDesk()
     {
         var ki = _kiInput.IsEnabled;
-        void Set(TextBlock b, string text, bool on) { b.Text = text; b.FontSize = Schrift.Hilfe; b.FontWeight = FontWeight.SemiBold; b.Padding = new Thickness(7, 2); b.Foreground = Brush.Parse(on ? "#4ADE80" : "#C9D6EA"); if (b.Parent is Border p) p.Background = Brush.Parse(on ? "#2622C55E" : "#22FFFFFF"); }
+        void Set(TextBlock b, string text, bool on) { b.Text = text; b.FontSize = Schrift.Hilfe; b.FontWeight = FontWeight.SemiBold; b.Padding = new Thickness(7, 2); (b.Foreground, var grund) = Marke(on); if (b.Parent is Border p) p.Background = grund; }
         Set(_routerLocal, ki ? "Aktiv" : "Einrichten", ki);
         var large = _deps.HasModel(DependencyCatalog.LargeModel);
         Set(_routerLarge, large ? "Bereit" : "Optional", large);
@@ -468,7 +477,7 @@ public partial class MainWindow
             var last = tasks.FirstOrDefault(t => t.RoleId == id);
             var (state, on) = last?.State switch { AgentTaskState.Laeuft => ("Aktiv", true), AgentTaskState.WartetAufFreigabe => ("Freigabe", false), AgentTaskState.Fertig or AgentTaskState.Gespeichert => ("Fertig", true), _ => ("Bereit", false) };
             _agentRows.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Children = {
-                new Border { Width = 26, Height = 26, CornerRadius = new CornerRadius(13), Background = Brush.Parse("#FF2E2F33"), BorderBrush = Edge, BorderThickness = new Thickness(1),
+                new Border { Width = 26, Height = 26, CornerRadius = new CornerRadius(13), Background = Brush.Parse(C("#FF2E2F33", "#FFE3E6EB")), BorderBrush = Edge, BorderThickness = new Thickness(1),
                     Child = new TextBlock { Text = role.Name[..1], Foreground = Text, FontSize = Schrift.Hilfe, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } },
                 Pos(new StackPanel { Margin = new Thickness(9, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center, Children = {
                     new TextBlock { Text = role.Name, Foreground = Text, FontSize = Schrift.Hilfe, FontWeight = FontWeight.SemiBold },

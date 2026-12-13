@@ -751,7 +751,7 @@ public sealed partial class MainWindow
         var tiles = new UniformGrid { Columns = _style == "windows" ? 3 : 2 };
         tiles.Children.Add(Tile("os-q-net", Mdi.Wifi, _style == "mac" ? "WLAN" : "Netzwerk", _core.Offline ? "Offline" : "Verbunden", !_core.Offline, () => { CloseOsPanels(); Show("verbindungen"); }));
         tiles.Children.Add(Tile("os-q-dnd", Mdi.Bell, "Nicht stören", OsDnd ? "An" : "Aus", OsDnd, () => { OsDnd = !OsDnd; _osQuick.IsVisible = false; ToggleOsQuick(); }));
-        tiles.Children.Add(Tile("os-q-dark", "M12 3 A9 9 0 1 0 21 12 A7 7 0 0 1 12 3 Z", _style == "mac" ? "Dunkelmodus" : "Dunkler Stil", _theme == "hell" ? "Aus" : "An", _theme != "hell", () => { _settings.Theme = _theme == "hell" ? "dunkel" : "hell"; SaveSettings(); Reopen(CurrentView.Length > 0 ? CurrentView : "start"); }));
+        tiles.Children.Add(Tile("os-q-dark", "M12 3 A9 9 0 1 0 21 12 A7 7 0 0 1 12 3 Z", _style == "mac" ? "Dunkelmodus" : "Dunkler Stil", _theme == "hell" ? "Aus" : "An", _theme != "hell", () => Umbau(CurrentView.Length > 0 ? CurrentView : "start", () => { _settings.Theme = _theme == "hell" ? "dunkel" : "hell"; SaveSettings(); })));
         tiles.Children.Add(Tile("os-q-halt", StopIcon, "Not-Stopp", _core.Approvals.Halted ? "Angehalten" : "Bereit", _core.Approvals.Halted, async () => { if (_core.Approvals.Halted) ResumeAll(); else await HaltAll("Schnelleinstellungen"); _osQuick.IsVisible = false; ToggleOsQuick(); }));
         tiles.Children.Add(Tile("os-q-devices", Mdi.Monitor, "Geräte", "Handy, Raspberry Pi", false, () => { CloseOsPanels(); Show("geraete"); }));
         tiles.Children.Add(Tile("os-q-cloud", Mdi.CloudOutline, "Online-Dienste", "Schlüssel", false, () => { CloseOsPanels(); Show("keys"); }));
@@ -760,7 +760,7 @@ public sealed partial class MainWindow
         var scaleRow = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Margin = new Thickness(0, 4, 0, 8), Children = { new TextBlock { Text = "Größe", Foreground = Text, VerticalAlignment = VerticalAlignment.Center, FontSize = Schrift.Hilfe }, Pos(scale, 1) } };
         var settings = OsFlat("os-q-settings", Ico(Mdi.CogOutline, 16, Text), "Einstellungen", () => { CloseOsPanels(); Show("settings"); }, 36, 36, 18);
         var power = OsFlat("os-q-power", Ico(Mdi.Power, 16, Text), "Ein/Aus", () => { }, 36, 36, 18);
-        var pf = new MenuFlyout(); var re = new MenuItem { Header = "Trendo neu starten" }; re.Click += (_, _) => Reopen("start"); var off = new MenuItem { Header = "Trendo beenden" }; off.Click += (_, _) => Close();
+        var pf = new MenuFlyout(); var re = new MenuItem { Header = "Trendo neu starten" }; re.Click += (_, _) => Umbau("start"); var off = new MenuItem { Header = "Trendo beenden" }; off.Click += (_, _) => Close();
         pf.Items.Add(re); pf.Items.Add(off); power.Flyout = pf;
         var bottom = new Grid { Children = { new TextBlock { Text = _core.Offline ? "Offline" : "Online", Foreground = Muted, FontSize = Schrift.Hilfe, VerticalAlignment = VerticalAlignment.Center },
             new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, HorizontalAlignment = HorizontalAlignment.Right, Children = { settings, power } } } };
@@ -871,7 +871,7 @@ public sealed partial class MainWindow
                     new TextBlock { Name = "os-profile-name", Text = ProfileName /* T-0816b (D7): derselbe Name wie im Trendo-Startmenü */, Foreground = Text, FontSize = Schrift.Hilfe, VerticalAlignment = VerticalAlignment.Center } } }, "Konto und Einstellungen", () => { CloseOsLauncher(); Show("settings"); }, double.NaN, 40);
                 user.HorizontalAlignment = HorizontalAlignment.Left; user.Padding = new Thickness(10, 0);
                 var power = OsFlat("os-power", Ico(Mdi.Power, 16, Text), "Ein/Aus", () => { }, 40, 40);
-                var pf = new MenuFlyout(); var re = new MenuItem { Header = "Trendo neu starten" }; re.Click += (_, _) => Reopen("start"); var off = new MenuItem { Header = "Trendo beenden" }; off.Click += (_, _) => Close();
+                var pf = new MenuFlyout(); var re = new MenuItem { Header = "Trendo neu starten" }; re.Click += (_, _) => Umbau("start"); var off = new MenuItem { Header = "Trendo beenden" }; off.Click += (_, _) => Close();
                 pf.Items.Add(re); pf.Items.Add(off); power.Flyout = pf; power.HorizontalAlignment = HorizontalAlignment.Right;
                 var foot = new Border { Height = 64, Background = Brush.Parse(light ? "#FFEEEEEE" : "#FF1F1F1F"), BorderBrush = Edge, BorderThickness = new Thickness(0, 1, 0, 0), Padding = new Thickness(40, 0), CornerRadius = new CornerRadius(0, 0, 8, 8),
                     Child = new Grid { Children = { user, power } } };

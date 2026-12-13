@@ -43,8 +43,20 @@ public static class OffeneEingaben
         return erster;
     }
 
+    /// <summary>T-0829f6: Wie <see cref="Uebernehmen"/> ohne zu schließen, nennt aber jedes Feld, dessen Text nicht passt.</summary>
+    public static List<(Control Feld, Exception Fehler)> Unpassende(TopLevel fenster)
+    {
+        var r = new List<(Control, Exception)>(); if (!Fenster.TryGetValue(fenster, out var l) || l.Laeuft) return r;
+        l.Laeuft = true;
+        try { foreach (var x in l.Felder.ToList()) if (l.Felder.Contains(x)) try { x.Tun(false); } catch (Exception e) when (AlsMeldung(e)) { r.Add((x.Wo, e)); } }
+        finally { l.Laeuft = false; }
+        return r;
+    }
+
     public static bool Kennt(TopLevel fenster, Control feld) => Fenster.TryGetValue(fenster, out var l) && l.Felder.Any(x => x.Wo == feld);
     public static void Verwerfen(TopLevel fenster) { if (Fenster.TryGetValue(fenster, out var l)) foreach (var x in l.Felder.ToList()) x.Verwerfen?.Invoke(); }
+    /// <summary>Nur dieses eine Feld verwerfen.</summary>
+    public static void Verwerfen(TopLevel fenster, Control feld) { if (Fenster.TryGetValue(fenster, out var l)) foreach (var x in l.Felder.Where(x => x.Wo == feld).ToList()) x.Verwerfen?.Invoke(); }
 
     /// <summary>Fehler, die ein Befehl als Satz meldet (siehe <c>ProgramRun</c>); alles andere ist ein Programmfehler.</summary>
     public static bool AlsMeldung(Exception ex) => ex is IOException or ArgumentException or InvalidOperationException or UnauthorizedAccessException or InvalidDataException or FormatException or KeyNotFoundException
@@ -145,7 +157,7 @@ public partial class MainWindow
         NachKlick(() =>
         {
             if (!feld.IsAttachedToVisualTree() || CurrentView != key || _progErr.TryGetValue(key, out var da) && da.Error.Sentence == Trendo.Core.FriendlyError.From(fehler).Sentence) return; // schon gemeldet
-            var m = EingabeMerken(FocusManager?.GetFocusedElement() as Control); ProgramRun(key, () => ExceptionDispatchInfo.Throw(fehler)); EingabeZurueck(m, false);
+            var m = EingabeMerken(FocusManager?.GetFocusedElement() as Control); _nurMelden = true; try { ProgramRun(key, () => ExceptionDispatchInfo.Throw(fehler)); } finally { _nurMelden = false; } EingabeZurueck(m, false);
         });
     }
 
@@ -156,9 +168,9 @@ public partial class MainWindow
         if (_eingabeLauf > 0) { try { uebernehmen(); } catch (Exception e) when (OffeneEingaben.AlsMeldung(e)) { } return; }
         _abloesen = true; _eingabeSchlecht = null; bool schlecht; _abloesenDok = ProgramActive(key)?.Id == dokument ? null : ProgramDocs(key).FirstOrDefault(x => x.Id == dokument)?.Title;
         try { uebernehmen(); }
-        catch (Exception e) when (OffeneEingaben.AlsMeldung(e)) { Toast(Trendo.Core.FriendlyError.From(e).Sentence); } // Seiten außerhalb der Hülle
+        catch (Exception e) when (OffeneEingaben.AlsMeldung(e)) { if (!_eingabeSchlechtAbgeloest) Toast(Trendo.Core.FriendlyError.From(e).Sentence); } // Seiten außerhalb der Hülle; in der Hülle steht die Meldung schon
         finally { _abloesen = false; _abloesenDok = null; schlecht = _eingabeSchlechtAbgeloest; _eingabeSchlechtAbgeloest = false; }
-        if (schlecht) _ui.Post(() => EingabeZurueck(m, true));
+        if (schlecht) { _zurueckOffen++; _ui.Post(() => { _zurueckOffen--; EingabeZurueck(m, true); }); }
     }
     bool _eingabeSchlechtAbgeloest; string? _abloesenDok;
 
@@ -176,12 +188,13 @@ public partial class MainWindow
     {
         void Zu() { EingabenUebernehmen(true, true); ProgramKeep(key, d); ProgramClose(key, ProgramDocs(key).IndexOf(d)); }
         void Trotzdem() => EingabeOhne(() => ProgramRun(key, Zu));
-        if (_eingabeFrage.TryGetValue(key, out var f) && f.Was == d.Id) Trotzdem(); else ProgramLauf(key, Zu, (d.Id, Trotzdem));
+        if (_eingabeFrage.TryGetValue(key, out var f) && f.Was == d.Id) { if (AntwortGilt()) Trotzdem(); } else ProgramLauf(key, Zu, (d.Id, Trotzdem));
     }
 
     /// <summary>Übernehmen, was inzwischen passt, den Rest verwerfen, dann weiter.</summary>
     void EingabeOhne(Action weiter)
     {
+        foreach (var (k, f) in _eingabeFrage) MeldungWeg(k, f.Satz); // T-0829f5: die Frage ist beantwortet
         _eingabeFrage.Clear(); _ = EingabenLauf(true, true); OffeneEingaben.Verwerfen(this); _eingabeAus = true;
         try { weiter(); } finally { _eingabeAus = false; }
     }
@@ -190,19 +203,19 @@ public partial class MainWindow
     Control? EingabeKarte(string key, Func<string, string, Control[], Control> karte)
     {
         if (!_eingabeFrage.TryGetValue(key, out var f)) return null;
-        Button K(string name, string text, Action tun, bool haupt) { var b = new Button { Name = name, Content = text, Focusable = false, Padding = new Thickness(12, 4), Margin = new Thickness(0, 0, 6, 4) }; if (haupt) { b.Background = Accent; b.Foreground = OnAccent; } b.Click += (_, _) => tun(); return b; }
-        return karte("prog-eingabe", $"{f.Satz} Wenn du jetzt schließt, geht diese eine Angabe verloren; alles andere wird gesichert. {(f.Was == "fenster" ? "Noch einmal Schließen" : "Noch einmal Strg+W")} schließt trotzdem.",
-            [K("prog-eingabe-bleiben", "Angabe verbessern", () => { _eingabeFrage.Remove(key); var m = f.Feld is { } x ? EingabeMerken(ActivePageRoot?.GetLogicalDescendants().OfType<TextBox>().FirstOrDefault(t => t.Name == x.Feld.Name)) : null; OffeneEingaben.Verwerfen(this); Show(key); EingabeZurueck(m is null ? null : m with { Fokus = true }, true); }, true),
-             K("prog-eingabe-zu", "Trotzdem schließen", f.Weiter, false)]);
+        Button K(string name, string text, Action tun, bool haupt) { var b = new Button { Name = name, Content = text, Focusable = false, Padding = new Thickness(12, 4), Margin = new Thickness(0, 0, 6, 4) }; if (haupt) { b.Background = Accent; b.Foreground = OnAccent; } b.Click += (_, _) => { if (haupt || AntwortGilt()) tun(); }; return b; }
+        return karte("prog-eingabe", f.Was == "umbau" ? $"{f.Satz} Der Text steht noch im Feld. Für diese Wahl baut Trendo die Oberfläche neu auf; dabei ginge er verloren, alles andere wird gesichert. Dieselbe Wahl noch einmal geht ohne ihn weiter." : $"{f.Satz} Wenn du jetzt schließt, geht diese eine Angabe verloren; alles andere wird gesichert. {(f.Was == "fenster" ? "Noch einmal Schließen" : "Noch einmal Strg+W")} schließt trotzdem.",
+            [K("prog-eingabe-bleiben", "Text verbessern", () => { _eingabeFrage.Remove(key); var m = f.Feld is { } x ? EingabeMerken(ActivePageRoot?.GetLogicalDescendants().OfType<TextBox>().FirstOrDefault(t => t.Name == x.Feld.Name)) : null; OffeneEingaben.Verwerfen(this); Show(key); EingabeZurueck(m is null ? null : m with { Fokus = true }, true); }, true),
+             K("prog-eingabe-zu", f.Was == "umbau" ? "Ohne diesen Text weiter" : "Trotzdem schließen", f.Weiter, false)]);
     }
 
     /// <summary>Trendo wird geschlossen: offene Eingaben übernehmen. <c>true</c> = noch nicht schließen, eine Angabe passt nicht und die Person wurde noch nicht gefragt. Windows und das Programm selbst hält das nie auf.</summary>
     internal bool EingabeVorSchliessen(WindowCloseReason grund, bool programm)
     {
         var (feld, fehler) = EingabenLauf(false, true); _eingabeNeu = null; var key = CurrentView;
-        if (fehler is null || programm || grund is WindowCloseReason.OSShutdown or WindowCloseReason.ApplicationShutdown || !Programs.ContainsKey(key) || !MayClose(programm) || _eingabeFrage.TryGetValue(key, out var f) && f.Was == "fenster") return false;
+        if (fehler is null || programm || grund is WindowCloseReason.OSShutdown or WindowCloseReason.ApplicationShutdown || !Programs.ContainsKey(key) || !MayClose(programm) || _eingabeFrage.TryGetValue(key, out var f) && f.Was == "fenster" && AntwortGilt()) return false;
         ProgramAutosaveAll(); var satz = Trendo.Core.FriendlyError.From(fehler).Sentence;
-        _eingabeFrage[key] = ("fenster", satz, () => EingabeOhne(Close), feld); Show(key); EingabeZurueck(feld, true);
+        _eingabeFrage[key] = ("fenster", satz, () => EingabeOhne(Close), feld); FrageGestellt(); Show(key); EingabeZurueck(feld, true);
         return true;
     }
     protected override void OnClosing(WindowClosingEventArgs e) { if (!e.Cancel && SchliessenHaelt(e.CloseReason, e.IsProgrammatic)) { e.Cancel = true; return; } base.OnClosing(e); }
@@ -219,6 +232,7 @@ public partial class MainWindow
     bool _zeigerUnten; Action? _nachKlick;
     void InitEingaben()
     {
+        InitAntworten();
         AddHandler(PointerPressedEvent, (_, _) => _zeigerUnten = true, RoutingStrategies.Tunnel, true);
         AddHandler(PointerReleasedEvent, (_, _) =>
         {

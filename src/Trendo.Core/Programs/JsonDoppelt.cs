@@ -18,6 +18,17 @@ public static class JsonDoppelt
         catch (JsonException) { using var d = JsonDocument.Parse(json); return Bauen(d.RootElement); } // wirklich ungültiges JSON wirft hier noch einmal
     }
 
+    /// <summary>T-0829f5: Wo im Text der Fehler steckt, auf Deutsch. .NET zählt ab 0 und in Bytes; hier zählen Zeile und Stelle ab 1 und in Zeichen, wie man sie im Feld sieht.</summary>
+    public static string Fehlerstelle(string json, JsonException ex)
+    {
+        if (json.Trim().Length == 0) return "Das Feld ist leer.";
+        var zeile = (int)(ex.LineNumber ?? 0); var von = 0; for (var i = 0; i < zeile && json.IndexOf('\n', von) is >= 0 and var n; i++) von = n + 1;
+        var rest = ex.BytePositionInLine ?? 0; var at = von; var stelle = 1;
+        foreach (var r in json.AsSpan(von).EnumerateRunes()) { if (rest <= 0) break; rest -= r.Utf8SequenceLength; at += r.Utf16SequenceLength; stelle++; }
+        return at >= json.TrimEnd().Length ? "Der Text hört mittendrin auf. Am Ende fehlt eine Klammer oder ein Anführungszeichen."
+            : $"Der Fehler steht in Zeile {zeile + 1}, Stelle {stelle}. Oft fehlt dort oder kurz davor ein Komma, ein Anführungszeichen oder eine Klammer.";
+    }
+
     static JsonNode? Bauen(JsonElement e)
     {
         switch (e.ValueKind)

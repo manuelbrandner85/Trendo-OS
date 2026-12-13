@@ -36,8 +36,8 @@ public partial class MainWindow
             if (i < text.Length && heading[i] == heading[from] && prefix[i] == prefix[from] && ReferenceEquals(owner[i], owner[from])) continue;
             var run = new Avalonia.Controls.Documents.Run(text[from..i]);
             if (prefix[from]) { run.FontSize = 0.1; run.Foreground = Brushes.Transparent; }
-            else if (heading[from]) { run.FontSize = 18; run.FontWeight = FontWeight.Bold; run.Foreground = Brush.Parse("#F6D98C"); }
-            if (owner[from] is { } m2 && !prefix[from]) { run.Background = Brush.Parse(MarkColor(m2.Color, 0x66)); run.Foreground = Brushes.White; }
+            else if (heading[from]) { run.FontSize = 18; run.FontWeight = FontWeight.Bold; run.Foreground = Brush.Parse(C("#F6D98C", "#7A5A00")); }
+            if (owner[from] is { } m2 && !prefix[from]) { run.Background = Brush.Parse(MarkColor(m2.Color, 0x66)); run.Foreground = ThemeIsLight ? Text : Brushes.White; }
             inl.Add(run); from = i;
         }
         return inl;
@@ -64,7 +64,7 @@ public partial class MainWindow
             var cc = c;
             var b = new Button { Name = "rs-mark-" + (c == "grün" ? "gruen" : c), Padding = new Thickness(10, 4), Margin = new Thickness(0, 0, 6, 0), CornerRadius = new CornerRadius(14),
                 Background = Brush.Parse(MarkColor(c, 0x55)), BorderBrush = Brush.Parse(MarkColor(c)), BorderThickness = new Thickness(1.5),
-                Content = new TextBlock { Text = char.ToUpperInvariant(c[0]) + c[1..], Foreground = Brushes.White, FontSize = 12, FontWeight = FontWeight.SemiBold } }.BehaeltFarbe();
+                Content = new TextBlock { Text = char.ToUpperInvariant(c[0]) + c[1..], Foreground = ThemeIsLight ? Text : Brushes.White, FontSize = 12, FontWeight = FontWeight.SemiBold } }.BehaeltFarbe();
             ToolTip.SetTip(b, $"Auswahl {c} markieren");
             b.Click += (_, _) => ResearchMark(cc, note.Text ?? "");
             bar.Children.Add(b);
@@ -112,7 +112,7 @@ public partial class MainWindow
         sp.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { new TextBlock { Text = "Zitierstil", Foreground = Muted, VerticalAlignment = VerticalAlignment.Center }, style } });
         foreach (var g in all.GroupBy(h => h.Url))
         {
-            var block = new StackPanel { Spacing = 3, Children = { new TextBlock { Text = g.First().Title, Foreground = GoldText(), FontWeight = FontWeight.SemiBold, FontSize = 13 } } };
+            var block = new StackPanel { Spacing = 3, Children = { new TextBlock { Text = g.First().Title, Foreground = ThemeIsLight ? Brush.Parse("#7A5A00") : GoldText(), FontWeight = FontWeight.SemiBold, FontSize = 13 } } };
             foreach (var h in g) block.Children.Add(new Border { BorderBrush = Brush.Parse(MarkColor(h.Color)), BorderThickness = new Thickness(3, 0, 0, 0), Padding = new Thickness(8, 2), Child = new StackPanel { Children = {
                 new TextBlock { Text = "„" + (h.Text.Length > 300 ? h.Text[..300] + " …" : h.Text) + "“", Foreground = Text, FontSize = 12, TextWrapping = TextWrapping.Wrap },
                 new TextBlock { Text = h.Note, Foreground = Muted, FontSize = 11.5, IsVisible = h.Note.Length > 0, TextWrapping = TextWrapping.Wrap } } } });

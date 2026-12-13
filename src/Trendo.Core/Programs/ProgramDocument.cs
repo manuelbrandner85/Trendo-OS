@@ -113,7 +113,7 @@ public sealed class ProgramDocument
     public void ReplaceData(string json)
     {
         JsonNode? n;
-        try { n = JsonNode.Parse(json); } catch (JsonException ex) { throw new InvalidDataException("Die Projektdaten sind kein gültiges JSON: " + ex.Message); }
+        try { n = JsonNode.Parse(json); } catch (JsonException ex) { throw new InvalidDataException($"Die Projektdaten sind kein gültiges JSON. {JsonDoppelt.Fehlerstelle(json, ex)} Es wurde nichts geändert."); }
         if (n is not JsonObject o) throw new InvalidDataException("Die Projektdaten müssen ein JSON-Objekt { … } sein.");
         if (JsonDoppelt.Finden(json) is { } doppelt) throw new InvalidDataException(JsonDoppelt.Meldung(doppelt)); // T-0829f4
         Edit("Projektdaten bearbeitet", d => { d.Clear(); foreach (var (k, v) in o.ToList()) { o.Remove(k); d[k] = v; } });
