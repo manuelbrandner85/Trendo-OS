@@ -72,7 +72,7 @@ public partial class MainWindow
         {
             var r = refs[i];
             sp.Children.Add(new DockPanel { Name = $"game-ref-{i}", Children = {
-                Dk(Act($"game-ref-{i}-open", "Quelle", () => Launch(r.Url)), Avalonia.Controls.Dock.Right),
+                Dk(Act($"game-ref-{i}-open", "Quelle", () => LaunchWeb(r.Url)), Avalonia.Controls.Dock.Right),
                 new StackPanel { Children = { new TextBlock { Text = r.Title, Foreground = Text, FontWeight = FontWeight.SemiBold, FontSize = 12.5 }, new TextBlock { Text = $"{r.Note} · {r.Source}", Foreground = Muted, FontSize = 11.5, TextWrapping = TextWrapping.Wrap } } } } });
         }
         if (refs.Count == 0 && d.Text("referencesChecked").Length > 0) sp.Children.Add(new TextBlock { Name = "game-refs-none", Text = GameReferences.None, Foreground = Muted, FontSize = 12 });

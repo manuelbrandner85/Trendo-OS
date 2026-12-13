@@ -16,7 +16,7 @@ public partial class MainWindow
     /// <summary>Datei(en) zum Öffnen wählen – Ersatz für <c>StorageProvider.OpenFilePickerAsync</c>.</summary>
     internal async Task<IReadOnlyList<IStorageFile>> PickOpenFiles(FilePickerOpenOptions o)
     {
-        if (CanManageSoftware) return await StorageProvider.OpenFilePickerAsync(o);
+        if (CanManageSoftware) { var sel = await StorageProvider.OpenFilePickerAsync(o); foreach (var f in sel) Trendo.Core.Buero.Fremdpfad.Vertrauen(f.TryGetLocalPath()); return sel; } // T-0830: selbst gewählt
         var got = await KidPick(new KidPickRequest(o.Title ?? "Datei wählen", KidPickMode.Open, o.AllowMultiple, Patterns(o.FileTypeFilter), null));
         var files = new List<IStorageFile>();
         foreach (var p in got) if (await StorageProvider.TryGetFileFromPathAsync(p) is { } f) files.Add(f); // nur der lokale Pfad, kein Dialog
@@ -26,7 +26,7 @@ public partial class MainWindow
     /// <summary>Speicherort wählen – Ersatz für <c>StorageProvider.SaveFilePickerAsync</c>.</summary>
     internal async Task<IStorageFile?> PickSaveFile(FilePickerSaveOptions o)
     {
-        if (CanManageSoftware) return await StorageProvider.SaveFilePickerAsync(o);
+        if (CanManageSoftware) { var ziel = await StorageProvider.SaveFilePickerAsync(o); Trendo.Core.Buero.Fremdpfad.Vertrauen(ziel?.TryGetLocalPath()); return ziel; }
         var ext = o.DefaultExtension is { Length: > 0 } d ? (d.StartsWith('.') ? d : "." + d) : Patterns(o.FileTypeChoices).Select(p => p.TrimStart('*')).FirstOrDefault(p => p.StartsWith('.') && p.Length > 1);
         var got = await KidPick(new KidPickRequest(o.Title ?? "Speichern unter", KidPickMode.Save, false, [], o.SuggestedFileName, ext));
         if (got.Count == 0) return null;
@@ -46,7 +46,7 @@ public partial class MainWindow
     /// <summary>Ordner wählen – Ersatz für <c>StorageProvider.OpenFolderPickerAsync</c>.</summary>
     internal async Task<IReadOnlyList<IStorageFolder>> PickFolders(FolderPickerOpenOptions o)
     {
-        if (CanManageSoftware) return await StorageProvider.OpenFolderPickerAsync(o);
+        if (CanManageSoftware) { var sel = await StorageProvider.OpenFolderPickerAsync(o); foreach (var f in sel) Trendo.Core.Buero.Fremdpfad.Vertrauen(f.TryGetLocalPath()); return sel; }
         var got = await KidPick(new KidPickRequest(o.Title ?? "Ordner wählen", KidPickMode.Folder, false, [], null));
         var dirs = new List<IStorageFolder>();
         foreach (var p in got) if (await StorageProvider.TryGetFolderFromPathAsync(p) is { } f) dirs.Add(f);

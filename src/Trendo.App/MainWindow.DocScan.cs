@@ -111,7 +111,7 @@ public partial class MainWindow
             {
                 if (a.GetValueOrDefault("ordner") is { Length: > 0 } dir)
                 {
-                    if (dir.StartsWith(@"\\", StringComparison.Ordinal) || dir.StartsWith("//", StringComparison.Ordinal)) throw new InvalidOperationException("Fotos aus Netzwerk-Ordnern holt die KI nicht – bitte selbst mit „Fotos hinzufügen …“ wählen.");
+                    if (Trendo.Core.Business.SichererPfad.Netz(dir)) throw new InvalidOperationException("Fotos aus Netzwerk-Ordnern holt die KI nicht – bitte selbst mit „Fotos hinzufügen …“ wählen.");
                     if (!Path.IsPathRooted(dir) || !Directory.Exists(dir)) throw new DirectoryNotFoundException("Den Ordner mit Fotos gibt es nicht: " + Path.GetFileName(dir.TrimEnd('/', '\\')));
                     ScanAddFolder(d, dir);
                 }

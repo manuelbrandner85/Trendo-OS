@@ -79,7 +79,7 @@ public partial class MainWindow
         foreach (var s in FreeAssets.Sources)
         {
             var src = s;
-            sp.Children.Add(Card(Row(new StackPanel { Children = { new TextBlock { Text = s.Name, Foreground = Text, FontSize = 12.5 }, P($"{s.What} · Lizenz: {s.License}", null, 10.5) } }, Act($"asset-src-{j++}", "Öffnen", () => Launch(src.Url)))));
+            sp.Children.Add(Card(Row(new StackPanel { Children = { new TextBlock { Text = s.Name, Foreground = Text, FontSize = 12.5 }, P($"{s.What} · Lizenz: {s.License}", null, 10.5) } }, Act($"asset-src-{j++}", "Öffnen", () => LaunchWeb(src.Url)))));
         }
         sp.Children.Add(Act("asset-folder", "Assets-Ordner öffnen", () => Launch(AssetFolder)));
         return sp;

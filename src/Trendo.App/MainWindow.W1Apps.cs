@@ -27,6 +27,12 @@ public partial class MainWindow
     private Control AppsPage(string title, Control body) => Page(title, new StackPanel { Spacing = 8, Children = { AppsNav(), body } });
 
     private void Launch(string target) => LaunchAs(target);
+    /// <summary>T-0830: Verweis aus einem Dokument oder einer Liste: nur als Webseite öffnen. Ein Dateipfad darin könnte ein Programm starten oder Windows an einem fremden Rechner anmelden.</summary>
+    internal bool LaunchWeb(string? url)
+    {
+        if (Uri.TryCreate((url ?? "").Trim(), UriKind.Absolute, out var u) && u.Scheme is "https" or "http") return LaunchAs(u.AbsoluteUri);
+        Toast("Dieser Verweis ist keine Webadresse. Trendo öffnet ihn deshalb nicht."); return false;
+    }
 
     /// <summary>T-0764 (2. Prüfrunde N-C): Starten als angemeldete Person – der Kern prüft Rolle und Ziel. Abgelehnt: Hinweis, kein Absturz, false.</summary>
     internal bool LaunchAs(string target)

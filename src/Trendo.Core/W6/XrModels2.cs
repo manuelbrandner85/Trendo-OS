@@ -41,7 +41,7 @@ public static class XrPlus
             else if (im.TryGetProperty("uri", out var u) && u.GetString() is { } uri)
             {
                 if (uri.StartsWith("data:")) data = Convert.FromBase64String(uri[(uri.IndexOf(',') + 1)..]);
-                else { var f = Path.Combine(Path.GetDirectoryName(path) ?? ".", Uri.UnescapeDataString(uri)); if (File.Exists(f)) data = File.ReadAllBytes(f); }
+                else { if (Mesh3D.FileBeside(Path.GetDirectoryName(path) ?? ".", Uri.UnescapeDataString(uri)) is { } f) data = File.ReadAllBytes(f); }
             }
             var (w, h) = data is null ? (0, 0) : ImageSize(data);
             tex.Add(new(Nm(im, $"Bild {imgI}"), mime == "" && data is not null ? (data[0] == 0x89 ? "image/png" : "image/jpeg") : mime, w, h, (long)(w * (long)h * 4 * 4 / 3.0)));

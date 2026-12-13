@@ -144,7 +144,7 @@ public partial class MainWindow
         {
             // Nennt das Ergebnis eine erzeugte SVG-Grafik, wird sie gleich hier gezeigt
             var m = System.Text.RegularExpressions.Regex.Match(res, @"(?<p>[A-Za-z]:[\\/][^\n]*?\.svg|/[^\n]*?\.svg)\s*$", System.Text.RegularExpressions.RegexOptions.Multiline);
-            try { pic.Content = m.Success && File.Exists(m.Groups["p"].Value.Trim()) ? SvgLite.Render(File.ReadAllText(m.Groups["p"].Value.Trim())) : null; }
+            try { pic.Content = m.Success && Trendo.Core.Buero.Fremdpfad.Da(m.Groups["p"].Value.Trim()) ? SvgLite.Render(File.ReadAllText(m.Groups["p"].Value.Trim())) : null; }
             catch (Exception ex) when (ex is System.Xml.XmlException or FormatException or IOException or ArgumentException) { pic.Content = null; }
         }
         ShowPicture(outp.Text ?? "");

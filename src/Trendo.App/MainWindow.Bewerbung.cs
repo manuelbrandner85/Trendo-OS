@@ -87,7 +87,7 @@ public partial class MainWindow
     static DateTime CvNow => CvNowOverride?.Invoke() ?? DateTime.Now;
     bool _cvAiBusy;
 
-    public static BewerbungsAkte CvOf(ProgramDocument d) => BewerbungsAkte.FromJson(d.Data["akte"]);
+    public static BewerbungsAkte CvOf(ProgramDocument d) => BewerbungsAkte.FromJson(d.Roh("akte"));
     public void CvChange(ProgramDocument d, string label, Action<BewerbungsAkte> change)
     {
         var a = CvOf(d); change(a); var j = a.ToJson();

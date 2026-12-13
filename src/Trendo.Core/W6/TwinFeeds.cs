@@ -252,7 +252,7 @@ public static class TwinFeed
     }
 
     /// <summary>Netzwerkpfad (\\Rechner\Freigabe\…, //Rechner/…, \\?\UNC\…, Gerätepfade)? Solche Dateien beobachtet Trendo nicht.</summary>
-    public static bool IsNetworkPath(string path) => path.StartsWith(@"\\", StringComparison.Ordinal) || path.StartsWith("//", StringComparison.Ordinal);
+    public static bool IsNetworkPath(string path) => Trendo.Core.Business.SichererPfad.Netz(path);
     public const string NetworkPathRefused = "Dateien auf anderen Rechnern (\\\\Rechner\\…) beobachtet Trendo nicht – bitte eine Datei auf diesem PC wählen.";
 
     /// <summary>Neue, vollständige Zeilen einer wachsenden Datei lesen (ab <see cref="TwinSource.Offset"/>), Messwerte in den Zwilling schreiben.

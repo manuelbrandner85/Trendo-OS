@@ -23,7 +23,7 @@ public sealed class ProgramLink
         Studio = studio; Format = format; Doc = Make(state, title);
     }
 
-    ProgramDocument Make(JsonNode? state, string title) => new(Studio, title, new JsonObject { ["format"] = Format, ["inhalt"] = state?.DeepClone() });
+    ProgramDocument Make(JsonNode? state, string title) => new(Studio, title, new JsonObject { ["format"] = Format, ["inhalt"] = state?.DeepClone() }) { EigenerStand = true };
 
     /// <summary>Aktueller Stand (so wie zuletzt übernommen).</summary>
     public JsonNode? State => Doc.Data["inhalt"];
@@ -120,7 +120,7 @@ public sealed class ProgramLink
             throw new IOException($"Diese Sicherung ist gerade in einem anderen Trendo-Fenster offen (seit {other.Since:HH:mm} Uhr).");
         if (Doc.Dirty) { try { Locks?.Release(Doc.BackupFile(backupDir)); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } }
         else DropBackup(backupDir);
-        Doc = r; return State;
+        r.EigenerStand = true; Doc = r; return State;
     }
 
     /// <summary>Notsicherung verwerfen (sie wird gelöscht – sie ist nur eine Kopie ungespeicherter Änderungen).</summary>

@@ -98,8 +98,9 @@ public partial class MainWindow
         sp.Children.Add(new WrapPanel { Children = { fontBox, new Border { Width = 6 }, tagline } });
         var photo = new TextBox { Name = "letter-design-photo", Text = d.Photo, PlaceholderText = "Foto für die Bewerbung (PNG oder JPG)", MinWidth = 260 };
         var take = new Button { Name = "letter-design-photo-set", Content = "Übernehmen", FontSize = 12, Padding = new Thickness(10, 4), Margin = new Thickness(6, 0, 0, 0) };
-        take.Click += (_, _) => { var f = (photo.Text ?? "").Trim().Trim('"'); if (f.Length == 0 || File.Exists(f)) { d.Photo = f; Show(V); } else Toast("Das Foto wurde nicht gefunden."); };
+        take.Click += (_, _) => { var f = (photo.Text ?? "").Trim().Trim('"'); if (f.Length == 0 || f == d.Photo || File.Exists(f)) LetterTry(() => { d.Photo = f.Length == 0 || f == d.Photo ? f : LetterBildEigen(f); Show(V); }); else Toast("Das Foto wurde nicht gefunden."); };
         sp.Children.Add(new WrapPanel { Children = { photo, take } });
+        if (LetterBildHinweis("letter-design-photo-hinweis", "Das Foto", d.Photo) is { } hinweis) sp.Children.Add(hinweis);
         sp.Children.Add(P("Das Anschriftfeld bleibt nach DIN 5008 – der Brief passt weiter ins Fensterkuvert.", null, 11));
         return sp;
     }
@@ -121,7 +122,7 @@ public partial class MainWindow
     static string ClaudeLetterFile(string value, string current, string folder, string fallback)
     {
         if (value.Length == 0) return "";
-        if (current.Length > 0 && string.Equals(value, current, StringComparison.OrdinalIgnoreCase)) return File.Exists(current) ? current : fallback;
+        if (current.Length > 0 && string.Equals(value, current, StringComparison.OrdinalIgnoreCase)) return Trendo.Core.Buero.Dokumentdatei.VorhandenesBild(current) is not null ? current : fallback;
         try
         {
             var root = Path.GetFullPath(folder).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;

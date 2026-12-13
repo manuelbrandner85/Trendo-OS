@@ -37,7 +37,7 @@ public static class OffeneEingaben
         try
         {
             foreach (var x in l.Felder.ToList()) if (l.Felder.Contains(x)) // ein Feld kann beim Übernehmen andere ablösen
-                try { x.Tun(schliessen); } catch (Exception e) when (AlsMeldung(e)) { if (erster.Item1 is null) erster = (x.Wo, e); }
+                try { Gewaehlt(x.Wo); x.Tun(schliessen); } catch (Exception e) when (AlsMeldung(e)) { if (erster.Item1 is null) erster = (x.Wo, e); }
         }
         finally { l.Laeuft = false; }
         return erster;
@@ -53,7 +53,9 @@ public static class OffeneEingaben
     // T-0830: Was stand im Feld, als der Cursor hineinkam? Nur wer etwas geändert hat, wird beim Wechsel oder Sichern überhaupt angefasst.
     static readonly ConditionalWeakTable<TextBox, string> Anfang = [];
     static readonly bool Merkt = Merke();
-    static bool Merke() { InputElement.GotFocusEvent.AddClassHandler<TextBox>((t, _) => Anfang.AddOrUpdate(t, t.Text ?? "")); return true; }
+    static bool Merke() { InputElement.GotFocusEvent.AddClassHandler<TextBox>((t, _) => Anfang.AddOrUpdate(t, t.Text ?? "")); InputElement.LostFocusEvent.AddClassHandler<TextBox>((t, _) => Gewaehlt(t)); return true; } // Klassen-Handler laufen vor denen des Feldes
+    /// <summary>Einen selbst getippten oder eingefügten Netzpfad hat die Person gewählt; er gilt, bevor das Feld ihn ins Dokument schreibt.</summary>
+    internal static void Gewaehlt(Control c) { if (c is TextBox t && Getippt(t)) Trendo.Core.Buero.Fremdpfad.Vertrauen(t.Text); }
     internal static bool Getippt(TextBox t) => Merkt && t.PasswordChar == default && !t.IsReadOnly && Anfang.TryGetValue(t, out var a) && a != (t.Text ?? "");
 
     /// <summary>Ist der Fokus nur kurz in einem Menü? Dann bleibt das Feld offen; der gewählte Befehl übernimmt selbst.</summary>
@@ -267,6 +269,9 @@ public partial class MainWindow
     {
         AddHandler(KeyDownEvent, (_, e) => { _taste = true; _enter = e.Key == Key.Enter; _letzteTaste = Environment.TickCount64; _ui.Post(() => _taste = _enter = false, Avalonia.Threading.DispatcherPriority.Send); }, RoutingStrategies.Tunnel, true);
         AddHandler(KeyDownEvent, (_, _) => _taste = _enter = false, RoutingStrategies.Bubble, true);
+        // T-0830: Was die Person selbst hineinzieht, eintippt oder einfügt, darf im Netz liegen; nur Pfade aus fremden Dokumenten nicht
+        AddHandler(DragDrop.DropEvent, (_, e) => { foreach (var f in e.DataTransfer.TryGetFiles() ?? []) Trendo.Core.Buero.Fremdpfad.Vertrauen(Avalonia.Platform.Storage.StorageProviderExtensions.TryGetLocalPath(f)); }, RoutingStrategies.Tunnel, true);
+        AddHandler(KeyDownEvent, (_, e) => { if (e.Key == Key.Enter && e.Source is TextBox t) OffeneEingaben.Gewaehlt(t); }, RoutingStrategies.Tunnel, true);
         AddHandler(TextInputEvent, (_, _) => _letzteTaste = Environment.TickCount64, RoutingStrategies.Tunnel, true);
         AddHandler(PointerPressedEvent, (_, _) => _zeigerUnten = true, RoutingStrategies.Tunnel, true);
         AddHandler(PointerReleasedEvent, (_, _) =>

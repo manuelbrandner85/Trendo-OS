@@ -308,7 +308,7 @@ public static class Letters
         void Lines(string t, int after = 0) { foreach (var line in t.Replace("\r", "").Split('\n')) Para(line, after: after); }
 
         // Design-Kopf (Wunsch 02.11.2026): Name groß in Akzentfarbe (bzw. weiß auf Farbband), Zeile darunter, Kontakt, Linie in Akzentfarbe; Foto rechts
-        byte[]? photo = d.Designed && d.Photo.Length > 0 && File.Exists(d.Photo) ? File.ReadAllBytes(d.Photo) : null;
+        byte[]? photo = d.Designed && Buero.Dokumentdatei.VorhandenesBild(d.Photo) is { } foto ? File.ReadAllBytes(foto) : null;
         var photoExt = photo is not null && photo.Length > 1 && photo[0] == 0x89 ? "png" : "jpeg";
         if (d.Designed)
         {
@@ -345,7 +345,7 @@ public static class Letters
         Para(d.Salutation, after: 240);
         foreach (var block in d.Body.Replace("\r", "").Split("\n\n")) { Lines(block); Para("", after: 0); }
         Para(d.Closing, before: 0);
-        byte[]? sig = d.SignatureFile.Length > 0 && File.Exists(d.SignatureFile) ? File.ReadAllBytes(d.SignatureFile) : null;
+        byte[]? sig = Buero.Dokumentdatei.VorhandenesBild(d.SignatureFile) is { } sigBild ? File.ReadAllBytes(sigBild) : null;
         var (sw, sh) = sig is null ? (0, 0) : XrPlus.ImageSize(sig);
         var sigExt = sig is not null && sig[0] == 0x89 ? "png" : "jpeg";
         if (sig is not null && sw > 0 && sh > 0)

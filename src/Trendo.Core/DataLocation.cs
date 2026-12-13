@@ -38,7 +38,7 @@ public static class DataLocation
     /// <summary>Netzpfad (\\server, //server) oder ein auf einen Laufwerksbuchstaben verbundener Netzordner.</summary>
     public static bool IsNetwork(string path)
     {
-        if (path.StartsWith(@"\\", StringComparison.Ordinal) || path.StartsWith("//", StringComparison.Ordinal)) return true;
+        if (Trendo.Core.Business.SichererPfad.Netz(path)) return true;
         if (!OperatingSystem.IsWindows() || Path.GetPathRoot(path) is not { Length: > 0 } root) return false;
         try { return new DriveInfo(root).DriveType == DriveType.Network; }
         catch (Exception e) when (e is ArgumentException or IOException or UnauthorizedAccessException) { return true; } // im Zweifel ablehnen

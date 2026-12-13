@@ -23,7 +23,7 @@ public static class Dokumentdatei
     /// <param name="endungen">null = jede Endung.</param>
     public static string? Grund(string? pfad, IReadOnlyCollection<string>? endungen, out string voll)
     {
-        voll = ""; var p = (pfad ?? "").Trim();
+        voll = ""; var p = Fremdpfad.Ohne(pfad ?? "").Trim();
         if (SichererPfad.Grund(p, endungen, out var v) is { } g)
             return Path.IsPathFullyQualified(p) && (p[0] is '\\' or '/' && p.Length > 1 && p[1] is '\\' or '/' || Path.GetPathRoot(p) is { } w && SichererPfad.IstNetzlaufwerk(w))
                 ? "Die Datei liegt nicht auf diesem PC. " + Rat : g;
@@ -35,6 +35,8 @@ public static class Dokumentdatei
 
     /// <summary>Wie <see cref="Grund(string?, IReadOnlyCollection{string}?, out string)"/> für ein Bild.</summary>
     public static string? BildGrund(string? pfad) => Grund(pfad, SichererPfad.BildEndungen, out _);
+    /// <summary>T-0830: Freigegebener Pfad eines Bildes, das es auch gibt – oder null. Erst prüfen, dann nach der Datei fragen.</summary>
+    public static string? VorhandenesBild(string? pfad) => Bild(pfad) is { } v && File.Exists(v) ? v : null;
     /// <summary>Freigegebener Pfad eines Bildes oder null.</summary>
     public static string? Bild(string? pfad) => Grund(pfad, SichererPfad.BildEndungen, out var voll) is null ? voll : null;
 }

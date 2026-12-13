@@ -423,6 +423,14 @@ public partial class MainWindow
                 B("prog-mismatch-close", "Verstanden", () => _progMismatch.Remove(key))));
         if (d is null) return cards;
         if (EingabeKarte(key, (n, t, b) => Card(n, t, b)) is { } ek) cards.Add(ek); // T-0829a2
+        if (d.Gesperrt.Count > 0 && key is not (CvKey or CardKey) && !_netzNein.Contains(d.Id)) // T-0830; Bewerbung und Karten sagen es am Bild selbst
+        {
+            var orte = d.Gesperrt.Select(Trendo.Core.Buero.Fremdpfad.Ort).Where(o => o.Length > 0).Distinct().ToList(); var wo = string.Join(", ", orte.Take(3)) + (orte.Count > 3 ? " …" : "");
+            List<Control> bs = [B("prog-netz-nein", orte.Count > 0 ? "Nicht öffnen" : "Verstanden", () => _netzNein.Add(d.Id), true)];
+            if (orte.Count > 0) bs.Add(B("prog-netz-ja", "Diesem Ort vertrauen", () => { foreach (var p in d.Gesperrt.ToList()) Trendo.Core.Buero.Fremdpfad.Vertrauen(p); foreach (var x in _progDocs.Values.ToList().SelectMany(l => l)) x.PfadePruefen(); }));
+            cards.Add(Card("prog-netz", (d.Gesperrt.Count == 1 ? "Dieses Dokument verweist auf eine Datei auf einem anderen Rechner" : $"Dieses Dokument verweist auf {d.Gesperrt.Count} Dateien auf anderen Rechnern") + (wo.Length > 0 ? $" ({wo})" : "")
+                + ". Trendo hat sie nicht geöffnet, weil sich Windows sonst dort mit deinem Konto anmeldet." + (orte.Count > 0 ? " Vertraue dem Ort nur, wenn du ihn kennst, zum Beispiel dein eigenes Netzlaufwerk." : ""), [.. bs]));
+        }
         if (_progRecover.TryGetValue(d.Id, out var rec))
             cards.Add(Card("prog-recover", $"Von „{d.Title}“ gibt es einen Stand von {Clock(rec.When)}, der nicht mehr gespeichert wurde – Trendo hat ihn automatisch gesichert. Möchtest du ihn zurückholen?",
                 B("prog-recover-yes", "Wiederherstellen", () => ProgramRecoverApply(key, true), true),
@@ -462,6 +470,8 @@ public partial class MainWindow
         }
     }
 
+    readonly HashSet<string> _netzNein = []; // T-0830: Hinweis auf fremde Netzorte weggeklickt
+
     // ---------- Öffentliche Wege (Tests, KI, Abnahme V12) ----------
     public List<ProgramDocument> ProgramDocs(string key) => _progDocs.TryGetValue(key, out var l) ? l : _progDocs[key] = [];
     public ProgramDocument? ProgramActive(string key) { var l = ProgramDocs(key); return l.Count == 0 ? null : l[Math.Clamp(_progActive.GetValueOrDefault(key), 0, l.Count - 1)]; }
@@ -486,7 +496,7 @@ public partial class MainWindow
         var spec = Programs[key]; var l = ProgramDocs(key);
         var have = l.FindIndex(x => x.Path is not null && string.Equals(Path.GetFullPath(x.Path), Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase));
         if (have >= 0) { _progActive[key] = have; return l[have]; }
-        ProgramDocument d;
+        ProgramDocument d; Trendo.Core.Buero.Fremdpfad.Vertrauen(path); // T-0830: liegt das Dokument selbst im Netz, gilt sein Ort als gewählt
         try { d = ProgramDocument.Load(path, spec.Studio); }
         catch (InvalidDataException e) when (ProgramDocument.ProblemOf(e) == ProgramDocument.LoadProblem.Damaged)
         {

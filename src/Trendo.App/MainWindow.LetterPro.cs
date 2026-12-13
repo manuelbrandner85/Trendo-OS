@@ -203,15 +203,31 @@ public partial class MainWindow
         {
             var f = Clean(sig);
             if (!File.Exists(f) || XrPlus.ImageSize(File.ReadAllBytes(f)) is (0, _) or (_, 0)) throw new ArgumentException("Bitte ein PNG- oder JPG-Bild wählen.");
-            _settings.LetterSignature = d.SignatureFile = f; SaveSettings(); _letterMsg = "Unterschrift wird unter den Gruß gesetzt."; Show(V);
+            _settings.LetterSignature = d.SignatureFile = f = LetterBildEigen(f); SaveSettings(); _letterMsg = "Unterschrift wird unter den Gruß gesetzt."; Show(V);
         }));
         var off = B("letter-signature-off", "Ohne Unterschrift", () => { _settings.LetterSignature = d.SignatureFile = ""; SaveSettings(); Show(V); });
         var sp = new StackPanel { Name = "letter-sign", Spacing = 5, Children = {
             new TextBlock { Text = "Unterschrift", Foreground = Text, FontSize = 13, FontWeight = FontWeight.SemiBold },
             P("Mit Maus, Stift oder Finger unterschreiben – sie kommt unter den Gruß. Das ist keine qualifizierte elektronische Signatur.", null, 11),
             padBox, new WrapPanel { Children = { sig, set, off } } } };
-        if (File.Exists(d.SignatureFile)) sp.Children.Add(P("✓ Im Brief: " + System.IO.Path.GetFileName(d.SignatureFile), Brush.Parse("#4ADE80"), 11));
+        if (Trendo.Core.Buero.Dokumentdatei.VorhandenesBild(d.SignatureFile) is { } da) sp.Children.Add(P("✓ Im Brief: " + System.IO.Path.GetFileName(da), Brush.Parse("#4ADE80"), 11));
+        if (LetterBildHinweis("letter-signature-hinweis", "Die Unterschrift", d.SignatureFile) is { } hinweis) sp.Children.Add(hinweis);
         return new Border { Background = TileBg, BorderBrush = Edge, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(10, 8), Margin = new Thickness(0, 6, 0, 0), Child = sp };
+    }
+
+    /// <summary>T-0830: Ein selbst gewähltes Bild, das im Netz oder hinter einer Verknüpfung liegt, kommt als Kopie in den Datenordner – der Brief öffnet später nur Bilder auf diesem PC.</summary>
+    string LetterBildEigen(string f)
+    {
+        if (Trendo.Core.Buero.Dokumentdatei.BildGrund(f) is null || !Trendo.Core.Business.SichererPfad.BildEndungen.Contains(System.IO.Path.GetExtension(f).ToLowerInvariant())) return f;
+        var bytes = File.ReadAllBytes(f); var dir = System.IO.Path.Combine(_core.DataRoot, "briefe", "bilder", Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes))[..12]);
+        Directory.CreateDirectory(dir); var ziel = System.IO.Path.Combine(dir, System.IO.Path.GetFileName(f)); if (!File.Exists(ziel)) AtomicFile.WriteAllBytes(ziel, bytes); return ziel;
+    }
+
+    /// <summary>Warum ein Bild aus dem Brief nicht erscheint – oder null. Der Pfad im Brief bleibt stehen.</summary>
+    Control? LetterBildHinweis(string name, string was, string pfad)
+    {
+        if (pfad.Length == 0 || Trendo.Core.Buero.Dokumentdatei.BildGrund(pfad) is not { } g) return null;
+        var t = P($"{was} „{System.IO.Path.GetFileName(pfad)}“ fehlt im Brief. {g}", Brush.Parse("#FBBF24"), 12); t.Name = name; return t;
     }
 
     /// <summary>Zeichenfeld für die Unterschrift (Briefe und PDF): Maus, Stift oder Finger. „Übernehmen“ speichert ein PNG im Datenordner,
@@ -485,7 +501,7 @@ public partial class MainWindow
             At(p1, new Rectangle { Name = "letter-design-stripe", Width = 210, Height = 3, Fill = Brush.Parse(LetterDesigns.Second(d)) }, 0, hdrH - 3);
         }
         if (h == "seitenleiste") At(p1, new Rectangle { Name = "letter-design-side", Width = 7, Height = 297, Fill = accent }, 0, 0);
-        var hasPhoto = File.Exists(d.Photo);
+        var foto = Trendo.Core.Buero.Dokumentdatei.VorhandenesBild(d.Photo); var hasPhoto = foto is not null;
         var contactLines = new[] { d.SenderStreet, d.SenderCity, d.SenderContact }.Where(s => !string.IsNullOrWhiteSpace(s)).ToList();
         if (h == "mittig")
         {
@@ -506,7 +522,7 @@ public partial class MainWindow
         if (hasPhoto)
         {
             var img = new Image { Name = "letter-preview-photo", Width = formA ? 19 : 26, Height = formA ? 24 : 33, Stretch = Stretch.UniformToFill };
-            try { img.Source = new Avalonia.Media.Imaging.Bitmap(d.Photo); } catch (Exception) { img.IsVisible = false; }
+            try { img.Source = new Avalonia.Media.Imaging.Bitmap(foto!); } catch (Exception) { img.IsVisible = false; }
             At(p1, new Border { ClipToBounds = true, BorderBrush = band ? onBand : accent, BorderThickness = new Thickness(0.6), Child = img }, formA ? 178 : 170, 4);
         }
     }
@@ -581,7 +597,7 @@ public partial class MainWindow
         At(p1, T("letter-preview-salutation", d.Salutation, 11, ink, "letter-salutation", width: 165), 25, y); y += Math.Max(1, salLines.Count) * lineH + 4.2;
         // Text mit Seitenumbruch (unten 20 mm frei, Folgeseiten ab 27 mm)
         var lines = LetterLines(d.Body, 11, 165);
-        double sigH = 0; if (File.Exists(d.SignatureFile)) try { var (sw, sh) = XrPlus.ImageSize(File.ReadAllBytes(d.SignatureFile)); if (sw > 0) sigH = 45.0 * sh / sw; } catch (IOException) { }
+        double sigH = 0; var sigBild = Trendo.Core.Buero.Dokumentdatei.VorhandenesBild(d.SignatureFile); if (sigBild is not null) try { var (sw, sh) = XrPlus.ImageSize(File.ReadAllBytes(sigBild)); if (sw > 0) sigH = 45.0 * sh / sw; } catch (IOException) { }
         var attLines = string.IsNullOrWhiteSpace(d.Attachments) ? 0 : 1 + LetterLines(d.Attachments.Trim(), 11, 165).Count;
         var endH = 4.2 + lineH + (sigH > 0 ? sigH + 1 : 12) + lineH + (attLines > 0 ? 6 + attLines * lineH : 0);
         double Bottom = d.Designed && d.Header == "fussband" ? 270 : 277; const double FollowTop = 27;
@@ -600,7 +616,7 @@ public partial class MainWindow
         // Gruß, Unterschrift, Name, Anlagen
         y += 4.2; At(page, T("letter-preview-closing", d.Closing, 11, ink, "letter-closing", width: 165), 25, y); y += lineH;
         var sig = new Image { Name = "letter-preview-signature", Width = 45, IsVisible = sigH > 0 };
-        if (sigH > 0) try { sig.Source = new Avalonia.Media.Imaging.Bitmap(d.SignatureFile); } catch (Exception) { sig.IsVisible = false; }
+        if (sigH > 0) try { sig.Source = new Avalonia.Media.Imaging.Bitmap(sigBild!); } catch (Exception) { sig.IsVisible = false; }
         At(page, sig, 25, y + 1); y += sigH > 0 ? sigH + 1 : 12;
         At(page, T("letter-preview-name", d.SenderName, 11, ink, "letter-sender-name", width: 165), 25, y); y += lineH;
         var att = T("letter-preview-attachments", attLines > 0 ? "Anlagen\n" + d.Attachments.Trim() : "", 11, ink, "letter-attachments", width: 165); att.IsVisible = attLines > 0;

@@ -105,7 +105,7 @@ public static class LetterPdf
         // Text mit Seitenumbruch (unten frei; Fußband braucht mehr Platz)
         var bottom = d.Designed && d.Header == "fussband" ? 270.0 : 277; const double FollowTop = 27;
         double sigH = 0; byte[]? sig = null;
-        if (File.Exists(d.SignatureFile)) { sig = File.ReadAllBytes(d.SignatureFile); var (sw, sh) = XrPlus.ImageSize(sig); sigH = sw > 0 ? 45.0 * sh / sw : 0; if (sigH == 0) sig = null; }
+        if (Buero.Dokumentdatei.VorhandenesBild(d.SignatureFile) is { } sigBild) { sig = File.ReadAllBytes(sigBild); var (sw, sh) = XrPlus.ImageSize(sig); sigH = sw > 0 ? 45.0 * sh / sw : 0; if (sigH == 0) sig = null; }
         var att = string.IsNullOrWhiteSpace(d.Attachments) ? [] : Wrap(d.Attachments.Trim(), F(11), 165);
         var endH = 4.2 + lineH + (sigH > 0 ? sigH + 1 : 12) + lineH + (att.Count > 0 ? 6 + (1 + att.Count) * lineH : 0);
         var g = g1;
@@ -147,7 +147,7 @@ public static class LetterPdf
             if (h == "band") g0.DrawRectangle(new XSolidBrush(accent), 0, 0, 210 * Mm, hdrH * Mm);
             if (h == "zweifarbig") { g0.DrawRectangle(new XSolidBrush(accent), 0, 0, 210 * Mm, (hdrH - 3) * Mm); g0.DrawRectangle(new XSolidBrush(accent2), 0, (hdrH - 3) * Mm, 210 * Mm, 3 * Mm); }
             if (h == "seitenleiste") g0.DrawRectangle(new XSolidBrush(accent), 0, 0, 7 * Mm, 297 * Mm);
-            var hasPhoto = File.Exists(d.Photo);
+            var foto = Buero.Dokumentdatei.VorhandenesBild(d.Photo); var hasPhoto = foto is not null;
             var nameC = onBand ? XColors.White : accent; var softC = onBand ? XColor.FromArgb(230, 255, 255, 255) : Grey;
             var contact = new[] { d.SenderStreet, d.SenderCity, d.SenderContact }.Where(s => !string.IsNullOrWhiteSpace(s)).ToList();
             if (h == "mittig")
@@ -169,7 +169,7 @@ public static class LetterPdf
                 double pw = formA ? 19 : 26, ph = formA ? 24 : 33, px = formA ? 178 : 170, py = 4;
                 try
                 {
-                    using var img = XImage.FromFile(d.Photo);
+                    using var img = XImage.FromFile(foto!);
                     var scale = Math.Max(pw / img.PixelWidth, ph / img.PixelHeight);
                     var (iw, ih) = (img.PixelWidth * scale, img.PixelHeight * scale);
                     var st = g0.Save(); g0.IntersectClip(new XRect(px * Mm, py * Mm, pw * Mm, ph * Mm));

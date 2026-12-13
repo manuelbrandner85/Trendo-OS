@@ -35,8 +35,8 @@ public partial class MainWindow
         var col = Color.Parse(AbColors[StableHash(c.Name) % AbColors.Length]);
         var g = new Grid { Width = size, Height = size, Children = { new Ellipse { Fill = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative), GradientStops = { new GradientStop(col, 0), new GradientStop(Color.FromRgb((byte)(col.R * 0.55), (byte)(col.G * 0.55), (byte)(col.B * 0.55)), 1) } } },
             new TextBlock { Text = initials, Foreground = Brushes.White, FontSize = size * 0.38, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } } };
-        if (c.Photo.Length > 0 && File.Exists(c.Photo))
-            try { using var s = File.OpenRead(c.Photo); g.Children.Add(new Border { Width = size, Height = size, CornerRadius = new CornerRadius(size / 2), ClipToBounds = true, Child = new Image { Source = Bitmap.DecodeToWidth(s, (int)(size * 2)), Stretch = Stretch.UniformToFill } }); } catch (Exception) { }
+        if (Trendo.Core.Buero.Dokumentdatei.VorhandenesBild(c.Photo) is { } bild)
+            try { using var s = File.OpenRead(bild); g.Children.Add(new Border { Width = size, Height = size, CornerRadius = new CornerRadius(size / 2), ClipToBounds = true, Child = new Image { Source = Bitmap.DecodeToWidth(s, (int)(size * 2)), Stretch = Stretch.UniformToFill } }); } catch (Exception) { }
         return g;
     }
 
