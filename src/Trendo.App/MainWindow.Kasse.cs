@@ -115,7 +115,7 @@ public partial class MainWindow
         var total = 0m;
         for (var i = 0; i < _cart.Count; i++)
         {
-            var (prod, qty) = _cart[i]; var pr = saleItems.FirstOrDefault(x => x.Label == prod); var price = pr is null ? 0 : CashRegister.Gross(pr.Price, small); var sum = Math.Round(qty * price, 2); total += sum; var pn = prod;
+            var (prod, qty) = _cart[i]; var pr = saleItems.FirstOrDefault(x => x.Label == prod); var price = pr is null ? 0 : CashRegister.Gross(pr.Price, small); var sum = Geld.Runden(qty * price); total += sum; var pn = prod;
             cart.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto,Auto,90,Auto"), Children = {
                 new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { new TextBlock { Text = prod, Foreground = Text, FontSize = 13, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis }, new TextBlock { Text = Eu(price) + " € je Stück", Foreground = Muted, FontSize = 11 } } },
                 Pos(Act($"kasse-minus-{i}", "−", () => { CartAdd(pn, -1); Show(V); }), 1),
@@ -140,7 +140,7 @@ public partial class MainWindow
         }
         pay.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { new TextBlock { Text = "Summe", Foreground = Text, FontSize = 18, VerticalAlignment = VerticalAlignment.Center },
             Pos(new TextBlock { Name = "kasse-total", Text = Eu(total) + " €", Foreground = GoldText(), FontSize = 30, FontWeight = FontWeight.Bold }, 1) } });
-        if (!small && total > 0) pay.Children.Add(new TextBlock { Text = $"enthält {Eu(Math.Round(total - total / (1 + LegalRates.VatStandard / 100m), 2))} € MwSt ({LegalRates.VatStandard:0} %)", Foreground = Muted, FontSize = 11, HorizontalAlignment = HorizontalAlignment.Right });
+        if (!small && total > 0) pay.Children.Add(new TextBlock { Text = $"enthält {Eu(Geld.Runden(total - total / (1 + LegalRates.VatStandard / 100m)))} € MwSt ({LegalRates.VatStandard:0} %)", Foreground = Muted, FontSize = 11, HorizontalAlignment = HorizontalAlignment.Right });
         var kinds = new WrapPanel();
         foreach (var (id, label) in new[] { ("bar", "Bar"), ("karte", "Karte") }) { var b = Act("kasse-pay-" + id, label, () => { _kassePay = id; Show(V); }, _kassePay == id); b.Margin = new Thickness(0, 0, 6, 0); kinds.Children.Add(b); }
         pay.Children.Add(kinds);

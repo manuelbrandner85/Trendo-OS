@@ -363,7 +363,7 @@ public static partial class Rechnungen
         var res = new List<Entry>(); var rest = betrag;
         for (var i = 0; i < s.JeSatz.Count; i++)
         {
-            var g = s.JeSatz[i]; var share = i == s.JeSatz.Count - 1 ? rest : Math.Round(betrag * (g.Netto + g.Steuer) / s.Brutto, 2);
+            var g = s.JeSatz[i]; var share = i == s.JeSatz.Count - 1 ? rest : Geld.Runden(betrag * (g.Netto + g.Steuer) / s.Brutto);
             rest -= share;
             res.Add(new Entry(am, $"Rechnung {v.Nummer}" + (s.JeSatz.Count > 1 ? $" ({Num(g.Satz)} %)" : ""), share, "Einnahmen", g.Satz));
         }

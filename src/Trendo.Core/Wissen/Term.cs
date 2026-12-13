@@ -278,6 +278,11 @@ public static class TermLeser
                     t = new Potenz(t, new Zahl(h));
                 }
                 else if (c == '!') { i++; t = Fakultaet(t); }
+                else if (Sieh() is '°' or 'º') // T-0829c6: Gradzeichen, genau π/180 wie in Naturwissenschaft
+                {
+                    i++; if (i < s.Length && s[i] is 'C' or 'F' && (i + 1 >= s.Length || !char.IsLetter(s[i + 1]))) throw new FormatException($"„°{s[i]}“ ist eine Temperatur. Mit Einheiten rechnet das Programm Naturwissenschaft. Hier steht ° für einen Winkel, z. B. sin(30°).");
+                    t = t is Zahl z ? Term.Mal(Term.N(z.Wert * new Bruch(1, 180)), Konst.Pi) : Term.Mal(t, Term.N(new Bruch(1, 180)), Konst.Pi);
+                }
                 else break;
             }
             return t;

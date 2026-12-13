@@ -49,7 +49,7 @@ public sealed record ChartData(IReadOnlyList<string> Labels, IReadOnlyList<(stri
     }
 
     /// <summary>Achsenbeschriftung deutsch: 2.500 · 0,5; sehr kleine und sehr große Werte wie in der Zelle (1E-07).</summary>
-    public static string AxisLabel(double v) => v != 0 && Math.Abs(v) is < 1e-4 or >= 1e11 ? SheetFormat.General(v) : Math.Round(v, 6).ToString("#,##0.######", System.Globalization.CultureInfo.GetCultureInfo("de-DE"));
+    public static string AxisLabel(double v) => v != 0 && Math.Abs(v) is < 1e-4 or >= 1e11 ? v.ToString("0.#####E+00", System.Globalization.CultureInfo.GetCultureInfo("de-DE")) : Math.Round(v, 6).ToString("#,##0.######", System.Globalization.CultureInfo.GetCultureInfo("de-DE"));
 
     /// <summary>Gut lesbare Achsenschritte (1, 2, 5 × 10ⁿ).</summary>
     public static double NiceStep(double span, int ticks = 5)

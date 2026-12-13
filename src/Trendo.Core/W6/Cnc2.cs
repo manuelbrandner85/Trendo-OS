@@ -90,7 +90,7 @@ public static partial class CncPlus
     {
         if (qty < 1) throw new ArgumentException("Mindestens 1 Teil.");
         var per = cycle.TotalHours * ratePerHour + setupMin / 60 * ratePerHour / qty + materialPerPart + toolPerPart;
-        return (Math.Round(per, 2), Math.Round(per * qty, 2));
+        return (Geld.Runden(per), Geld.Runden(per * qty));
     }
 
     static readonly Dictionary<double, double> Coarse = new() { [1] = 0.25, [1.2] = 0.25, [1.6] = 0.35, [2] = 0.4, [2.5] = 0.45, [3] = 0.5, [4] = 0.7, [5] = 0.8, [6] = 1, [8] = 1.25, [10] = 1.5, [12] = 1.75, [14] = 2, [16] = 2, [18] = 2.5, [20] = 2.5, [22] = 2.5, [24] = 3, [27] = 3, [30] = 3.5, [36] = 4 };

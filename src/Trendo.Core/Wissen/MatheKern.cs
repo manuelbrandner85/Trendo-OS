@@ -117,6 +117,7 @@ public static partial class MatheKern
         };
         // T-0781 (2. Prüfrunde): mehrdeutige Schreibweisen als erster Schritt zeigen
         var hinweise = TermLeser.Hinweise.ToList();
+        if (art is not (MatheArt.Matrix or MatheArt.Statistik) && HatNullHochNull(eingabe)) hinweise.Insert(0, "0⁰ ist nicht eindeutig festgelegt. Hier gilt wie üblich 0⁰ = 1."); // T-0829c6
         if (Schreibweise.Satz(eingabe) is { Length: > 0 } punkt) hinweise.Insert(0, punkt); // T-0829c2: „1.000“ ist nie stillschweigend 1
         // T-0798: Definitionsbereich bei Potenzen mit nicht ganzzahligem Exponenten ehrlich nennen (z. B. (x − 1)^(−0,99) nur für x > 1)
         if (art is not (MatheArt.Gleichungssystem or MatheArt.Bruchrechnen or MatheArt.Matrix or MatheArt.Statistik) && DefinitionsbereichPotenzen(eingabe, l.Variable) is { } db)
@@ -270,6 +271,14 @@ public static partial class MatheKern
             vars.Count == 1 ? TermText.Eingabe(t) + ";" + TermText.Eingabe(ergebnis) : "", vars.FirstOrDefault() ?? "x");
     }
 
+    static bool HatNullHochNull(string eingabe)
+    {
+        static bool Null(Term t) => Auswertung.Exakt(t) is { IstNull: true };
+        static bool Suche(Term t) => t switch { Potenz w => Null(w.Basis) && Null(w.Exponent) || Suche(w.Basis) || Suche(w.Exponent), Summe s => s.Glieder.Any(Suche), Produkt p => p.Faktoren.Any(Suche), Fkt f => Suche(f.Argument), _ => false };
+        if (!eingabe.Contains('^') && !eingabe.Contains('⁰')) return false;
+        try { return eingabe.Split(['=', ';', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Any(s => Suche(TermLeser.Lies(s))); } catch (Exception e) when (e is FormatException or ArgumentException or ArithmeticException) { return false; }
+    }
+
     static bool Undefiniert(Term x) => double.IsNaN(Auswertung.Wert(x)) && Messung.Uebersetze(x)(0).Art == Wertart.Undefiniert;
 
     /// <summary>T-0829c6: größter Teil mit Funktionen oder π und ohne Variable, der nicht definiert ist (tan(π/2) in x + tan(π/2)).</summary>
@@ -392,7 +401,7 @@ public static partial class MatheKern
         var pn = ProbeNumerisch(vorher, nachher, "Einsetzen an Probestellen");
         var hoch = Math.Max(HochzahlMax(vorher), HochzahlMax(nachher));
         // T-0803: bei riesigen Hochzahlen ist Gleitkomma nicht aussagekräftig (0,7^10000 = 0, 1,3^10000 = ∞) – ehrlich gelb statt grün bzw. rot
-        if (hoch > GleitkommaMaxHoch && (pn.Ok || pn.Text.StartsWith("✗ Die Probe ließ sich an keiner Stelle", StringComparison.Ordinal)))
+        if (hoch > GleitkommaMaxHoch && (pn.Ok || pn.Unsicher || pn.Text.StartsWith("✗ Die Probe ließ sich an keiner Stelle", StringComparison.Ordinal)))
             return Probe.Gelb($"Nicht sicher geprüft: Hochzahlen bis {hoch:N0} – exakt rechnet die Probe nur bis zu einer Hochzahl von {Polynom.ProbeMaxExp:N0} je Potenz{(zuTeuer ? " und nur, solange der Vergleich schnell geht" : "")} "
                 + $"(und Zahlen bis {Bruch.MaxBits:N0} Binärstellen), mit Gleitkomma werden die Werte 0 oder unendlich. Das Ergebnis folgt den Potenzgesetzen.");
         return pn;
@@ -486,18 +495,21 @@ public static partial class MatheKern
     {
         var vars = vorher.Variablen().Union(nachher.Variablen()).ToList();
         var punkte = new[] { 0.7, 1.3, 2.1, -0.6, 3.7 };
-        var geprueft = 0; var ok = true; var bsp = "";
+        var geprueft = 0; var ok = true; var bsp = ""; var zuGross = false;
+        // T-0829c6: ohne Variable mit getrennter Größenordnung nachrechnen, wenn nur Zwischenwerte zu groß sind (e^1000/e^1000)
+        double Wert(Term t, Dictionary<string, double> w) { var v = Auswertung.Wert(t, w); if (double.IsFinite(v) || vars.Count > 0) return v; var m = Messung.Uebersetze(t)(0); zuGross |= m.Art == Wertart.Gross; return m.Definiert ? m.W : v; }
         foreach (var x in punkte)
         {
             var w = vars.Select((v, i) => (v, x + 0.37 * i)).ToDictionary(t => t.v, t => t.Item2);
             double a, b;
-            try { a = Auswertung.Wert(vorher, w); b = Auswertung.Wert(nachher, w); } catch (ArgumentException) { continue; }
-            if (!double.IsFinite(a) || !double.IsFinite(b)) continue;
+            try { a = Wert(vorher, w); b = Wert(nachher, w); } catch (ArgumentException) { continue; }
+            if (!double.IsFinite(a) || !double.IsFinite(b)) { zuGross |= double.IsInfinity(a) || double.IsInfinity(b); continue; }
             geprueft++;
             var gut = Math.Abs(a - b) <= 1e-9 * Math.Max(1, Math.Abs(a));
             ok &= gut;
             if (bsp.Length == 0) bsp = $"{string.Join(", ", w.Select(kv => kv.Key + " = " + Zahlwort(kv.Value)))}: {Zahlwort(a)} und {Zahlwort(b)}";
         }
+        if (geprueft < 2 && zuGross) return Probe.Gelb("Keine Zahlenprobe möglich: Die Zwischenwerte sind zu groß für Dezimalzahlen. Das Ergebnis folgt den Rechenregeln.");
         if (geprueft < 2) return new Probe(false, "✗ Die Probe ließ sich an keiner Stelle ausrechnen.");
         return new Probe(ok, (ok ? "✓ " : "✗ ") + $"{was} ({geprueft} Stellen, Gleitkomma): {bsp}");
     }
@@ -1043,9 +1055,14 @@ public static partial class MatheKern
         return (f, x);
     }
 
+    /// <summary>T-0829c6: tan(π/2)·x hat nirgends einen Wert – also auch keine Ableitung und kein Integral. null = kein solcher Teil.</summary>
+    static Loesung? OhneWert(MatheArt art, string eingabe, string was, Term f, string x) => UndefinierterTeil(f) is { } loch && OhneZahlenwert(loch, loch) is { } o
+        ? new(art, eingabe, $"{was}: f({x}) = {A(f)}", [new Schritt(o.Grund, o.Formel)], o.Ergebnis, o.Latex, [Probe.Gelb(o.Probe)], "", x) { OhneWert = true } : null;
+
     static Loesung Ableiten(string eingabe, string? variable)
     {
         var (f, x) = Funktion(eingabe, variable);
+        if (OhneWert(MatheArt.Ableiten, eingabe, "Leite ab", f, x) is { } loch) return loch;
         var schritte = new List<Schritt>();
         var roh = Abl(f, x, schritte, 0);
         var erg = V(roh);
@@ -1194,6 +1211,7 @@ public static partial class MatheKern
     static Loesung Integrieren(string eingabe, string? variable, string? von, string? bis)
     {
         var (f, x) = Funktion(eingabe, variable);
+        if (OhneWert(MatheArt.Integrieren, eingabe, "Integriere", f, x) is { } loch) return loch;
         var schritte = new List<Schritt>();
         Term F;
         try { F = V(Int(V(f), x, schritte, 0)); }

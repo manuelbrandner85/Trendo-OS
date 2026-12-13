@@ -122,8 +122,8 @@ public sealed partial class SheetCalc
                 case "SUMSQ": return Num(Numbers(a).Sum(x => x * x));
                 case "CEILING": { Need(1, 2); var x = N(0); var s = Opt(1, x < 0 ? -1 : 1); if (s == 0) return Num(0); if (x > 0 && s < 0) return CellValue.Err("#ZAHL!"); return Num(Math.Ceiling(x / s - 1e-12) * s); }
                 case "FLOOR": { Need(1, 2); var x = N(0); var s = Opt(1, x < 0 ? -1 : 1); if (s == 0) return CellValue.Err("#DIV/0!"); if (x > 0 && s < 0) return CellValue.Err("#ZAHL!"); return Num(Math.Floor(x / s + 1e-12) * s); }
-                case "MROUND": { Need(2, 2); var x = N(0); var m = N(1); if (m == 0) return Num(0); if (Math.Sign(x) * Math.Sign(m) < 0) return CellValue.Err("#ZAHL!"); return Num(Math.Round(x / m, MidpointRounding.AwayFromZero) * m); }
-                case "TRUNC": { Need(1, 2); var f = Math.Pow(10, (int)Opt(1, 0)); return Num(Math.Truncate(N(0) * f) / f); }
+                case "MROUND": { Need(2, 2); var x = N(0); var m = N(1); if (m == 0) return Num(0); if (Math.Sign(x) * Math.Sign(m) < 0) return CellValue.Err("#ZAHL!"); return Num(SheetFormat.Stellen(SheetFormat.Stellen(x / m, 0) * m, 12)); }
+                case "TRUNC": { Need(1, 2); return Num(RoundDir(N(0), (int)Opt(1, 0), up: false)); }
                 case "SIGN": Need(1, 1); return Num(Math.Sign(N(0)));
                 case "EXP": Need(1, 1); return Num(Math.Exp(N(0)));
                 case "LN": { Need(1, 1); var x = N(0); return x <= 0 ? CellValue.Err("#ZAHL!") : Num(Math.Log(x)); }

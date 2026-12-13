@@ -129,8 +129,8 @@ public static class Vertraege
     }
 
     /// <summary>Kosten auf einen Monat umgerechnet (einmalige Kosten zählen nicht).</summary>
-    public static decimal ProMonat(Vertrag v) => Intervalle.FirstOrDefault(i => i.Id == v.Intervall).Monate is var m and > 0 ? Math.Round(v.Kosten / m, 2) : 0m;
-    public static decimal ProJahr(Vertrag v) => Intervalle.FirstOrDefault(i => i.Id == v.Intervall).Monate is var m and > 0 ? Math.Round(v.Kosten * 12m / m, 2) : 0m;
+    public static decimal ProMonat(Vertrag v) => Intervalle.FirstOrDefault(i => i.Id == v.Intervall).Monate is var m and > 0 ? Geld.Runden(v.Kosten / m) : 0m;
+    public static decimal ProJahr(Vertrag v) => Intervalle.FirstOrDefault(i => i.Id == v.Intervall).Monate is var m and > 0 ? Geld.Runden(v.Kosten * 12m / m) : 0m;
 
     /// <summary>Laufende Verträge (nicht gekündigt oder Ende noch nicht erreicht).</summary>
     public static bool Laeuft(Vertrag v, DateTime heute) => Datum(v.GekuendigtZum) is not { } g || g >= heute.Date;

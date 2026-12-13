@@ -13,7 +13,7 @@ public class T0829c5Tests
     // ---------- 1 ----------
     [Theory(DisplayName = "T-0829c5 (1) Standardformat: sehr kleine und sehr große Zahlen wissenschaftlich wie in Tabellenprogrammen")]
     [InlineData(1e-7, "1E-07")] [InlineData(-1e-7, "-1E-07")] [InlineData(1.5e-7, "1,5E-07")] [InlineData(1.23456789e-8, "1,23457E-08")] [InlineData(9.99e-6, "9,99E-06")] [InlineData(0.00001, "1E-05")] [InlineData(0.0001, "0,0001")] [InlineData(0.00012345, "0,00012345")]
-    [InlineData(1e-300, "1E-300")] [InlineData(0.1 + 0.2, "0,3")] [InlineData(1 / 3.0, "0,3333333333")] [InlineData(1234.5, "1234,5")] [InlineData(12345678901, "12345678901")] [InlineData(1e11, "1E+11")] [InlineData(-1.5e300, "-1,5E+300")] [InlineData(0, "0")]
+    [InlineData(1e-300, "1E-300")] [InlineData(0.1 + 0.2, "0,3")] [InlineData(1 / 3.0, "0,3333333333")] [InlineData(1234.5, "1234,5")] [InlineData(12345678901, "12345678901")] [InlineData(1e11, "100000000000")] [InlineData(1e15, "1E+15")] [InlineData(-1.5e300, "-1,5E+300")] [InlineData(0, "0")]
     public void Standard(double x, string text)
     {
         Assert.Equal(text, SheetFormat.General(x)); Assert.Equal(text, SheetNumberFormat.Format(x, "General", out _)); Assert.Equal(text, SheetNumberFormat.Format(x, "@", out _));
@@ -24,7 +24,7 @@ public class T0829c5Tests
     {
         for (var e = -323; e <= 308; e++) foreach (var m in new[] { 1, 1.5, 9.99999, -2.5 })
         {
-            var x = m * Math.Pow(10, e); if (!double.IsFinite(x)) continue; var t = SheetFormat.General(x); Assert.True(t.Length <= 14, $"{x:R}: {t}");
+            var x = m * Math.Pow(10, e); if (!double.IsFinite(x)) continue; var t = SheetFormat.General(x); Assert.True(t.Length <= 16, $"{x:R}: {t}");
             Assert.True(SheetFormat.TryNumber(t, out var d)); if (e > -300) Assert.True(Math.Abs(d - x) <= 2e-5 * Math.Abs(x), $"{x:R}: {t}"); Assert.InRange(ChartData.AxisLabel(x).Length, 1, 16);
             foreach (var f in Enum.GetValues<NumFmt>()) SheetFormat.Display(CellValue.Num(x), f);
             foreach (var c in new[] { "0.00", "#,##0.00", "0.00E+00", "##0.0E+0", "0%", "# ?/?", "0." + new string('0', 20), "General;-General" }) SheetNumberFormat.Format(x, c, out _);

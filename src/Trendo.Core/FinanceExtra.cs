@@ -152,7 +152,7 @@ public sealed record ShopPayment(string Ref, DateOnly Date, decimal Amount);
 public sealed record ShopOrder(string Id, DateOnly Date, string Customer, List<OrderLine> Lines, string Status = "offen", string InvoiceNumber = "",
     bool? StockOut = null, DateOnly? Delivered = null, decimal InvoiceGross = 0, List<ShopPayment>? Payments = null)
 {
-    public decimal Net => Lines.Sum(l => Math.Round(l.Qty * l.PriceNet, 2));
+    public decimal Net => Lines.Sum(l => Geld.Runden(l.Qty * l.PriceNet));
     public decimal Paid => Payments?.Sum(p => p.Amount) ?? (InvoiceNumber.Length > 0 ? InvoiceGross : 0);
     /// <summary>Offener Betrag der Rechnung (0 ohne Rechnung oder bei Altdaten).</summary>
     public decimal Open => InvoiceNumber.Length == 0 || Payments is null ? 0 : Math.Max(0, InvoiceGross - Paid);
@@ -302,7 +302,7 @@ public sealed partial class Shop(string dataRoot, string ideaId)
     IEnumerable<(DateOnly Date, decimal Net)> Received() =>
         Orders().Where(o => o.Status != "storniert").SelectMany(o => o.Payments is null
             ? (o.InvoiceNumber.Length > 0 ? [(o.Date, o.Net)] : Array.Empty<(DateOnly, decimal)>())
-            : o.Payments.Select(p => (p.Date, o.InvoiceGross > 0 ? Math.Round(p.Amount * o.Net / o.InvoiceGross, 2) : 0m)));
+            : o.Payments.Select(p => (p.Date, o.InvoiceGross > 0 ? Geld.Runden(p.Amount * o.Net / o.InvoiceGross) : 0m)));
 
     /// <summary>U1: Kennzahlen – Umsatz netto (eingegangen) im Monat und im Jahr, Kunden, offene Bestellungen (noch nicht geliefert oder berechnet).</summary>
     public (decimal Month, decimal Year, int Customers, int Open) Figures(DateOnly today)

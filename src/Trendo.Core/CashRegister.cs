@@ -10,14 +10,14 @@ public sealed record CashLine(string Product, decimal Qty, decimal PriceGross, s
 {
     /// <summary>Rabattzeile („Rabatt …“, negativer Betrag) – kein Artikel, kein Bestand.</summary>
     public bool IsDiscount => Product.StartsWith("Rabatt", StringComparison.Ordinal) && PriceGross < 0;
-    public decimal Sum => Math.Round(Qty * PriceGross, 2);
+    public decimal Sum => Geld.Runden(Qty * PriceGross);
 }
 
 /// <summary>Ein Kassenverkauf (Bon).</summary>
 public sealed record CashSale(string Id, string No, DateTime At, List<CashLine> Lines, string Payment, decimal Given, decimal VatRate, bool Cancelled = false)
 {
     public decimal Gross => Lines.Sum(l => l.Sum);
-    public decimal Vat => VatRate <= 0 ? 0 : Math.Round(Gross - Gross / (1 + VatRate / 100m), 2);
+    public decimal Vat => VatRate <= 0 ? 0 : Geld.Runden(Gross - Gross / (1 + VatRate / 100m));
     public decimal Change => Payment == "bar" ? Math.Max(0, Given - Gross) : 0;
 }
 
@@ -34,8 +34,8 @@ public sealed class CashRegister(string dataRoot, string ideaId)
     /// <summary>T-0753 M-B: Bon-Zeilen des letzten Stornos, deren Artikel es nicht mehr gibt – Geld zurückgebucht, Bestand nicht.</summary>
     public List<string> NotRestocked { get; } = [];
 
-    public static decimal GrossPrice(Product p, bool smallBusiness) => smallBusiness ? (decimal)p.Price : Math.Round((decimal)p.Price * (1 + LegalRates.VatStandard / 100m), 2);
-    public static decimal Gross(double net, bool smallBusiness) => smallBusiness ? (decimal)net : Math.Round((decimal)net * (1 + LegalRates.VatStandard / 100m), 2);
+    public static decimal GrossPrice(Product p, bool smallBusiness) => smallBusiness ? (decimal)p.Price : Geld.Runden((decimal)p.Price * (1 + LegalRates.VatStandard / 100m));
+    public static decimal Gross(double net, bool smallBusiness) => smallBusiness ? (decimal)net : Geld.Runden((decimal)net * (1 + LegalRates.VatStandard / 100m));
 
     /// <summary>Kassieren: prüft Bestand und (bei bar) den gegebenen Betrag, senkt den Bestand, bucht die Einnahme und legt den Bon an.</summary>
     /// <summary>Rabatt wie bei SumUp/Square: Prozent auf den ganzen Bon oder fester Betrag (nicht beides, nie mehr als die Summe).</summary>
@@ -44,7 +44,7 @@ public sealed class CashRegister(string dataRoot, string ideaId)
         if (percent < 0 || percent > 100) throw new ArgumentException("Rabatt bitte zwischen 0 und 100 %.");
         if (euro < 0) throw new ArgumentException("Rabatt bitte als positiven Betrag.");
         if (percent > 0 && euro > 0) throw new ArgumentException("Bitte entweder Prozent oder Euro als Rabatt.");
-        var d = percent > 0 ? Math.Round(gross * percent / 100m, 2) : Math.Min(euro, gross);
+        var d = percent > 0 ? Geld.Runden(gross * percent / 100m) : Math.Min(euro, gross);
         return d <= 0 ? null : new CashLine(percent > 0 ? $"Rabatt {percent:0.##} %" : "Rabatt", 1, -d);
     }
 

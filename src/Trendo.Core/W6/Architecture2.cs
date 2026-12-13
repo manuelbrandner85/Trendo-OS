@@ -54,7 +54,7 @@ public static class Interior
     public static (double Paint, double Floor, double Skirting, double Tiles, double Total) Cost(MaterialNeed n, double bucketPrice, double packPrice, double skirtingPerM, int tilePacks = 0, double tilePackPrice = 0)
     {
         double p = n.PaintBuckets * bucketPrice, f = n.FloorPacks * packPrice, s = Math.Ceiling(n.SkirtingMeters / 2.5) * 2.5 * skirtingPerM, t = tilePacks * tilePackPrice;
-        return (Math.Round(p, 2), Math.Round(f, 2), Math.Round(s, 2), Math.Round(t, 2), Math.Round(p + f + s + t, 2));
+        return (Geld.Runden(p), Geld.Runden(f), Geld.Runden(s), Geld.Runden(t), Geld.Runden(p + f + s + t));
     }
 
     /// <summary>F14: Treppe: Steigungen so, dass h ≈ 17–19 cm; Auftritt aus 2h + a = 63 cm; Lauflänge; Bewertung.</summary>
