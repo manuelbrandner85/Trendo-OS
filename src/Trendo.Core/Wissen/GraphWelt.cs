@@ -35,6 +35,10 @@ public sealed class GraphWert
 public sealed partial class GraphWelt
 {
     public const int MaxObjekte = 60;
+    /// <summary>T-0829c: Grenzen gegen präparierte Dokumente – Länge einer Festlegung, Verschachtelung samt Verweisketten, Größe eines Terms, Stellen einer Zahl, Zeit für den ganzen Aufbau.</summary>
+    const int MaxDef = 2000, MaxKette = 100, MaxGroesse = 4000, MaxZahlBits = 2000;
+    static readonly TimeSpan Aufbauzeit = TimeSpan.FromSeconds(1);
+    int _tiefe;
     readonly Dictionary<string, GraphObjekt> _obj = new(StringComparer.Ordinal);
     readonly Dictionary<string, GraphWert> _wert = new(StringComparer.Ordinal);
     readonly Dictionary<string, Term> _terme = new(StringComparer.Ordinal);
@@ -44,6 +48,7 @@ public sealed partial class GraphWelt
 
     public GraphWelt(IEnumerable<GraphObjekt> objekte)
     {
+        using var zeit = Rechenzeit.Grenze(Aufbauzeit);
         Objekte = [.. objekte.Take(MaxObjekte)];
         foreach (var o in Objekte) _obj.TryAdd(o.Name, o);
         foreach (var o in Objekte) if (!_wert.ContainsKey(o.Name)) _wert[o.Name] = Rechnen(o);
@@ -54,8 +59,10 @@ public sealed partial class GraphWelt
     // ---------- Auswerten ----------
     GraphWert Rechnen(GraphObjekt o)
     {
+        var stapel = _stapel.ToArray(); var tiefe = _tiefe;
         try
         {
+            if (o.Def.Length > MaxDef || o.Name.Length > 20) throw new FormatException($"Die Festlegung ist zu lang (höchstens {MaxDef} Zeichen).");
             switch (o.Art)
             {
                 case "funktion":
@@ -81,10 +88,12 @@ public sealed partial class GraphWelt
         }
         catch (Exception e) when (e is FormatException or ArgumentException or DivideByZeroException or OverflowException or OperationCanceledException)
         {
-            _stapel.Clear();
-            return new GraphWert { Fehler = e.Message, Anzeige = o.Art == "funktion" ? $"{o.Name}(x) = {o.Def}" : $"{o.Name} = {o.Def}" };
+            _stapel.Clear(); _stapel.UnionWith(stapel); _tiefe = tiefe; // nur die eigenen Verweise vergessen, nicht die der Aufrufer
+            return new GraphWert { Fehler = e.Message, Anzeige = o.Art == "funktion" ? $"{Kurz(o.Name)}(x) = {Kurz(o.Def)}" : $"{Kurz(o.Name)} = {Kurz(o.Def)}" };
         }
     }
+
+    static string Kurz(string s) => s.Length <= 300 ? s : s[..300] + " …";
 
     static double Zahlwert(Term t, string name)
     {
@@ -100,12 +109,32 @@ public sealed partial class GraphWelt
         if (!_obj.TryGetValue(name, out var o)) throw new FormatException($"„{name}“ ist noch nicht festgelegt.");
         if (!_stapel.Add(name)) throw new FormatException($"„{name}“ verweist im Kreis auf sich selbst.");
         var t = Lies(o.Def);
+        // Regler und Werte auf ihre genaue Zahl zusammenfassen, damit Ketten (a = b + b, b = c + c, …) nicht wachsen; Wurzeln, π usw. bleiben als Term stehen
+        if (o.Art is "regler" or "wert" && !t.Enthaelt("x") && Auswertung.Exakt(t) is { } zahl) t = zahl.Bits <= MaxZahlBits ? new Zahl(zahl) : throw new OverflowException($"„{name}“ wird zu groß (mehr als rund 600 Stellen).");
         _stapel.Remove(name);
         return _terme[name] = t;
     }
 
     /// <summary>Ausdruck lesen und Verweise auf andere Objekte einsetzen: f(…), f'(…), Regler, Werte sowie x(A) und y(A).</summary>
     Term Lies(string text)
+    {
+        Rechenzeit.Pruefe();
+        if (text.Length > MaxDef) throw new FormatException($"Die Festlegung ist zu lang (höchstens {MaxDef} Zeichen).");
+        if (++_tiefe > MaxKette) throw new FormatException("Zu viele ineinander verschachtelte Funktionen oder Verweise.");
+        var t = LiesInnen(text); _tiefe--; return t;
+    }
+
+    /// <summary>Einsetzen mit Größenprüfung vor dem Aufbau: die Größe steht vorher fest, die Tiefe ist höchstens die Summe beider.</summary>
+    static Term Einsetzen(Term t, string v, Term durch)
+    {
+        Rechenzeit.Pruefe();
+        if (t.Groesse + t.Anzahl(v) * (durch.Groesse - 1L) > MaxGroesse) throw ZuGross();
+        return Pruefe(t.Ersetze(v, durch));
+    }
+    static FormatException ZuGross() => new("Die Funktion ist zu groß geworden – bitte einfacher verschachteln.");
+    static Term Pruefe(Term t) => t.Groesse <= MaxGroesse && t.Tiefe <= Term.MaxTiefe ? t : throw ZuGross();
+
+    Term LiesInnen(string text)
     {
         var platz = new Dictionary<string, Term>(StringComparer.Ordinal);
         var sb = new System.Text.StringBuilder();
@@ -114,7 +143,6 @@ public sealed partial class GraphWelt
             var m = AufrufRegex().Match(text, i);
             if (m.Success && Aufruf(text, m) is var (t, weiter))
             {
-                if (t.Groesse > 4000) throw new FormatException("Die Funktion ist zu groß geworden – bitte einfacher verschachteln.");
                 var id = "q_" + (9000 + platz.Count).ToString(CultureInfo.InvariantCulture);
                 platz[id] = t; sb.Append('(').Append(id).Append(')'); i = weiter; continue;
             }
@@ -131,8 +159,8 @@ public sealed partial class GraphWelt
         foreach (var v in erg.Variablen().ToList())
         {
             if (v == "x") continue;
-            if (platz.TryGetValue(v, out var ein)) { erg = erg.Ersetze(v, ein); continue; }
-            if (_obj.TryGetValue(v, out var o) && o.Art is "regler" or "wert") { erg = erg.Ersetze(v, Loese(v)); continue; }
+            if (platz.TryGetValue(v, out var ein)) { erg = Einsetzen(erg, v, ein); continue; }
+            if (_obj.TryGetValue(v, out var o) && o.Art is "regler" or "wert") { erg = Einsetzen(erg, v, Loese(v)); continue; }
             throw new FormatException(o is null ? $"„{v}“ ist noch nicht festgelegt. Lege dafür einen Regler an, z. B. „{v} = 1“." : $"„{v}“ ist keine Zahl.");
         }
         return erg;
@@ -145,8 +173,8 @@ public sealed partial class GraphWelt
         if (Funktion(name))
         {
             var zu = Klammer(text, auf); var arg = Lies(text[(auf + 1)..zu]); var t = Loese(name);
-            for (var k = 0; k < m.Groups[2].Length; k++) t = MatheKern.Ableitung(t, "x");
-            return (t.Ersetze("x", arg), zu + 1);
+            for (var k = 0; k < m.Groups[2].Length; k++) t = Pruefe(MatheKern.Ableitung(t, "x"));
+            return (Einsetzen(t, "x", arg), zu + 1);
         }
         if (m.Groups[2].Length > 0) throw new FormatException($"„{name}(x)“ ist noch nicht festgelegt.");
         if (name is "x" or "y")
@@ -287,6 +315,7 @@ public sealed partial class GraphWelt
     /// <summary>Für unbekannte Buchstaben in einer Festlegung: die Regler, die noch fehlen (Wert 1).</summary>
     public static IReadOnlyList<GraphObjekt> FehlendeRegler(GraphObjekt neu, IEnumerable<GraphObjekt> vorhanden)
     {
+        using var zeit = Rechenzeit.Grenze(Aufbauzeit);
         var alle = vorhanden.Where(o => o.Name != neu.Name).Append(neu).ToList(); var dazu = new List<GraphObjekt>();
         for (var k = 0; k < 12; k++)
         {

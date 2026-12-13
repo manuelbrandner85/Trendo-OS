@@ -75,7 +75,11 @@ public static partial class MatheKern
         _ => false,
     };
 
-    static string Vorbereiten(string s) => s.Trim().Replace("≔", "=").Replace("==", "=");
+    /// <summary>T-0829c: Längengrenzen vor dem Lesen – 1000 Messwerte passen hinein, für alles andere reichen 5000 Zeichen.</summary>
+    const int MaxEingabe = 20_000, MaxAufgabe = 5_000;
+    static FormatException ZuLang(int max) => new($"Die Eingabe ist zu lang (höchstens {max} Zeichen).");
+
+    static string Vorbereiten(string s) => s.Length > MaxEingabe ? throw ZuLang(MaxEingabe) : s.Trim().Replace("≔", "=").Replace("==", "=");
 
     static List<string> Gleichungen(string s) => [.. s.Split([';', '\n', '\r'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Where(x => x.Length > 0)];
 
@@ -83,11 +87,18 @@ public static partial class MatheKern
     /// <param name="zeit">Zeitgrenze (Standard 3 s); die Oberfläche versucht es zuerst mit 0,1 s und rechnet sonst im Hintergrund weiter.</param>
     public static Loesung Rechne(MatheAuftrag a, TimeSpan? zeit = null)
     {
+        try { return RechneInnen(a, zeit); }
+        catch (FormatException e) when (e.Message.Length > 400) { throw new FormatException(e.Message[..400] + " …", e); } // T-0829c: Meldungen nennen die Eingabe – lange kürzen
+    }
+
+    static Loesung RechneInnen(MatheAuftrag a, TimeSpan? zeit)
+    {
         using var grenze = Rechenzeit.Grenze(zeit ?? Rechenzeit.Standard); // Gegenprüfung T-0781: nie einfrieren
         var eingabe = Vorbereiten(a.Eingabe ?? "");
         if (eingabe.Length == 0) throw new FormatException("Bitte eine Aufgabe eingeben.");
         TermLeser.HinweiseLeeren();
         var art = a.Art == MatheArt.Automatisch ? Erkenne(eingabe) : a.Art;
+        if (art != MatheArt.Statistik && eingabe.Length > MaxAufgabe) throw ZuLang(MaxAufgabe);
         var l = art switch
         {
             MatheArt.Vereinfachen => Vereinfachen(eingabe, false),

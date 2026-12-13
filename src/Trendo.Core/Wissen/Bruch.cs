@@ -45,6 +45,9 @@ public readonly struct Bruch : IEquatable<Bruch>, IComparable<Bruch>
     /// <summary>Höchstzahl an Bits für Zähler oder Nenner eines Ergebnisses (Gegenprüfung T-0781: (10^4000)^4000 fror ein).</summary>
     public const long MaxBits = 200_000;
 
+    /// <summary>Binärstellen der größeren der beiden Zahlen (Zähler, Nenner).</summary>
+    public long Bits => Math.Max((long)BigInteger.Abs(Z).GetBitLength(), (long)N.GetBitLength());
+
     public Bruch Hoch(int e)
     {
         if (Math.Abs(e) > 100_000) throw new OverflowException("Der Exponent ist zu groß.");
@@ -193,7 +196,7 @@ public static class Rechenzeit
     public static IDisposable Grenze(TimeSpan dauer)
     {
         var alt = _ende;
-        _ende = DateTime.UtcNow + dauer;
+        var neu = DateTime.UtcNow + dauer; _ende = alt != default && alt < neu ? alt : neu; // T-0829c: eine innere Grenze verlängert die äußere nie
         return new Zurueck(alt);
     }
 

@@ -41,9 +41,9 @@ public partial class MainWindow
     /// <summary>Textfeld, das jeden Tastendruck sofort ins Dokument schreibt – ein Rückgängig-Schritt je Eingabe, kein Neuaufbau beim Verlassen.</summary>
     static TextBox WiBox(ProgramDocument d, string key, string name, string label, int max = 2000, bool mehrzeilig = false, Action<string>? live = null)
     {
-        var t = new TextBox { Name = name, Text = d.Text(key), PlaceholderText = label, MaxLength = max, IsReadOnly = d.ReadOnly, AcceptsReturn = mehrzeilig, TextWrapping = mehrzeilig ? TextWrapping.Wrap : TextWrapping.NoWrap, MinHeight = mehrzeilig ? 80 : 0 };
-        AutomationProperties.SetName(t, label); var schritt = new LaufenderSchritt(d, label);
-        t.TextChanged += (_, _) => { var neu = t.Text ?? ""; if (neu != d.Text(key)) schritt.Schreibe(x => x[key] = neu); live?.Invoke(neu); };
+        var t = new TextBox { Name = name, Text = MhFeldtext(d.Text(key), max), PlaceholderText = label, MaxLength = max, IsReadOnly = d.ReadOnly, AcceptsReturn = mehrzeilig, TextWrapping = mehrzeilig ? TextWrapping.Wrap : TextWrapping.NoWrap, MinHeight = mehrzeilig ? 80 : 0 };
+        AutomationProperties.SetName(t, label); var schritt = new LaufenderSchritt(d, label); var getippt = MhGetippt(t);
+        t.TextChanged += (_, _) => { var neu = t.Text ?? ""; if (getippt() && neu != d.Text(key)) schritt.Schreibe(x => x[key] = neu); live?.Invoke(neu); };
         t.LostFocus += (_, _) => schritt.Beende();
         return t;
     }
@@ -379,7 +379,7 @@ public partial class MainWindow
 
     Control MhDefFeld(ProgramDocument d, GraphObjekt o)
     {
-        var vor = o.Art == "funktion" ? $"{o.Name}(x) = " : $"{o.Name} = "; var feld = o.Name + ".def"; var def = new TextBox { Name = "mh-obj-def", Text = MhEntwurf(d, feld) ?? o.Def, MaxLength = 500, IsReadOnly = d.ReadOnly, FontFamily = Mono, FontSize = 14 }; AutomationProperties.SetName(def, $"Festlegung von {o.Name}");
+        var vor = o.Art == "funktion" ? $"{o.Name}(x) = " : $"{o.Name} = "; var feld = o.Name + ".def"; var def = new TextBox { Name = "mh-obj-def", Text = MhFeldtext(MhEntwurf(d, feld) ?? o.Def, 500), MaxLength = 500, IsReadOnly = d.ReadOnly, FontFamily = Mono, FontSize = 14 }; AutomationProperties.SetName(def, $"Festlegung von {o.Name}");
         var hinweis = P("", MhWarn, 12); hinweis.Name = "mh-obj-hinweis"; hinweis.IsVisible = false; var schritt = new LaufenderSchritt(d, "Geändert: " + o.Name);
         GraphObjekt Lies(string t)
         {
@@ -398,7 +398,7 @@ public partial class MainWindow
             MhEntwurfSetzen(d, feld, fehler is null ? null : def.Text ?? ""); hinweis.Text = fehler is null ? "" : $"Noch nicht übernommen: {fehler} Gezeichnet ist {vor}{MhObjekte(d).First(x => x.Name == o.Name).Def}."; hinweis.IsVisible = fehler is not null; MhLive(d);
         }
         if (MhEntwurf(d, feld) is not null) Pruefen();
-        def.TextChanged += (_, _) => Pruefen(); def.LostFocus += (_, _) => schritt.Beende();
+        var getippt = MhGetippt(def); def.TextChanged += (_, _) => { if (getippt()) Pruefen(); }; def.LostFocus += (_, _) => schritt.Beende();
         def.KeyDown += (_, e) =>
         {
             if (e.Key != Key.Enter) return; e.Handled = true; _mhFokus = "mh-obj-def"; var t = (def.Text ?? "").Trim();

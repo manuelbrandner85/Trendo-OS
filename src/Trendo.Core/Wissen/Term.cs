@@ -8,6 +8,16 @@ namespace Trendo.Core.Wissen;
 /// Minus ist „·(−1)“, Teilen ist „·(…)^(−1)“, Wurzel ist „^(1/2)“, e^u ist eine Potenz der Konstanten e.</summary>
 public abstract class Term
 {
+    /// <summary>T-0829c: höchste Verschachtelung eines gelesenen oder eingesetzten Ausdrucks. Alle Regeln laufen rekursiv über den Baum – ein zu tiefer Baum würde das Programm beenden.</summary>
+    public const int MaxTiefe = 200;
+
+    protected Term(params IEnumerable<Term> teile)
+    {
+        long g = 1; var t = 0;
+        foreach (var k in teile) { g += k.Groesse; t = Math.Max(t, k.Tiefe); }
+        Groesse = (int)Math.Min(g, int.MaxValue); Tiefe = t + 1;
+    }
+
     /// <summary>Eindeutige Schreibweise für Vergleiche (gleiche Terme = gleicher Schlüssel).</summary>
     public abstract string Schluessel { get; }
     public override string ToString() => TermText.Anzeige(this);
@@ -63,14 +73,20 @@ public abstract class Term
         _ => this,
     };
 
-    /// <summary>Anzahl Knoten (Schutz gegen ausufernde Ausdrücke).</summary>
-    public int Groesse => this switch
+    /// <summary>Anzahl Knoten (Schutz gegen ausufernde Ausdrücke), beim Aufbau gezählt.</summary>
+    public int Groesse { get; }
+    /// <summary>Verschachtelungstiefe, beim Aufbau gezählt (ein Blatt hat die Tiefe 1).</summary>
+    public int Tiefe { get; }
+
+    /// <summary>Wie oft kommt die Variable vor?</summary>
+    public long Anzahl(string v) => this switch
     {
-        Summe s => 1 + s.Glieder.Sum(t => t.Groesse),
-        Produkt p => 1 + p.Faktoren.Sum(t => t.Groesse),
-        Potenz w => 1 + w.Basis.Groesse + w.Exponent.Groesse,
-        Fkt f => 1 + f.Argument.Groesse,
-        _ => 1,
+        Var x => x.Name == v ? 1 : 0,
+        Summe s => s.Glieder.Sum(t => t.Anzahl(v)),
+        Produkt p => p.Faktoren.Sum(t => t.Anzahl(v)),
+        Potenz w => w.Basis.Anzahl(v) + w.Exponent.Anzahl(v),
+        Fkt f => f.Argument.Anzahl(v),
+        _ => 0,
     };
 }
 
@@ -95,19 +111,19 @@ public sealed class Var(string name) : Term
     public override string Schluessel => Name;
 }
 
-public sealed class Summe(IReadOnlyList<Term> glieder) : Term
+public sealed class Summe(IReadOnlyList<Term> glieder) : Term(glieder)
 {
     public IReadOnlyList<Term> Glieder { get; } = glieder;
     public override string Schluessel => "(+ " + string.Join(" ", Glieder.Select(g => g.Schluessel)) + ")";
 }
 
-public sealed class Produkt(IReadOnlyList<Term> faktoren) : Term
+public sealed class Produkt(IReadOnlyList<Term> faktoren) : Term(faktoren)
 {
     public IReadOnlyList<Term> Faktoren { get; } = faktoren;
     public override string Schluessel => "(* " + string.Join(" ", Faktoren.Select(g => g.Schluessel)) + ")";
 }
 
-public sealed class Potenz(Term basis, Term exponent) : Term
+public sealed class Potenz(Term basis, Term exponent) : Term(basis, exponent)
 {
     public Term Basis { get; } = basis;
     public Term Exponent { get; } = exponent;
@@ -115,7 +131,7 @@ public sealed class Potenz(Term basis, Term exponent) : Term
 }
 
 /// <summary>Funktion: sin, cos, tan, asin, acos, atan, ln, log (Zehnerlogarithmus), abs.</summary>
-public sealed class Fkt(string name, Term argument) : Term
+public sealed class Fkt(string name, Term argument) : Term(argument)
 {
     public string Name { get; } = name;
     public Term Argument { get; } = argument;
@@ -146,7 +162,7 @@ public static class TermLeser
         var p = new Leser(Normal(text));
         var t = p.Ausdruck();
         p.Ende();
-        return t;
+        return t.Tiefe <= Term.MaxTiefe ? t : throw new FormatException("Der Ausdruck ist zu tief verschachtelt.");
     }
 
     static string Normal(string s) => s.Replace('−', '-').Replace('–', '-').Replace('×', '*').Replace('·', '*').Replace('⋅', '*').Replace('÷', '/').Replace(' ', ' ')
@@ -155,7 +171,9 @@ public static class TermLeser
     sealed class Leser(string s)
     {
         int i;
-        int tiefe;
+        int tiefe, kette;
+        // T-0829c: jede Rekursion läuft über Vorzeichen() oder Atom() – auch Ketten ohne Klammern („-----…“, „√√√…“, „2^2^2^…“)
+        T Tiefer<T>(Func<T> f) { if (++kette > 250 || !System.Runtime.CompilerServices.RuntimeHelpers.TryEnsureSufficientExecutionStack()) throw new FormatException("Zu viele verschachtelte Vorzeichen, Wurzeln oder Hochzahlen."); var r = f(); kette--; return r; }
         void Leer() { while (i < s.Length && char.IsWhiteSpace(s[i])) i++; }
         char Sieh() { Leer(); return i < s.Length ? s[i] : '\0'; }
 
@@ -167,7 +185,7 @@ public static class TermLeser
 
         public Term Ausdruck()
         {
-            if (++tiefe > 200) throw new FormatException("Zu viele verschachtelte Klammern.");
+            if (++tiefe > 100) throw new FormatException("Zu viele verschachtelte Klammern.");
             var glieder = new List<Term> { Produkt() };
             while (true)
             {
@@ -200,7 +218,9 @@ public static class TermLeser
             return f.Count == 1 ? f[0] : new Produkt(f);
         }
 
-        Term Vorzeichen()
+        Term Vorzeichen() => Tiefer(VorzeichenInnen);
+
+        Term VorzeichenInnen()
         {
             var c = Sieh();
             if (c == '-') { i++; return Term.Minus(Vorzeichen()); }
@@ -234,7 +254,9 @@ public static class TermLeser
             return new Zahl(new Bruch(f, 1));
         }
 
-        Term Atom()
+        Term Atom() => Tiefer(AtomInnen);
+
+        Term AtomInnen()
         {
             var c = Sieh();
             if (c == '\0') throw new FormatException("Die Rechnung hört mitten drin auf – es fehlt noch etwas.");

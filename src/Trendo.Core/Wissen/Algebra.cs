@@ -53,13 +53,13 @@ public static class Auswertung
             case Summe s:
                 {
                     var r = Bruch.Null;
-                    foreach (var g in s.Glieder) { if (E(g, werte) is not { } x) return null; r += x; }
+                    foreach (var g in s.Glieder) { if (E(g, werte) is not { } x) return null; r = Begrenzt(r + x); }
                     return r;
                 }
             case Produkt p:
                 {
                     var r = Bruch.Eins;
-                    foreach (var g in p.Faktoren) { if (E(g, werte) is not { } x) return null; r *= x; }
+                    foreach (var g in p.Faktoren) { if (E(g, werte) is not { } x) return null; r = Begrenzt(r * x); }
                     return r;
                 }
             case Potenz w:
@@ -77,6 +77,9 @@ public static class Auswertung
             default: return null;
         }
     }
+
+    /// <summary>T-0829c: lange Ketten großer Zahlen nicht ausufern lassen (<see cref="Exakt"/> liefert dann null).</summary>
+    static Bruch Begrenzt(Bruch b) { Rechenzeit.Pruefe(); return b.Bits <= Bruch.MaxBits ? b : throw new OverflowException("Die Zahl wird zu groß."); }
 
     static int? Zehnerpotenz(Bruch a)
     {

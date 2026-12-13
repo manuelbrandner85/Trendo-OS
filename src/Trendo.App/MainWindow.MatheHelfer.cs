@@ -432,9 +432,10 @@ public partial class MainWindow
             arten.Children.Add(b);
         }
         // Eingabezeile
-        var box = new TextBox { Name = "mh-eingabe", Text = _mhTyped.GetValueOrDefault(d.Id) ?? d.Text("eingabe"), FontFamily = Mono, FontSize = 18, PlaceholderText = aktArt == "auto" ? "Funktion oder Aufgabe, z. B. f(x) = x² − 4 oder 3x + 7 = 22" : "Aufgabe, z. B. " + (MhArten.FirstOrDefault(a => a.Id == aktArt).Beispiel ?? MhArten[0].Beispiel), AcceptsReturn = false, MaxLength = 2000, IsReadOnly = d.ReadOnly };
+        var box = new TextBox { Name = "mh-eingabe", Text = MhFeldtext(_mhTyped.GetValueOrDefault(d.Id) ?? d.Text("eingabe"), 2000), FontFamily = Mono, FontSize = 18, PlaceholderText = aktArt == "auto" ? "Funktion oder Aufgabe, z. B. f(x) = x² − 4 oder 3x + 7 = 22" : "Aufgabe, z. B. " + (MhArten.FirstOrDefault(a => a.Id == aktArt).Beispiel ?? MhArten[0].Beispiel), AcceptsReturn = false, MaxLength = 2000, IsReadOnly = d.ReadOnly };
         Avalonia.Automation.AutomationProperties.SetName(box, "Eingabezeile");
-        box.TextChanged += (_, _) => { var t = box.Text ?? ""; if (t == (_mhTyped.GetValueOrDefault(d.Id) ?? d.Text("eingabe"))) return; _mhTyped[d.Id] = t; MhEingabeSichern(d); }; // T-0829c: sofort im Dokument
+        var getippt = MhGetippt(box);
+        box.TextChanged += (_, _) => { if (!getippt()) return; var t = box.Text ?? ""; if (t == (_mhTyped.GetValueOrDefault(d.Id) ?? d.Text("eingabe"))) return; _mhTyped[d.Id] = t; MhEingabeSichern(d); }; // T-0829c: sofort im Dokument
         box.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; ProgramRun(MatheKey, () => MhEnter(d)); } };
         var los = new Button { Name = "mh-rechnen-zeile", Content = "Rechnen", Padding = new Thickness(16, 6), Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Stretch };
         QuietGold(los);
@@ -471,6 +472,14 @@ public partial class MainWindow
         if (_mhPlotDoc != d.Id || CurrentView != MatheKey) return; if (_mhListeHost is { } l) l.Content = MhRechnungen(d); if (_mhDetailHost is { } r && MhGewaehlt(d) is null && MhAuswahl(d) is >= 0 and var i) r.Content = MhDetail(d, i);
     }, Avalonia.Threading.DispatcherPriority.Background);
 
+    /// <summary>T-0829c: sehr lange Texte nur gekürzt anzeigen (im Dokument bleiben sie vollständig) – sonst hielte allein das Zeichnen die Oberfläche an.</summary>
+    static string MhKurz(string s) => s.Length <= 300 ? s : s[..300] + " …";
+
+    /// <summary>Text eines Eingabefelds: länger als das Feld erlaubt nur aus fremden Dateien – dann den Anfang zeigen. Im Dokument bleibt alles, bis jemand im Feld tippt.</summary>
+    static string MhFeldtext(string s, int max) => s.Length <= max * 2 ? s : s[..max];
+    /// <summary>Wurde in dem Feld schon etwas geändert? Das Melden des Anfangstexts zählt nicht – sonst ersetzte ein gekürzt gezeigter Text den vollständigen.</summary>
+    static Func<bool> MhGetippt(TextBox t) { var anfang = t.Text ?? ""; var ja = false; return () => ja |= (t.Text ?? "") != anfang; }
+
     Control MhRechnungen(ProgramDocument d)
     {
         var liste = d.List("rechnungen"); var sel = MhAuswahl(d); var ohneObjekt = MhGewaehlt(d) is null;
@@ -481,7 +490,7 @@ public partial class MainWindow
             var ok = l?.ProbeOk ?? false;
             var zeichen = new TextBlock { Text = err is not null ? "!" : ok ? "✓" : l!.Unsicher ? "?" : "✗", Foreground = err is not null || !ok ? (l is { Unsicher: false, ProbeOk: false } ? MhFalsch : MhWarn) : MhGut, FontSize = 14, FontWeight = FontWeight.SemiBold, Width = 18 };
             var inhalt = new StackPanel { Spacing = 1, Children = {
-                new TextBlock { Text = Js(liste[i]?["eingabe"]), Foreground = Text, FontFamily = Mono, FontSize = 12.5, TextTrimming = TextTrimming.CharacterEllipsis },
+                new TextBlock { Text = MhKurz(Js(liste[i]?["eingabe"])), Foreground = Text, FontFamily = Mono, FontSize = 12.5, TextTrimming = TextTrimming.CharacterEllipsis },
                 new TextBlock { Text = err ?? l!.Ergebnis, Foreground = err is null ? PickedRim() : MhWarn, FontSize = 11.5, TextTrimming = TextTrimming.CharacterEllipsis },
             } };
             var b = new Button { Name = $"mh-zeile-{i}", HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch, Padding = new Thickness(8, 5),
@@ -520,7 +529,7 @@ public partial class MainWindow
         var sp = new StackPanel { Name = "mh-detail", Spacing = 10 };
         if (l is null)
         {
-            sp.Children.Add(H(Js(d.List("rechnungen")[i]?["eingabe"]), 15));
+            sp.Children.Add(H(MhKurz(Js(d.List("rechnungen")[i]?["eingabe"])), 15));
             sp.Children.Add(P("Diese Aufgabe kann der Mathe-Helfer nicht rechnen: " + err, MhWarn, 13));
             return MhBereich(sp, "mh-detail-karte");
         }
@@ -600,9 +609,10 @@ public partial class MainWindow
             sp.Children.Add(P("Aufgabenart", Muted, 11)); sp.Children.Add(art);
             TextBox Feld(string name, string feld, string label)
             {
-                var t = new TextBox { Name = name, Text = Js(r?[feld]), PlaceholderText = label, MaxLength = 100, IsReadOnly = d.ReadOnly };
+                var t = new TextBox { Name = name, Text = MhFeldtext(Js(r?[feld]), 100), PlaceholderText = label, MaxLength = 100, IsReadOnly = d.ReadOnly };
                 var schritt = new LaufenderSchritt(d, feld == "variable" ? "Variable" : "Grenzen");
-                t.TextChanged += (_, _) => { var neu = (t.Text ?? "").Trim(); if (d.List("rechnungen").ElementAtOrDefault(i) is { } z && Js(z[feld]) != neu) schritt.Schreibe(x => ((JsonArray)x["rechnungen"]!)[i]![feld] = neu); };
+                var getippt = MhGetippt(t);
+                t.TextChanged += (_, _) => { if (!getippt()) return; var neu = (t.Text ?? "").Trim(); if (d.List("rechnungen").ElementAtOrDefault(i) is { } z && Js(z[feld]) != neu) schritt.Schreibe(x => ((JsonArray)x["rechnungen"]!)[i]![feld] = neu); };
                 t.LostFocus += (_, _) => { schritt.Beende(); MhRechnungAuffrischen(d); }; // nur Liste und Rechenweg, damit der Klick, der das Feld verlässt, ankommt
                 t.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; schritt.Beende(); _mhFokus = name; Show(MatheKey); } };
                 return t;

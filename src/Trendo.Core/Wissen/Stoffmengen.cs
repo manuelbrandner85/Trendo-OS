@@ -19,10 +19,10 @@ public static class Stoffmengen
     /// <summary>„12,5 g“ → Stoffmenge in mol. Leere Angabe: null.</summary>
     public static double? Menge(string text, double molmasse)
     {
-        var t = text.Trim(); if (t.Length == 0) return null;
+        var t = text.Trim(); if (t.Length == 0) return null; if (t.Length > 100) throw new FormatException("Die Mengenangabe ist zu lang.");
         var i = 0; while (i < t.Length && (char.IsAsciiDigit(t[i]) || t[i] is ',' or '.')) i++;
         if (i == 0 || !double.TryParse(t[..i].Replace(',', '.'), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var v)) throw new FormatException($"„{t}“ ist keine Menge. Schreib z. B. 12,5 g oder 0,5 mol.");
-        if (v <= 0) throw new FormatException("Eine Menge muss größer als 0 sein.");
+        if (v <= 0) throw new FormatException("Eine Menge muss größer als 0 sein."); if (v > 1e12) throw new FormatException("Die Menge ist zu groß.");
         return t[i..].Trim() switch
         {
             "g" or "" => v / molmasse, "mg" => v / 1000 / molmasse, "kg" => v * 1000 / molmasse, "mol" => v, "mmol" => v / 1000,

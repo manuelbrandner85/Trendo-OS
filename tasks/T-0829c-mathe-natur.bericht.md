@@ -68,6 +68,22 @@ Weggefallen: keine. Abgleich: Alle Steuerelement-Namen der alten Seiten gibt es 
 - Öffnen (warm, Median aus 7, Rechner durch andere Läufe belastet, drei Messungen): Mathe-Helfer 75, 92 und 92 ms. Naturwissenschaft 125, 243 und 145 ms,
   das Ziel 150 ms wird dort unter Last also nicht immer erreicht.
 
+## Sicherheitsprüfung (Nachtrag)
+Alle Punkte mit Test in `T0829cGrenzenTests` (Kern, auf einem Thread mit nur 768 KB Stapel) und `T0829cGrenzen_Ui` (gespeicherte Dokumente im Fenster).
+
+1. **CSV:** Das Laborheft schreibt alle Textzellen über `ExportZelle.Csv`, die eigene Funktion ist weg. Notizen mit `=`, `+`, `-`, `@`, Tab, `\r` und Zeilenumbruch werden Text; `-12,5`, `+3`, `42` bleiben Zahlen.
+2. **Matrix und Statistik:** Länge vor dem Lesen begrenzt (20.000 Zeichen für Messwerte, sonst 5.000), Verschachtelung höchstens 100 (Klammern, `det`, Vorzeichenketten), höchstens 200 Rechenschritte, Zeitprüfung in den Schleifen.
+3. **Graphwelt:** Festlegung höchstens 2.000 Zeichen, geprüft vor jedem Lesen; Verweisketten und Verschachtelung zusammen höchstens 100; Kreise werden gemeldet; der ganze Aufbau hat eine Zeitgrenze von 1 s.
+4. **Einsetzen:** Größe wird vor jedem Einsetzen berechnet und begrenzt (4.000 Knoten, Tiefe 200). Regler und Werte werden auf ihre genaue Zahl zusammengefasst; Wurzeln, π usw. bleiben als Term. 40 verdoppelte Werte ergeben genau 2³⁹, 40 verdoppelte Funktionen enden mit einer Meldung.
+5. **Potenzen:** Die Grenze 12 gilt für die ganze Kette, dazu höchstens rund 300 Stellen je Eintrag nach jeder Multiplikation. `2^3^2` war in Matrizen falsch (64) und ergibt jetzt 512 wie im übrigen Mathe-Helfer.
+
+Zusätzlich gefunden und behoben:
+- Der Term-Leser war trotz Klammergrenze gefährdet (Debug: rund 5 KB Stapel je Klammer) und hatte keine Grenze für `-----…`, `√√√…`, `2^2^…` und `x²²²…`. Jetzt: 100 Klammern, 250 Schritte, Prüfung des freien Stapels, Tiefe des Ergebnisses höchstens 200.
+- `Calc.Eval` (Taschenrechner, Bereich der Graphfläche) hatte gar keine Grenze: jetzt 5.000 Zeichen und 300 Ebenen.
+- Summenformeln: zu große Zahlen liefen über und rechneten falsch weiter; jetzt Meldung. Reaktionen höchstens 1.000 Zeichen und 26 Stoffe.
+- Einheiten, Formelwerte und Mengenangaben haben Längengrenzen. Eine innere Zeitgrenze verlängert die äußere nicht mehr.
+- Sehr lange gespeicherte Texte werden gekürzt angezeigt (vorher rund 14 s zum Öffnen, jetzt rund 1 bis 2 s). Im Dokument bleiben sie vollständig, bis jemand das Feld ändert.
+
 ## Offen
 - Foto: nur gedruckter Text; Handschrift, Kamera und gesetzte Formeln fehlen. Die Tests ersetzen die Texterkennung, mit echtem Foto nicht geprüft.
 - „Warum?“ deckt nicht jeden Schritt ab, keine Animationen. Keine Konstruktionswerkzeuge (Lot, Parallele, Winkel), keine Wertetabelle, kein 3D.

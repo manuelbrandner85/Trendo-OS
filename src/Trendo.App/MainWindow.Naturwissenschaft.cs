@@ -8,6 +8,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Trendo.Core;
+using Trendo.Core.Business;
 using Trendo.Core.Programs;
 using Trendo.Core.Wissen;
 
@@ -135,6 +136,7 @@ public partial class MainWindow
     public static Dictionary<string, GroesseEingabe> NwWerte(string text)
     {
         var r = new Dictionary<string, GroesseEingabe>(StringComparer.Ordinal);
+        if (text is { Length: > 2000 }) throw new FormatException("Die Angaben sind zu lang (höchstens 2000 Zeichen).");
         foreach (var teil in (text ?? "").Split([';', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
             var m = Regex.Match(teil, @"^\s*([^\s=]+)\s*=\s*([-−]?[\d.,]+(?:[eE][-+]?\d+)?)\s*(?:(?:±|\+-|\+/-)\s*([\d.,]+(?:[eE][-+]?\d+)?))?\s*(.*)$");
@@ -200,7 +202,7 @@ public partial class MainWindow
         }
         catch (Exception ex) when (ex is FormatException or ArgumentException or DivideByZeroException or OverflowException or KeyNotFoundException or OperationCanceledException)
         {
-            return new BlattEintrag(art, ein, [], "", "", [], ex.Message);
+            return new BlattEintrag(art, ein.Length <= 300 ? ein : ein[..300] + " …", [], "", "", [], ex.Message.Length <= 500 ? ex.Message : ex.Message[..500] + " …"); // im Dokument bleibt der Text vollständig
         }
     }
 
@@ -213,9 +215,8 @@ public partial class MainWindow
         var sb = new StringBuilder("Nr.;Art;Aufgabe;Ergebnis;Probe\r\n");
         var i = 0;
         foreach (var b in NwBlatt(d))
-            sb.Append(++i).Append(';').Append(Csv(b.Art)).Append(';').Append(Csv(b.Aufgabe)).Append(';').Append(Csv(b.Fehler ?? b.Ergebnis)).Append(';').Append(b.Fehler is not null ? "nicht gerechnet" : b.Art == "Notiz" ? "" : b.Proben.All(p => p.Ok) ? "bestanden" : "NICHT bestanden").Append("\r\n");
+            sb.Append(++i).Append(';').Append(ExportZelle.Csv(b.Art)).Append(';').Append(ExportZelle.Csv(b.Aufgabe)).Append(';').Append(ExportZelle.Csv(b.Fehler ?? b.Ergebnis)).Append(';').Append(b.Fehler is not null ? "nicht gerechnet" : b.Art == "Notiz" ? "" : b.Proben.All(p => p.Ok) ? "bestanden" : "NICHT bestanden").Append("\r\n");
         return sb.ToString();
-        static string Csv(string s) => s.Contains(';') || s.Contains('"') || s.Contains('\n') ? "\"" + s.Replace("\"", "\"\"") + "\"" : s;
     }
 
     // ---------- KI-Fachaktion ----------
