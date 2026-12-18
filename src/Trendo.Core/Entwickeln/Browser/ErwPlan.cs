@@ -46,7 +46,7 @@ public sealed class ErwPlan
     public JsonObject Json() => BizJson.To(this);
     public static ErwPlan Aus(JsonObject o)
     {
-        var p = BizJson.From<ErwPlan>(o) ?? throw new BizDatenException("Die Daten der Erweiterung sind leer.");
+        var p = BizJson.FromStreng<ErwPlan>(o) ?? throw new BizDatenException("Die Daten der Erweiterung sind leer.");
         if (p.Seiten is null || p.Seiten.Any(s => s is null) || p.Teile is null || p.Teile.Any(t => t?.Suche is null || t.Ersatz is null || t.Id is null || t.Art is null) || p.Js is null || p.Css is null || p.Test is null || p.Name is null || p.Beschreibung is null || p.Kuerzel is null || p.Gecko is null) throw new BizDatenException("In den Daten der Erweiterung fehlen Teile.");
         return p;
     }

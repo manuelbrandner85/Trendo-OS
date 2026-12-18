@@ -57,7 +57,10 @@ public class T0766_Gegenpruefung3(ITestOutputHelper log)
             Assert.StartsWith("Zeitgrenze erreicht", ExtensionSandbox.Run(heavy, [], [], new(), Fast with { Time = TimeSpan.FromMilliseconds(1) }).Error);
         Assert.Equal(ExtensionSandbox.MaxParallelCompiles, ExtensionSandbox.CompilesRunning);
         var smallAt = pair.ElapsedMilliseconds;
-        var small = ExtensionSandbox.Run(ExtensionModuleSample.Wasm, [], "a\n"u8.ToArray(), new(), Fast);
+        // T-0833: Das kleine Modul wartet höchstens so lange auf einen Platz, wie seine eigene Zeitgrenze reicht (Produkt: höchstens 1 s). Auf dem GitHub-Rechner
+        // übersetzt das große Modul in knapp 1 s – mit 1 s Wartezeit wurde dort ein Platz zu Recht frei. Mit 300 ms eigener Grenze liegt die Wartezeit sicher
+        // innerhalb der Übersetzung der beiden großen Module; geprüft wird dasselbe: kein dritter Platz.
+        var small = ExtensionSandbox.Run(ExtensionModuleSample.Wasm, [], "a\n"u8.ToArray(), new(), Fast with { Time = TimeSpan.FromMilliseconds(300) });
         var smallDone = pair.ElapsedMilliseconds;
         WaitIdle();
         log.WriteLine($"kleines Modul ab {smallAt} ms, Antwort nach {smallDone - smallAt} ms: {(small.Ok ? "lief" : small.Error)}; beide großen Übersetzungen fertig nach {pair.ElapsedMilliseconds} ms");

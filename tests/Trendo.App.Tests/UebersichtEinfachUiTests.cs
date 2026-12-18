@@ -78,6 +78,17 @@ public class UebersichtEinfach_Ui(ITestOutputHelper log)
     [AvaloniaFact(DisplayName = "V10 Übersicht: jede Ansicht in „Einfach“ höchstens 40 Knöpfe, höchstens 8 Knöpfe ohne Wort, höchstens 400 Wörter")]
     public void Every_view_stays_clear()
     {
+        // T-0833: „Hardware“ und „Lizenz“ beschreiben den Rechner – gemessen wird mit fester Beispiel-Hardware (gängiger Windows-11-PC), sonst hinge die Textmenge
+        // vom Testrechner ab (GitHub-Rechner ohne Grafikkarte: 442 und 478 Wörter). Die Grenze bleibt 400.
+        MainWindow.HardwareOverride = () => BeispielPc;
+        try { Messen(); } finally { MainWindow.HardwareOverride = null; }
+    }
+
+    internal static readonly Trendo.Core.Compat.HardwareReport BeispielPc = new("Windows 11 Pro", 26100, true, "X64", "Intel Core i5-12400", 12, 16L << 30,
+        200L << 30, 512L << 30, "NVIDIA GeForce RTX 3060", 12L << 30, "566.36", 1920, 1080);
+
+    void Messen()
+    {
         var (w, _, _) = Ui.Open(); w.Width = 1600; w.Height = 1000;
         w.ProgramSetLevel(Trendo.Core.Programs.UserLevel.Einfach);
         List<Row> rows;

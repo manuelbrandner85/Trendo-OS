@@ -28,12 +28,17 @@ public static class BizJson
     {
         foreach (var p in t.Properties) if (p.PropertyType == typeof(string) && !p.IsSetNullable && p.Set is { } setzen) p.Set = (ziel, wert) => setzen(ziel, wert ?? "");
     }
+    /// <summary>T-0833: ohne die Lesart „null = leer“ – für Dokumente, deren Programm ein fehlendes Textfeld selbst als beschädigt abweist (Setup, Browser-Erweiterung, Brettspiel).</summary>
+    static readonly JsonSerializerOptions Streng = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
     public static JsonObject To<T>(T value) => JsonSerializer.SerializeToNode(value, O)!.AsObject();
-    public static T From<T>(JsonNode? n) where T : new()
+    public static T From<T>(JsonNode? n) where T : new() => Lies<T>(n, O);
+    /// <summary>Wie <see cref="From{T}"/>, aber „null“ in einem Textfeld bleibt null, damit die Prüfung des Programms es als fehlenden Teil erkennt.</summary>
+    public static T FromStreng<T>(JsonNode? n) where T : new() => Lies<T>(n, Streng);
+    static T Lies<T>(JsonNode? n, JsonSerializerOptions opt) where T : new()
     {
         if (n is null) return new();
         if (n is not JsonObject o) throw new BizDatenException("Die gespeicherten Daten sind kein Datensatz dieses Programms. Trendo hat nichts überschrieben.");
-        try { return o.Deserialize<T>(O) ?? new(); }
+        try { return o.Deserialize<T>(opt) ?? new(); }
         catch (JsonException e)
         {
             throw new BizDatenException("Die gespeicherten Daten passen nicht zu diesem Programm" + (e.Path is { Length: > 1 } p ? $" (Feld {p.TrimStart('$', '.')})" : "") +

@@ -58,7 +58,7 @@ public class T0829a3_Schrift
     [Fact(DisplayName = "T-0829a2 (2. Abnahme): Emoji mit Hautfarbe ohne graues Quadrat dahinter")]
     public void Hautfarbe()
     {
-        Assert.Equal("👍 👋 👩", string.Concat(Schriftsatz.Stuecke("👍🏽 👋🏿 👩🏻", "Arial").Select(x => x.Text))); Assert.Equal(4, Schriftsatz.Passt("👍🏽👋🏿", 0, 8, 1, t => 99)); if (!OperatingSystem.IsWindows()) return;
+        Assert.Equal("👍 👋 👩", string.Concat(Schriftsatz.Stuecke("👍🏽 👋🏿 👩🏻", "Arial").Select(x => x.Text))); Assert.Equal(4, Schriftsatz.Passt("👍🏽👋🏿", 0, 8, 1, t => 99)); if (!OperatingSystem.IsWindows()) { Ueberspringen.Weil("Schriftersatz mit Windows-Schriften (Segoe UI Emoji) gibt es nur unter Windows"); return; }
         Assert.DoesNotContain(Schriftsatz.Stuecke("Danke 👍🏽", "Arial"), s => s.Text.Contains("🏽")); Assert.DoesNotContain("🏽", CvSatzTitel("Danke 👍🏽"), StringComparison.Ordinal);
         static string CvSatzTitel(string t) { var a = Akte(); a.Cv.Person.Titel = t; return Texte(CvSatz.Lebenslauf(a.Cv)); }
     }

@@ -22,7 +22,13 @@ public class T0813ZustimmungE2E_Ui
         return p =>
         {
             log.Add(p); var to = Path.Combine(bin, Path.GetFileName(Path.TrimEndingDirectorySeparator(p)));
-            if (Directory.Exists(p)) Directory.Move(p, to); else File.Move(p, to, overwrite: true);
+            // T-0833 (Wackler „Lied löschen“): eine eben geschriebene Datei hält der Virenscanner manchmal kurz offen – dann auf die Freigabe warten, höchstens 10 s
+            var bis = DateTime.UtcNow.AddSeconds(10);
+            while (true)
+            {
+                try { if (Directory.Exists(p)) Directory.Move(p, to); else File.Move(p, to, overwrite: true); return; }
+                catch (IOException) when (DateTime.UtcNow < bis && (File.Exists(p) || Directory.Exists(p))) { Thread.Sleep(50); }
+            }
         };
     }
 

@@ -35,6 +35,7 @@ public class T0813SchreibWaechter(ITestOutputHelper log)
         ["inv-create"] = "Rechnung: Money.WriteInvoice bricht ab, wenn es die Rechnungsnummer schon gibt; danach wird nur die eben angelegte Datei um das Logo ergänzt",
         ["er-create"] = "E-Rechnung: schreibt die eigenen Angaben (feste Einstellungsdatei) und die XML neben die eben neu angelegte Rechnung (Nummer ist neu, sonst Abbruch)",
         ["web-fontsource-holen"] = "Schrift laden: schreibt in einen neuen Ordner unter %TEMP% mit Zufallsnamen, danach in die eigene Medienbibliothek",
+        ["letter-design-photo-set"] = "Brief-Foto (T-0830, LetterBildEigen): liest das eingetippte Bild nur und kopiert es in den eigenen Datenordner briefe/bilder/<Prüfsumme>/ – geschrieben wird nur, wenn es die Datei dort noch nicht gibt; gleicher Name heißt gleicher Inhalt, nichts wird ersetzt",
     };
 
     /// <summary>Selbstschutz im Schreibweg: freier Name (<c>FreierStamm</c>, <c>ExportSchreiben</c>, Zählschleife „solange es die Datei gibt“) oder Abbruch, wenn es die Datei schon gibt.

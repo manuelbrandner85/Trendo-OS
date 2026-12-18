@@ -59,11 +59,13 @@ public partial class MainWindow
             P("Claude ist nicht enthalten. Für Funktionen mit Claude braucht jede Person ein eigenes Claude-Konto.", null, 12) } }));
 
         var lic = new StackPanel { Name = "lic-third-party", Spacing = 2 };
-        lic.Children.Add(new TextBlock { Text = "Lizenzen mitgelieferter Teile", Foreground = Text, FontSize = 15, FontWeight = FontWeight.SemiBold });
-        foreach (var c in DependencyCatalog.All.Where(c => c.Mode is DeliveryMode.Bundled or DeliveryMode.Included))
+        var teile = DependencyCatalog.All.Where(c => c.Mode is DeliveryMode.Bundled or DeliveryMode.Included).ToList();
+        foreach (var c in teile)
             lic.Children.Add(P($"{c.Name}: {c.License}", null, 12));
         lic.Children.Add(P("Die vollständige Liste mit allen Bibliotheken steht in THIRD_PARTY.md und THIRD_PARTY_NUGET.md.", null, 11));
-        sp.Children.Add(WCard(lic));
+        // T-0833 (V10): in „Einfach“ zugeklappt – die Seite blieb sonst über 400 Wörtern; ein Klick zeigt die ganze Liste
+        sp.Children.Add(WCard(new Expander { Name = "lic-third-party-box", Header = new TextBlock { Text = $"Lizenzen mitgelieferter Teile ({teile.Count})", Foreground = Text, FontSize = 15, FontWeight = FontWeight.SemiBold },
+            IsExpanded = ProgramLevel != Trendo.Core.Programs.UserLevel.Einfach, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch, Content = lic }));
         return SysPage("Konto, Lizenz & Vollversion", sp);
     }
 }

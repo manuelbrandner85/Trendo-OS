@@ -87,7 +87,7 @@ public static partial class Brettspiel
     public static BrettBuch Lesen(JsonObject d)
     {
         BrettBuch b;
-        try { b = BizJson.From<BrettBuch>(d); } catch (Exception e) when (e is System.Text.Json.JsonException or InvalidOperationException or FormatException or BizDatenException) { throw new InvalidOperationException("Dieses Brettspiel ist beschädigt und wird nicht geöffnet. Die Datei bleibt, wie sie ist.", e); }
+        try { b = BizJson.FromStreng<BrettBuch>(d); } catch (Exception e) when (e is System.Text.Json.JsonException or InvalidOperationException or FormatException or BizDatenException) { throw new InvalidOperationException("Dieses Brettspiel ist beschädigt und wird nicht geöffnet. Die Datei bleibt, wie sie ist.", e); }
         if (b.Plan is null || b.Regeln is null || b.Partie?.Spieler is null || b.Partie.Zuege is null || b.Druck is null || b.Schachtel is null || b.Teil is null || b.Frage is null || b.Serien is null || b.Symbole is null || b.Regelheft is null || b.Plan.Felder is null || b.Plan.Wege is null
             || b.Serien.Any(s => s?.Spalten is null || s.Karten is null || s.Elemente is null || s.Karten.Any(k => k?.Werte is null) || s.Elemente.Any(e => e is null)) || b.Plan.Felder.Contains(null!) || b.Plan.Wege.Contains(null!) || b.Symbole.Contains(null!) || b.Regelheft.Contains(null!) || b.Partie.Zuege.Contains(null!))
             throw Luecke();

@@ -103,7 +103,8 @@ public partial class T0824bDreiD_Ui
         try
         {
             var d = Open(w, MT); Tap(w, "prog-first-step"); Assert.Equal("ziegel", MainWindow.MtProjekt(d).Ebenen.Single().Art); w.MtEinstellung(d, "px", "512"); w.Show(MT); Settle();
-            Tippe(w, "mt-f-farbe", "#7A4A3A"); Assert.Equal("#7A4A3A", MainWindow.MtProjekt(d).Ebenen[0].Farbe); Tippe(w, "mt-f-farbe", "rot"); Assert.Equal("#7A4A3A", MainWindow.MtProjekt(d).Ebenen[0].Farbe); Tippe(w, "mt-f-g", "0"); Assert.Equal(240, MainWindow.MtProjekt(d).Ebenen[0].Groesse);
+            Tippe(w, "mt-f-farbe", "#7A4A3A"); Assert.Equal("#7A4A3A", MainWindow.MtProjekt(d).Ebenen[0].Farbe); Tippe(w, "mt-f-farbe", "rot"); Assert.Equal("#7A4A3A", MainWindow.MtProjekt(d).Ebenen[0].Farbe);
+            Tippe(w, "mt-f-farbe", "#7A4A3A"); // T-0833: Der abgelehnte Text bleibt stehen (T-0829a2), bis die Person ihn berichtigt – sonst läuft kein Befehl Tippe(w, "mt-f-g", "0"); Assert.Equal(240, MainWindow.MtProjekt(d).Ebenen[0].Groesse);
             Tap(w, "mt-add"); Assert.Equal("schmutz", MainWindow.MtProjekt(d).Ebenen[1].Art); Tap(w, "prog-cmd-mt-kopie"); Assert.Equal(3, MainWindow.MtProjekt(d).Ebenen.Count); Tap(w, "prog-cmd-mt-weg"); Assert.Equal(2, MainWindow.MtProjekt(d).Ebenen.Count);
             w.MtEinstellung(d, "herkunft", "Eigene Arbeit, CC0"); w.Show(MT); Settle(); var zip = await Exportiere(w, MT, "png"); var dir = Path.Combine(root, "karten"); ZipFile.ExtractToDirectory(zip, dir); Assert.Contains(Directory.GetFiles(dir, "*.txt"), f => File.ReadAllText(f).Contains("CC0"));
             Assert.Equal("glTF", Encoding.ASCII.GetString(File.ReadAllBytes(await Exportiere(w, MT, "glb")), 0, 4)); await Exportiere(w, MT, "unreal"); await Exportiere(w, MT, "godot");

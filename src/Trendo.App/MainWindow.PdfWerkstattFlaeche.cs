@@ -119,7 +119,7 @@ public partial class MainWindow
         oben.Children.Add(files.Count == 0 ? P(tool == "bilder" ? "Noch keine Bilder." : "Noch keine Dateien. Die Reihenfolge hier gilt beim Zusammenfügen.", Muted, 12) : fl);
         if (files.Count > Max) oben.Children.Add(P($"und {files.Count - Max} weitere – alle werden bearbeitet.", Muted, 11));
         var mehr = new Button { Name = "pw-add-now", Content = tool == "bilder" ? "Bilder hinzufügen …" : "Dateien hinzufügen …", Padding = new Thickness(12, 6), FontSize = 12.5, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center, IsEnabled = PwSt(d).Lauf is null };
-        mehr.Click += (_, _) => _ = PwPick(d); oben.Children.Add(mehr);
+        mehr.Click += (_, _) => _ = PwPick(d); if (files.Count > 0) oben.Children.Add(mehr); // T-0833 (V10): leer gibt es denselben Schritt schon golden in der Mitte („prog-first-step“) und im Menüband – nicht dreimal
 
         var results = d.List("results").OfType<JsonObject>().ToList(); var rl = new StackPanel { Name = "pw-results", Spacing = 8, Children = { H($"Ergebnisse ({results.Count})", 14) } };
         if (results.Count == 0) rl.Children.Add(P("Hier erscheinen die neuen Dateien. Die Originale bleiben unverändert.", Muted, 12));

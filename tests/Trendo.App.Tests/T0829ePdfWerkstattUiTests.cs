@@ -146,7 +146,7 @@ public class T0829ePdfWerkstatt_Ui
         var (w, d, _) = Auf();
         try
         {
-            w.PickOverride = _ => Task.FromResult<string[]?>([gut, zu, kaputt, leer]); Click(w, "pw-add-now"); Fertig(w); Settle(); Assert.Equal(3, d.List("files").Count); var m = w.ProgramMessage(K);
+            w.PickOverride = _ => Task.FromResult<string[]?>([gut, zu, kaputt, leer]); Click(w, "prog-first-step"); /* leere Liste: „Dateien hinzufügen …“ ist der erste Schritt (und steht im Menüband) */ Fertig(w); Settle(); Assert.Equal(3, d.List("files").Count); var m = w.ProgramMessage(K);
             Assert.Contains("1 übersprungen („leer.pdf“)", m); Assert.Contains("Mit Passwort geschützt: „zu.pdf“", m); Assert.Contains("beschädigt): „kaputt.pdf“", m); Assert.Contains("Passwort", Txt(w, "pw-file-info-1")); Assert.Contains("Beschädigt", Txt(w, "pw-file-info-2"));
             Click(w, "pw-run-now"); Settle(); Assert.Empty(Erg(d)); Assert.Contains("„zu.pdf“ geht nicht", w.ProgramMessage(K)); // nie still Seiten weglassen
             Click(w, "pw-file-del-2"); Cmd(w, "prog-cmd-pw-tool-passwort"); d.Set("pwMode", "entfernen", "x"); w.Show(K); Settle(); TypeInto(w, "pw-password", "falsch"); Click(w, "pw-run-now"); Settle(); Assert.Empty(Erg(d)); Assert.DoesNotContain("falsch", d.Data.ToJsonString());

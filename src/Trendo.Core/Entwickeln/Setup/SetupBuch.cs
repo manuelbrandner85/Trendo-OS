@@ -55,7 +55,7 @@ public static partial class Setupbuch
     static readonly HashSet<string> Schluessel = [".pfx", ".p12", ".snk", ".key", ".ppk", ".kdbx", ".jks", ".keystore"];
 
     public static JsonObject Json(IbBuch b) => BizJson.To(b);
-    public static IbBuch Lesen(JsonObject d) { var b = BizJson.From<IbBuch>(d); if (b.V > 1) throw new InvalidDataException("Dieses Setup wurde mit einer neueren Fassung von Trendo gespeichert. Aktualisiere Trendo."); if (Struktur(b) is { } p) throw new InvalidDataException(p); return b; }
+    public static IbBuch Lesen(JsonObject d) { var b = BizJson.FromStreng<IbBuch>(d); if (b.V > 1) throw new InvalidDataException("Dieses Setup wurde mit einer neueren Fassung von Trendo gespeichert. Aktualisiere Trendo."); if (Struktur(b) is { } p) throw new InvalidDataException(p); return b; }
     public static string? Struktur(IbBuch b)
     {
         static bool Kurz(string? t, int max) => t is not null && t.Length <= max && !t.Any(char.IsControl);
