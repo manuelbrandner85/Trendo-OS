@@ -59,7 +59,7 @@ public partial class MainWindow
             var f = v; var n = i++;
             var newer = File.GetLastWriteTimeUtc(s.File) > File.GetLastWriteTimeUtc(f);
             sp.Children.Add(new StackPanel { Spacing = 2, Children = {
-                new TextBlock { Text = "" + Path.GetFileName(f) + (newer ? "  · Lied wurde seitdem geändert" : ""), Foreground = newer ? Brush.Parse("#FACC15") : Text, FontSize = 11.5, TextTrimming = TextTrimming.CharacterEllipsis },
+                new TextBlock { Text = "" + Path.GetFileName(f) + (newer ? "  · Lied wurde seitdem geändert" : ""), Foreground = newer ? SchriftFarbe("#FACC15") : Text, FontSize = 11.5, TextTrimming = TextTrimming.CharacterEllipsis },
                 new WrapPanel { Children = { Act($"ms-vid-play-{n}", "Abspielen", () => Launch(f)), Act($"ms-vid-folder-{n}", "Ordner öffnen", () => RevealInFolder(f)),
                     Act($"ms-vid-audio-{n}", "Ton erneuern", () => MsVideoNewAudio(s.Id, f), newer) } } } });
         }

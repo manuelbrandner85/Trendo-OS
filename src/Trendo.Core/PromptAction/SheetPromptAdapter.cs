@@ -176,11 +176,9 @@ public sealed class SheetPromptAdapter : IStudioActionAdapter
         return "(" + string.Join("+", parts) + ")";
     });
 
-    static bool TryNumber(string raw, out decimal value)
+    internal static bool TryNumber(string raw, out decimal value)
     {
-        var s = raw.Trim().Replace("€", "").Trim();
-        if (decimal.TryParse(s, NumberStyles.Number, CultureInfo.GetCultureInfo("de-DE"), out value)) return true;
-        return decimal.TryParse(s, NumberStyles.Number, CultureInfo.InvariantCulture, out value);
+        return Finance.TryParseAmount(raw, out value); // T-0830f: „1.25“ ist 1,25, nicht 125
     }
 
     static bool TryAddr(string raw, out int col, out int row)

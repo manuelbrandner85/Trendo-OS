@@ -106,7 +106,7 @@ public partial class MainWindow
 
     void TwinRun(Action a) { try { a(); } catch (Exception ex) when (ex is IOException or ArgumentException or InvalidOperationException or FormatException or UnauthorizedAccessException) { _twMsg = "⚠ " + ex.Message; } Show("zwilling"); }
 
-    static IBrush LevelBrush(TwinLevel l) => Brush.Parse(l switch { TwinLevel.Alarm => "#F87171", TwinLevel.Warnung => "#FACC15", TwinLevel.Ok => "#4ADE80", _ => "#8FA3BF" });
+    static IBrush LevelBrush(TwinLevel l) => SchriftFarbe(l switch { TwinLevel.Alarm => "#F87171", TwinLevel.Warnung => "#FACC15", TwinLevel.Ok => "#4ADE80", _ => "#8FA3BF" });
 
     private Control TwinView()
     {
@@ -128,7 +128,7 @@ public partial class MainWindow
             var b = Btn("twin-range-" + id, label, () => { TwinRange = rid; Show("zwilling"); }); if (on) { b.Background = Brush.Parse("#C9A227"); b.Foreground = Brushes.White; }
             bar.Children.Add(b);
         }
-        if (_twMsg.Length > 0) bar.Children.Add(new TextBlock { Name = "twin-msg", Text = _twMsg, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center, Margin = new Thickness(8, 0), Foreground = Brush.Parse(_twMsg.StartsWith('⚠') ? "#F87171" : "#4ADE80"), FontSize = 12 });
+        if (_twMsg.Length > 0) bar.Children.Add(new TextBlock { Name = "twin-msg", Text = _twMsg, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center, Margin = new Thickness(8, 0), Foreground = SchriftFarbe(_twMsg.StartsWith('⚠') ? "#F87171" : "#4ADE80"), FontSize = 12 });
 
         // Links: Anlagenbaum
         var tree = new StackPanel { Name = "twin-tree", Spacing = 2 };
@@ -170,10 +170,10 @@ public partial class MainWindow
             var tile = new Border { Name = $"twin-tile-{s.Asset}-{s.Sensor}".Replace(' ', '_'), Width = 200, Margin = new Thickness(0, 0, 8, 8), Padding = new Thickness(10, 8), CornerRadius = new CornerRadius(12), Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Hand),
                 Background = s.Sensor == TwinSensor ? Brush.Parse("#404040") : Brush.Parse("#2E2E2E"), BorderBrush = Brush.Parse(col), BorderThickness = new Thickness(s.Sensor == TwinSensor ? 2 : 1),
                 Child = new StackPanel { Spacing = 2, Children = {
-                    new TextBlock { Name = $"twin-{s.Asset}-{s.Sensor}".Replace(' ', '_'), Text = $"{Dot(s.Level switch { TwinLevel.Alarm => Trendo.Core.Sys.A11y.Level.Problem, TwinLevel.Warnung => Trendo.Core.Sys.A11y.Level.Hinweis, _ => Trendo.Core.Sys.A11y.Level.Gut })} {s.Sensor}: {s.Level}", Foreground = Brush.Parse(col), FontSize = 12, FontWeight = FontWeight.SemiBold },
+                    new TextBlock { Name = $"twin-{s.Asset}-{s.Sensor}".Replace(' ', '_'), Text = $"{Dot(s.Level switch { TwinLevel.Alarm => Trendo.Core.Sys.A11y.Level.Problem, TwinLevel.Warnung => Trendo.Core.Sys.A11y.Level.Hinweis, _ => Trendo.Core.Sys.A11y.Level.Gut })} {s.Sensor}: {s.Level}", Foreground = SchriftFarbe(col), FontSize = 12, FontWeight = FontWeight.SemiBold },
                     new TextBlock { Text = s.Last is null ? "–" : $"{Fach.F(s.Last.Value, 1)} {s.Unit}", Foreground = Text, FontSize = 24, FontWeight = FontWeight.Bold },
                     new Border { Height = 30, Child = new ShapeView((w, h) => TwinChart.Spark(Twin.Model, an, sn, w, h, col), "#00000000") },
-                    new TextBlock { Text = info + (s.HoursToAlarm is { } hh && hh < 48 ? $"\n⚠ Alarm in etwa {Fach.F(hh, 1)} h" : ""), Foreground = s.HoursToAlarm is { } h2 && h2 < 48 ? Brush.Parse("#FACC15") : Muted, FontSize = 11, TextWrapping = TextWrapping.Wrap } } } };
+                    new TextBlock { Text = info + (s.HoursToAlarm is { } hh && hh < 48 ? $"\n⚠ Alarm in etwa {Fach.F(hh, 1)} h" : ""), Foreground = s.HoursToAlarm is { } h2 && h2 < 48 ? SchriftFarbe("#FACC15") : Muted, FontSize = 11, TextWrapping = TextWrapping.Wrap } } } };
             tile.PointerPressed += (_, _) => TwinSelect(an, sn);
             tiles.Children.Add(tile);
         }
@@ -215,13 +215,11 @@ public partial class MainWindow
         void Lim(string name, string label, double cur, Action<TwinSensor, double> set)
         {
             var t = new TextBox { Name = name, Text = double.IsNaN(cur) ? "" : cur.ToString("0.##", De), Width = 80, PlaceholderText = "–" };
-            void Commit() { var txt = (t.Text ?? "").Trim(); var v = txt == "" ? double.NaN : double.TryParse(txt, System.Globalization.NumberStyles.Float, De, out var x) ? x : cur; if (!(double.IsNaN(v) && double.IsNaN(cur)) && v != cur) { set(s, v); Twin.Save(); Show("zwilling"); } }
-            t.LostFocus += (_, _) => Commit(); OnEnter(t, Commit);
+            FeldAnschluss(t, t.Text, now => { var v = now.Trim() == "" ? double.NaN : FeldZahl(now, label); if (!(double.IsNaN(v) && double.IsNaN(cur)) && v != cur) { set(s, v); Twin.Save(); Show("zwilling"); } }); // T-0830
             sp.Children.Add(Row(P(label, Text, 12), t));
         }
         var unit = new TextBox { Name = "twin-p-unit", Text = s.Unit, Width = 80 };
-        void UnitCommit() { if ((unit.Text ?? "") != s.Unit) { s.Unit = unit.Text ?? ""; Twin.Save(); Show("zwilling"); } }
-        unit.LostFocus += (_, _) => UnitCommit(); OnEnter(unit, UnitCommit);
+        FeldAnschluss(unit, unit.Text ?? "", now => { if (now != s.Unit) { s.Unit = now; Twin.Save(); Show("zwilling"); } }); // T-0830
         sp.Children.Add(Row(P("Einheit", Text, 12), unit));
         Lim("twin-p-wa", "Warnung ab", s.WarnAbove, (x, v) => x.WarnAbove = v); Lim("twin-p-aa", "Alarm ab", s.AlarmAbove, (x, v) => x.AlarmAbove = v);
         Lim("twin-p-wb", "Warnung unter", s.WarnBelow, (x, v) => x.WarnBelow = v); Lim("twin-p-ab", "Alarm unter", s.AlarmBelow, (x, v) => x.AlarmBelow = v);
@@ -239,8 +237,7 @@ public partial class MainWindow
         sp.Children.Add(TwinRulesPanel(an, sn, s.Unit)); // T-0750: Alarmregeln, Export/Import, Protokoll
         // Prognose
         var fc = new TextBox { Name = "twin-p-fc", Text = _twForecast.ToString("0", De), Width = 80 };
-        void FcCommit() { if (double.TryParse(fc.Text, System.Globalization.NumberStyles.Float, De, out var v) && v >= 0 && v != _twForecast) { _twForecast = Math.Min(v, 24 * 30); Show("zwilling"); } }
-        fc.LostFocus += (_, _) => FcCommit(); OnEnter(fc, FcCommit);
+        FeldAnschluss(fc, fc.Text, now => { var v = FeldZahl(now, "Prognose (Stunden)", 0); if (v != _twForecast) { _twForecast = Math.Min(v, 24 * 30); Show("zwilling"); } }); // T-0830
         sp.Children.Add(Row(P("Prognose (Stunden)", Text, 12), fc));
         if (rs.Count >= 3 && _twForecast > 0) sp.Children.Add(new TextBlock { Name = "twin-fc-out", Text = $"In {Fach.F(_twForecast, 0)} h etwa {Fach.F(TwinPlus.Forecast(rs, _twForecast), 2)} {s.Unit} (Trend der letzten 24 h)", Foreground = Brush.Parse("#C084FC"), FontSize = 11, TextWrapping = TextWrapping.Wrap });
         // Auswertung und Verwaltung

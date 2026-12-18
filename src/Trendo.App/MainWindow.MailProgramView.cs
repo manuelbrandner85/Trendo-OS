@@ -408,7 +408,7 @@ public partial class MainWindow
                 var risky = Browsers.Risky(at.Name);
                 var saveAtt = Act($"inbox-att-{k}", "Speichern", () => MailSaveAttachment(at), !risky);
                 saveAtt.Background = Brushes.Transparent; saveAtt.BorderThickness = new Thickness(1);
-                att.Children.Add(new WrapPanel { Children = { P($"{at.Name} · {MailSize(at.Size)}{(risky ? " · ⚠ Programmdatei – nur speichern, wenn du dem Absender vertraust" : "")}", risky ? Brush.Parse("#FACC15") : null, 11.5), new Border { Width = 6 }, saveAtt } });
+                att.Children.Add(new WrapPanel { Children = { P($"{at.Name} · {MailSize(at.Size)}{(risky ? " · ⚠ Programmdatei – nur speichern, wenn du dem Absender vertraust" : "")}", risky ? SchriftFarbe("#FACC15") : null, 11.5), new Border { Width = 6 }, saveAtt } });
             }
             if (files.Count > 1) att.Children.Add(Act("inbox-att-all", "Alle speichern", () => { foreach (var f in files.Where(f => !Browsers.Risky(f.Name))) MailSaveAttachment(f); _pimMsg = $"Gespeichert in: {MailAttachmentFolder}"; Show("posteingang"); }));
             read.Children.Add(new Border { Background = Brush.Parse("#14FFFFFF"), CornerRadius = new CornerRadius(8), Padding = new Thickness(8, 6), Child = att });
@@ -486,7 +486,7 @@ public partial class MainWindow
             ToolTip.SetTip(rm, "Anhang entfernen");
             rm.Click += (_, _) => { Sync(); _sendDraft = _sendDraft with { Attachments = (_sendDraft.Attachments ?? []).Where(x => x != f).ToList() }; MailDraftChanged(); Show("posteingang"); };
             attRow.Children.Add(new Border { Name = $"send-att-{i}", Background = Brush.Parse("#14FFFFFF"), CornerRadius = new CornerRadius(12), Padding = new Thickness(10, 3, 2, 3), Margin = new Thickness(0, 0, 6, 6), Child = new StackPanel { Orientation = Orientation.Horizontal, Children = {
-                new TextBlock { Text = gone ? $"⚠ {Path.GetFileName(f)} (nicht mehr da)" : $"📎 {Path.GetFileName(f)} · {MailSize(new FileInfo(f).Length)}", Foreground = gone ? Brush.Parse("#FACC15") : Text, FontSize = 12, VerticalAlignment = VerticalAlignment.Center }, rm } } });
+                new TextBlock { Text = gone ? $"⚠ {Path.GetFileName(f)} (nicht mehr da)" : $"📎 {Path.GetFileName(f)} · {MailSize(new FileInfo(f).Length)}", Foreground = gone ? SchriftFarbe("#FACC15") : Text, FontSize = 12, VerticalAlignment = VerticalAlignment.Center }, rm } } });
         }
         var attach = MailBtn("send-attach", "Anhang hinzufügen", async () =>
         {

@@ -69,7 +69,7 @@ public sealed class Kurs
     }
     /// <summary>T-0829d2: streng lesen – unlesbare Daten geben eine Meldung statt eines leeren Kurses.</summary>
     public static Kurs Lesen(JsonNode? n) => KursKit.Streng(n);
-    Kurs Geglaettet()
+    internal Kurs Geglaettet()
     {
         Titel ??= ""; Beschreibung ??= ""; Kapitel ??= []; Kapitel.RemoveAll(k => k is null); Lernende ??= []; Lernende.RemoveAll(l => l is null);
         foreach (var l in Lernende) { l.Id ??= Guid.NewGuid().ToString("N")[..8]; l.Name ??= ""; l.Erledigt ??= []; l.Quiz ??= []; l.Zuletzt ??= ""; l.Datum ??= ""; }
@@ -95,7 +95,7 @@ public static class KursKit
     {
         if (n is null) return new(); if (n is not JsonObject o) throw QuizKit.Kaputt("des Kurses", "");
         QuizKit.LeerePruefen(o, "$", "des Kurses");
-        try { return o.Deserialize<Kurs>(Kurs.O)!; } catch (Exception e) when (e is JsonException or InvalidOperationException or FormatException) { throw QuizKit.Kaputt("des Kurses", (e as JsonException)?.Path ?? "", e); }
+        try { return o.Deserialize<Kurs>(Kurs.O)!.Geglaettet(); } catch (Exception e) when (e is JsonException or InvalidOperationException or FormatException) { throw QuizKit.Kaputt("des Kurses", (e as JsonException)?.Path ?? "", e); }
     }
 
     public static readonly (string Id, string Name)[] Arten = [("text", "Text"), ("ueberschrift", "Überschrift"), ("liste", "Liste"), ("hinweis", "Hinweis"), ("bild", "Bild"), ("quiz", "Quiz")];

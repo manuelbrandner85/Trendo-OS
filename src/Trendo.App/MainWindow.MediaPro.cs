@@ -112,7 +112,7 @@ public partial class MainWindow
             grid.Children.Add(new Border { Name = $"mb-list-item-{i++}", Width = 180, Margin = new Thickness(0, 0, 8, 8), CornerRadius = new CornerRadius(10), ClipToBounds = true, Background = TileBg, BorderBrush = EdgeLit, BorderThickness = new Thickness(1),
                 Child = new StackPanel { Children = { pic, new StackPanel { Margin = new Thickness(8, 6), Spacing = 2, Children = {
                     new DockPanel { Children = { Dk(del, Avalonia.Controls.Dock.Right), new TextBlock { Text = hit.Title, Foreground = Text, FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis } } },
-                    new TextBlock { Text = hit.License + (hit.Free ? " · frei" : " · nennen"), Foreground = hit.Free ? Brush.Parse("#4ADE80") : Brush.Parse("#FACC15"), FontSize = 10.5 },
+                    new TextBlock { Text = hit.License + (hit.Free ? " · frei" : " · nennen"), Foreground = hit.Free ? SchriftFarbe("#4ADE80") : SchriftFarbe("#FACC15"), FontSize = 10.5 },
                     new TextBlock { Text = hit.Creator, Foreground = Muted, FontSize = 10.5, TextTrimming = TextTrimming.CharacterEllipsis } } } } } });
         }
         sp.Children.Add(grid);

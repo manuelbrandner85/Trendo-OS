@@ -24,7 +24,7 @@ public partial class MainWindow
         if (shot is not null)
         {
             Bitmap? bmp = null; try { bmp = new Bitmap(shot); } catch (Exception) { /* Bild gesperrt oder beschädigt – Hinweis statt Vorschau */ }
-            body = bmp is null ? P("Vorschaubild ließ sich nicht laden.", Brush.Parse("#F5A524"), 12)
+            body = bmp is null ? P("Vorschaubild ließ sich nicht laden.", SchriftFarbe("#F5A524"), 12)
                 : new Border { CornerRadius = new CornerRadius(10), ClipToBounds = true, Child = new Image { Name = "game-preview-image", Source = bmp, Stretch = Stretch.UniformToFill, Width = 360, Height = 203 } };
         }
         else
@@ -32,7 +32,7 @@ public partial class MainWindow
             var text = built.Length == 0 ? "Noch nicht gebaut – „Bauen“ legt das Spiel an." : scale.Engine == "browser" ? "Im Browser spielbar – „Spielen“ öffnet es." : "Gebaut – die Vorschau erscheint nach dem ersten Prüflauf in Unreal.";
             body = new Border { Name = "game-preview-empty", Width = 360, Height = 203, CornerRadius = new CornerRadius(10), Background = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
                 GradientStops = { new GradientStop(Color.Parse("#2A2418"), 0), new GradientStop(Color.Parse("#141210"), 1) } }, BorderBrush = EdgeLit, BorderThickness = new Thickness(1),
-                Child = new TextBlock { Text = "\n" + text, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap, Foreground = Text, FontSize = 13, Margin = new Thickness(18), VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center } };
+                Child = new TextBlock { Text = "\n" + text, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap, Foreground = Brushes.White, FontSize = 13, Margin = new Thickness(18), VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center } };
         }
         var play = SmallBtn("game-preview-play", built.Length == 0 ? "Bauen" : "Spielen", () => { if (built.Length == 0) GameBuild(d); else GamePlay(d); Show(GK); }, true);
         return new Border { Name = "game-preview", Margin = new Thickness(0, 0, 12, 12), Padding = new Thickness(12), CornerRadius = new CornerRadius(14), Background = TileBg, BorderBrush = EdgeLit, BorderThickness = new Thickness(1), BoxShadow = CardShadow,
@@ -49,7 +49,7 @@ public partial class MainWindow
         {
             var state = GameBoard.States[c]; var col = new StackPanel { Spacing = 6, Width = 200 };
             var count = tasks.Count(t => GameBoard.StateOf(t) == state);
-            col.Children.Add(new TextBlock { Text = $"{state} · {count}", Foreground = c == 2 ? Brush.Parse("#2FBF71") : c == 1 ? Brush.Parse("#E8B04B") : Text, FontSize = 12.5, FontWeight = FontWeight.SemiBold });
+            col.Children.Add(new TextBlock { Text = $"{state} · {count}", Foreground = c == 2 ? SchriftFarbe("#2FBF71") : c == 1 ? SchriftFarbe("#E8B04B") : Text, FontSize = 12.5, FontWeight = FontWeight.SemiBold });
             for (var i = 0; i < tasks.Count; i++)
             {
                 if (GameBoard.StateOf(tasks[i]) != state) continue;
@@ -95,13 +95,13 @@ public partial class MainWindow
             tools.Children.Add(SmallBtn($"game-task-{i}-c{k}-no", "✗", () => GameBoardEdit(d, "Kriterium nicht erfüllt", x => GameFlow.Check(x, i, kk, false))));
             DockPanel.SetDock(tools, Avalonia.Controls.Dock.Right); line.Children.Add(tools);
             line.Children.Add(new TextBlock { Name = $"game-task-{i}-c{k}", Text = $"{mark} {text}", FontSize = 11, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center,
-                Foreground = state == GameFlow.Yes ? Brush.Parse("#2FBF71") : state == GameFlow.No ? Brush.Parse("#F5A524") : Muted });
+                Foreground = state == GameFlow.Yes ? SchriftFarbe("#2FBF71") : state == GameFlow.No ? SchriftFarbe("#F5A524") : Muted });
             sp.Children.Add(line);
         }
         var result = GameFlow.ResultOf(t);
         if (result.Length > 0)
             sp.Children.Add(new TextBlock { Name = $"game-task-{i}-result", Text = (result == GameFlow.Done ? "✓ Fertig" : result == GameFlow.DoneWithNotes ? "✓ Fertig mit Hinweisen" : "⛔ Blockiert") + (t["note"].AsText() is { Length: > 0 } n ? ": " + n : ""),
-                FontSize = 11, TextWrapping = TextWrapping.Wrap, Foreground = result == GameFlow.Blocked ? Brush.Parse("#F06A6A") : Brush.Parse("#2FBF71") });
+                FontSize = 11, TextWrapping = TextWrapping.Wrap, Foreground = result == GameFlow.Blocked ? SchriftFarbe("#F06A6A") : SchriftFarbe("#2FBF71") });
         if (GameBoard.StateOf(t) != "Fertig")
         {
             var note = new TextBox { Name = $"game-task-{i}-note", PlaceholderText = "Hinweis oder Grund", FontSize = 11, Text = t["note"].AsText() ?? "" };

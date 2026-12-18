@@ -194,8 +194,8 @@ public sealed class PodPriceAdapter : IStudioActionAdapter
     public IReadOnlyList<string> RequiredFields => ["kosten", "preis"];
     public IReadOnlyList<string> OutputKinds => ["txt"];
     static readonly System.Globalization.CultureInfo De = System.Globalization.CultureInfo.GetCultureInfo("de-DE");
-    static decimal? Number(IReadOnlyDictionary<string, string> p, string key) =>
-        decimal.TryParse(FieldKit.Text(p, key).Replace("€", "").Trim(), System.Globalization.NumberStyles.Number, De, out var v) && v >= 0 ? v : null;
+    internal static decimal? Number(IReadOnlyDictionary<string, string> p, string key) =>
+        Finance.TryParseAmount(FieldKit.Text(p, key), out var v) && v >= 0 ? v : null; // T-0830f: gleiche Regel wie überall („0.5“ = 0,5, „1.250“ = 1250)
     public ActionDraft? TryParse(string prompt, IReadOnlyDictionary<string, string> known) => new(ActionId, FieldKit.Read(prompt, known));
     public IReadOnlyList<ClarificationQuestion> Missing(IReadOnlyDictionary<string, string> parameters)
     {

@@ -27,6 +27,12 @@ public partial class MainWindow
     private Control AppsPage(string title, Control body) => Page(title, new StackPanel { Spacing = 8, Children = { AppsNav(), body } });
 
     private void Launch(string target) => LaunchAs(target);
+    /// <summary>T-0830: Verweis aus einem Dokument oder einer Liste: nur als Webseite öffnen. Ein Dateipfad darin könnte ein Programm starten oder Windows an einem fremden Rechner anmelden.</summary>
+    internal bool LaunchWeb(string? url)
+    {
+        if (Uri.TryCreate((url ?? "").Trim(), UriKind.Absolute, out var u) && u.Scheme is "https" or "http") return LaunchAs(u.AbsoluteUri);
+        Toast("Dieser Verweis ist keine Webadresse. Trendo öffnet ihn deshalb nicht."); return false;
+    }
 
     /// <summary>T-0764 (2. Prüfrunde N-C): Starten als angemeldete Person – der Kern prüft Rolle und Ziel. Abgelehnt: Hinweis, kein Absturz, false.</summary>
     internal bool LaunchAs(string target)
@@ -198,7 +204,7 @@ public partial class MainWindow
             var b = new Button { Name = "app-" + c.Id, FontSize = 11, Padding = new Thickness(10, 2), Content = exe is not null ? "Starten" : have ? "Vorhanden" : "Installieren …", IsEnabled = exe is not null || !have };
             b.Click += (_, _) => { if (exe is not null) Launch(exe); else Show("components"); };
             sp.Children.Add(new Border { Background = TileBg, CornerRadius = new CornerRadius(8), Padding = new Thickness(10, 5), Child = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = {
-                new StackPanel { Children = { new TextBlock { Text = c.Name, Foreground = Text, FontSize = 12.5 }, P((have ? "✓ vorhanden · " : "fehlt · ") + c.Purpose, have ? null : Brush.Parse("#FACC15"), 10.5) } },
+                new StackPanel { Children = { new TextBlock { Text = c.Name, Foreground = Text, FontSize = 12.5 }, P((have ? "✓ vorhanden · " : "fehlt · ") + c.Purpose, have ? null : SchriftFarbe("#FACC15"), 10.5) } },
                 Pos(b, 1) } } });
             i++;
         }

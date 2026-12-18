@@ -57,7 +57,7 @@ public partial class MainWindow
         if (_vecNote.Length > 0) sp.Children.Add(new TextBlock { Name = "mk-vector-note", Text = _vecNote, FontSize = 12, Foreground = Muted, TextWrapping = Avalonia.Media.TextWrapping.Wrap });
         if (_vec is null) return sp;
         var pageOk = File.Exists(Path.Combine(KartenDir, "index.html"));
-        if (!pageOk) { sp.Children.Add(P("Karten-Bündel fehlt im Programm (Assets/karten) – bitte Trendo neu installieren.", Avalonia.Media.Brush.Parse("#F5A524"), 12)); return sp; }
+        if (!pageOk) { sp.Children.Add(P("Karten-Bündel fehlt im Programm (Assets/karten) – bitte Trendo neu installieren.", SchriftFarbe("#F5A524"), 12)); return sp; }
         sp.Children.Add(P("Die Vektorkarte füllt die Arbeitsfläche. Zum Zeichnen von Routen auf der Rasterkarte die Vektorkarte schließen.", null, 11));
         sp.Children.Add(Act("mk-vector-close", "Vektorkarte schließen", () => { _vec?.Dispose(); _vec = null; _vecView = null; _vecNote = ""; MapPackPath = ""; Show(MK); }));
         sp.Children.Add(P("Kartendaten © OpenStreetMap-Mitwirkende (ODbL) · Stil Protomaps (BSD-3) · Schrift Noto (OFL).", null, 10.5));

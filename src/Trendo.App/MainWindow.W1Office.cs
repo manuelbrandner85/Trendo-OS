@@ -221,7 +221,7 @@ public partial class MainWindow
         s1.Children.Add(foreign);
         if (galleryOpen) s1.Children.Add(LetterGallery(d));
         if (Letters.Category(d.Category).Legal)
-            s1.Children.Add(P("Hinweis: Trendo hilft beim Formulieren, ersetzt aber keine Rechtsberatung. Fristen und Ansprüche bitte selbst prüfen oder beraten lassen.", Brush.Parse("#FACC15"), 11));
+            s1.Children.Add(P("Hinweis: Trendo hilft beim Formulieren, ersetzt aber keine Rechtsberatung. Fristen und Ansprüche bitte selbst prüfen oder beraten lassen.", SchriftFarbe("#FACC15"), 11));
         s1.Children.Add(Nav("letter-wiz-next-1", "Weiter →", 2, true));
 
         TextBox Field(string name, string label, string value, Action<string> set, bool multi = false)
@@ -271,7 +271,7 @@ public partial class MainWindow
         {
             issues.Children.Clear();
             var l = Letters.Validate(d);
-            issues.Children.Add(P(l.Count == 0 ? "✓ Alles da – der Brief kann so raus." : $"{l.Count(x => x.Blocking)} Pflichtpunkte, {l.Count(x => !x.Blocking)} Hinweise:", l.Any(x => x.Blocking) ? Brush.Parse("#F87171") : Brush.Parse("#4ADE80"), 12));
+            issues.Children.Add(P(l.Count == 0 ? "✓ Alles da – der Brief kann so raus." : $"{l.Count(x => x.Blocking)} Pflichtpunkte, {l.Count(x => !x.Blocking)} Hinweise:", l.Any(x => x.Blocking) ? SchriftFarbe("#F87171") : SchriftFarbe("#4ADE80"), 12));
             foreach (var x in l) issues.Children.Add(P($"{(x.Blocking ? "✗" : "•")} {x.Field}: {x.Message}", x.Blocking ? Text : null, 11.5));
         }
         var check = new Button { Name = "letter-check", Content = "Brief prüfen" }; check.Click += (_, _) => Check();
@@ -300,7 +300,8 @@ public partial class MainWindow
             _letterSaved = true; _letterStepSync?.Invoke(); LetterSavedNow(); // T-0708: gespeichert – Notsicherung weg
             _core.Audit.Append(Principal.LocalOwner.Name, "letter.save", $"{Path.GetFileName(docx)} v{v}");
             msg.Text = _letterMsg = $"{verb}: {Path.GetFileName(docx)}{(v > 1 ? $" (Version {v})" : "")}";
-            if (asPdf)
+            if (asPdf && LetterPdf.Grund(d) is { } grund) { _letterPdf = null; msg.Text = _letterMsg = $"Als Word-Datei gespeichert: {Path.GetFileName(docx)}. Ein PDF gibt es von diesem Brief nicht: {grund}"; } // T-0830: auch kein älteres PDF mitschicken
+            else if (asPdf)
             {
                 // Wunsch 03.11.2026: „Als PDF“ ohne LibreOffice – Trendo setzt das PDF selbst (gleiche Lage wie die Vorschau)
                 var pdfFile = Path.ChangeExtension(docx, ".pdf");

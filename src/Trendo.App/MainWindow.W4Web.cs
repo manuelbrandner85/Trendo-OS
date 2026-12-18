@@ -190,8 +190,8 @@ public partial class MainWindow
         if (_webPending is { } pend && _webDiff is { } diff)
         {
             var d = new StackPanel { Name = "web-diff", Spacing = 2 };
-            foreach (var l in diff.Removed.Take(12)) d.Children.Add(new TextBlock { Text = "− " + l, Foreground = Brush.Parse("#F87171"), FontFamily = new FontFamily("Consolas,Menlo,monospace"), FontSize = 11, TextTrimming = TextTrimming.CharacterEllipsis });
-            foreach (var l in diff.Added.Take(12)) d.Children.Add(new TextBlock { Text = "+ " + l, Foreground = Brush.Parse("#4ADE80"), FontFamily = new FontFamily("Consolas,Menlo,monospace"), FontSize = 11, TextTrimming = TextTrimming.CharacterEllipsis });
+            foreach (var l in diff.Removed.Take(12)) d.Children.Add(new TextBlock { Text = "− " + l, Foreground = SchriftFarbe("#F87171"), FontFamily = new FontFamily("Consolas,Menlo,monospace"), FontSize = 11, TextTrimming = TextTrimming.CharacterEllipsis });
+            foreach (var l in diff.Added.Take(12)) d.Children.Add(new TextBlock { Text = "+ " + l, Foreground = SchriftFarbe("#4ADE80"), FontFamily = new FontFamily("Consolas,Menlo,monospace"), FontSize = 11, TextTrimming = TextTrimming.CharacterEllipsis });
             sp.Children.Add(Card(new StackPanel { Spacing = 4, Children = { P($"Vorschau der Änderung „{pend}“:", Text), d, new WrapPanel { Children = {
                 Act("web-apply-yes", "Übernehmen", async () => { try { var r = WebsiteStudio.Revise(_webDir!, pend); _webPending = null; _webDiff = null; ShowScore(r.Quality); await RefreshPreview(); Say(r.Message, "dev"); } catch (Exception ex) when (ex is ArgumentException or IOException) { Say(ex.Message, "dev"); } }, true),
                 Act("web-apply-no", "Verwerfen", () => { _webPending = null; _webDiff = null; Say("Verworfen – nichts geändert.", "dev"); }) } } } }));

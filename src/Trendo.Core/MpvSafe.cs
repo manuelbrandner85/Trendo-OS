@@ -177,13 +177,14 @@ q quit
     /// <summary>T-0764 (9. Prüfrunde): Ziel, das Trendo an mpv übergibt (Kommandozeile hinter „--“ oder per „loadfile“): nur http, https, rtmp, rtmps,
     /// rtsp oder eine vorhandene lokale Datei mit vollem Pfad (eigene Aufnahmen, Mediathek). Keine anderen Schemata (file:, memory:, av:, lavfi: …),
     /// nichts, was mit „-“ beginnt, keine Steuerzeichen.</summary>
-    public static bool TargetAllowed(string? target)
+    /// <param name="ausListe">T-0830: Die Adresse kommt aus einer fremden Senderliste oder Datei – ein Pfad auf einen anderen Rechner wird dann nicht angefasst, schon die Frage nach der Datei meldet Windows dort an.</param>
+    public static bool TargetAllowed(string? target, bool ausListe = false)
     {
         var t = (target ?? "").Trim();
         if (t.Length == 0 || t.StartsWith('-') || t.Any(char.IsControl)) return false;
         if (t.Contains("://", StringComparison.Ordinal))
             return Uri.TryCreate(t, UriKind.Absolute, out var u) && u.Scheme is "http" or "https" or "rtmp" or "rtmps" or "rtsp" or "udp" or "rtp"; // udp/rtp: IPTV-Multicast (10. Prüfrunde)
         if (System.Text.RegularExpressions.Regex.IsMatch(t, @"^[A-Za-z][A-Za-z0-9+.\-]+:")) return false; // anderes Schema (auch memory:, av:)
-        return Path.IsPathFullyQualified(t) && File.Exists(t);
+        return Path.IsPathFullyQualified(t) && (ausListe ? Buero.Fremdpfad.Da(t) : File.Exists(t));
     }
 }

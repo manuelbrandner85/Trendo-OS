@@ -84,13 +84,13 @@ public partial class MainWindow
         b.Aktiv = id; e.X = Math.Clamp(e.X + dx, 0, b.Breite - e.B); e.Y = Math.Clamp(e.Y + dy, 0, b.Tiefe - e.T);
     });
 
-    public void GaGroesse(ProgramDocument d, string id, double breite, double tiefe) => GaTun(d, "Größe geändert", b =>
+    public void GaGroesse(ProgramDocument d, string id, double breite, double tiefe) { OffeneEingaben.VonVorn(); GaTun(d, "Größe geändert", b =>
     {
         if (Garten.Element(b, id) is not { } e) return;
         if (breite < 20 || tiefe < 20) throw new ArgumentException("Breite und Länge bitte ab 20 cm.");
         if (breite > b.Breite || tiefe > b.Tiefe) throw new ArgumentException("So groß ist der Garten nicht. Vergrößere ihn unten rechts unter „Garten“.");
         b.Aktiv = id; Garten.Groesse(b, e, breite, tiefe); e.X = Math.Min(e.X, b.Breite - e.B); e.Y = Math.Min(e.Y, b.Tiefe - e.T);
-    });
+    }); }
 
     public void GaEntfernen(ProgramDocument d, string id)
     {

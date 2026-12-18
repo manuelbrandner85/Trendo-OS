@@ -32,7 +32,7 @@ static class T0829b
     public static void Weile() => Uhr.Vor(TimeSpan.FromSeconds(2));
     static readonly TestUhr Uhr = new(); static T0829b() => MainWindow.FrageUhr = Uhr;
     /// <summary>Steht still, bis ein Test sie vorstellt: Ein langsamer Rechner macht aus einem Doppelklick keine zwei Klicks.</summary>
-    sealed class TestUhr : TimeProvider { long _jetzt = 1L << 40; public void Vor(TimeSpan t) => Interlocked.Add(ref _jetzt, (long)(t.TotalSeconds * TimestampFrequency)); public override long GetTimestamp() => Interlocked.Read(ref _jetzt); }
+    sealed class TestUhr : TimeProvider { long _jetzt = System.GetTimestamp(); /* T-0830d: schließt an die echte Uhr an, sonst läge die erste Frage eines Laufs in der Zukunft */ public void Vor(TimeSpan t) => Interlocked.Add(ref _jetzt, (long)(t.TotalSeconds * TimestampFrequency)); public override long GetTimestamp() => Interlocked.Read(ref _jetzt); }
     public static void Until(Func<bool> ok, string what, int ms = 15000)
     {
         for (var t = System.Diagnostics.Stopwatch.StartNew(); t.ElapsedMilliseconds < ms;) { Pump(); if (ok()) return; Thread.Sleep(5); }

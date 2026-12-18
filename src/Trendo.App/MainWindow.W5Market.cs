@@ -36,12 +36,12 @@ public partial class MainWindow
         var cp = new TextBox { Name = "mk-c-price", PlaceholderText = "Preis €", Width = 80 }; var cs = new TextBox { Name = "mk-c-strong", PlaceholderText = "Stärken", Width = 160 };
         var cw = new TextBox { Name = "mk-c-weak", PlaceholderText = "Schwächen", Width = 160 }; var cd = new TextBox { Name = "mk-c-desc", PlaceholderText = "Was bieten sie an?", Width = 300 };
         var csec = new StackPanel { Spacing = 4, Children = { H("Mitbewerber", 14), new WrapPanel { Children = { cn, cu, cp, cs, cw, cd,
-            Act("mk-c-add", "Hinzufügen", () => { if (string.IsNullOrWhiteSpace(cn.Text)) { Say("Bitte zuerst den Namen des Mitbewerbers eintragen.", "biz-markt"); return; } Competitors.Add(new(cn.Text!, cu.Text ?? "", ParseD(cp.Text), cs.Text ?? "", cw.Text ?? "", cd.Text ?? "")); Say($"Mitbewerber „{cn.Text}“ hinzugefügt.", "biz-markt"); }, true) } } } };
+            Act("mk-c-add", "Hinzufügen", () => { if (string.IsNullOrWhiteSpace(cn.Text)) { Say("Bitte zuerst den Namen des Mitbewerbers eintragen.", "biz-markt"); return; } Competitors.Add(new(cn.Text!, cu.Text ?? "", ParseD(cp, true), cs.Text ?? "", cw.Text ?? "", cd.Text ?? "")); Say($"Mitbewerber „{cn.Text}“ hinzugefügt.", "biz-markt"); }, true) } } } };
         for (var k = 0; k < comps.Count; k++) { var idx = k; var c = comps[k]; csec.Children.Add(Row(P($"{c.Name} · {c.Price:0.##} € · + {c.Strengths} · − {c.Weaknesses}", Text, 11), Act($"mk-c-del-{k}", "Entfernen", () => { Competitors.RemoveAt(idx); Show("biz-markt"); }))); }
         if (BusinessMarket.Prices(comps, i.Price) is { } pp)
         {
             csec.Children.Add(new TextBlock { Name = "mk-price-pos", Text = $"Preise: {pp.Min:0.##} – {pp.Max:0.##} € (Mitte {pp.Median:0.##} €). {pp.Where}", Foreground = Text, TextWrapping = TextWrapping.Wrap });
-            if (pp.CommonWeaknesses.Count > 0) csec.Children.Add(P("Lücke im Markt – mehrere Mitbewerber schwach bei: " + string.Join(", ", pp.CommonWeaknesses.Select(w => w.Word)), Brush.Parse("#22C55E"), 11));
+            if (pp.CommonWeaknesses.Count > 0) csec.Children.Add(P("Lücke im Markt – mehrere Mitbewerber schwach bei: " + string.Join(", ", pp.CommonWeaknesses.Select(w => w.Word)), SchriftFarbe("#22C55E"), 11));
         }
         // BUS-008
         var orig = BusinessMarket.Originality(i, comps);
@@ -65,13 +65,13 @@ public partial class MainWindow
         // BUS-009 Tests
         var ex = Experiments.All();
         var eh = new TextBox { Name = "mk-e-hyp", PlaceholderText = "Annahme, z. B. 3 Vorbestellungen in 2 Wochen", Width = 320 }; var em = new TextBox { Name = "mk-e-metric", PlaceholderText = "Messgröße", Width = 140 }; var et = new TextBox { Name = "mk-e-target", PlaceholderText = "Ziel", Width = 70 };
-        var esec = new StackPanel { Spacing = 4, Children = { H("Am Markt testen", 14), new WrapPanel { Children = { eh, em, et, Act("mk-e-add", "Test anlegen", () => { if (string.IsNullOrWhiteSpace(eh.Text)) { Say("Bitte zuerst deine Vermutung eintragen, die du testen willst.", "biz-markt"); return; } Experiments.Add(new(eh.Text!, em.Text ?? "", ParseD(et.Text))); Say("Test angelegt.", "biz-markt"); }) } } } };
+        var esec = new StackPanel { Spacing = 4, Children = { H("Am Markt testen", 14), new WrapPanel { Children = { eh, em, et, Act("mk-e-add", "Test anlegen", () => { if (string.IsNullOrWhiteSpace(eh.Text)) { Say("Bitte zuerst deine Vermutung eintragen, die du testen willst.", "biz-markt"); return; } Experiments.Add(new(eh.Text!, em.Text ?? "", ParseD(et, true))); Say("Test angelegt.", "biz-markt"); }) } } } };
         if (ex.Count == 0) { var sug = Act("mk-e-suggest", "Vorschläge übernehmen", () => { foreach (var s in BusinessMarket.ExperimentIdeas) Experiments.Add(s); Show("biz-markt"); }); esec.Children.Add(sug); }
         for (var k = 0; k < ex.Count; k++)
         {
             var idx = k; var e = ex[k]; var res = new TextBox { Name = $"mk-e-res-{k}", Text = e.Result?.ToString("0.##") ?? "", PlaceholderText = "Ergebnis", Width = 80 };
             esec.Children.Add(Row(P($"{e.Hypothesis} · Ziel {e.Target:0.##} {e.Metric} · {e.State}", Text, 11), new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { res,
-                Act($"mk-e-save-{k}", "Eintragen", () => { var l = Experiments.All(); l[idx] = l[idx] with { Result = string.IsNullOrWhiteSpace(res.Text) ? null : ParseD(res.Text) }; Experiments.Save(l); Show("biz-markt"); }) } }));
+                Act($"mk-e-save-{k}", "Eintragen", () => { var l = Experiments.All(); l[idx] = l[idx] with { Result = string.IsNullOrWhiteSpace(res.Text) ? null : ParseD(res) }; Experiments.Save(l); Show("biz-markt"); }) } }));
         }
         var val = BusinessMarket.Validation(ex);
         esec.Children.Add(new TextBlock { Name = "mk-validation", Text = $"{val.Confirmed} von {val.Done} Tests bestätigt. {val.Verdict}", Foreground = Text, FontWeight = FontWeight.SemiBold });
@@ -80,5 +80,15 @@ public partial class MainWindow
         return BusinessPage("Markt", sp);
     }
 
-    private static double ParseD(string? s) { try { return (double)Finance.ParseAmount(s ?? ""); } catch (FormatException) { return 0; } }
+    /// <summary>Betrag, Menge oder Prozent aus einem Feld von Markt und Betrieb. Leer ist 0. T-0830e: Unlesbares wird nicht mehr still zu 0 – das Feld wird abgelehnt, der Text bleibt stehen.</summary>
+    private static double ParseD(TextBox t, bool pflicht = false)
+    {
+        var s = (t.Text ?? "").Replace("%", "").Replace("€", "").Trim();
+        if (s.Length == 0 && pflicht) throw new W45Feld(t, $"Bitte bei „{(t.PlaceholderText is { Length: > 0 } p0 ? p0 : "diesem Feld")}“ eine Zahl eintragen, z. B. 12,50 oder 50 %. Ohne sie wäre die Rechnung falsch. Nichts übernommen."); // T-0830f
+        if (s.Length == 0) return 0;
+        try { return (double)Finance.ParseAmount(s); }
+        catch (Exception e) when (e is FormatException or OverflowException) { throw new W45Feld(t, $"„{t.Text!.Trim()}“ ist bei „{(t.PlaceholderText is { Length: > 0 } p ? p : "diesem Feld")}“ keine Zahl. Bitte so eintragen: 12,50 oder 50 %. Nichts übernommen."); }
+    }
+    /// <summary>Ein Feld passt nicht: Meldung, und der Cursor geht in das Feld; die Seite wird nicht neu gezeichnet, damit nichts Getipptes verloren geht.</summary>
+    sealed class W45Feld(TextBox feld, string satz) : ArgumentException(satz) { public TextBox Feld { get; } = feld; }
 }

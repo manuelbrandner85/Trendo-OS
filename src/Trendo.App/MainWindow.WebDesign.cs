@@ -75,7 +75,7 @@ public partial class MainWindow
             new Border { Width = 8 },
             Act("web-visual-browser", "Export im Browser öffnen", () => { var f = Path.Combine(WebDesignDir, WebDesign.ExportDir, "index.html"); if (File.Exists(f)) Launch(f); else { _wdNote = "Zuerst exportieren."; Show("dev"); } }),
         } });
-        if (!editorOk) sp.Children.Add(P("Editor-Bündel fehlt im Programm (Assets/webdesign) – bitte Trendo neu installieren.", Avalonia.Media.Brush.Parse("#F5A524"), 12));
+        if (!editorOk) sp.Children.Add(P("Editor-Bündel fehlt im Programm (Assets/webdesign) – bitte Trendo neu installieren.", SchriftFarbe("#F5A524"), 12));
         sp.Children.Add(WebDesignKiPane());
         // V1 (T-0663): in „Einfach“ der geführte Weg (beschreiben, KI baut, ansehen, veröffentlichen); alle Fachbereiche geordnet unter „Mehr Werkzeuge“
         sp.Children.Add(SimpleFold("web-more-tools", "Mehr Werkzeuge: Seiten und Adressen, Gestaltung, Bausteine, Bilder und Schriften, Code, Inhalte, Sprachen, Erweiterungen, Daten",

@@ -235,7 +235,7 @@ public partial class MainWindow
         Control Row(Control left, string title, string sub, string state, string stateColor) => new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Children = { left,
             Pos(new StackPanel { Margin = new Thickness(10, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center, Children = { new TextBlock { Text = title, Foreground = Text, FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis }, new TextBlock { Text = sub, Foreground = Muted, FontSize = 10.5, TextTrimming = TextTrimming.CharacterEllipsis } } }, 1),
             Pos(new Border { CornerRadius = new CornerRadius(6), Padding = new Thickness(6, 1), Background = Brush.Parse("#22" + stateColor.TrimStart('#')), VerticalAlignment = VerticalAlignment.Center,
-                Child = new TextBlock { Text = state, Foreground = Brush.Parse(stateColor), FontSize = 10.5 } }, 2) } };
+                Child = new TextBlock { Text = state, Foreground = SchriftFarbe(stateColor), FontSize = 10.5 } }, 2) } };
 
         // KI: lokal und kostenlos; bezahlte Dienste sind optional
         var kiMore = SmallOutline("studios-ki-open", "Öffnen"); kiMore.Click += (_, _) => Show("ki");

@@ -131,6 +131,11 @@ public partial class MainWindow
     /// <summary>Jetzigen Stand als Schritt übernehmen (gleicher Stand: nichts).</summary>
     bool LinkCommit(LinkSlot s, string label = "Geändert")
     {
+        if (_buFeld is not { } feld || s.Key != "baukasten") return LinkCommitJetzt(s, label);
+        var neu = false; OffeneEingaben.Schreiben(feld, () => neu = LinkCommitJetzt(s, label), this); return neu; // T-0830c: Text direkt auf der Seite – alles Getippte ist eine Eingabe
+    }
+    bool LinkCommitJetzt(LinkSlot s, string label)
+    {
         s.Typing?.Stop();
         if (s.Title?.Invoke() is { Length: > 0 } t) s.Link.Doc.Title = LinkShort(t);
         return s.Link.Commit(label, s.Get());
@@ -158,7 +163,7 @@ public partial class MainWindow
     /// <summary>Takt der Hülle: jedes angeschlossene Programm übernimmt Getipptes als Schritt und sichert, was ungespeichert und etwas wert ist.</summary>
     void SlotsAutosave()
     {
-        foreach (var s in _slots.Values)
+        foreach (var s in _slots.Values.ToList())
             try { LinkCommit(s, "Text geschrieben"); s.Link.Autosave(ProgBackup, s.Worth()); }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
     }

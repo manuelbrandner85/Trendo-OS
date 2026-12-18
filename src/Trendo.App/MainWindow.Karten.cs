@@ -19,7 +19,7 @@ namespace Trendo.App;
 /// Serienkarten mit Namen, Druck-PDF mit Beschnitt, Schnitt- und Falzmarken.</summary>
 public partial class MainWindow
 {
-    public static Karte CardOf(ProgramDocument d) => Karte.FromJson(d.Data["karte"]);
+    public static Karte CardOf(ProgramDocument d) => Karte.FromJson(d.Roh("karte"));
     public void CardChange(ProgramDocument d, string label, Action<Karte> change)
     {
         var k = CardOf(d); change(k); var j = k.ToJson();

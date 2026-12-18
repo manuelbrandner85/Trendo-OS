@@ -231,7 +231,7 @@ public partial class MainWindow
                 Margin = new Thickness(0, 0, 6, 6), Padding = new Thickness(10, 4), CornerRadius = new CornerRadius(14),
                 Background = done ? Brush.Parse("#2216A34A") : on ? Brush.Parse("#33C9A227") : Brush.Parse("#14FFFFFF"),
                 BorderBrush = done ? Brush.Parse("#664ADE80") : on ? Brush.Parse("#AAF5C451") : Brush.Parse("#22FFFFFF"), BorderThickness = new Thickness(1),
-                Child = new TextBlock { Text = $"{(done ? "✓" : (i + 1).ToString())}  {names[i]}", Foreground = done ? Brush.Parse("#4ADE80") : on ? Text : Muted, FontSize = 12.5, FontWeight = on ? FontWeight.SemiBold : FontWeight.Normal },
+                Child = new TextBlock { Text = $"{(done ? "✓" : (i + 1).ToString())}  {names[i]}", Foreground = done ? SchriftFarbe("#4ADE80") : on ? Text : Muted, FontSize = 12.5, FontWeight = on ? FontWeight.SemiBold : FontWeight.Normal },
             });
         }
         return row;
@@ -245,14 +245,14 @@ public partial class MainWindow
         return b;
     }
 
-    static TextBlock Ok(string t) => new() { Text = "✓ " + t, Foreground = Brush.Parse("#4ADE80"), FontSize = 13, TextWrapping = TextWrapping.Wrap };
+    static TextBlock Ok(string t) => new() { Text = "✓ " + t, Foreground = SchriftFarbe("#4ADE80"), FontSize = 13, TextWrapping = TextWrapping.Wrap };
 
     private Control PhoneEasyCard()
     {
         var sp = new StackPanel { Name = "phone-easy", Spacing = 8 };
         sp.Children.Add(H("Handy verbinden – Schritt für Schritt", 17));
         sp.Children.Add(P("Für jedes Handy (Android und iPhone), ohne App aus dem Store und ohne Technikwissen. Jeder Schritt wird geprüft – erst wenn er geklappt hat, geht es weiter. Danach schickst du Fotos und Dateien hin und her und kannst Trendo vom Handy aus bedienen.", Text, 13));
-        if (_phoneServerError.Length > 0) sp.Children.Add(P(_phoneServerError, Brush.Parse("#FACC15"), 13));
+        if (_phoneServerError.Length > 0) sp.Children.Add(P(_phoneServerError, SchriftFarbe("#FACC15"), 13));
         var step = PhoneStep();
         _phoneSig = PhoneSignature();
         sp.Children.Add(PhoneStepper(step));
@@ -320,7 +320,7 @@ public partial class MainWindow
                 PhoneDoneStep(body);
                 break;
         }
-        if (_phoneMsg.Length > 0) body.Children.Add(P(_phoneMsg, Brush.Parse("#FACC15"), 12.5));
+        if (_phoneMsg.Length > 0) body.Children.Add(P(_phoneMsg, SchriftFarbe("#FACC15"), 12.5));
         if (step != "where")
         {
             var back = new Button { Name = "phone-wizard-restart", Content = step == "done" ? "Weiteres Handy verbinden" : "Von vorn", Padding = new Thickness(10, 4), Background = Brushes.Transparent };
@@ -466,7 +466,7 @@ public partial class MainWindow
         var away = new StackPanel { Name = "phone-easy-away", Spacing = 6 };
         away.Children.Add(H("Auch unterwegs verbinden", 14));
         if (ts is not null)
-            away.Children.Add(P($"✓ Bereit: Tailscale läuft auf dem PC ({ts}). Unterwegs erreicht dein Handy den PC, wenn dort Tailscale an ist.", Brush.Parse("#4ADE80"), 13));
+            away.Children.Add(P($"✓ Bereit: Tailscale läuft auf dem PC ({ts}). Unterwegs erreicht dein Handy den PC, wenn dort Tailscale an ist.", SchriftFarbe("#4ADE80"), 13));
         else
             away.Children.Add(P("Damit dein Handy den PC auch außerhalb des WLANs erreicht, nutzt Trendo Tailscale: ein privates, verschlüsseltes Netz nur für deine Geräte. Kostenlos für Privatnutzer, kein Port im Router, nichts ist öffentlich. Trendo führt dich Schritt für Schritt durch.", Text, 13));
         if (_phoneWhere != "away")

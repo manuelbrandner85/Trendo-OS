@@ -182,7 +182,7 @@ public partial class MainWindow
     public static readonly TimeSpan AutoVersionGap = TimeSpan.FromMinutes(10);
     private DispatcherTimer? _progSaveSoon;
     public ProgramRecent ProgRecent => new(_core.DataRoot);
-    string ProgBackup => Path.Combine(_core.DataRoot, "programme", "sicherung");
+    internal string ProgBackup => Path.Combine(_core.DataRoot, "programme", "sicherung");
 
     // ---------- T-0680: absturzsicher – Sperre, Wiederherstellung, Rückfragen ----------
     /// <summary>So oft sichert die Hülle alle geänderten Dokumente, auch wenn ein Programm ohne Neuzeichnen ändert (dann greift die kurze Pause nach der
@@ -298,13 +298,21 @@ public partial class MainWindow
         return "Geöffnet: " + Path.GetFileName(path) + note;
     }
 
+    /// <summary>T-0830c: Einen gesicherten Stand erst ganz lesen und prüfen. Ist er beschädigt, gibt es eine Meldung; das offene Dokument und die Sicherung bleiben, wie sie sind.</summary>
+    internal ProgramDocument GesichertLesen(string key, string file, Func<ProgramDocument>? lesen = null)
+    {
+        try { var g = lesen is null ? ProgramDocument.Load(file, Programs[key].Studio) : lesen(); Programs[key].DataCheck?.Invoke(g); return g; }
+        catch (Exception e) when (e is not (OutOfMemoryException or FileNotFoundException or DirectoryNotFoundException or UnauthorizedAccessException) && (e is not IOException || e is Trendo.Core.Business.BizDatenException))
+        { throw new InvalidOperationException($"Diese Sicherung ist beschädigt und wurde nicht übernommen. An deinem Dokument hat sich nichts geändert. Die Sicherung bleibt liegen: {file}", e); }
+    }
+
     /// <summary>Gefundene Notsicherung übernehmen (ein Schritt, rückgängig machbar) oder verwerfen. Die Sicherung verschwindet erst danach.</summary>
     public void ProgramRecoverApply(string key, bool restore)
     {
         if (ProgramActive(key) is not { } d || !_progRecover.TryGetValue(d.Id, out var r)) return;
         if (restore)
         {
-            d.TakeOver(ProgramDocument.Load(r.File, d.Studio), "Sicherung wiederhergestellt");
+            d.TakeOver(GesichertLesen(key, r.File), "Sicherung wiederhergestellt");
             _progMsg[key] = $"Der gesicherte Stand von {Clock(r.When)} ist zurück – Strg+Z macht es rückgängig.";
         }
         else _progMsg[key] = "Sicherung verworfen.";
@@ -380,6 +388,7 @@ public partial class MainWindow
         var spec = Programs[key];
         if (!_progRescue.TryGetValue(key, out var r) || index < 0 || index >= r.From.Count) throw new InvalidOperationException("Es gibt keinen Stand zum Zurückholen.");
         var from = r.From[index]; var src = from.File;
+        _ = GesichertLesen(key, src);
         // eine schon einmal angebotene Sicherung wieder als normale Notsicherung führen – das nächste Speichern räumt sie dann weg
         if (ProgramDocument.SameFile(src, ProgramDocument.RecoveryFile(r.Path))) { src = ProgramDocument.AutosaveFile(r.Path); SafeFile.Move(from.File, src); }
         var d = ProgramDocument.Restore(src, r.Path);
@@ -423,6 +432,14 @@ public partial class MainWindow
                 B("prog-mismatch-close", "Verstanden", () => _progMismatch.Remove(key))));
         if (d is null) return cards;
         if (EingabeKarte(key, (n, t, b) => Card(n, t, b)) is { } ek) cards.Add(ek); // T-0829a2
+        if (d.Gesperrt.Count > 0 && key is not (CvKey or CardKey) && !_netzNein.Contains(d.Id)) // T-0830; Bewerbung und Karten sagen es am Bild selbst
+        {
+            var orte = d.Gesperrt.Select(Trendo.Core.Buero.Fremdpfad.Ort).Where(o => o.Length > 0).Distinct().ToList(); var wo = string.Join(", ", orte.Take(3)) + (orte.Count > 3 ? " …" : "");
+            List<Control> bs = [B("prog-netz-nein", orte.Count > 0 ? "Nicht öffnen" : "Verstanden", () => _netzNein.Add(d.Id), true)];
+            if (orte.Count > 0) bs.Add(B("prog-netz-ja", "Diesem Ort vertrauen", () => { foreach (var p in d.Gesperrt.ToList()) Trendo.Core.Buero.Fremdpfad.Vertrauen(p); foreach (var x in _progDocs.Values.ToList().SelectMany(l => l)) x.PfadePruefen(); }));
+            cards.Add(Card("prog-netz", (d.Gesperrt.Count == 1 ? "Dieses Dokument verweist auf eine Datei auf einem anderen Rechner" : $"Dieses Dokument verweist auf {d.Gesperrt.Count} Dateien auf anderen Rechnern") + (wo.Length > 0 ? $" ({wo})" : "")
+                + ". Trendo hat sie nicht geöffnet, weil sich Windows sonst dort mit deinem Konto anmeldet." + (orte.Count > 0 ? " Vertraue dem Ort nur, wenn du ihn kennst, zum Beispiel dein eigenes Netzlaufwerk." : ""), [.. bs]));
+        }
         if (_progRecover.TryGetValue(d.Id, out var rec))
             cards.Add(Card("prog-recover", $"Von „{d.Title}“ gibt es einen Stand von {Clock(rec.When)}, der nicht mehr gespeichert wurde – Trendo hat ihn automatisch gesichert. Möchtest du ihn zurückholen?",
                 B("prog-recover-yes", "Wiederherstellen", () => ProgramRecoverApply(key, true), true),
@@ -450,7 +467,7 @@ public partial class MainWindow
         if (_progAutosave is null)
         {
             _progAutosave = new DispatcherTimer { Interval = ProgramAutosaveEvery };
-            _progAutosave.Tick += (_, _) => ProgramAutosaveAll();
+            _progAutosave.Tick += (_, _) => EingabenTakt(ProgramAutosaveAll);
             _progAutosave.Start(); InitEingaben();
             Closing += (_, e) =>
             {
@@ -461,6 +478,8 @@ public partial class MainWindow
             };
         }
     }
+
+    readonly HashSet<string> _netzNein = []; // T-0830: Hinweis auf fremde Netzorte weggeklickt
 
     // ---------- Öffentliche Wege (Tests, KI, Abnahme V12) ----------
     public List<ProgramDocument> ProgramDocs(string key) => _progDocs.TryGetValue(key, out var l) ? l : _progDocs[key] = [];
@@ -486,7 +505,7 @@ public partial class MainWindow
         var spec = Programs[key]; var l = ProgramDocs(key);
         var have = l.FindIndex(x => x.Path is not null && string.Equals(Path.GetFullPath(x.Path), Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase));
         if (have >= 0) { _progActive[key] = have; return l[have]; }
-        ProgramDocument d;
+        ProgramDocument d; Trendo.Core.Buero.Fremdpfad.Vertrauen(path); // T-0830: liegt das Dokument selbst im Netz, gilt sein Ort als gewählt
         try { d = ProgramDocument.Load(path, spec.Studio); }
         catch (InvalidDataException e) when (ProgramDocument.ProblemOf(e) == ProgramDocument.LoadProblem.Damaged)
         {
@@ -644,7 +663,7 @@ public partial class MainWindow
     {
         EingabenFuersSichern(); _progSaveSoon?.Stop();
         var n = 0;
-        foreach (var (key, l) in _progDocs) foreach (var d in l.ToList())
+        foreach (var (key, l) in _progDocs.ToList()) foreach (var d in l.ToList())
             if (ProgramAutoSave(key, d)) n++;
             else if (d.Dirty) try { DocBackup(d); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // T-0680: nicht gespeichert (aus, Rückfrage offen, Fehler) – dann wenigstens sichern
         if (_progConflictNew) { _progConflictNew = false; if (Programs.ContainsKey(CurrentView)) Show(CurrentView); return n; } // die Rückfrage „von außen geändert“ zeigen
@@ -657,7 +676,7 @@ public partial class MainWindow
     void ProgramSaveSoon()
     {
         if (!AutoSaveDocs) return;
-        if (_progSaveSoon is null) { _progSaveSoon = new DispatcherTimer { Interval = ProgramSaveDelay }; _progSaveSoon.Tick += (_, _) => ProgramAutosaveNow(); }
+        if (_progSaveSoon is null) { _progSaveSoon = new DispatcherTimer { Interval = ProgramSaveDelay }; _progSaveSoon.Tick += (_, _) => { _progSaveSoon.Stop(); EingabenTakt(() => ProgramAutosaveNow()); }; }
         _progSaveSoon.Stop(); _progSaveSoon.Start();
     }
 
@@ -681,7 +700,7 @@ public partial class MainWindow
     public void ProgramAutosaveAll()
     {
         EingabenFuersSichern();
-        foreach (var (key, l) in _progDocs) foreach (var d in l.ToList()) try { McSichern(d); DkSichern(d); if (!ProgramAutoSave(key, d)) DocBackup(d); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        foreach (var (key, l) in _progDocs.ToList()) foreach (var d in l.ToList()) try { McSichern(d); DkSichern(d); if (!ProgramAutoSave(key, d)) DocBackup(d); } catch (IOException) { } catch (UnauthorizedAccessException) { }
         LinksAutosave(); // T-0708: angeschlossene Programme außerhalb der Hülle (Briefe …); T-0714: auch Text, Tabelle, Präsentation, CAD, 3D – eine Notsicherung
     }
 
@@ -717,7 +736,8 @@ public partial class MainWindow
             schlecht = _eingabeSchlecht; _eingabeFrisch = null;
             // E7: Alltagssatz statt Systemtext, dazu ein Knopf (Nochmal, Einrichten, anderen Ort wählen, Claude fragen); der technische Text bleibt aufklappbar
             var fe = FriendlyError.From(ex); if (_abloesen && _abloesenDok is { } dok) fe = FehlerIn(fe, dok); _progMsg[key] = fe.Sentence; _progErr[key] = (fe, _abloesenDok is null ? () => ProgramRun(key, a) : null);
-            if (!_abloesen) _eingabeFrage.Remove(key); if (schlecht is not null && schliessen is { } s) { _eingabeFrage[key] = (s.Was, fe.Sentence, s.Trotzdem, schlecht); FrageGestellt(); }
+            _klickAbgelehnt |= _zeigerUnten && _klickFeld is not null; // T-0830d
+            if (!_abloesen && !(_klickAbgelehnt && _eingabeFrage.TryGetValue(key, out var fr) && fr.Was == "programmfenster")) _eingabeFrage.Remove(key); if (schlecht is not null && schliessen is { } s) { _eingabeFrage[key] = (s.Was, fe.Sentence, s.Trotzdem, schlecht); FrageGestellt(); }
             if (schlecht is not null && schliessen is null && !_abloesen && !_nurMelden) BefehlFragen(key, schlecht, fe.Sentence, a); // T-0829f5
             if (_abloesen) { _eingabeSchlechtAbgeloest = true; throw; } // die Seite wird gerade neu gebaut; T-0829f6: Das Feld muss es erfahren, sonst hält es den Text für übernommen
         }
@@ -725,6 +745,14 @@ public partial class MainWindow
         if (_abloesen && CurrentView != key) return; // das Feld lag auf der Seite, die gerade geht
         Show(key); EingabeZurueck(schlecht ?? offen, true);
     }
+
+    /// <summary>T-0830d (W1): Ein Zwischenwert beim Tippen („7“ auf dem Weg zu „75“) ergibt manchmal nichts Zeichenbares. Dann steht an dieser Stelle der Grund; der Rest der Seite mit dem Feld bleibt, und der Cursor auch.</summary>
+    static Control ProgramTeil(Func<Control> bauen)
+    {
+        try { return bauen(); }
+        catch (Exception e) when (OffeneEingaben.AlsMeldung(e)) { return new TextBlock { Name = "prog-teil-hinweis", Text = FriendlyError.From(e).Sentence, Foreground = TextWarn, FontSize = 13, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4), VerticalAlignment = VerticalAlignment.Top }; }
+    }
+    static string ProgramStatus(ProgramSpec spec, ProgramDocument d) { try { return spec.Status?.Invoke(d) ?? ""; } catch (Exception e) when (OffeneEingaben.AlsMeldung(e)) { return FriendlyError.From(e).Sentence; } }
 
     /// <summary>T-0820k (K6): Export im Hintergrund – Fehler erscheinen wie bei <see cref="ProgramRun"/> als Satz mit „Was tun?“.</summary>
     async Task ExportInBackground(string key, ProgramSpec spec, ProgramDocument d, ProgramExport x)
@@ -812,8 +840,8 @@ public partial class MainWindow
                 switch (e.Key)
                 {
                     case Key.S when d is not null: ProgramRun(key, () => ProgramSave(key)); e.Handled = true; break;
-                    case Key.Z when d is not null: ProgramRun(key, () => { EingabeMussPassen(key, d); ModelsUndoGuard(key); d.Undo(); }); e.Handled = true; break;
-                    case Key.Y when d is not null: ProgramRun(key, () => { EingabeMussPassen(key, d); ModelsUndoGuard(key); d.Redo(); }); e.Handled = true; break;
+                    case Key.Z when d is not null: ProgramRun(key, () => { EingabeMussPassen(key, d); EingabenVorRueckgaengig(); ModelsUndoGuard(key); d.Undo(); }); e.Handled = true; break;
+                    case Key.Y when d is not null: ProgramRun(key, () => { EingabeMussPassen(key, d); EingabenVorRueckgaengig(); ModelsUndoGuard(key); d.Redo(); }); e.Handled = true; break;
                     case Key.N: ProgramRun(key, () => ProgramNew(key)); e.Handled = true; break;
                     case Key.W when d is not null: ProgramZu(key, d); e.Handled = true; break;
                 }
@@ -1366,7 +1394,7 @@ public partial class MainWindow
                 var file = o.File;
                 rs.Children.Add(Row(P($"{o.Title} · gesichert {Clock(o.When)}", Text, 12.5), new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = {
                     // die Sicherung bleibt liegen, bis das Dokument wirklich gespeichert ist (dann räumt DropBackup sie weg)
-                    Act($"prog-restore-{k}", "Wiederherstellen", () => ProgramRun(key, () => { var d = ProgramDocument.Restore(file); ProgLocks.Acquire(file); var l = ProgramDocs(key); l.Add(d); _progActive[key] = l.Count - 1; _progMsg[key] = AutoSaveDocs ? "Wiederhergestellt." : "Wiederhergestellt – bitte speichern."; }), true),
+                    Act($"prog-restore-{k}", "Wiederherstellen", () => ProgramRun(key, () => { var d = GesichertLesen(key, file, () => ProgramDocument.Restore(file)); ProgLocks.Acquire(file); var l = ProgramDocs(key); l.Add(d); _progActive[key] = l.Count - 1; _progMsg[key] = AutoSaveDocs ? "Wiederhergestellt." : "Wiederhergestellt – bitte speichern."; }), true),
                     PlatteZiel(Act($"prog-discard-{k}", "Verwerfen", () => ProgramRun(key, () => File.Delete(file))), $"die Sicherung von „{o.Title}“ ({Clock(o.When)}), Datei „{file}“") /* T-0814 */ } }));
                 k++;
             }
@@ -1404,8 +1432,8 @@ public partial class MainWindow
         Action doSave = () => ProgramRun(key, () => ProgramSave(key));
         Action doSaveAs = () => _ = ProgramSaveAsPick(key);
         Action doClose = () => ProgramZu(key, d);
-        Action doUndo = () => ProgramRun(key, () => { EingabeMussPassen(key, d); ModelsUndoGuard(key); if (!d.Undo()) throw new InvalidOperationException("Es gibt nichts rückgängig zu machen."); });
-        Action doRedo = () => ProgramRun(key, () => { EingabeMussPassen(key, d); ModelsUndoGuard(key); if (!d.Redo()) throw new InvalidOperationException("Es gibt nichts zu wiederholen."); });
+        Action doUndo = () => ProgramRun(key, () => { EingabeMussPassen(key, d); EingabenVorRueckgaengig(); ModelsUndoGuard(key); if (!d.Undo()) throw new InvalidOperationException("Es gibt nichts rückgängig zu machen."); });
+        Action doRedo = () => ProgramRun(key, () => { EingabeMussPassen(key, d); EingabenVorRueckgaengig(); ModelsUndoGuard(key); if (!d.Redo()) throw new InvalidOperationException("Es gibt nichts zu wiederholen."); });
         Action CmdRun(ProgramCmd c) => () => ProgramRun(key, () => c.Run(d));
         Action ExportRun(ProgramExport x) => () => ProgramRun(key, () =>
         {
@@ -1415,7 +1443,7 @@ public partial class MainWindow
             _core.Audit.Append(Principal.LocalOwner.Name, "program.export", $"{spec.Studio} {Path.GetFileName(res)}");
             _progMsg[key] = "Exportiert: " + res; BigExported(key, d, res); NotifyFileResult(_progMsg[key]); // T-0743: Ergebnis zurück an die Karte eines Großprojekts
         });
-        Action VersionRun((string File, DateTime When) v) => () => ProgramRun(key, () => { EingabeMussPassen(key, d); ModelsUndoGuard(key); d.RestoreVersion(v.File); _progMsg[key] = $"Stand vom {v.When:dd.MM.yyyy HH:mm} zurückgeholt – Strg+Z macht es rückgängig."; });
+        Action VersionRun((string File, DateTime When) v) => () => ProgramRun(key, () => { EingabeMussPassen(key, d); _ = GesichertLesen(key, v.File); ModelsUndoGuard(key); d.RestoreVersion(v.File); _progMsg[key] = $"Stand vom {v.When:dd.MM.yyyy HH:mm} zurückgeholt – Strg+Z macht es rückgängig."; });
         var goldGiven = false; // V-03: nur der erste sichtbare Hauptbefehl des Programms ist golden
         // V9: Reiter der offenen Dokumente
         var tabs = new WrapPanel { Name = "prog-tabs" };
@@ -1586,7 +1614,7 @@ public partial class MainWindow
         }
 
         // Arbeitsfläche und Eigenschaften
-        var work = new Border { Name = "prog-workspace", ClipToBounds = true, CornerRadius = new CornerRadius(14), Background = PaneBg, BorderBrush = PaneEdge, BorderThickness = new Thickness(1), BoxShadow = CardShadow, Padding = new Thickness(spec.FillHeight ? 8 : 12), MinHeight = spec.FillHeight ? 220 : 420, Child = spec.FillHeight && spec.ScrollWorkspace ? new HoehenRoller { Name = "prog-workspace-scroll", Content = spec.Workspace(d), HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled } : spec.Workspace(d) };
+        var work = new Border { Name = "prog-workspace", ClipToBounds = true, CornerRadius = new CornerRadius(14), Background = PaneBg, BorderBrush = PaneEdge, BorderThickness = new Thickness(1), BoxShadow = CardShadow, Padding = new Thickness(spec.FillHeight ? 8 : 12), MinHeight = spec.FillHeight ? 220 : 420, Child = spec.FillHeight && spec.ScrollWorkspace ? new HoehenRoller { Name = "prog-workspace-scroll", Content = ProgramTeil(() => spec.Workspace(d)), HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled } : ProgramTeil(() => spec.Workspace(d)) };
         // V-02 (T-0686): leeres Dokument – großer Knopf für den ersten Schritt mitten auf der Arbeitsfläche
         if (spec.FirstStep is { } step && !d.ReadOnly && step.Empty(d)) { var body = work.Child!; work.Child = null; var karte = ProgramFirstStepCard(spec, d, step); work.Child = spec.FirstStepStreifen ? ErsterSchrittStreifen((Border)karte, body) : new Panel { Children = { body, karte } }; }
         // Paket F (A1 Profi-Bauplan): Werkzeuge links · große Mitte · Eigenschaften rechts · Bereich unten – jeder Rand einklappbar
@@ -1596,7 +1624,7 @@ public partial class MainWindow
         if (spec.Bottom is { } bottom && showBottom)
         {
             var bp = new Border { Name = "prog-bottom", Height = bottom.Height, CornerRadius = new CornerRadius(14), Background = PaneBg, BorderBrush = PaneEdge, BorderThickness = new Thickness(1), BoxShadow = CardShadow, Padding = new Thickness(10, 6),
-                Child = new DockPanel { Children = { Dk(new TextBlock { Text = bottom.Title, Foreground = Muted, FontSize = 12, FontWeight = FontWeight.SemiBold, Margin = new Thickness(2, 0, 0, 4) }, Avalonia.Controls.Dock.Top), bottom.Build(d) } } };
+                Child = new DockPanel { Children = { Dk(new TextBlock { Text = bottom.Title, Foreground = Muted, FontSize = 12, FontWeight = FontWeight.SemiBold, Margin = new Thickness(2, 0, 0, 4) }, Avalonia.Controls.Dock.Top), ProgramTeil(() => bottom.Build(d)) } } };
             var g2 = new Grid { RowDefinitions = new RowDefinitions("*,10,Auto"), Children = { work } }; Grid.SetRow(bp, 2); g2.Children.Add(bp); center = g2;
         }
         var wordy = IsSimple; // V-04: Werkzeuge mit Symbol und Wort
@@ -1642,7 +1670,7 @@ public partial class MainWindow
         grid.Children.Add(Pos(center, col));
         if (spec.Properties is { } props && showProps)
             grid.Children.Add(Pos(new Border { Name = "prog-properties", CornerRadius = new CornerRadius(14), Background = PaneBg, BorderBrush = PaneEdge, BorderThickness = new Thickness(1), BoxShadow = CardShadow, Padding = new Thickness(12),
-                Child = spec.FillHeight ? new ScrollViewer { Content = new StackPanel { Spacing = 6, Margin = new Thickness(0, 0, 8, 0), Children = { (DawLook ? new TextBlock { Text = PlainWords.For(ProgramLevel, "INSPEKTOR"), Foreground = Muted, FontSize = 10.5, FontWeight = FontWeight.Bold } : H("Eigenschaften", 13)), props(d) } } } : new StackPanel { Spacing = 6, Children = { (DawLook ? new TextBlock { Text = PlainWords.For(ProgramLevel, "INSPEKTOR"), Foreground = Muted, FontSize = 10.5, FontWeight = FontWeight.Bold } : H("Eigenschaften", 13)), props(d) } } }, dawOrder ? 0 : col + 2));
+                Child = spec.FillHeight ? new ScrollViewer { Content = new StackPanel { Spacing = 6, Margin = new Thickness(0, 0, 8, 0), Children = { (DawLook ? new TextBlock { Text = PlainWords.For(ProgramLevel, "INSPEKTOR"), Foreground = Muted, FontSize = 10.5, FontWeight = FontWeight.Bold } : H("Eigenschaften", 13)), ProgramTeil(() => props(d)) } } } : new StackPanel { Spacing = 6, Children = { (DawLook ? new TextBlock { Text = PlainWords.For(ProgramLevel, "INSPEKTOR"), Foreground = Muted, FontSize = 10.5, FontWeight = FontWeight.Bold } : H("Eigenschaften", 13)), ProgramTeil(() => props(d)) } } }, dawOrder ? 0 : col + 2));
 
         // Ränder ein- und ausklappen (gemerkt je Programm)
         var toggles = new StackPanel { Name = "prog-panel-toggles", Orientation = Orientation.Horizontal, Spacing = 4, Margin = new Thickness(10, 0, 0, 0) };
@@ -1662,7 +1690,7 @@ public partial class MainWindow
         var status = new Border { Name = "prog-status", CornerRadius = new CornerRadius(10), Background = DawLook ? DawLcd : Brush.Parse(C("#331A1A1A", "#14000000")), BorderBrush = DawLook ? DawEdge : null, BorderThickness = new Thickness(DawLook ? 1 : 0), Padding = new Thickness(12, 5),
             Child = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), Children = {
                 // T-0686 (Befund S-11): Nebensachen in normaler, ruhiger Schrift – nicht mehr blau in Schreibmaschinenschrift
-                new TextBlock { Name = "prog-status-text", Text = spec.Status?.Invoke(d) ?? "", Foreground = Muted, FontSize = 12, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis },
+                new TextBlock { Name = "prog-status-text", Text = ProgramStatus(spec, d), Foreground = Muted, FontSize = 12, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis },
                 // V-08 (T-0686): der Speicherstand steht nur noch in der Kopfzeile – hier nur, unter welchem Namen die Datei liegt (Hinweis: voller Pfad)
                 Pos(new TextBlock { Name = "prog-saved", Text = d.Path is null ? "" : Path.GetFileName(d.Path), [ToolTip.TipProperty] = d.Path, Foreground = Muted, FontSize = 12, VerticalAlignment = VerticalAlignment.Center }, 1),
                 Pos(toggles, 2) } } };

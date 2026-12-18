@@ -28,24 +28,47 @@ public partial class MainWindow
         var t = new TextBox { Name = name, Text = value, PlaceholderText = hint, AcceptsReturn = multi, TextWrapping = multi ? TextWrapping.Wrap : TextWrapping.NoWrap, MinHeight = multi ? 64 : 0, FontSize = 12.5, Width = width,
             VerticalContentAlignment = multi ? VerticalAlignment.Top : VerticalAlignment.Center };
         ToolTip.SetTip(t, hint);
-        var shown = value; var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        FeldAnschluss(t, value, commit, pause: true);
+        return t;
+    }
+
+    /// <summary>T-0830: der gemeinsame Anschluss eines Textfelds an <see cref="OffeneEingaben"/>. Übernimmt beim Verlassen, mit der Eingabetaste (einzeilig) und vor Speichern, Autosichern, Export, Rückgängig und Schließen;
+    /// wirft <paramref name="commit"/>, kommt die Meldung, und der getippte Text bleibt zum Verbessern stehen. <paramref name="pause"/>: zusätzlich nach einer Sekunde ohne Tippen.</summary>
+    static void FeldAnschluss(TextBox t, string value, Action<string> commit, bool pause = false)
+    {
+        var st = new OffeneEingaben.FeldStand { Gilt = value, Anfang = value }; OffeneEingaben.Staende.AddOrUpdate(t, st); var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         // T-0829a2: Was nicht übernommen wurde, gilt nicht als übernommen – sonst hieße es beim nächsten Strg+S „Gespeichert“. Gemeldetes meldet das Ablösen nicht noch einmal.
         MainWindow? w = null; string? dok = null, gemeldet = null; bool laeuft = false, fokus = false;
         void Commit()
         {
-            timer.Stop(); var now = t.Text ?? ""; if (now == shown || laeuft) return;
-            var alt = shown; shown = now; laeuft = true;
-            try { commit(now); } catch { shown = alt; throw; } finally { laeuft = false; }
+            timer.Stop(); var now = t.Text ?? ""; if (now == st.Gilt && !(st.Leer && !OffeneEingaben.Zwischen) || laeuft) return;
+            var (alt, vorher) = (st.Gilt, st.Leer); st.Gilt = now; laeuft = true; var leer = OffeneEingaben.Zwischen && now.Trim().Length == 0;
+            try { commit(now); (st.Gilt, st.Leer) = (now, leer); } catch { (st.Gilt, st.Leer) = (alt, vorher); throw; } finally { laeuft = false; }
         }
-        timer.Tick += (_, _) => { timer.Stop(); if (w is not null) w.EingabenFuersSichern(); else Commit(); }; // eine Pause beim Tippen ist kein Befehl: was nicht passt, bleibt still stehen
+        if (pause) timer.Tick += (_, _) => { timer.Stop(); if (w is not null) w.EingabenFuersSichern(); else Commit(); }; // eine Pause beim Tippen ist kein Befehl: was nicht passt, bleibt still stehen
         t.AttachedToVisualTree += (_, _) => { w = TopLevel.GetTopLevel(t) as MainWindow; dok = w?.ProgramActive(w.CurrentView)?.Id; };
-        t.GotFocus += (_, _) => fokus = true;
-        t.TextChanged += (_, _) => { timer.Stop(); if ((t.Text ?? "") != shown) timer.Start(); };
+        t.GotFocus += (_, _) => { fokus = true; if (!OffeneEingaben.IstKurz) st.Anfang = st.Gilt; };
+        t.TextChanged += (_, _) => { timer.Stop(); if (pause && (t.Text ?? "") != st.Gilt) timer.Start(); };
         t.LostFocus += (_, _) => { fokus = false; if (OffeneEingaben.FokusImMenue(t)) return; if (w is not null) w.EingabeVerlassen(t, Commit); else Commit(); };
-        t.DetachedFromVisualTree += (_, _) => { timer.Stop(); var now = t.Text ?? ""; if (now == shown || now == gemeldet || laeuft) return; if (w is not null) w.EingabeAbloesen(t, dok, fokus, Commit); else Commit(); };
-        OffeneEingaben.Anmelden(t, zu => { try { Commit(); } catch { if (zu) gemeldet = t.Text ?? ""; throw; } }, () => t.Text = shown); BueroAnzeigen.Add(t, v => { shown = v; t.Text = v; });
-        return t;
+        // T-0830d: Zeichnet die Hülle nach dem Autosichern neu, geht die Eingabe im neuen Feld weiter (OffeneEingaben.Weiter). Hier noch einmal zu übernehmen hieße: Cursor weg, Getipptes weg
+        t.DetachedFromVisualTree += (_, _) => { timer.Stop(); if (w?.Traegt(t) != true) Zuletzt(); };
+        st.Zuletzt = Zuletzt;
+        void Zuletzt() { var now = t.Text ?? ""; if (now == st.Gilt && !st.Leer || now == gemeldet || laeuft) return; if (w is not null) w.EingabeAbloesen(t, dok, fokus, Commit); else Commit(); }
+        OffeneEingaben.Anmelden(t, zu => { if (OffeneEingaben.Zwischen && w?.InSicherung(t) == true) return; try { Commit(); } catch { if (zu) gemeldet = t.Text ?? ""; throw; } }, () => t.Text = st.Gilt); BueroAnzeigen.Add(t, v => { st.Gilt = st.Anfang = v; t.Text = v; });
+        if (!pause) OnEnter(t, () => { if (w is not null) w.EingabeVerlassen(t, Commit); else Commit(); });
     }
+
+    /// <summary>Zahl aus einem Feld. Passt der Text nicht, sagt die Meldung, welches Feld gemeint ist – der Wert springt nicht mehr still zurück.</summary>
+    static double FeldZahl(string text, string feld, double min = double.NegativeInfinity, double max = double.PositiveInfinity, bool ueber = false)
+    {
+        var name = feld.Trim().TrimEnd(':'); var gelesen = Trendo.Core.Buero.Zahltext.Lies(text, out var v);
+        if (gelesen == Trendo.Core.Buero.Zahltext.Ergebnis.Mehrdeutig) throw new ArgumentException($"{name}: Bitte ohne Tausenderpunkt schreiben, zum Beispiel 1000 oder 1,5.");
+        if (gelesen != Trendo.Core.Buero.Zahltext.Ergebnis.Zahl) throw new ArgumentException($"{name}: Bitte eine Zahl eintragen, zum Beispiel 3 oder 1,5.");
+        if (v < min || v > max || ueber && v <= min) throw new ArgumentException(max < double.PositiveInfinity ? $"{name}: Möglich sind {min.ToString("0.##", De)} bis {max.ToString("0.##", De)}." : $"{name}: Die Zahl muss {(ueber ? "größer als" : "mindestens")} {min.ToString("0.##", De)} sein.");
+        return v;
+    }
+
+    static int FeldGanz(string text, string feld, int min, int max) => FeldZahl(text, feld, min, max) is var v && v == Math.Floor(v) ? (int)v : throw new ArgumentException($"{feld}: Bitte eine ganze Zahl eintragen.");
 
     ComboBox BueroCombo(string key, string name, IEnumerable<(string Id, string Name)> items, string current, Action<string> set, double minWidth = 140)
     {
@@ -87,7 +110,7 @@ public partial class MainWindow
     static DateTime CvNow => CvNowOverride?.Invoke() ?? DateTime.Now;
     bool _cvAiBusy;
 
-    public static BewerbungsAkte CvOf(ProgramDocument d) => BewerbungsAkte.FromJson(d.Data["akte"]);
+    public static BewerbungsAkte CvOf(ProgramDocument d) => BewerbungsAkte.FromJson(d.Roh("akte"));
     public void CvChange(ProgramDocument d, string label, Action<BewerbungsAkte> change)
     {
         var a = CvOf(d); change(a); var j = a.ToJson();

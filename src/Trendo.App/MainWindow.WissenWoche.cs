@@ -54,7 +54,7 @@ public partial class MainWindow
         var tiles = new WrapPanel();
         foreach (var (k, v) in new[] { ("Neue Seiten", r.NewPages.Count.ToString()), ("Karten wiederholt", r.Reviews.ToString()), ("Lerntage", $"{r.ActiveDays} / 7"), ("Jetzt fällig", r.DueNow.ToString()) })
             tiles.Children.Add(new Border { Background = TileBg, BorderBrush = Edge, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(12, 8), Margin = new Thickness(0, 0, 8, 8), MinWidth = 120,
-                BoxShadow = CardShadow, Child = new StackPanel { Children = { new TextBlock { Text = v, FontSize = 22, FontWeight = FontWeight.SemiBold, Foreground = Brush.Parse("#F5B83D") }, new TextBlock { Text = k, Foreground = Muted, FontSize = 11.5 } } } });
+                BoxShadow = CardShadow, Child = new StackPanel { Children = { new TextBlock { Text = v, FontSize = 22, FontWeight = FontWeight.SemiBold, Foreground = SchriftFarbe("#F5B83D") }, new TextBlock { Text = k, Foreground = Muted, FontSize = 11.5 } } } });
         sp.Children.Add(tiles);
         // Lerntage als Balken
         var max = Math.Max(1, r.Days.Max(d => d.Reviews));
@@ -68,7 +68,7 @@ public partial class MainWindow
         sp.Children.Add(new StackPanel { Children = { H("Lernen an den Tagen", 13), bars } });
         // KI-Zusammenfassung
         if (_weekSummary is { Length: > 0 }) sp.Children.Add(new Border { Name = "week-summary", Background = Brush.Parse("#1A2A2410"), BorderBrush = Brush.Parse("#66F5B83D"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Padding = new Thickness(10, 8),
-            Child = new StackPanel { Children = { new TextBlock { Text = "Kurz gesagt", Foreground = Brush.Parse("#F5B83D"), FontWeight = FontWeight.SemiBold, FontSize = 12 }, P(_weekSummary, Text, 12.5) } } });
+            Child = new StackPanel { Children = { new TextBlock { Text = "Kurz gesagt", Foreground = SchriftFarbe("#F5B83D"), FontWeight = FontWeight.SemiBold, FontSize = 12 }, P(_weekSummary, Text, 12.5) } } });
         // Neue Seiten
         sp.Children.Add(H($"Neu im Wissen ({r.NewPages.Count})", 13));
         if (r.NewPages.Count == 0) sp.Children.Add(P("Diese Woche keine neuen Seiten.", Muted, 12));

@@ -15,18 +15,51 @@ public sealed record MonthSum(int Year, int Month, decimal Income, decimal Expen
 public sealed record InvoiceLine(string Text, decimal Qty, decimal UnitNet);
 public sealed record Invoice(string Number, DateOnly Date, string Seller, string Buyer, IReadOnlyList<InvoiceLine> Lines, decimal VatRate, bool SmallBusiness, string TaxId = "");
 
-public static class Finance
+public static partial class Finance
 {
     static readonly CultureInfo De = CultureInfo.GetCultureInfo("de-DE");
     public static readonly string[] Categories = ["Einnahmen", "Material", "Software", "Werbung", "Büro", "Fahrt", "Gebühren", "Sonstiges"];
 
+    /// <summary>Geldbetrag oder Menge wie getippt oder aus einer Bankdatei. Geld hat höchstens zwei Stellen nach dem Komma: „1.234“ sind deshalb überall 1234 (T-0830d), „0.125“ und „12.50“ bleiben Dezimalzahlen.</summary>
     public static decimal ParseAmount(string s)
     {
-        s = s.Trim().Replace("€", "").Replace(" ", "").Replace("\u00A0", "");
-        if (s.Contains(',') && s.Contains('.')) s = s.IndexOf(',') > s.IndexOf('.') ? s.Replace(".", "").Replace(',', '.') : s.Replace(",", "");
+        s = s.Trim().Replace("€", "").Replace(" ", "").Replace("\u00A0", "").Replace("\u202F", "").Replace("\u2009", "").Replace('−', '-'); s = Buero.Zahltext.OhneAbstand(s);
+        if (TausenderPunkte().IsMatch(s)) s = s.Replace(".", "");
+        else if (s.Contains(',') && s.Contains('.'))
+        {
+            var deutsch = s.LastIndexOf(',') > s.LastIndexOf('.'); var ganz = s[..s.IndexOf(deutsch ? ',' : '.')];
+            // T-0830f: Tausenderstellen nur in Dreiergruppen – „1.25,5“ ist keine Zahl statt still 125,5
+            if (!System.Text.RegularExpressions.Regex.IsMatch(ganz, deutsch ? @"^[+-]?\d{1,3}(\.\d{3})+$" : @"^[+-]?\d{1,3}(,\d{3})+$")) throw new FormatException($"„{s}“ ist keine eindeutige Zahl.");
+            s = deutsch ? s.Replace(".", "").Replace(',', '.') : s.Replace(",", "");
+        }
         else if (s.Contains(',')) s = s.Replace(',', '.');
         return decimal.Parse(s, NumberStyles.Number | NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture);
     }
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"^[+-]?[1-9]\d{0,2}(\.\d{3})+$")] private static partial System.Text.RegularExpressions.Regex TausenderPunkte();
+
+    /// <summary>T-0830f: <see cref="ParseAmount"/> ohne Ausnahme – für Felder und KI-Werte, die eine Zahl brauchen. Unlesbares ergibt <c>false</c>, nie still 0.</summary>
+    public static bool TryParseAmount(string? s, out decimal v)
+    {
+        v = 0; if (string.IsNullOrWhiteSpace(s)) return false;
+        try { v = ParseAmount(s); return true; } catch (Exception e) when (e is FormatException or OverflowException) { return false; }
+    }
+
+    /// <summary>T-0830e: Sieht der Text aus wie „1.250“? <see cref="ParseAmount"/> liest ihn als 1250, ein Rechner mit Dezimalpunkt als 1,25. Für Vorschauen, die das offen zeigen müssen.</summary>
+    public static bool TausenderPunkt(string s) => TausenderPunkte().IsMatch(s.Trim());
+
+    /// <summary>T-0830e: Eine Zahl aus JSON (KI, Claude) als Text für die Felder und Leser von Trendo. JSON schreibt immer mit Dezimalpunkt: 1.250 ist 1,25.
+    /// Steht danach eine Form da, die auf Deutsch eine Tausenderstelle wäre („2.375“), kommt ein Komma hinein („2,375“) – so lesen <see cref="ParseAmount"/>, die Zahlenfelder und Leser mit Punkt-statt-Komma denselben Wert.</summary>
+    public static string JsonZahl(string json)
+    {
+        if (!decimal.TryParse(json, NumberStyles.Float, CultureInfo.InvariantCulture, out var d)) return json; // zu groß für decimal: bleibt, wie es ist
+        var s = d.ToString("0.############################", CultureInfo.InvariantCulture);
+        return TausenderPunkte().IsMatch(s) ? s.Replace('.', ',') : s;
+    }
+    /// <summary>Wert eines JSON-Felds als Text: Zeichenketten unverändert, Zahlen über <see cref="JsonZahl"/>.</summary>
+    public static string JsonText(System.Text.Json.Nodes.JsonValue v) => v.GetValueKind() == JsonValueKind.Number ? JsonZahl(v.ToJsonString()) : v.ToString();
+    /// <inheritdoc cref="JsonText(System.Text.Json.Nodes.JsonValue)"/>
+    public static string JsonText(JsonElement e) => e.ValueKind switch { JsonValueKind.String => e.GetString() ?? "", JsonValueKind.Number => JsonZahl(e.GetRawText()), _ => e.ToString() };
 
     static string[] SplitCsv(string line, char sep)
     {
@@ -42,9 +75,20 @@ public static class Finance
     }
 
     /// <summary>Liest Bank-CSV (Trennzeichen ; oder ,). Spalten werden über Kopfzeile erkannt: Datum/Buchungstag, Betrag, Verwendungszweck/Text/Beschreibung.</summary>
-    public static IReadOnlyList<Entry> ImportCsv(string csv)
+    public static IReadOnlyList<Entry> ImportCsv(string csv) => ImportCsvGeprueft(csv).Eintraege;
+
+    /// <summary>T-0830g: Ergebnis des CSV-Imports mit den Zeilen, die nicht gelesen werden konnten (Zeilennummer in der Datei, ab 1).</summary>
+    public sealed record CsvImport(IReadOnlyList<Entry> Eintraege, IReadOnlyList<int> Uebersprungen)
     {
-        var lines = csv.Replace("\r", "").Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        /// <summary>Satz für die Person, null = alles gelesen.</summary>
+        public string? Hinweis => Uebersprungen.Count == 0 ? null
+            : $"{Uebersprungen.Count} {(Uebersprungen.Count == 1 ? "Zeile" : "Zeilen")} ohne lesbares Datum oder Betrag übersprungen (Zeile {string.Join(", ", Uebersprungen.Take(20))}{(Uebersprungen.Count > 20 ? " …" : "")}), z. B. Saldo- oder Fußzeilen.";
+    }
+
+    /// <summary>Wie <see cref="ImportCsv"/>, meldet aber jede übersprungene Zeile – nichts verschwindet still.</summary>
+    public static CsvImport ImportCsvGeprueft(string csv)
+    {
+        var alle = csv.Replace("\r", "").Split('\n'); var nr = Enumerable.Range(0, alle.Length).Where(i => alle[i].Trim().Length > 0).ToArray(); var lines = nr.Select(i => alle[i]).ToArray();
         var hi = Array.FindIndex(lines, l => l.Contains("Betrag", StringComparison.OrdinalIgnoreCase) || l.Contains("Amount", StringComparison.OrdinalIgnoreCase));
         if (hi < 0) throw new InvalidDataException("Keine Spalte „Betrag“ gefunden.");
         var sep = lines[hi].Count(c => c == ';') >= lines[hi].Count(c => c == ',') ? ';' : ',';
@@ -53,17 +97,19 @@ public static class Finance
         int cd = Col("buchungstag", "datum", "date"), ca = Col("betrag", "amount"), ct = Col("verwendungszweck", "beschreibung", "text", "empfänger", "name", "description");
         // Empfänger/Auftraggeber eigens (T-0301): erst er sagt, wofür das Geld war („Stadtwerke – Abschlag“ statt nur „Abschlag“)
         var cp = Col("empfänger", "auftraggeber", "begünstigter", "beguenstigter", "zahlungspflichtiger", "payee", "name"); if (cp == ct) cp = -1;
-        var res = new List<Entry>();
-        foreach (var l in lines.Skip(hi + 1))
+        if (cd < 0) throw new InvalidDataException("Keine Spalte „Datum“ oder „Buchungstag“ gefunden."); // T-0830g: vorher Absturz beim ersten Eintrag
+        var res = new List<Entry>(); var weg = new List<int>();
+        for (var li = hi + 1; li < lines.Length; li++)
         {
-            var f = SplitCsv(l, sep); if (f.Length <= Math.Max(cd, ca)) continue;
-            if (!DateOnly.TryParse(f[cd].Trim(), De, out var d) && !DateOnly.TryParse(f[cd].Trim(), CultureInfo.InvariantCulture, out d)) continue;
-            decimal a; try { a = ParseAmount(f[ca]); } catch (FormatException) { continue; }
+            var l = lines[li]; var zeile = nr[li] + 1;
+            var f = SplitCsv(l, sep); if (f.Length <= Math.Max(cd, ca)) { weg.Add(zeile); continue; }
+            if (!DateOnly.TryParse(f[cd].Trim(), De, out var d) && !DateOnly.TryParse(f[cd].Trim(), CultureInfo.InvariantCulture, out d)) { weg.Add(zeile); continue; }
+            if (!TryParseAmount(f[ca], out var a)) { weg.Add(zeile); continue; }
             var purpose = ct >= 0 && ct < f.Length ? f[ct].Trim() : ""; var payee = cp >= 0 && cp < f.Length ? f[cp].Trim() : "";
             var text = payee.Length == 0 ? purpose : purpose.Length == 0 || purpose.StartsWith(payee, StringComparison.OrdinalIgnoreCase) ? (purpose.Length == 0 ? payee : purpose) : payee + " – " + purpose;
             res.Add(new(d, text, a, a > 0 ? "Einnahmen" : Guess(text)));
         }
-        return res;
+        return new(res, weg);
     }
 
     public static string Guess(string text)

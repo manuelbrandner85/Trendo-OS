@@ -163,7 +163,7 @@ public partial class MainWindow
         var errors = _cadBuilt.Where(b => b.Error is not null).Select(b => $"{b.Body.Name}: {b.Error}").ToList();
         var cur = Built(CurBody);
         var info = cur is { Polys.Count: > 0 } s ? $"{CurBody.Name}: {Dim(s)} mm · {s.Volume() / 1000:0.##} cm³ · ca. {s.Volume() / 1000 * 1.24:0.#} g PLA" : CurBody.Name;
-        var status = new TextBlock { Name = "cad-status", Foreground = errors.Count > 0 ? Brush.Parse("#F87171") : Muted, FontSize = 12, Margin = new Thickness(4, 6, 0, 0), TextWrapping = TextWrapping.Wrap,
+        var status = new TextBlock { Name = "cad-status", Foreground = errors.Count > 0 ? SchriftFarbe("#F87171") : Muted, FontSize = 12, Margin = new Thickness(4, 6, 0, 0), TextWrapping = TextWrapping.Wrap,
             Text = string.Join(" · ", new[] { CadPath is null ? "Noch nicht gespeichert" : Path.GetFileName(CadPath) + (CadDirty ? " · geändert" : ""), info }.Concat(errors).Append(_cadMsg).Where(x => x.Length > 0)) };
         Grid.SetRow(status, 3); Grid.SetColumnSpan(status, 3); g.Children.Add(status);
         return WithRecovery("cad", CadDirty, new Border { Name = "cad-page-root", Background = PageSurface, CornerRadius = new CornerRadius(10), Padding = new Thickness(10), Child = g }); // T-0691: nach Absturz „Wiederherstellen“
@@ -234,7 +234,7 @@ public partial class MainWindow
             var err = _cadBuilt.FirstOrDefault(x => ReferenceEquals(x.Body, body)).Error;
             var head = new Button { Name = $"cad-body-{bi}", Focusable = false, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, Padding = new Thickness(6, 4),
                 Background = bi == CadBodyIndex ? Brush.Parse("#33C9A227") : Brushes.Transparent,
-                Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { new Border { Width = 12, Height = 12, CornerRadius = new CornerRadius(3), Background = Brush.Parse(body.Color) }, new TextBlock { Text = body.Name, Foreground = Text, FontWeight = FontWeight.SemiBold }, new TextBlock { Text = err is null ? "" : "⚠", Foreground = Brush.Parse("#F87171") } } } };
+                Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { new Border { Width = 12, Height = 12, CornerRadius = new CornerRadius(3), Background = Brush.Parse(body.Color) }, new TextBlock { Text = body.Name, Foreground = Text, FontWeight = FontWeight.SemiBold }, new TextBlock { Text = err is null ? "" : "⚠", Foreground = SchriftFarbe("#F87171") } } } };
             head.Click += (_, _) => { CadSelect(bIdx, -1); Show("cad"); };
             sp.Children.Add(head);
             for (var fi = 0; fi < body.Features.Count; fi++)

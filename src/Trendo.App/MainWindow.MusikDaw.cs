@@ -13,8 +13,8 @@ namespace Trendo.App;
 public partial class MainWindow
 {
     ArrangeView? _msArrange; TextBlock? _msBars; string? _msArrangeFile, _msDawFile; double _msDawBpm; string _msDawMeter = "4/4";
-    static readonly IBrush DawPanel = Brush.Parse("#FF151A22"), DawEdge = Brush.Parse("#33FFFFFF"), DawLcd = Brush.Parse("#FF0C1220");
-    static readonly IBrush DawDigits = Brush.Parse("#FF7FC8FF");
+    static IBrush DawPanel => Brush.Parse(C("#FF151A22", "#FFF4F5F7")); static IBrush DawEdge => Brush.Parse(C("#33FFFFFF", "#33000000")); static IBrush DawLcd => Brush.Parse(C("#FF0C1220", "#FFE9ECF1")); // T-0830c: im hellen Design hell, die Schrift darauf folgt dem Design
+    static IBrush DawDigits => Brush.Parse(C("#FF7FC8FF", "#FF1D4E89"));
 
     /// <summary>DAW-Look der Programm-Hülle (Wunsch 06.11.2026 „alle Programme im DAW-Stil“): nur im dunklen Trendo-Stil; hell, Kontrast und die OS-Stile behalten ihr Aussehen.</summary>
     static bool DawLook => !OsStyle && _theme is not ("hell" or "kontrast");
@@ -62,7 +62,7 @@ public partial class MainWindow
         seek.AddHandler(PointerPressedEvent, (_, _) => _mSeeking = true, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         seek.AddHandler(PointerReleasedEvent, (_, _) => { _mSeeking = false; _mPos = seek.Value; _audio?.Seek(seek.Value); }, Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
         var title = new TextBlock { Name = "ms-player-title", Text = song?.Title ?? "Nichts ausgewählt", Foreground = Text, FontSize = 13, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center, MaxWidth = 220, TextTrimming = TextTrimming.CharacterEllipsis };
-        var master = new TextBlock { Text = song is null ? "" : song.Mastered ? $"Master {SongProducer.TargetOf(song.MasterTarget).Lufs:0} LUFS".Replace("-", "−") : "nicht gemastert", Foreground = song?.Mastered == true ? Brush.Parse("#4ADE80") : Muted, FontSize = 11, VerticalAlignment = VerticalAlignment.Center };
+        var master = new TextBlock { Text = song is null ? "" : song.Mastered ? $"Master {SongProducer.TargetOf(song.MasterTarget).Lufs:0} LUFS".Replace("-", "−") : "nicht gemastert", Foreground = song?.Mastered == true ? SchriftFarbe("#4ADE80") : Muted, FontSize = 11, VerticalAlignment = VerticalAlignment.Center };
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,*,Auto"), ColumnSpacing = 10, Children = {
             new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, VerticalAlignment = VerticalAlignment.Center, Children = { back, pp, stop } },
             Pos(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { pos, tempo, takt, ton } }, 1),

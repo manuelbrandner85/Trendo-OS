@@ -13,7 +13,7 @@ public static class ImageTools
         Trendo.Core.AtomicFile.WriteAllBytes(path, data.ToArray()); // T-0715: atomar (vorher File.Create – ein Abbruch ließ ein halbes Bild zurück)
     }
 
-    static SKBitmap Load(string file) => SKBitmap.Decode(file) ?? throw new InvalidOperationException("Das Bild lässt sich nicht öffnen.");
+    static SKBitmap Load(string file) => SkBild.Decode(file) ?? throw new InvalidOperationException("Das Bild lässt sich nicht öffnen.");
 
     public static string Rotate(string file, int degrees)
     {

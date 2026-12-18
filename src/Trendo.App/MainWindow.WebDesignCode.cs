@@ -295,7 +295,7 @@ public partial class MainWindow
         using (var surface = SKSurface.Create(new SKImageInfo(w, h)))
         {
             var c = surface.Canvas; c.Clear(SKColors.White);
-            if (File.Exists(shot)) using (var page = SKBitmap.Decode(shot)) if (page is not null) c.DrawBitmap(page, 0, 0);
+            if (File.Exists(shot)) using (var page = SkBild.Decode(shot)) if (page is not null) c.DrawBitmap(page, 0, 0);
             using (var st = SKBitmap.Decode(strokes)) if (st is not null) c.DrawBitmap(st, new SKRect(0, 0, w, h));
             using var img = surface.Snapshot(); using var png = img.Encode(SKEncodedImageFormat.Png, 90);
             await File.WriteAllBytesAsync(result, png.ToArray());
@@ -459,7 +459,7 @@ public partial class MainWindow
         sp.Children.Add(new WrapPanel { Children = { Act("web-pub-pruefen", "Prüfen und Dateiliste zeigen", WebDesignPublishPrepare) } });
         if (_wdPlan is { } plan)
         {
-            foreach (var b in plan.Blockers.Take(10)) sp.Children.Add(P("✗ " + b, Brush.Parse("#F5A524"), 12));
+            foreach (var b in plan.Blockers.Take(10)) sp.Children.Add(P("✗ " + b, SchriftFarbe("#F5A524"), 12));
             foreach (var n in plan.Notes.Take(5)) sp.Children.Add(P("• " + n, Muted, 12));
             if (plan.Ok)
             {

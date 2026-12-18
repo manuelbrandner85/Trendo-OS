@@ -64,7 +64,7 @@ public partial class MainWindow
         if (d.Text("image").Length > 0)
         {
             var problem = ConsolePortKit.CheckImage(d.Text("image"));
-            sp.Children.Add(new TextBlock { Name = "con-image-state", Text = problem is null ? "✓ " + Path.GetFileName(d.Text("image")) : "✕ " + problem, TextWrapping = TextWrapping.Wrap, FontSize = 12, Foreground = Brush.Parse(problem is null ? "#3DDC84" : "#FF6B6B") });
+            sp.Children.Add(new TextBlock { Name = "con-image-state", Text = problem is null ? "✓ " + Path.GetFileName(d.Text("image")) : "✕ " + problem, TextWrapping = TextWrapping.Wrap, FontSize = 12, Foreground = SchriftFarbe(problem is null ? "#3DDC84" : "#FF6B6B") });
         }
         var owned = new CheckBox { Name = "con-owned", IsChecked = d.Flag("owned"), Content = new TextBlock { Text = "Ich besitze dieses Spiel und habe das Abbild selbst von meiner eigenen Disc erstellt.", TextWrapping = TextWrapping.Wrap, Foreground = Text, FontSize = 12 } };
         owned.IsCheckedChanged += (_, _) => { if (owned.IsChecked != d.Flag("owned")) ProgramRun(ConsoleKey, () => d.Set("owned", owned.IsChecked == true, "Besitz bestätigt")); };
@@ -149,7 +149,7 @@ public partial class MainWindow
     {
         var sp = new StackPanel { Name = "con-run", Spacing = 6, Margin = new Thickness(4, 0, 14, 4), MaxWidth = 760, HorizontalAlignment = HorizontalAlignment.Left };
         var problem = ConsolePortKit.ReadyToStart(d.Text("game"), d.Text("image"), d.Flag("owned"));
-        if (problem is not null) sp.Children.Add(new TextBlock { Name = "con-blocked", Text = problem, TextWrapping = TextWrapping.Wrap, Foreground = Brush.Parse("#F5A524"), FontSize = 12 });
+        if (problem is not null) sp.Children.Add(new TextBlock { Name = "con-blocked", Text = problem, TextWrapping = TextWrapping.Wrap, Foreground = SchriftFarbe("#F5A524"), FontSize = 12 });
         var project = ConsoleProject(d);
         foreach (var stage in new[] { "Grundlage", "Ausbau" })
         {

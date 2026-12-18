@@ -22,7 +22,12 @@ public sealed class BizDatenException(string message, Exception? inner = null) :
 /// passt er nicht, gibt es seit T-0820k (K5) eine <see cref="BizDatenException"/> statt still leerer Daten.</summary>
 public static class BizJson
 {
-    static readonly JsonSerializerOptions O = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+    static readonly JsonSerializerOptions O = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase, TypeInfoResolver = new System.Text.Json.Serialization.Metadata.DefaultJsonTypeInfoResolver { Modifiers = { LeererText } } };
+    /// <summary>T-0830c: Steht in einem Textfeld „null“, gilt es als leer. Was keinen leeren Text verträgt (Kennung, Art, Farbe), weist danach die Prüfung des Programms ab; Listen, Objekte und Zahlen bleiben streng.</summary>
+    static void LeererText(System.Text.Json.Serialization.Metadata.JsonTypeInfo t)
+    {
+        foreach (var p in t.Properties) if (p.PropertyType == typeof(string) && !p.IsSetNullable && p.Set is { } setzen) p.Set = (ziel, wert) => setzen(ziel, wert ?? "");
+    }
     public static JsonObject To<T>(T value) => JsonSerializer.SerializeToNode(value, O)!.AsObject();
     public static T From<T>(JsonNode? n) where T : new()
     {

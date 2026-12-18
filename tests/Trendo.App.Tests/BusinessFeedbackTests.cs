@@ -33,7 +33,7 @@ public class BusinessFeedbackTests
     {
         var (w, _, _) = Ui.Open();
         w.Show("biz-betrieb");
-        w.Find<TextBox>("op-t-name").Text = "Gold";
+        w.Find<TextBox>("op-t-name").Text = "Gold"; w.Find<TextBox>("op-t-price").Text = "19"; // T-0830f: der Preis ist Pflicht
         w.Find<Button>("op-t-add").Press();
         Assert.Contains(w.GetLogicalTexts(), t => t.Contains("Tarif „Gold“ angelegt"));
     }

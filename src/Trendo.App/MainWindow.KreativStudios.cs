@@ -53,7 +53,7 @@ public partial class MainWindow
     static Border KrCard(Control child, string? name = null) => new()
     {
         Name = name, Padding = new Thickness(16, 14), CornerRadius = new CornerRadius(10), Child = child,
-        Background = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative), GradientStops = { new GradientStop(Color.Parse("#1F2A3D"), 0), new GradientStop(Color.Parse("#151D2B"), 1) } },
+        Background = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative), GradientStops = { new GradientStop(Color.Parse(C("#1F2A3D", "#FFFFFF")), 0), new GradientStop(Color.Parse(C("#151D2B", "#F6F8FB")), 1) } },
         BorderBrush = Brush.Parse("#33D4A017"), BorderThickness = new Thickness(1), BoxShadow = BoxShadows.Parse("0 6 18 0 #55000000"),
     };
 
@@ -159,10 +159,10 @@ public partial class MainWindow
             result.Children.Add(H("Das Wichtigste", 15));
             if (s.Sentences.Count == 0) { result.Children.Add(P("Noch kein Text. Füge links einen Text ein.", Muted, 12)); return; }
             foreach (var x in s.Sentences)
-                result.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("18,*"), Children = { new TextBlock { Text = "•", Foreground = Accent, FontSize = 14 }, Pos(P(x, Text, 13), 1) } });
+                result.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("18,*"), Children = { new TextBlock { Text = "•", Foreground = TextAkzent, FontSize = 14 }, Pos(P(x, Text, 13), 1) } });
             var chips = new WrapPanel { Margin = new Thickness(0, 8, 0, 0) };
             foreach (var k in s.Keywords)
-                chips.Children.Add(new Border { Margin = new Thickness(0, 0, 6, 6), Padding = new Thickness(9, 3), CornerRadius = new CornerRadius(12), Background = Brush.Parse("#2A3A55"), Child = new TextBlock { Text = k, Foreground = Text, FontSize = 12 } });
+                chips.Children.Add(new Border { Margin = new Thickness(0, 0, 6, 6), Padding = new Thickness(9, 3), CornerRadius = new CornerRadius(12), Background = Brush.Parse(C("#2A3A55", "#E3E9F3")), Child = new TextBlock { Text = k, Foreground = Text, FontSize = 12 } });
             result.Children.Add(P("Stichwörter", Muted, 11)); result.Children.Add(chips);
             result.Children.Add(P($"{s.Words} Wörter · etwa {s.ReadMinutes} Minuten Lesezeit", Muted, 11));
         }
@@ -286,7 +286,7 @@ public partial class MainWindow
         Border Stage(string label, string bg, string name) => new()
         {
             Name = name, CornerRadius = new CornerRadius(10), Padding = new Thickness(12, 8), Background = Brush.Parse(bg), Margin = new Thickness(0, 0, 10, 0),
-            Child = new StackPanel { Spacing = 4, Children = { new TextBlock { Text = label, FontSize = 11, Foreground = Brush.Parse(bg == "#FFFFFF" ? "#6B7280" : "#9CA3AF") }, new Border { Height = 80, HorizontalAlignment = HorizontalAlignment.Left, Child = LogoDraw(v, bg) } } },
+            Child = new StackPanel { Spacing = 4, Children = { new TextBlock { Text = label, FontSize = 11, Foreground = SchriftFarbe(bg == "#FFFFFF" ? "#6B7280" : "#9CA3AF") }, new Border { Height = 80, HorizontalAlignment = HorizontalAlignment.Left, Child = LogoDraw(v, bg) } } },
         };
         var strip = new Grid { Name = "logo-workspace", ColumnDefinitions = new ColumnDefinitions("*,*,Auto"), Margin = new Thickness(0, 8, 0, 0) };
         strip.Children.Add(Stage("Auf hellem Grund", "#FFFFFF", "logo-light"));
@@ -328,8 +328,8 @@ public partial class MainWindow
         var cw = LogoKit.Contrast(s.Primary, "#FFFFFF"); var cb = LogoKit.Contrast(s.Primary, "#000000");
         sp.Children.Add(H("Kontrast", 13));
         sp.Children.Add(P($"Hauptfarbe zu Weiß {cw.ToString("0.0", De)}:1 · zu Schwarz {cb.ToString("0.0", De)}:1", Text, 12));
-        sp.Children.Add(P(Math.Max(cw, cb) >= 4.5 ? "✓ Gut lesbar auch in kleiner Schrift." : "⚠ Unter 4,5:1 – für kleine Schrift eine kräftigere Farbe wählen.", Math.Max(cw, cb) >= 4.5 ? Brush.Parse("#4ADE80") : Brush.Parse("#F5A524"), 12));
-        if (!LogoKit.IsHex(d.Text("primary")) || !LogoKit.IsHex(d.Text("accent"))) sp.Children.Add(P("Farben bitte als #RRGGBB eintragen, z. B. #1E3A8A.", Brush.Parse("#F5A524"), 12));
+        sp.Children.Add(P(Math.Max(cw, cb) >= 4.5 ? "✓ Gut lesbar auch in kleiner Schrift." : "⚠ Unter 4,5:1 – für kleine Schrift eine kräftigere Farbe wählen.", Math.Max(cw, cb) >= 4.5 ? SchriftFarbe("#4ADE80") : SchriftFarbe("#F5A524"), 12));
+        if (!LogoKit.IsHex(d.Text("primary")) || !LogoKit.IsHex(d.Text("accent"))) sp.Children.Add(P("Farben bitte als #RRGGBB eintragen, z. B. #1E3A8A.", SchriftFarbe("#F5A524"), 12));
         var pal = VectorKit.Palette(LogoVec(d));
         if (pal.Count > 0)
         {

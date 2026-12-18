@@ -33,6 +33,21 @@ public class T0774KiDokument_Ui
         public Task<string> ChatAsync(string model, IReadOnlyList<KiMessage> messages, CancellationToken ct = default) { Systems.Add(messages[0].Content); return Task.FromResult(reply(messages[^1].Content)); }
     }
 
+    [AvaloniaTheory(DisplayName = "T-0830c KI-Leiste: „Schließen“ steht immer oben rechts im sichtbaren Teil, auch nach einem langen Plan in einem niedrigen Fenster, und schließt")]
+    [InlineData(1080)] [InlineData(900)] [InlineData(820)] [InlineData(760)] [InlineData(700)]
+    public async Task Schliessen_sichtbar(int hoehe)
+    {
+        var (w, _, root) = Ui.Open(); MainWindow.AssistStepDelayMs = 0;
+        try
+        {
+            w.KiBackendsOverride = () => [new FixedKi(_ => Plans([.. Enumerable.Range(1, 8).Select(i => ("pdf.seiten_heraus", new JsonObject { ["seiten"] = $"1-{i % 5 + 1}" }))]))]; OpenPw(w, root); w.Height = hoehe; w.Width = 1366; Settle();
+            Assert.Equal("fehler", await Send(w, "Zieh acht Mal Seiten als neue Dateien heraus und fang vorn an")); Settle();
+            var zu = w.Find<Button>("assist-close"); var leiste = w.Find<StackPanel>("assist-panel"); Assert.InRange(Avalonia.VisualExtensions.TranslatePoint(zu, default, leiste)!.Value.Y, -2, 12);
+            RealClick(w, zu); Settle(); Assert.Null(w.TryFind<Button>("assist-close")); // ohne vorher hinzurollen
+        }
+        finally { MainWindow.AssistStepDelayMs = 140; w.KiBackendsOverride = null; w.PickOverride = null; w.Close(); }
+    }
+
     static string Plan(string action, JsonObject args) => new JsonObject { ["steps"] = new JsonArray(new JsonObject { ["action"] = action, ["args"] = args }) }.ToJsonString();
     static string Plans(params (string Action, JsonObject Args)[] steps) => new JsonObject { ["steps"] = new JsonArray([.. steps.Select(x => (JsonNode)new JsonObject { ["action"] = x.Action, ["args"] = x.Args })]) }.ToJsonString();
     static JsonObject Set(string pfad, string wert) => new() { ["pfad"] = pfad, ["wert"] = wert };

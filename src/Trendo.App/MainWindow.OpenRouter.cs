@@ -130,13 +130,13 @@ public partial class MainWindow
         sp.Children.Add(P("Zusätzlich zur KI auf deinem PC kannst du kostenlose KIs aus dem Internet nutzen – über OpenRouter. Trendo hält die Liste der kostenlosen Modelle selbst aktuell.", Text, 13));
         sp.Children.Add(new Border { Name = "or-privacy", Background = Brush.Parse("#1AFACC15"), BorderBrush = Brush.Parse("#55FACC15"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(12, 8),
             Child = P("Wichtig: Was du diese KIs fragst, geht ins Internet zu OpenRouter und dem jeweiligen Anbieter. Deine eigenen Dokumente („Wissen“) gibt Trendo nie mit. Für Privates nimm die KI auf dem PC.", Text, 12.5) });
-        if (_orMsg.Length > 0) sp.Children.Add(P(_orMsg, _orMsg.StartsWith('✓') ? Brush.Parse("#4ADE80") : Brush.Parse("#FACC15"), 12.5));
+        if (_orMsg.Length > 0) sp.Children.Add(P(_orMsg, _orMsg.StartsWith('✓') ? SchriftFarbe("#4ADE80") : SchriftFarbe("#FACC15"), 12.5));
 
         // C2: geführte Einrichtung
         var setup = new StackPanel { Name = "or-setup", Spacing = 6 };
         if (OpenRouterReady)
         {
-            setup.Children.Add(new TextBlock { Text = "✓ OpenRouter ist verbunden", Foreground = Brush.Parse("#4ADE80"), FontSize = 14, FontWeight = FontWeight.SemiBold });
+            setup.Children.Add(new TextBlock { Text = "✓ OpenRouter ist verbunden", Foreground = SchriftFarbe("#4ADE80"), FontSize = 14, FontWeight = FontWeight.SemiBold });
             var rm = new Button { Name = "or-key-remove", Content = "Schlüssel entfernen" };
             rm.Click += (_, _) => { OpenRouterRemoveKey(); Show("ki-internet"); };
             setup.Children.Add(rm);
@@ -176,7 +176,7 @@ public partial class MainWindow
             where.Children.Add(rb);
         }
         var today = RemoteCounter.Today();
-        where.Children.Add(new TextBlock { Name = "or-today", Text = $"Heute über das Internet: {today} von ca. {OpenRouterFree.DailyFreeLimit} kostenlosen Anfragen", Foreground = today >= OpenRouterFree.DailyFreeLimit ? Brush.Parse("#FACC15") : Muted, FontSize = 12, Margin = new Thickness(0, 4, 0, 0) });
+        where.Children.Add(new TextBlock { Name = "or-today", Text = $"Heute über das Internet: {today} von ca. {OpenRouterFree.DailyFreeLimit} kostenlosen Anfragen", Foreground = today >= OpenRouterFree.DailyFreeLimit ? SchriftFarbe("#FACC15") : Muted, FontSize = 12, Margin = new Thickness(0, 4, 0, 0) });
         sp.Children.Add(WCard(where));
 
         // C1: kostenlose Modelle nach Bereichen

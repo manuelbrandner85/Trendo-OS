@@ -124,7 +124,7 @@ public partial class MainWindow
             }
             var info = new StackPanel { Children = {
                 new TextBlock { Text = m.Name + (got ? "  ✓" : "") + (got && m.Runtime == KiRuntime.Ollama && m.Kind is KiKind.Chat or KiKind.Denken && m.Tag == standard ? " · Standard" : ""), Foreground = Text, FontSize = 13, FontWeight = FontWeight.SemiBold },
-                P($"{m.GoodFor} · {(m.Bytes >= 1L << 30 ? $"{m.Bytes / (double)(1L << 30):0.0} GB" : $"{Math.Max(1, m.Bytes / (1 << 20))} MB")} · {(fits ? "passt zu deinem PC" : $"braucht {m.MinRamGb} GB Arbeitsspeicher")} · Lizenz: {m.License}", fits ? null : Brush.Parse("#FACC15"), 10.5),
+                P($"{m.GoodFor} · {(m.Bytes >= 1L << 30 ? $"{m.Bytes / (double)(1L << 30):0.0} GB" : $"{Math.Max(1, m.Bytes / (1 << 20))} MB")} · {(fits ? "passt zu deinem PC" : $"braucht {m.MinRamGb} GB Arbeitsspeicher")} · Lizenz: {m.License}", fits ? null : SchriftFarbe("#FACC15"), 10.5),
             } };
             if (!sameHowTo) info.Children.Add(P("So geht's: " + m.HowTo, null, 10.5));
             // T-0739 (X-05): ehrlich je Modell, ob die Dateien eine feste Prüfsumme haben
@@ -132,7 +132,7 @@ public partial class MainWindow
             // „Einfach“ (V10: höchstens 400 Wörter je Ansicht): kurzer Satz, der volle Text steht im Hinweis beim Darüberfahren
             var simple = ProgramLevel == Trendo.Core.Programs.UserLevel.Einfach;
             var shaShort = fixedSha ? "Prüfsumme fest" : m.Runtime == KiRuntime.Ollama ? "Ollama-Prüfsumme" : "ohne Prüfsumme";
-            var shaLine = P((fixedSha ? "✓ " : "⚠ ") + (simple ? shaShort : shaText), fixedSha ? null : Brush.Parse("#FACC15"), 10.5); shaLine.Name = "kilib-sha-" + m.Id;
+            var shaLine = P((fixedSha ? "✓ " : "⚠ ") + (simple ? shaShort : shaText), fixedSha ? null : SchriftFarbe("#FACC15"), 10.5); shaLine.Name = "kilib-sha-" + m.Id;
             var shaTip = m.Files.FirstOrDefault(f => f.HasSha)?.ShaSource is { } shaSrc ? "Herkunft: " + shaSrc : null;
             if (simple || shaTip is not null) ToolTip.SetTip(shaLine, simple ? shaText + (shaTip is null ? "" : "\n" + shaTip) : shaTip);
             info.Children.Add(shaLine);
@@ -442,11 +442,11 @@ public partial class MainWindow
                     var stop = new Button { Name = "kilib-cancel", Content = "Abbrechen", VerticalAlignment = VerticalAlignment.Center };
                     stop.Click += (_, _) => { _kiTryCts?.Cancel(); _kiLibMsg = "Wird abgebrochen …"; Show("ki-bibliothek"); };
                     var t = NieKuerzen(new TextBlock { Name = "kilib-cpu-text", Text = _kiTryCpu.Length > 0 ? _kiTryCpu : "Das Bild entsteht …", TextWrapping = TextWrapping.Wrap,
-                        Foreground = _kiTryCpu.Length > 0 ? Brush.Parse("#FACC15") : Text, VerticalAlignment = VerticalAlignment.Center });
+                        Foreground = _kiTryCpu.Length > 0 ? SchriftFarbe("#FACC15") : Text, VerticalAlignment = VerticalAlignment.Center });
                     var row = new DockPanel { Name = "kilib-cpu", LastChildFill = true }; DockPanel.SetDock(stop, Avalonia.Controls.Dock.Right); row.Children.Add(stop); row.Children.Add(t);
                     sp.Children.Add(row);
                 }
-                if (m.Image?.LicenseNotice is { } lic) { var l = P("⚠ " + lic, Brush.Parse("#FACC15"), 11.5); l.Name = "kilib-try-license"; sp.Children.Add(NieKuerzen(l)); }
+                if (m.Image?.LicenseNotice is { } lic) { var l = P("⚠ " + lic, SchriftFarbe("#FACC15"), 11.5); l.Name = "kilib-try-license"; sp.Children.Add(NieKuerzen(l)); }
                 sp.Children.Add(p); sp.Children.Add(go);
                 break;
             }

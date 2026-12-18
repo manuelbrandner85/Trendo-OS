@@ -117,13 +117,13 @@ public partial class MainWindow
         PointCloud pc;
         try { pc = ScanCloudOf(s); }
         catch (Exception ex) when (ex is IOException or ArgumentException or InvalidOperationException or InvalidDataException or FormatException)
-        { return new Border { Name = "pc-error", Background = Brush.Parse("#212121"), CornerRadius = new CornerRadius(10), Child = new TextBlock { Text = "⚠ " + ex.Message, Foreground = Brush.Parse("#F87171"), FontSize = 15, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(24), VerticalAlignment = VerticalAlignment.Center } }; }
+        { return new Border { Name = "pc-error", Background = Brush.Parse("#212121"), CornerRadius = new CornerRadius(10), Child = new TextBlock { Text = "⚠ " + ex.Message, Foreground = SchriftFarbe("#F87171"), FontSize = 15, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(24), VerticalAlignment = VerticalAlignment.Center } }; }
         var view = new PointCloudView { Name = "pc-view", Cloud = pc, Yaw = s.Yaw, Pitch = s.Pitch, Zoom = s.Zoom, ByHeight = s.ColorBy != "auto", MeasureMode = _pcMeasure, Cursor = new Avalonia.Input.Cursor(_pcMeasure ? Avalonia.Input.StandardCursorType.Cross : Avalonia.Input.StandardCursorType.SizeAll) };
         view.Marks.AddRange(_pcMarks);
         view.ViewChanged = (yaw, pitch, zoom) => { var cur = ScanDoc.From(d.Data); cur.Yaw = yaw; cur.Pitch = pitch; cur.Zoom = zoom; cur.WriteTo(d.Data); }; // Ansicht ohne Rückgängig-Eintrag merken
         view.Picked = ScanPick;
         var overlay = new StackPanel { Margin = new Thickness(10), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Spacing = 4, IsHitTestVisible = false };
-        if (_pcMeasure) overlay.Children.Add(new Border { Background = Brush.Parse("#CC0A1322"), CornerRadius = new CornerRadius(8), Padding = new Thickness(10, 6), Child = new TextBlock { Name = "pc-measure-out", Foreground = Brush.Parse("#F5A524"), FontSize = 14, FontWeight = FontWeight.SemiBold,
+        if (_pcMeasure) overlay.Children.Add(new Border { Background = Brush.Parse("#CC0A1322"), CornerRadius = new CornerRadius(8), Padding = new Thickness(10, 6), Child = new TextBlock { Name = "pc-measure-out", Foreground = SchriftFarbe("#F5A524"), FontSize = 14, FontWeight = FontWeight.SemiBold,
             Text = _pcMarks.Count switch { 0 => "Messen: ersten Punkt anklicken", 1 => $"Punkt 1: {P3s(_pcMarks[0])} – zweiten Punkt anklicken", _ => $"Abstand {Fach.F(Dist(_pcMarks[0], _pcMarks[1]), 3)} · Höhenunterschied {Fach.F(Math.Abs(_pcMarks[1].Z - _pcMarks[0].Z), 3)}" } } });
         return new Panel { Children = { new Border { CornerRadius = new CornerRadius(10), ClipToBounds = true, Child = view }, overlay } };
     }
@@ -160,8 +160,7 @@ public partial class MainWindow
         void Num(string name, string label, double val, Action<ScanDoc, double> set)
         {
             var t = new TextBox { Name = name, Text = val.ToString("0.####", De), Width = 90 };
-            void Commit() { if (double.TryParse(t.Text, System.Globalization.NumberStyles.Float, De, out var v) && v != val) ScanEditDoc(d, label, x => set(x, v)); }
-            t.LostFocus += (_, _) => Commit(); OnEnter(t, () => { Commit(); Show(PK); });
+            FeldAnschluss(t, t.Text, now => ProgramRun(PK, () => { var v = FeldZahl(now, label); if (v != val) ScanEditDoc(d, label, x => set(x, v)); })); // T-0830
             sp.Children.Add(Row(P(label, Text, 12), t));
         }
         Num("pc-s-radius", "Störpunkt-Umkreis", s.Radius, (x, v) => x.Radius = v); Num("pc-s-minn", "min. Nachbarn", s.MinNeighbors, (x, v) => x.MinNeighbors = v);
@@ -170,8 +169,11 @@ public partial class MainWindow
         ComboBox Unit(string name, string cur, Action<ScanDoc, string> set) { var c = new ComboBox { Name = name, ItemsSource = units, SelectedItem = cur, Width = 70 }; c.SelectionChanged += (_, _) => { if (c.SelectedItem is string u && u != cur) ScanEditDoc(d, "Einheit", x => set(x, u)); }; return c; }
         sp.Children.Add(Row(P("Einheit von → nach", Text, 12), new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { Unit("pc-s-from", s.UnitFrom, (x, u) => x.UnitFrom = u), Unit("pc-s-to", s.UnitTo, (x, u) => x.UnitTo = u) } }));
         var box = new TextBox { Name = "pc-s-box", Text = string.Join(" ", s.Box.Select(b => Fach.F(b, 3))) };
-        void BoxCommit() { var b = (box.Text ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(x => double.TryParse(x, System.Globalization.NumberStyles.Float, De, out var v) ? v : double.NaN).ToArray(); if (b.Length == 6 && b.All(double.IsFinite) && !b.SequenceEqual(s.Box)) ScanEditDoc(d, "Box", x => x.Box = b); }
-        box.LostFocus += (_, _) => BoxCommit(); OnEnter(box, () => { BoxCommit(); Show(PK); });
+        FeldAnschluss(box, box.Text, now => ProgramRun(PK, () =>
+        {
+            var teile = now.Split(' ', StringSplitOptions.RemoveEmptyEntries); if (teile.Length != 6) throw new ArgumentException("Zuschneide-Box: Bitte sechs Zahlen mit Leerzeichen dazwischen eintragen, zum Beispiel 0 0 0 1 1 1.");
+            var b = teile.Select(x => FeldZahl(x, "Zuschneide-Box")).ToArray(); if (!b.SequenceEqual(s.Box)) ScanEditDoc(d, "Box", x => x.Box = b);
+        })); // T-0830
         sp.Children.Add(P("Zuschneide-Box „x1 y1 z1 x2 y2 z2“", null, 11)); sp.Children.Add(box);
         if (pc is not null) sp.Children.Add(Act2("pc-box-fit", "Box = ganzer Scan", () => { var i = pc.Info(); ScanEditDoc(d, "Box", x => x.Box = [i.Min.X, i.Min.Y, i.Min.Z, i.Max.X, i.Max.Y, i.Max.Z]); Show(PK); }));
         // Analyse
@@ -184,7 +186,7 @@ public partial class MainWindow
             Act2("pc-a-cmp", "Vergleichen", () => ProgramRun(PK, () => { var p = Need(other, "den zweiten Scan"); var r = ScanPlus.Compare(ScanCloud(d), PointCloud.Load(p)); _pcAnalysis = $"Abweichung zu {Path.GetFileName(p)}: Mittel {Fach.F(r.Mean, 4)} · größte {Fach.F(r.Max, 4)} · RMS {Fach.F(r.Rms, 4)}"; })),
             Act2("pc-a-merge", "Zusammenführen", () => ProgramRun(PK, () => { var p = Need(other, "den zweiten Scan"); if (!File.Exists(p)) throw new FileNotFoundException("Diese Datei gibt es nicht."); ScanAddOp(d, _ => new("merge", [], p)); })),
         } });
-        if (_pcAnalysis.Length > 0) sp.Children.Add(new SelectableTextBlock { Name = "pc-analysis", Text = _pcAnalysis, Foreground = Brush.Parse("#7FD3FF"), FontSize = 12, TextWrapping = TextWrapping.Wrap });
+        if (_pcAnalysis.Length > 0) sp.Children.Add(new SelectableTextBlock { Name = "pc-analysis", Text = _pcAnalysis, Foreground = SchriftFarbe("#7FD3FF"), FontSize = 12, TextWrapping = TextWrapping.Wrap });
         return sp;
     }
 

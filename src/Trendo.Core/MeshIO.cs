@@ -175,7 +175,7 @@ public static partial class Mesh3D
 
     /// <summary>Datei, auf die ein Modell verweist. Sie muss im Ordner des Modells liegen: Eine Datei darf Trendo nicht auf fremde Pfade oder Netzfreigaben schicken.
     /// Zeigt der Verweis woanders hin, gilt eine gleichnamige Datei neben dem Modell. Ohne passende Datei: null.</summary>
-    static string? FileBeside(string modelDir, string reference)
+    internal static string? FileBeside(string modelDir, string reference)
     {
         if (reference.Length == 0 || reference.Contains('\0')) return null;
         var compare = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;

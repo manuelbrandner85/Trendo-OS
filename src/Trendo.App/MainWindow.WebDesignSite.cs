@@ -112,7 +112,7 @@ public partial class MainWindow
 
         sp.Children.Add(new WrapPanel { Margin = new Thickness(0, 6, 0, 0), Children = { Act("web-pruefen", "Website prüfen (Titel, Adressen, Übersetzungen, Inhalte)", WebDesignCheckSite) } });
         if (_wdSeo is { Count: > 0 } f)
-            foreach (var x in f.Take(30)) sp.Children.Add(P((x.Ebene == "Fehler" ? "✗ " : "• ") + x.Text, x.Ebene == "Fehler" ? Brush.Parse("#F5A524") : Muted, 12));
+            foreach (var x in f.Take(30)) sp.Children.Add(P((x.Ebene == "Fehler" ? "✗ " : "• ") + x.Text, x.Ebene == "Fehler" ? SchriftFarbe("#F5A524") : Muted, 12));
         if (_wdSiteNote.Length > 0) sp.Children.Add(new TextBlock { Name = "web-seiten-note", Text = _wdSiteNote, FontSize = 12, TextWrapping = TextWrapping.Wrap, Foreground = AccentText });
         return Card("web-seiten-card", sp);
     }
@@ -188,7 +188,7 @@ public partial class MainWindow
                 var state = s.Fehlt ? "fehlt" : s.Offen == 0 ? "übersetzt" : s.Offen == s.Gesamt ? "noch nicht übersetzt" : $"{s.Offen} von {s.Gesamt} Texten offen";
                 var row = new WrapPanel { Name = $"web-uebersetzung-{ln}-{pn}" };
                 var editing = active.Adresse == s.Adresse && active.Sprache == l;
-                row.Children.Add(new TextBlock { Text = $"{(editing ? "✎ " : "")}{PageLabel(s.Adresse)}: {state}", Foreground = s.Offen == 0 && !s.Fehlt ? Muted : Brush.Parse("#F5A524"), FontSize = 12.5, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) });
+                row.Children.Add(new TextBlock { Text = $"{(editing ? "✎ " : "")}{PageLabel(s.Adresse)}: {state}", Foreground = s.Offen == 0 && !s.Fehlt ? Muted : SchriftFarbe("#F5A524"), FontSize = 12.5, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) });
                 if (!editing) row.Children.Add(Act($"web-uebersetzung-bearbeiten-{ln}-{pn}", "Bearbeiten", () => WebDesignOpenPage(s.Adresse, l)));
                 row.Children.Add(Act($"web-uebersetzung-ki-{ln}-{pn}", _wdTranslating ? "KI arbeitet …" : "KI-Vorschlag", () => { _ = WebDesignTranslateAi(s.Adresse, l); }));
                 if (WebDesignI18n.Proposal(dir, s.Adresse, l) is { } prop)
@@ -344,7 +344,7 @@ public partial class MainWindow
                 new Border { Width = 8 }, Act("web-cms-neu", "Neuer Eintrag", () => { _wdCmsItem = null; Show("dev"); }) } });
             sp.Children.Add(form);
         }
-        foreach (var f in WebDesignCms.Check(dir).Take(12)) sp.Children.Add(P((f.Ebene == "Fehler" ? "✗ " : "• ") + f.Text, f.Ebene == "Fehler" ? Brush.Parse("#F5A524") : Muted, 12));
+        foreach (var f in WebDesignCms.Check(dir).Take(12)) sp.Children.Add(P((f.Ebene == "Fehler" ? "✗ " : "• ") + f.Text, f.Ebene == "Fehler" ? SchriftFarbe("#F5A524") : Muted, 12));
         if (_wdCmsNote.Length > 0) sp.Children.Add(new TextBlock { Name = "web-cms-note", Text = _wdCmsNote, FontSize = 12, TextWrapping = TextWrapping.Wrap, Foreground = AccentText });
         return Card("web-cms-card", sp);
     }

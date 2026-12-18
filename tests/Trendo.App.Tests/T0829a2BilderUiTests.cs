@@ -88,7 +88,7 @@ public class T0829a2Bilder_Ui
             using var img = SKImage.FromBitmap(b); using var data = img.Encode(SKEncodedImageFormat.Jpeg, 95); var j = data.ToArray();
             byte[] exif = [0xFF, 0xE1, 0, 34, .. "Exif\0\0"u8, .. "MM\0*"u8, 0, 0, 0, 8, 0, 1, 0x01, 0x12, 0, 3, 0, 0, 0, 1, 0, 6, 0, 0, 0, 0, 0, 0];
             var f = Path.Combine(root, "quer.jpg"); File.WriteAllBytes(f, [.. j[..2], .. exif, .. j[2..]]);
-            var z = BildEinsatz.Vorbereiten(f, root, BildEinsatz.Foto); Assert.NotEqual(f, z); using var r = SKBitmap.Decode(z); Assert.Equal((200, 400), (r.Width, r.Height)); // links (rot) wird oben
+            var z = BildEinsatz.Vorbereiten(f, root, BildEinsatz.Foto); Assert.NotEqual(f, z); using var r = SKBitmap.Decode(File.ReadAllBytes(z)); Assert.Equal((200, 400), (r.Width, r.Height)); // links (rot) wird oben
             Assert.True(r.GetPixel(100, 50).Red > 200); Assert.True(r.GetPixel(100, 350).Blue > 200);
         }
         finally { Directory.Delete(root, true); }

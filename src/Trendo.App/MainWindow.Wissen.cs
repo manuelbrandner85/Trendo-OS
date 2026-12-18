@@ -194,7 +194,7 @@ public partial class MainWindow
                     if (link is null) { foreach (var word in seg.Split(' ')) if (word.Length > 0) line.Children.Add(new TextBlock { Text = word + " ", Foreground = Text, FontSize = 13.5 }); continue; }
                     var exists = Wissen.ByTitle(link) is not null; var target = link;
                     var lb = new Button { Name = $"wissen-link-{li++}", Content = (exists ? "" : "＋ ") + seg, Padding = new Thickness(3, 0), Margin = new Thickness(0, 0, 4, 0), Background = Brushes.Transparent, BorderThickness = new Thickness(0, 0, 0, 1),
-                        BorderBrush = Brush.Parse(exists ? "#2F86F6" : "#F5A524"), Foreground = Brush.Parse(exists ? "#5BA8FF" : "#F5A524"), FontSize = 13.5, Cursor = new Cursor(StandardCursorType.Hand) };
+                        BorderBrush = Brush.Parse(exists ? "#2F86F6" : "#F5A524"), Foreground = SchriftFarbe(exists ? "#5BA8FF" : "#F5A524"), FontSize = 13.5, Cursor = new Cursor(StandardCursorType.Hand) };
                     ToolTip.SetTip(lb, exists ? $"Zur Seite „{link}“" : $"Seite „{link}“ anlegen");
                     lb.Click += (_, _) => WikiOpen(target);
                     line.Children.Add(lb);

@@ -36,6 +36,8 @@ public static class Schriftsatz
 
     /// <summary>Enthält der Text Schrift, die von rechts nach links läuft (Arabisch, Hebräisch …)? Das PDF setzt stur von links nach rechts – die Wörter stünden verkehrt herum.</summary>
     public static bool VonRechts(IEnumerable<string> texte) => texte.Any(t => (t ?? "").EnumerateRunes().Any(VonRechts));
+    /// <summary>Die Meldung dazu – überall dieselbe (Bewerbung, Briefe schreiben, Verträge).</summary>
+    public const string VonRechtsText = "Arabische, hebräische und andere Schrift, die von rechts nach links läuft, kann Trendo noch nicht drucken – im PDF stünden die Zeichen in falscher Reihenfolge. Bitte in lateinischer Schrift schreiben.";
     static bool VonRechts(Rune r) => r.Value is (>= 0x590 and <= 0x8FF) or (>= 0xFB1D and <= 0xFDFF) or (>= 0xFE70 and <= 0xFEFE) or (>= 0x10800 and <= 0x10FFF) or (>= 0x1E800 and <= 0x1EFFF);
 
     static string? Familie(string familie, int z) => Unsichtbar(z) || PdfTools.HatZeichen(familie, z) ? familie : Ersatz.FirstOrDefault(f => PdfTools.HatZeichen(f, z));

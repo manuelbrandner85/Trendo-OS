@@ -67,7 +67,7 @@ public static class ProduktfotoSkia
     /// <summary>Graustufen-Maske (PNG der KI) lesen – Breite × Höhe Werte 0..255.</summary>
     public static (byte[] Werte, int W, int H) MaskeLaden(string file)
     {
-        using var codec = SKCodec.Create(file) ?? throw new InvalidDataException("Die Maske der KI ist nicht lesbar.");
+        using var codec = SkBild.Codec(file) ?? throw new InvalidDataException("Die Maske der KI ist nicht lesbar.");
         var info = new SKImageInfo(codec.Info.Width, codec.Info.Height, SKColorType.Gray8, SKAlphaType.Opaque);
         var px = new byte[info.Width * info.Height];
         var h = GCHandle.Alloc(px, GCHandleType.Pinned);

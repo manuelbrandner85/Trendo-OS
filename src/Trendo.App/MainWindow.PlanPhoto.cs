@@ -163,7 +163,7 @@ public partial class MainWindow
         var root = new DockPanel(); DockPanel.SetDock(bar, Avalonia.Controls.Dock.Top); root.Children.Add(bar); DockPanel.SetDock(lightBar, Avalonia.Controls.Dock.Top); root.Children.Add(lightBar);
         if (_archPhotoMsg.Length > 0)
         {
-            var msg = new TextBlock { Name = "arch-photo-msg", Text = _archPhotoMsg, FontSize = 12, Margin = new Thickness(2, 0, 0, 6), TextWrapping = TextWrapping.Wrap, Foreground = Brush.Parse(_archPhotoMsg.StartsWith('⚠') ? "#F87171" : _archPhotoMsg.StartsWith('✓') ? "#4ADE80" : "#7FD3FF") };
+            var msg = new TextBlock { Name = "arch-photo-msg", Text = _archPhotoMsg, FontSize = 12, Margin = new Thickness(2, 0, 0, 6), TextWrapping = TextWrapping.Wrap, Foreground = SchriftFarbe(_archPhotoMsg.StartsWith('⚠') ? "#F87171" : _archPhotoMsg.StartsWith('✓') ? "#4ADE80" : "#7FD3FF") };
             DockPanel.SetDock(msg, Avalonia.Controls.Dock.Top); root.Children.Add(msg);
         }
         root.Children.Add(stage);

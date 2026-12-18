@@ -158,7 +158,7 @@ public partial class MainWindow
                 var img = new Image { Stretch = Stretch.UniformToFill, Width = _photoSize, Height = _photoSize * 0.75 };
                 Thumb(img, path, (int)Math.Max(160, _photoSize * 1.4));
                 var cell = new Grid { Children = { new Border { Background = Brush.Parse("#FF2D2D2D") }, new TextBlock { Text = "🖼", FontSize = 22, Foreground = Muted, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }, img } };
-                if (favs.Contains(path)) cell.Children.Add(new TextBlock { Text = "★", FontSize = 16, Foreground = Brush.Parse("#FACC15"), Margin = new Thickness(6, 3), HorizontalAlignment = HorizontalAlignment.Right });
+                if (favs.Contains(path)) cell.Children.Add(new TextBlock { Text = "★", FontSize = 16, Foreground = SchriftFarbe("#FACC15"), Margin = new Thickness(6, 3), HorizontalAlignment = HorizontalAlignment.Right });
                 var badge = new Border { Width = 22, Height = 22, CornerRadius = new CornerRadius(11), Background = Brush.Parse("#D4A84B"), Margin = new Thickness(6), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, IsVisible = sel,
                     Child = new TextBlock { Text = "✓", Foreground = Brush.Parse("#1B1406"), FontWeight = FontWeight.Bold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } };
                 cell.Children.Add(badge);
@@ -210,9 +210,9 @@ public partial class MainWindow
             var yes = Act("photo-trash-yes", "Ja, in den Papierkorb", () => Try("medien", () =>
             {
                 var next = list.Count > 1 ? list[(i + 1) % list.Count].Path : null;
-                RecycleBin.Move(p.Path, CurrentPrincipal, _core.Audit, TrashOverride);
+                var blieb = FotoWeg(p.Path);
                 Albums.Forget([p.Path]); _photos!.RemoveAll(x => x.Path == p.Path); _photoOpen = next; _photoAskTrash = false;
-                _core.Audit.Append(CurrentPrincipal.Name, "photo.trash", Path.GetFileName(p.Path)); Say("In den Papierkorb verschoben – dort lässt es sich wiederherstellen.", "medien");
+                _core.Audit.Append(CurrentPrincipal.Name, "photo.trash", Path.GetFileName(p.Path)); Say("In den Papierkorb verschoben – dort lässt es sich wiederherstellen." + (blieb is null ? "" : " " + blieb), "medien");
             }), true);
             acts.Children.Add(new Border { Name = "photo-trash-ask", Background = Brush.Parse("#33F59E0B"), CornerRadius = new CornerRadius(8), Padding = new Thickness(8), Child = new StackPanel { Spacing = 6, Children = {
                 new TextBlock { Text = "Dieses Foto in den Papierkorb verschieben?", Foreground = Text, TextWrapping = TextWrapping.Wrap },
@@ -230,10 +230,21 @@ public partial class MainWindow
         return root;
     }
 
+    /// <summary>T-0830: Foto in den Papierkorb, seine Seitendateien (Sterne, Schlagwörter) mit. Eine .xmp, die auch eine RAW-Datei gleichen Namens braucht, bleibt. Rückgabe: was nicht mitging, oder null.</summary>
+    string? FotoWeg(string foto)
+    {
+        var seiten = Trendo.Core.Kreativ.PhotoXmp.Belonging(foto); // vorher ermitteln: danach fehlt das Foto
+        RecycleBin.Move(foto, CurrentPrincipal, _core.Audit, TrashOverride); string? why = null;
+        foreach (var s in seiten)
+            try { RecycleBin.Move(s, CurrentPrincipal, _core.Audit, TrashOverride); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException or PlatformNotSupportedException) { why = $"„{Path.GetFileName(foto)}“ liegt im Papierkorb, seine Angaben daneben ließen sich nicht mitnehmen: {e.Message}"; }
+        return why;
+    }
+
     /// <summary>Echte Bildgröße aus dem Dateikopf (ohne das ganze Bild zu laden).</summary>
     static (int W, int H)? PhotoSize(string path)
     {
-        try { using var c = SkiaSharp.SKCodec.Create(path); return c is null ? null : (c.Info.Width, c.Info.Height); } catch (Exception) { return null; }
+        try { using var c = SkBild.Codec(path); return c is null ? null : (c.Info.Width, c.Info.Height); } catch (Exception) { return null; }
     }
 
     Control PhotoDuplicates()
@@ -256,7 +267,7 @@ public partial class MainWindow
             {
                 var img = new Image { Width = 120, Height = 90, Stretch = Stretch.UniformToFill }; Thumb(img, g[k].Path, 180);
                 row.Children.Add(new StackPanel { Width = 130, Margin = new Thickness(0, 0, 8, 0), Children = { new Border { CornerRadius = new CornerRadius(6), ClipToBounds = true, BorderBrush = Brush.Parse(k == 0 ? "#2FBF71" : "#F0644B"), BorderThickness = new Thickness(2), Child = img },
-                    new TextBlock { Text = (k == 0 ? "bleibt · " : "Kopie · ") + Path.GetFileName(Path.GetDirectoryName(g[k].Path)), Foreground = k == 0 ? Brush.Parse("#2FBF71") : Muted, FontSize = 11, TextTrimming = TextTrimming.CharacterEllipsis } } });
+                    new TextBlock { Text = (k == 0 ? "bleibt · " : "Kopie · ") + Path.GetFileName(Path.GetDirectoryName(g[k].Path)), Foreground = k == 0 ? SchriftFarbe("#2FBF71") : Muted, FontSize = 11, TextTrimming = TextTrimming.CharacterEllipsis } } });
             }
             sp.Children.Add(Card(new StackPanel { Spacing = 6, Children = { new TextBlock { Text = $"{Path.GetFileName(g[0].Path)} · {g.Count}× · {DiskMapView.Size(g[0].Bytes)}", Foreground = Text, FontWeight = FontWeight.SemiBold }, row } }));
             if (++gi >= 50) break;
@@ -270,7 +281,7 @@ public partial class MainWindow
                 {
                     var gone = new List<string>(); string? why = null;
                     foreach (var x in _photoDups.SelectMany(g => g.Skip(1)))
-                        try { RecycleBin.Move(x.Path, CurrentPrincipal, _core.Audit, TrashOverride); gone.Add(x.Path); }
+                        try { var blieb = FotoWeg(x.Path); gone.Add(x.Path); if (blieb is not null) why = blieb; }
                         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { why = $"„{Path.GetFileName(x.Path)}“ bleibt, wo es ist. {e.Message}"; } // T-0828e: die übrigen trotzdem, und die Liste stimmt danach
                     Albums.Forget(gone); _photos!.RemoveAll(p => gone.Contains(p.Path)); _photoDupAsk = false;
                     _photoDups = why is null ? null : _photoDups.Select(g => g.Where(p => !gone.Contains(p.Path)).ToList()).Where(g => g.Count > 1).ToList();

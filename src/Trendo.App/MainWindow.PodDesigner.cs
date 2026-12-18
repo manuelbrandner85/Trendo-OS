@@ -359,8 +359,7 @@ public partial class MainWindow
             void Num(string key, string label, double value, Func<PodItem, double, PodItem> f)
             {
                 var t = new TextBox { Name = "pod-prop-" + key, Text = value.ToString("0.#", De), Width = 90 };
-                void Commit() { if (double.TryParse(t.Text, System.Globalization.NumberStyles.Float, De, out var v) && Math.Abs(v - value) > 0.04) Up(label, x => f(x, v)); }
-                t.LostFocus += (_, _) => Commit(); OnEnter(t, Commit);
+                FeldAnschluss(t, t.Text, now => ProgramRun(PodKey, () => { var v = FeldZahl(now, label); if (Math.Abs(v - value) > 0.04) d.Edit(label, x => PodDesign.Store(x, PodDesign.Items(x).Select(y => y.Id == i.Id ? f(y, v) : y))); })); // T-0830
                 sp.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("*,96"), Children = { new TextBlock { Text = label, Foreground = Text, VerticalAlignment = VerticalAlignment.Center, FontSize = 12 }, Pos(t, 1) } });
             }
             sp.Children.Add(H("Lage", 13));
@@ -509,7 +508,7 @@ public partial class MainWindow
         if (PodKittlOn)
         {
             if (!_kittlChecked) _ = PodKittlCheck();
-            sp.Children.Add(new TextBlock { Name = "pod-kittl-state", Text = KittlConnect.Text(_kittlState), Foreground = _kittlState == KittlConnect.State.Verbunden ? Brush.Parse("#3DDC84") : Muted, FontSize = 12, Margin = new Thickness(0, 4, 0, 0) });
+            sp.Children.Add(new TextBlock { Name = "pod-kittl-state", Text = KittlConnect.Text(_kittlState), Foreground = _kittlState == KittlConnect.State.Verbunden ? SchriftFarbe("#3DDC84") : Muted, FontSize = 12, Margin = new Thickness(0, 4, 0, 0) });
             var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
             if (_kittlState != KittlConnect.State.Verbunden)
             {

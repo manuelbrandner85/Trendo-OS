@@ -689,7 +689,7 @@ public partial class MainWindow
     {
         var sp = new StackPanel { Name = "ce-tests", Spacing = 1 };
         if (_ceTests is not { } t) { sp.Children.Add(P(CodeRunning && _ceRunWhat == "test" ? "Tests laufen …" : "Noch kein Testlauf. „✓ Testen“ startet die Tests des Projekts.", Muted, 12)); return sp; }
-        sp.Children.Add(P(t.Summary, t.Failed == 0 && t.Cases.Count > 0 ? Brush.Parse("#4ADE80") : Brush.Parse("#FCA5A5"), 12));
+        sp.Children.Add(P(t.Summary, t.Failed == 0 && t.Cases.Count > 0 ? SchriftFarbe("#4ADE80") : SchriftFarbe("#FCA5A5"), 12));
         var i = 0;
         foreach (var c in t.Cases.Take(400))
         {
@@ -732,11 +732,11 @@ public partial class MainWindow
     {
         var sp = new StackPanel { Name = "ce-package", Spacing = 3 };
         if (_cePkg is not { } k) { sp.Children.Add(P(CodeRunning && _ceRunWhat == "publish" ? "Paket wird gebaut …" : "Noch kein Paket. „Paket bauen“ macht aus dem Projekt ein fertiges Programm und startet es einmal zur Probe.", Muted, 12)); return sp; }
-        if (!k.Ok) { sp.Children.Add(P("✗ " + k.Message, Brush.Parse("#FCA5A5"), 12)); return sp; }
+        if (!k.Ok) { sp.Children.Add(P("✗ " + k.Message, SchriftFarbe("#FCA5A5"), 12)); return sp; }
         sp.Children.Add(P(k.Kind, Text, 12.5));
         sp.Children.Add(P($"Ordner: {k.Folder}  ·  {DevBuild.Size(k.Bytes)}", Muted, 11.5));
         sp.Children.Add(P($"ZIP: {k.Zip}  ·  {DevBuild.Size(k.ZipBytes)}  ·  SHA-256 {k.Sha256}", Muted, 11.5));
-        sp.Children.Add(P((k.ProbeOk ? "✓ Startprobe: " : "✗ Startprobe: ") + k.Probe, k.ProbeOk ? Brush.Parse("#4ADE80") : Brush.Parse("#FCA5A5"), 12));
+        sp.Children.Add(P((k.ProbeOk ? "✓ Startprobe: " : "✗ Startprobe: ") + k.Probe, k.ProbeOk ? SchriftFarbe("#4ADE80") : SchriftFarbe("#FCA5A5"), 12));
         var open = new Button { Name = "ce-package-open", Content = "Ordner öffnen", FontSize = 12, Margin = new Thickness(0, 4, 0, 0) };
         open.Click += (_, _) => Launch(k.Folder);
         sp.Children.Add(open);

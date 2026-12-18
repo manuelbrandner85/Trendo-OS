@@ -22,7 +22,7 @@ public partial class MainWindow
         if (ext == ".svg") r = GestaltenKit.FarbenAusVektor(VectorKit.FromSvg(File.ReadAllText(file)).Doc);
         else if (ext is ".png" or ".jpg" or ".jpeg")
         {
-            using var bmp = SkiaSharp.SKBitmap.Decode(file) ?? throw new InvalidDataException("Das Bild ließ sich nicht lesen.");
+            using var bmp = SkBild.Decode(file) ?? throw new InvalidDataException("Das Bild ließ sich nicht lesen.");
             var k = Math.Min(1.0, 160.0 / Math.Max(bmp.Width, bmp.Height));
             using var small = k < 1 ? bmp.Resize(new SkiaSharp.SKImageInfo(Math.Max(1, (int)(bmp.Width * k)), Math.Max(1, (int)(bmp.Height * k))), new SkiaSharp.SKSamplingOptions(SkiaSharp.SKFilterMode.Linear)) : bmp.Copy();
             var px = new List<(byte, byte, byte, byte)>(small.Width * small.Height);
@@ -46,12 +46,10 @@ public partial class MainWindow
     /// <summary>Textfeld mit Übernahme beim Verlassen und mit Enter (einzeilig). Name für Screenreader = Beschriftung.</summary>
     TextBox GsField(string key, string name, string value, string label, Action<string> set, bool multi = false, double? width = null, int minHeight = 70)
     {
-        var shown = value;
         var t = new TextBox { Name = name, Text = value, PlaceholderText = label, AcceptsReturn = multi, TextWrapping = multi ? TextWrapping.Wrap : TextWrapping.NoWrap, MinHeight = multi ? minHeight : 0 };
         AutomationProperties.SetName(t, label);
         if (width is { } w) { t.Width = w; t.HorizontalAlignment = HorizontalAlignment.Left; }
-        void Commit() { var now = t.Text ?? ""; if (now == shown) return; shown = now; ProgramRun(key, () => set(now)); }
-        t.LostFocus += (_, _) => Commit(); OnEnter(t, Commit);
+        FeldAnschluss(t, value, now => ProgramRun(key, () => set(now))); // T-0830
         return t;
     }
 
@@ -65,7 +63,7 @@ public partial class MainWindow
         {
             var ii = i;
             var b = new Button { Name = prefix + "-mode-" + i, Content = modes[i], Padding = new Thickness(14, 5), Margin = new Thickness(0, 0, 6, 0),
-                Background = i == mode ? Brush.Parse("#3AD4A017") : Brush.Parse("#151A22"), BorderBrush = i == mode ? Accent : Brush.Parse("#22FFFFFF"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(14) };
+                Background = i == mode ? Brush.Parse("#3AD4A017") : Brush.Parse(C("#151A22", "#FFFFFF")), BorderBrush = i == mode ? Accent : Brush.Parse(C("#22FFFFFF", "#33335C99")), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(14) };
             AutomationProperties.SetName(b, modes[i] + (i == mode ? " (gewählt)" : ""));
             b.Click += (_, _) => { set(ii); Show(key); };
             bar.Children.Add(b);

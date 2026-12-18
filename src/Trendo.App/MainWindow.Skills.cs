@@ -70,7 +70,7 @@ public partial class MainWindow
                 if (open) card.Children.Add(new SelectableTextBlock { Name = "skill-body", Text = s.Body, Foreground = Text, FontSize = 12, TextWrapping = TextWrapping.Wrap });
                 // Skill-Prüfung wie bei Claude Skills/GPTs: Hinweise nur für eigene und geladene Skills
                 if (s.Origin != "mitgeliefert" && SkillLibrary.Lint(s) is { Count: > 0 } lint)
-                    card.Children.Add(new TextBlock { Name = $"skill-lint-{i}", Text = "Tipp: " + string.Join(" · ", lint), Foreground = Brush.Parse("#F5A524"), FontSize = 11, TextWrapping = TextWrapping.Wrap });
+                    card.Children.Add(new TextBlock { Name = $"skill-lint-{i}", Text = "Tipp: " + string.Join(" · ", lint), Foreground = SchriftFarbe("#F5A524"), FontSize = 11, TextWrapping = TextWrapping.Wrap });
                 sp.Children.Add(Card(card));
                 i++;
             }

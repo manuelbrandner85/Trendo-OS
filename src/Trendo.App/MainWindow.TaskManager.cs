@@ -140,7 +140,7 @@ public partial class MainWindow
                     var gpu = _tmGpu is null ? "–" : $"{_tmGpu.GetValueOrDefault(r.Pid):0.0} %";
                     var g = new Grid { Name = $"tm-row-{i++}", ColumnDefinitions = new ColumnDefinitions("*,90,110,80,80,140"), Background = r.Own ? Brush.Parse("#14D4A84B") : Brushes.Transparent, Children = {
                         new TextBlock { Text = r.Name + (r.Own ? "  · Trendo" : ""), Foreground = Text, FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 3) },
-                        Pos(new TextBlock { Text = $"{r.CpuPercent:0.0} %", Foreground = r.CpuPercent >= 50 ? Brush.Parse("#F97316") : Text, FontSize = 12, VerticalAlignment = VerticalAlignment.Center }, 1),
+                        Pos(new TextBlock { Text = $"{r.CpuPercent:0.0} %", Foreground = r.CpuPercent >= 50 ? SchriftFarbe("#F97316") : Text, FontSize = 12, VerticalAlignment = VerticalAlignment.Center }, 1),
                         Pos(new TextBlock { Text = ResourceMonitor.Size(r.Bytes), Foreground = Text, FontSize = 12, VerticalAlignment = VerticalAlignment.Center }, 2),
                         Pos(new TextBlock { Name = $"tm-gpu-{r.Pid}", Text = gpu, Foreground = Text, FontSize = 12, VerticalAlignment = VerticalAlignment.Center }, 3),
                         Pos(new TextBlock { Text = r.Pid.ToString(), Foreground = Muted, FontSize = 11.5, VerticalAlignment = VerticalAlignment.Center }, 4),

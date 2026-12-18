@@ -37,7 +37,7 @@ public partial class MainWindow
                 Content = new DockPanel { Children = {
                     Dk(new Border { Width = 5, CornerRadius = new CornerRadius(14, 0, 0, 14), Background = Brush.Parse(col) }, Avalonia.Controls.Dock.Left),
                     new StackPanel { Margin = new Thickness(12, 10), Spacing = 4, Children = {
-                        new TextBlock { Text = t.Category.ToUpperInvariant(), Foreground = Brush.Parse(col), FontSize = 10, FontWeight = FontWeight.Bold, LetterSpacing = 0.5 },
+                        new TextBlock { Text = t.Category.ToUpperInvariant(), Foreground = SchriftFarbe(col), FontSize = 10, FontWeight = FontWeight.Bold, LetterSpacing = 0.5 },
                         new TextBlock { Text = t.Name, Foreground = Text, FontSize = 14, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis },
                         new TextBlock { Text = preview.Length > 90 ? preview[..90] + " …" : preview, Foreground = Muted, FontSize = 11, TextWrapping = TextWrapping.Wrap, MaxHeight = 30, TextTrimming = TextTrimming.CharacterEllipsis } } } } } };
             Hover(b);
@@ -83,7 +83,7 @@ public partial class MainWindow
     {
         var sp = new StackPanel { Name = "prompt-hints", Spacing = 2 };
         foreach (var h in PromptLibrary.Check(text))
-            sp.Children.Add(P((h.Level == "ok" ? "✓ " : h.Level == "warn" ? "⚠ " : "") + h.Text, h.Level == "warn" ? Brush.Parse("#FACC15") : null, 11));
+            sp.Children.Add(P((h.Level == "ok" ? "✓ " : h.Level == "warn" ? "⚠ " : "") + h.Text, h.Level == "warn" ? SchriftFarbe("#FACC15") : null, 11));
         return sp;
     }
 

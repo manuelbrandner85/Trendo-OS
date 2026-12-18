@@ -121,7 +121,7 @@ public partial class MainWindow
         var go = Act("agent-go", a.Busy ? "Arbeitet …" : "Los", () => _ = AgentGo(goal.Text ?? ""), true); go.IsEnabled = !a.Busy;
         sp.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("*,8,Auto"), Children = { goal, Pos(go, 2) } });
         if (a.Goal.Length == 0) sp.Children.Add(P("Sag in deinen Worten, was du willst, und drück „Los“. Ich plane, setze um, prüfe und bessere selbst nach – am Ende fragst du nur: behalten oder nicht.", Muted, 11.5));
-        if (a.Status.Length > 0) sp.Children.Add(new TextBlock { Name = "agent-status", Text = a.Status, Foreground = a.Status.StartsWith('⚠') ? Brush.Parse("#F97316") : GoldText(), FontSize = 15, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
+        if (a.Status.Length > 0) sp.Children.Add(new TextBlock { Name = "agent-status", Text = a.Status, Foreground = a.Status.StartsWith('⚠') ? SchriftFarbe("#F97316") : GoldText(), FontSize = 15, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
 
         // Rückfrage nur bei Bedarf: Knöpfe, danach geht es von selbst weiter
         if (!a.Busy && a.Plan?.Questions.FirstOrDefault(q => !a.Answers.ContainsKey(q.Question)) is { } q)
@@ -157,15 +157,15 @@ public partial class MainWindow
             var list = new StackPanel { Name = "agent-steps", Spacing = 2 };
             var finished = a.Done || a.Status.StartsWith('✓');
             for (var i = 0; i < p.Steps.Count; i++)
-                list.Children.Add(new TextBlock { Name = $"agent-step-{i}", Text = (finished ? "✓ " : a.Applied.Count > 0 ? "◐ " : "○ ") + p.Steps[i], Foreground = finished ? Brush.Parse("#86EFAC") : Text, FontSize = 12.5, TextWrapping = TextWrapping.Wrap });
+                list.Children.Add(new TextBlock { Name = $"agent-step-{i}", Text = (finished ? "✓ " : a.Applied.Count > 0 ? "◐ " : "○ ") + p.Steps[i], Foreground = finished ? SchriftFarbe("#86EFAC") : Text, FontSize = 12.5, TextWrapping = TextWrapping.Wrap });
             foreach (var l in a.Log) list.Children.Add(new TextBlock { Text = "· " + l, Foreground = Muted, FontSize = 11, TextWrapping = TextWrapping.Wrap });
             sp.Children.Add(Card(list));
         }
         if (a.Applied.Count > 0 || a.Checks.Count > 0)
         {
             var det = new StackPanel { Spacing = 4 };
-            foreach (var c in a.Checks) det.Children.Add(new TextBlock { Text = (c.Ok ? "✓ " : "✕ ") + c.Text, Foreground = c.Ok ? Brush.Parse("#86EFAC") : Brush.Parse("#FCA5A5"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap });
-            foreach (var r in a.Rejected) det.Children.Add(P("⚠ " + r, Brush.Parse("#F5A524"), 11));
+            foreach (var c in a.Checks) det.Children.Add(new TextBlock { Text = (c.Ok ? "✓ " : "✕ ") + c.Text, Foreground = c.Ok ? SchriftFarbe("#86EFAC") : SchriftFarbe("#FCA5A5"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap });
+            foreach (var r in a.Rejected) det.Children.Add(P("⚠ " + r, SchriftFarbe("#F5A524"), 11));
             var k = 0;
             foreach (var c in a.Applied.GroupBy(c => c.Path).Select(g => new AgentChange(g.Key, g.First().Before, g.Last().After, 0, 0)))
             {
@@ -177,7 +177,7 @@ public partial class MainWindow
                 var diff = new StackPanel();
                 foreach (var line in TrendoAgent.Diff(c.Before ?? "", c.After, 300))
                     diff.Children.Add(new TextBlock { Text = line, FontFamily = new FontFamily("Cascadia Mono, Consolas, monospace"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap,
-                        Foreground = line.StartsWith('+') ? Brush.Parse("#86EFAC") : line.StartsWith('-') ? Brush.Parse("#FCA5A5") : Muted });
+                        Foreground = line.StartsWith('+') ? SchriftFarbe("#86EFAC") : line.StartsWith('-') ? SchriftFarbe("#FCA5A5") : Muted });
                 det.Children.Add(new Border { CornerRadius = new CornerRadius(8), Background = Brush.Parse("#FF0A0F1C"), Padding = new Thickness(8), MaxHeight = 300, Child = new ScrollViewer { Content = diff } });
             }
             sp.Children.Add(new Expander { Name = "agent-details", Header = "Details: Prüfung und Vorher/Nachher", Content = det, IsExpanded = false });

@@ -284,8 +284,9 @@ public static partial class QuizKit
 
     // ---------- Daten prüfen (T-0829d2) ----------
 
-    /// <summary>Felder, die im gespeicherten Quiz oder Kurs leer („null“) sein dürfen.</summary>
-    static readonly HashSet<string> DarfLeer = ["bild", "bildText", "schieber", "bilder", "quiz"];
+    /// <summary>Felder, die im gespeicherten Quiz oder Kurs leer („null“) sein dürfen. T-0830c: auch reine Textfelder – ein fehlender Text ist ein leerer Text, kein Schaden.
+    /// Listen, Zahlen, Kennungen und die Art einer Frage gehören nicht dazu: Dort ließe sich nicht sagen, was fehlt.</summary>
+    static readonly HashSet<string> DarfLeer = ["bild", "bildText", "schieber", "bilder", "quiz", "titel", "beschreibung", "text", "erklaerung", "einheit", "links", "rechts", "name", "zuletzt", "datum"];
     internal static string Wo(string pfad)
     {
         var f = Regex.Match(pfad, @"fragen\[(\d+)\]"); var feld = Regex.Matches(pfad, @"[\p{L}]+(?=\W*$|\[\d+\]\W*$)").LastOrDefault()?.Value;
@@ -303,7 +304,7 @@ public static partial class QuizKit
     {
         if (n is null) return new(); if (n is not JsonObject o) throw Kaputt("des Quiz", "");
         LeerePruefen(o, "$", "des Quiz");
-        try { return o.Deserialize<Quiz>(Quiz.O)!; } catch (Exception e) when (e is JsonException or InvalidOperationException or FormatException) { throw Kaputt("des Quiz", (e as JsonException)?.Path ?? "", e); }
+        try { return o.Deserialize<Quiz>(Quiz.O)!.Geglaettet(); } catch (Exception e) when (e is JsonException or InvalidOperationException or FormatException) { throw Kaputt("des Quiz", (e as JsonException)?.Path ?? "", e); }
     }
 
     static bool Voll(QuizAntwort a) => a.Text.Trim().Length > 0 || a.Bild is not null;

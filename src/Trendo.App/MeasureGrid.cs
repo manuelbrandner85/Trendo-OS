@@ -33,6 +33,7 @@ public sealed class MeasureGrid : Panel, IWorkSurface
             else if (e.Key == Key.Escape) { Finish(false); e.Handled = true; if (VisualRoot is not null) Focus(); }
         };
         _edit.LostFocus += (_, _) => { if (_edit.IsVisible) Finish(true); };
+        OffeneEingaben.Anmelden(_edit, zu => { if (!_edit.IsVisible) return; if (zu) Finish(true); else Take(); }, darin: true); // T-0830
     }
 
     public bool Editing => _edit.IsVisible;
@@ -50,16 +51,22 @@ public sealed class MeasureGrid : Panel, IWorkSurface
         if (_s.Columns.Count == 0) return;
         var (x, y) = CellPos(Col, Row);
         _editRect = new Rect(x, y - 1, CellW + 1, CellH + 2); InvalidateArrange();
-        _edit.Text = initial ?? (_s.Get(Col, Row) is { } v ? v.ToString("0.##########", CultureInfo.GetCultureInfo("de-DE")) : "");
+        _stand = _s.Get(Col, Row) is { } v ? v.ToString("0.##########", CultureInfo.GetCultureInfo("de-DE")) : ""; _edit.Text = initial ?? _stand; OffeneEingaben.Ursprung(_edit, _stand);
         _edit.IsVisible = true; _edit.Focus(); _edit.CaretIndex = _edit.Text?.Length ?? 0;
     }
 
     void Finish(bool keep)
     {
-        if (!_edit.IsVisible) return; _edit.IsVisible = false;
-        if (keep) { var t = _edit.Text ?? ""; var old = _s.Get(Col, Row); var same = old is null ? t.Trim() == "" : t.Trim() == old.Value.ToString("0.##########", CultureInfo.GetCultureInfo("de-DE")); if (!same) _commit(Col, Row, t); }
+        if (!_edit.IsVisible) return;
+        if (!keep && OffeneEingaben.Zurueck(_edit)) _select(Col, Row);
+        _edit.IsVisible = false;
+        if (keep) OffeneEingaben.Schreiben(_edit, Take);
         InvalidateVisual();
     }
+
+    /// <summary>T-0830c: der zuletzt übernommene Wert dieser Zelle. Nach einem Zwischensichern zählt der, sonst bliebe ein zurückgetippter alter Wert liegen.</summary>
+    string _stand = "";
+    void Take() { var t = _edit.Text ?? ""; if (t.Trim() == _stand) return; _commit(Col, Row, t); _stand = t.Trim(); }
 
     void Move(int dc, int dr)
     {

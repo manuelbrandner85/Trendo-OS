@@ -54,12 +54,12 @@ public partial class MainWindow
         var file = Field("xr-file-path", "3D-Modell (.glb, .gltf, .obj, .stl)", 320, XrFile); bar.Children.Add(file);
         bar.Children.Add(Btn("xr-open", "Öffnen", () => XrRun(() => { var p = Need(file, "das Modell"); if (!File.Exists(p)) throw new FileNotFoundException("Diese Datei gibt es nicht."); XrFile = p; _xrMsg = ""; }), true));
         bar.Children.Add(Btn("xr-sample", "Beispielmodell", () => XrRun(() => { XrFile = XrSample.Write(Path.Combine(WorkFolder("Modell-Prüfer"), "beispiel-leseecke.glb")); _xrMsg = "Beispiel geladen: Leseecke mit Sessel, Pflanze und Teppich in echten Maßen."; })));
-        if (_xrMsg.Length > 0) bar.Children.Add(new TextBlock { Name = "xr-msg", Text = _xrMsg, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 4), FontSize = 12, Foreground = Brush.Parse(_xrMsg.StartsWith('⚠') ? "#F87171" : "#4ADE80") });
+        if (_xrMsg.Length > 0) bar.Children.Add(new TextBlock { Name = "xr-msg", Text = _xrMsg, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 4), FontSize = 12, Foreground = SchriftFarbe(_xrMsg.StartsWith('⚠') ? "#F87171" : "#4ADE80") });
 
         // Mitte: 3D-Ansicht
         Control center;
         if (mesh is null)
-            center = new Border { Name = "xr-empty", Background = Brush.Parse("#212121"), CornerRadius = new CornerRadius(10), Child = new TextBlock { Text = err is null ? "Modell oben wählen oder hierher ziehen – oder das Beispielmodell laden." : "⚠ " + err, Foreground = err is null ? Muted : Brush.Parse("#F87171"), FontSize = 15, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(24), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } };
+            center = new Border { Name = "xr-empty", Background = Brush.Parse("#212121"), CornerRadius = new CornerRadius(10), Child = new TextBlock { Text = err is null ? "Modell oben wählen oder hierher ziehen – oder das Beispielmodell laden." : "⚠ " + err, Foreground = err is null ? Muted : SchriftFarbe("#F87171"), FontSize = 15, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(24), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } };
         else
         {
             var view = new MeshView { Name = "xr-view", Model = mesh, Wire = _xrWire, EyeHeightCm = _xrEye ? XrPro.EyeCm : null, EyeDistanceCm = XrPro.ViewDistanceCm, Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.SizeAll) };
@@ -106,8 +106,8 @@ public partial class MainWindow
             var problems = XrProblems(mesh, info, det);
             sp.Children.Add(H("Fehler im Modell", 12));
             var list = new StackPanel { Name = "xr-problems", Spacing = 2 };
-            if (problems.Count == 0) list.Children.Add(new TextBlock { Name = "xr-problem-0", Text = "✓ Keine Fehler gefunden.", Foreground = Brush.Parse("#4ADE80"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap });
-            for (var k = 0; k < problems.Count; k++) list.Children.Add(new TextBlock { Name = "xr-problem-" + k, Text = "⚠ " + problems[k], Foreground = Brush.Parse("#FACC15"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap });
+            if (problems.Count == 0) list.Children.Add(new TextBlock { Name = "xr-problem-0", Text = "✓ Keine Fehler gefunden.", Foreground = SchriftFarbe("#4ADE80"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap });
+            for (var k = 0; k < problems.Count; k++) list.Children.Add(new TextBlock { Name = "xr-problem-" + k, Text = "⚠ " + problems[k], Foreground = SchriftFarbe("#FACC15"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap });
             sp.Children.Add(list);
             sp.Children.Add(XrGltfCard()); // Alle Studios, Runde 5: Khronos-Prüfung und Packen für Web-Seiten
             sp.Children.Add(new SelectableTextBlock { Name = "xr-stats", Foreground = Muted, FontSize = 11.5, TextWrapping = TextWrapping.Wrap, Text = $"{Fach.F(info.Vertices, 0)} Punkte · {info.Meshes} Netze · {info.Materials} Materialien · {info.Nodes} Knoten · {info.Animations} Animationen" + (info.Generator.Length > 0 ? $" · erstellt mit {info.Generator}" : "") });

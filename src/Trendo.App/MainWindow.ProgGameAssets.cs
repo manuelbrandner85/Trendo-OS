@@ -102,7 +102,7 @@ public partial class MainWindow
         {
             var hh = h;
             sp.Children.Add(new DockPanel { Children = { Dk(Act($"game-asset-get-{i}", "Laden", () => _ = GameAssetGodotLoad(d, hh)), Avalonia.Controls.Dock.Right),
-                P($"{h.Title} · {h.Category} · {h.License} · {h.Author}", FreeModels.Commercial(h.License) || h.License.Contains("MIT") ? Text : Brush.Parse("#F5A524"), 12) } });
+                P($"{h.Title} · {h.Category} · {h.License} · {h.Author}", FreeModels.Commercial(h.License) || h.License.Contains("MIT") ? Text : SchriftFarbe("#F5A524"), 12) } });
         }
         // Seiten ohne Schnittstelle
         var sites = new WrapPanel { Name = "game-asset-sites" };
@@ -113,7 +113,7 @@ public partial class MainWindow
         }
         sites.Children.Add(Act("game-asset-pickup", "Neue Downloads", GameAssetPickup, true));
         sp.Children.Add(sites);
-        if (_gaMsg.Length > 0) sp.Children.Add(P(_gaMsg, _gaMsg.StartsWith('⚠') ? Brush.Parse("#F5A524") : Muted, 12));
+        if (_gaMsg.Length > 0) sp.Children.Add(P(_gaMsg, _gaMsg.StartsWith('⚠') ? SchriftFarbe("#F5A524") : Muted, 12));
         // Verwendung zuordnen
         if (_gaPending.Count > 0)
         {
@@ -138,7 +138,7 @@ public partial class MainWindow
             sp.Children.Add(new DockPanel { Children = { Dk(Act($"game-asset-del-{i}", "✕", () => ProgramRun(GK, () => d.Edit("Asset entfernen", x => (x["assets"] as JsonArray)?.RemoveAt(idx)))), Avalonia.Controls.Dock.Right),
                 P($"{a["name"].AsText()} · {GameAssets.Uses.FirstOrDefault(u => u.Id == a["use"].AsText()).Label} · {a["source"].AsText()} · {a["license"].AsText()}" + (a["author"].AsText() is { Length: > 0 } au ? " · " + au : ""), Text, 12) } });
         }
-        foreach (var w in GameAssets.Check(d.Data, commercial: true)) sp.Children.Add(P("⚠ " + w, Brush.Parse("#F5A524"), 12));
+        foreach (var w in GameAssets.Check(d.Data, commercial: true)) sp.Children.Add(P("⚠ " + w, SchriftFarbe("#F5A524"), 12));
         if (GameAssets.Credits(d.Data) is { Length: > 0 } credits)
             sp.Children.Add(new TextBox { Name = "game-asset-credits", Text = credits, IsReadOnly = true, TextWrapping = TextWrapping.Wrap, FontSize = 11, MaxHeight = 160 });
         return sp;

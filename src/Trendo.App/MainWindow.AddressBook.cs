@@ -35,10 +35,16 @@ public partial class MainWindow
         var col = Color.Parse(AbColors[StableHash(c.Name) % AbColors.Length]);
         var g = new Grid { Width = size, Height = size, Children = { new Ellipse { Fill = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative), GradientStops = { new GradientStop(col, 0), new GradientStop(Color.FromRgb((byte)(col.R * 0.55), (byte)(col.G * 0.55), (byte)(col.B * 0.55)), 1) } } },
             new TextBlock { Text = initials, Foreground = Brushes.White, FontSize = size * 0.38, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } } };
-        if (c.Photo.Length > 0 && File.Exists(c.Photo))
-            try { using var s = File.OpenRead(c.Photo); g.Children.Add(new Border { Width = size, Height = size, CornerRadius = new CornerRadius(size / 2), ClipToBounds = true, Child = new Image { Source = Bitmap.DecodeToWidth(s, (int)(size * 2)), Stretch = Stretch.UniformToFill } }); } catch (Exception) { }
+        if (Trendo.Core.Buero.Dokumentdatei.VorhandenesBild(c.Photo) is { } bild)
+            try { using var s = File.OpenRead(bild); g.Children.Add(new Border { Width = size, Height = size, CornerRadius = new CornerRadius(size / 2), ClipToBounds = true, Child = new Image { Source = Bitmap.DecodeToWidth(s, (int)(size * 2)), Stretch = Stretch.UniformToFill } }); } catch (Exception) { }
         return g;
     }
+
+    /// <summary>T-0830c: Warum das Foto dieses Kontakts nicht erscheint (Netzlaufwerk, Verknüpfung, Datei weg) – null, wenn alles da ist oder keins eingetragen ist.</summary>
+    static string? AbFotoGrund(Contact c) => (c.Photo ?? "").Length == 0 ? null : Trendo.Core.Buero.Dokumentdatei.BildGrund(c.Photo) ?? (Trendo.Core.Buero.Dokumentdatei.VorhandenesBild(c.Photo) is null ? "Die Bilddatei ist nicht mehr da." : null);
+    /// <summary>Zusatz zur Meldung nach einer Ausgabe, wenn Fotos darin fehlen.</summary>
+    static string AbFotoFehlt(IReadOnlyCollection<Contact> l) => l.Where(c => AbFotoGrund(c) is not null).ToList() is { Count: > 0 } ohne
+        ? ohne.Count == 1 ? $"\nDas Foto von „{ohne[0].Name}“ fehlt darin. {AbFotoGrund(ohne[0])}" : $"\nBei {ohne.Count} Kontakten fehlt das Foto darin, zum Beispiel bei „{ohne[0].Name}“. {AbFotoGrund(ohne[0])}" : "";
 
     string _abSheet = "3475";
     Control AddressBookView()
@@ -78,7 +84,7 @@ public partial class MainWindow
             Act("ab-new", "+ Neuer Kontakt", () => { var c = Mail.UpdateContact(new Contact(Guid.NewGuid().ToString("N")[..8], "Neuer Kontakt", "", Groups: _abGroup.StartsWith("g:") ? [_abGroup[2..]] : null)); _abSel = c.Id; _abEdit = true; Show(AB); }, true),
             new Border { Width = 10 }, file,
             Act("ab-vcf-import", "Einlesen", () => Try(AB, () => { var f = (file.Text ?? "").Trim('"', ' '); if (!File.Exists(f)) throw new ArgumentException("Diese Datei gibt es nicht."); var n = Path.GetExtension(f).Equals(".csv", StringComparison.OrdinalIgnoreCase) ? Mail.ImportCsv(File.ReadAllText(f)) : Mail.ImportVcf(File.ReadAllText(f)); Say($"{n} Kontakt(e) eingelesen.", AB); })),
-            Act("ab-vcf-export", "Alle als vCard sichern", () => Try(AB, () => { Directory.CreateDirectory(MailDraftFolder); var f = ExportFrei(Path.Combine(MailDraftFolder, "kontakte.vcf")); AtomicFile.WriteAllText(f, Mail.ExportVcf()); NotifyFileResult("Gespeichert: " + f); Say("Gespeichert: " + f, AB); })),
+            Act("ab-vcf-export", "Alle als vCard sichern", () => Try(AB, () => { Directory.CreateDirectory(MailDraftFolder); var f = ExportFrei(Path.Combine(MailDraftFolder, "kontakte.vcf")); AtomicFile.WriteAllText(f, Mail.ExportVcf()); NotifyFileResult("Gespeichert: " + f); Say("Gespeichert: " + f + AbFotoFehlt(Mail.Contacts()), AB); })),
             Act("ab-csv-export", "Als CSV (Google, Outlook)", () => Try(AB, () => { Directory.CreateDirectory(MailDraftFolder); var f = ExportFrei(Path.Combine(MailDraftFolder, "kontakte.csv")); AtomicFile.WriteAllBytes(f, [.. System.Text.Encoding.UTF8.Preamble, .. System.Text.Encoding.UTF8.GetBytes(Mail.ExportCsv())]); NotifyFileResult("Gespeichert: " + f); Say("Gespeichert: " + f, AB); })),
             Act("ab-fix-phones", "Nummern vereinheitlichen", () => Try(AB, () => { var n = Mail.FixPhones(); Say(n == 0 ? "Alle Nummern sind schon einheitlich." : $"{n} Kontakt(e): Nummern jetzt einheitlich (+49 …).", AB); })),
             sheet,
@@ -128,8 +134,8 @@ public partial class MainWindow
                 Content = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,10,*,Auto"), Children = { Avatar(c, 34),
                     Pos(new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { new TextBlock { Text = c.Name, Foreground = Text, FontSize = 13.5, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis },
                         new TextBlock { Text = sub, Foreground = Muted, FontSize = 11.5, TextTrimming = TextTrimming.CharacterEllipsis } } }, 2),
-                    Pos(new TextBlock { Text = c.Favorite ? "★" : "", Foreground = Brush.Parse("#FACC15"), VerticalAlignment = VerticalAlignment.Center }, 3) } } };
-            b.Click += (_, _) => { _abSel = id; _abEdit = false; _abDeleteAsk = null; Show(AB); }; Hover(b);
+                    Pos(new TextBlock { Text = c.Favorite ? "★" : "", Foreground = SchriftFarbe("#FACC15"), VerticalAlignment = VerticalAlignment.Center }, 3) } } };
+            b.Click += (_, _) => { _abSel = id; _abEdit = false; _abDeleteAsk = null; _w45Msg = ""; Show(AB); }; Hover(b);
             list.Children.Add(b);
         }
         if (shown.Count == 0) list.Children.Add(P(_abGroup switch { "dups" => "Keine doppelten Kontakte.", "bday" => "In den nächsten 30 Tagen hat niemand Geburtstag.", _ => all.Count == 0 ? "Noch keine Kontakte. Oben „+ Neuer Kontakt“ oder eine vCard einlesen." : "Niemand passt zur Suche." }, Muted, 12.5));
@@ -155,7 +161,9 @@ public partial class MainWindow
             body.Children.Add(Pos(Glass2(middle, 10), 2));
             body.Children.Add(Pos(Glass2(new ScrollViewer { Content = right }, 18), 4));
         }
-        return SysPage("Adressbuch", new StackPanel { Spacing = 8, Children = { head, body } });
+        var seite = new StackPanel { Spacing = 8, Children = { head, body } };
+        if (_w45For == AB && _w45Msg.Length > 0) seite.Children.Insert(1, ResultCard(_w45Msg)); // T-0830c: Meldungen und Fehler des Adressbuchs waren bisher nirgends zu sehen
+        return SysPage("Adressbuch", seite);
     }
 
     Control AbCard(Contact c, DateOnly today)
@@ -165,11 +173,12 @@ public partial class MainWindow
             new TextBlock { Name = "ab-card-name", Text = c.Name, Foreground = Text, FontSize = 26, FontWeight = FontWeight.Bold, TextWrapping = TextWrapping.Wrap },
             new TextBlock { Text = c.Company, Foreground = GoldText(), FontSize = 14, IsVisible = c.Company.Length > 0 },
             new TextBlock { Text = string.Join(" · ", c.Groups ?? []), Foreground = Muted, FontSize = 12, IsVisible = c.Groups is { Count: > 0 } } } } } });
+        if (AbFotoGrund(c) is { } ohneFoto) { var h = P($"Das Foto „{System.IO.Path.GetFileName(c.Photo)}“ wird nicht gezeigt und beim Drucken und Weitergeben weggelassen. {ohneFoto}", Brush.Parse(C("#FBBF24", "#8A4B00")), 12); h.Name = "ab-foto-hinweis"; sp.Children.Add(h); }
         var acts = new WrapPanel();
         if (c.Email.Length > 0) acts.Children.Add(Act("ab-mail", "E-Mail schreiben", () => { _mailTo = c.Email; Show("post"); }, true));
         acts.Children.Add(Act("ab-edit", "Bearbeiten", () => { _abEdit = true; Show(AB); }));
         acts.Children.Add(Act("ab-fav", c.Favorite ? "Favorit" : "Favorit", () => { Mail.UpdateContact(c with { Favorite = !c.Favorite }); Show(AB); }, c.Favorite));
-        acts.Children.Add(Act("ab-vcard", "Als vCard", () => Try(AB, () => { Directory.CreateDirectory(MailDraftFolder); var f = ExportFrei(Path.Combine(MailDraftFolder, DevStudio.SafeName(c.Name) + ".vcf")); AtomicFile.WriteAllText(f, MailCenter.Vcard(c)); NotifyFileResult("Gespeichert: " + f); Say("Gespeichert: " + f, AB); })));
+        acts.Children.Add(Act("ab-vcard", "Als vCard", () => Try(AB, () => { Directory.CreateDirectory(MailDraftFolder); var f = ExportFrei(Path.Combine(MailDraftFolder, DevStudio.SafeName(c.Name) + ".vcf")); AtomicFile.WriteAllText(f, MailCenter.Vcard(c)); NotifyFileResult("Gespeichert: " + f); Say("Gespeichert: " + f + AbFotoFehlt([c]), AB); })));
         foreach (var b in acts.Children.OfType<Control>()) b.Margin = new Thickness(0, 0, 6, 6);
         sp.Children.Add(acts);
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("120,*"), Name = "ab-fields" };
@@ -223,7 +232,7 @@ public partial class MainWindow
             foreach (var c in g) row.Children.Add(new Border { Margin = new Thickness(0, 0, 8, 8), Padding = new Thickness(10), CornerRadius = new CornerRadius(10), Background = Brush.Parse("#10FFFFFF"), Width = 230,
                 Child = new StackPanel { Spacing = 2, Children = { new TextBlock { Text = c.Name, Foreground = Text, FontWeight = FontWeight.SemiBold }, new TextBlock { Text = string.Join("\n", new[] { c.Email, c.Mobile, c.Phone, c.Company }.Where(x => x.Length > 0)), Foreground = Muted, FontSize = 11.5 } } } });
             Control act = _abMergeAsk != key ? Act($"ab-merge-{i}", "Zusammenführen …", () => { _abMergeAsk = key; Show(AB); }, true)
-                : new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { new TextBlock { Text = $"{g.Count} Einträge zu einem zusammenführen?", Foreground = Brush.Parse("#F5A524"), VerticalAlignment = VerticalAlignment.Center },
+                : new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { new TextBlock { Text = $"{g.Count} Einträge zu einem zusammenführen?", Foreground = SchriftFarbe("#F5A524"), VerticalAlignment = VerticalAlignment.Center },
                     Act($"ab-merge-yes-{i}", "Ja", () => { var m = Mail.Merge(g[0].Id, g.Skip(1).Select(c => c.Id)); _abMergeAsk = null; _abSel = m.Id; Say($"Zusammengeführt: {m.Name}.", AB); }, true),
                     Act($"ab-merge-no-{i}", "Nein", () => { _abMergeAsk = null; Show(AB); }) } };
             sp.Children.Add(Card(new StackPanel { Spacing = 6, Children = { row, act } }));

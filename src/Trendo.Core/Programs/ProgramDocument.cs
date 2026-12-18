@@ -119,12 +119,35 @@ public sealed class ProgramDocument
         Edit("Projektdaten bearbeitet", d => { d.Clear(); foreach (var (k, v) in o.ToList()) { o.Remove(k); d[k] = v; } });
     }
 
+    /// <summary>T-0830: Pfade auf andere Rechner, die dieses Dokument mitbringt und die Trendo deshalb nicht öffnet (siehe <see cref="Buero.Fremdpfad"/>).</summary>
+    public IReadOnlyList<string> Gesperrt { get; private set; } = [];
+    /// <summary>T-0830d: Verträge und PDF-Werkstatt fragen für jede Datei im Netz einzeln („Zugriff erlauben“) und prüfen jeden Zugriff selbst (MainWindow.NetzPfade, T-0829e2). Das ist strenger als die Freigabe je Ort;
+    /// hier zusätzlich zu sperren hieße zweimal fragen, und ihre eigene Meldung käme nie.</summary>
+    static readonly string[] PfadeSelbst = ["STUDIO-CONTRACTS-01", "STUDIO-PDFTOOLS-01"];
+    /// <summary>Stand nach einer Änderung als Text; neu hinzugekommene fremde Pfade (Import, KI, Projektdaten) sind darin schon gesperrt.</summary>
+    string Nachher()
+    {
+        var json = Data.ToJsonString(); if (EigenerStand || PfadeSelbst.Contains(Studio)) return json;
+        if (Gesperrt.Count == 0 && !Buero.Fremdpfad.Moeglich(json)) return json;
+        (Gesperrt, var neu) = Buero.Fremdpfad.Sperren(Data); return neu ? Data.ToJsonString() : json;
+    }
+    /// <summary>Nach einer Freigabe (<see cref="Buero.Fremdpfad.Vertrauen"/>) oder nach dem Ersetzen des Inhalts neu prüfen.</summary>
+    public void PfadePruefen() => Nachher();
+    /// <summary>Zwischenstand eines Programms mit eigenem Dateiformat (<see cref="ProgramLink"/>): stammt immer aus Trendo selbst und geht unverändert an das Programm zurück, das seine Pfade selbst prüft.</summary>
+    internal bool EigenerStand { get; set { field = value; if (value && Gesperrt.Count > 0) { Buero.Fremdpfad.Freilegen(Data); Gesperrt = []; } } }
+    /// <summary>Teil der Daten so, wie er in der Datei steht – nur für Programme, die jeden Pfad über <see cref="Buero.Dokumentdatei"/> öffnen und selbst sagen, warum ein Bild fehlt.</summary>
+    public JsonNode? Roh(string key)
+    {
+        if (Gesperrt.Count == 0) return Data[key];
+        var n = new JsonArray(Data[key]?.DeepClone()); Buero.Fremdpfad.Freilegen(n); var x = n[0]; n.Clear(); return x;
+    }
+
     /// <summary>Jede Änderung läuft hierüber: vorher Schnappschuss, danach „geändert“.</summary>
     public void Edit(string label, Action<JsonObject> change)
     {
         var before = Data.ToJsonString();
         change(Data);
-        if (Data.ToJsonString() == before) return;
+        if (Nachher() == before) return;
         PushUndo(before, label, Herkunft);
         _redo.Clear(); Dirty = true; Changed = DateTime.Now;
     }
@@ -134,11 +157,26 @@ public sealed class ProgramDocument
     public long EditWeiter(string label, Action<JsonObject> change, long schritt)
     {
         if (schritt == 0 || TopStep != schritt || _redo.Count > 0) { var vorher = TopStep; Edit(label, change); return TopStep == vorher ? 0 : TopStep; }
-        var before = Data.ToJsonString(); change(Data); var jetzt = Data.ToJsonString();
+        var before = Data.ToJsonString(); change(Data); var jetzt = Nachher();
         if (jetzt == before) return schritt;
         Dirty = true; Changed = DateTime.Now;
         if (jetzt != _undo.Peek().Data) return schritt;
         _undo.Pop(); return 0; // wieder wie am Anfang: kein leerer Schritt
+    }
+
+    /// <summary>T-0830c: Alle Schritte nach Nummer <paramref name="seit"/> werden ein Schritt; er behält die Nummer des obersten. Steht danach wieder genau der Stand von vorher da, entfällt er.</summary>
+    public void Zusammenfassen(long seit)
+    {
+        var n = _undo.TakeWhile(x => x.Seq > seit).Count(); if (n == 0) return;
+        var (_, label, seq, _) = _undo.Peek(); (string Data, string Label, long Seq, long Von) erster = default; for (var i = 0; i < n; i++) erster = _undo.Pop();
+        if (Data.ToJsonString() != erster.Data) _undo.Push((erster.Data, label, seq, erster.Von));
+    }
+
+    /// <summary>T-0830c: Den obersten Schritt zurücknehmen, ohne dass „Wiederholen“ ihn anbietet – für Escape nach einem Zwischensichern: Die Person hat die Eingabe verworfen.</summary>
+    public bool SchrittVerwerfen()
+    {
+        if (_undo.Count == 0) return false;
+        var (data, _, _, von) = _undo.Pop(); Data = JsonNode.Parse(data)!.AsObject(); Nachher(); Herkunft = von; Dirty = true; Changed = DateTime.Now; Restored?.Invoke(this); return true;
     }
 
     /// <summary>T-0708: Der Stand wurde außerhalb gespeichert (eigenes Dateiformat eines angeschlossenen Programms, siehe <see cref="ProgramLink"/>) – gilt als gespeichert.</summary>
@@ -146,7 +184,7 @@ public sealed class ProgramDocument
 
     /// <summary>T-0714: Inhalt ändern, ohne einen Rückgängig-Schritt anzulegen – für angeschlossene Programme, die ihr eigenes Rückgängig behalten
     /// (Text, Tabelle, Präsentation, CAD, 3D) und die Hülle nur für die Notsicherung nutzen. Danach gilt das Dokument als geändert.</summary>
-    public void Track(Action<JsonObject> change) { change(Data); Dirty = true; Changed = DateTime.Now; }
+    public void Track(Action<JsonObject> change) { change(Data); Nachher(); Dirty = true; Changed = DateTime.Now; }
 
     /// <summary>Begleitdaten ändern: kein Rückgängig-Schritt, aber das Dokument gilt als geändert.</summary>
     public void EditMeta(Action<JsonObject> change) { change(Meta); Dirty = true; Changed = DateTime.Now; }
@@ -166,14 +204,14 @@ public sealed class ProgramDocument
     {
         if (_undo.Count == 0) return false;
         var (data, label, seq, von) = _undo.Pop(); _redo.Push((Data.ToJsonString(), label, seq, Herkunft)); Herkunft = von; // T-0774: Nummer merken, damit Wiederholen den Schritt wiedererkennt
-        Data = JsonNode.Parse(data)!.AsObject(); Dirty = true; Changed = DateTime.Now; Restored?.Invoke(this); Stepped?.Invoke(this, (seq, seq, true)); return true;
+        Data = JsonNode.Parse(data)!.AsObject(); Nachher(); Dirty = true; Changed = DateTime.Now; Restored?.Invoke(this); Stepped?.Invoke(this, (seq, seq, true)); return true;
     }
 
     public bool Redo()
     {
         if (_redo.Count == 0) return false;
         var (data, label, old, von) = _redo.Pop(); PushUndo(Data.ToJsonString(), label, Herkunft); Herkunft = von; // neue Nummer: gilt als nach einer Marke hinzugekommen
-        Data = JsonNode.Parse(data)!.AsObject(); Dirty = true; Changed = DateTime.Now; Restored?.Invoke(this); Stepped?.Invoke(this, (old, _pushes, false)); return true;
+        Data = JsonNode.Parse(data)!.AsObject(); Nachher(); Dirty = true; Changed = DateTime.Now; Restored?.Invoke(this); Stepped?.Invoke(this, (old, _pushes, false)); return true;
     }
 
     /// <summary>T-0315: Stand merken (Daten, Rückgängig-Tiefe, „geändert“) – für Vorschau-Läufe des Assistenten.</summary>
@@ -191,7 +229,7 @@ public sealed class ProgramDocument
     {
         for (var n = SinceMark(m); n > 0; n--) _undo.Pop();
         if (_redo.Count == 0 && m.Redo > 0) { } // Wiederholen-Liste ist durch Bearbeiten geleert – sie bleibt leer (wie nach jeder Änderung)
-        Data = JsonNode.Parse(m.Data)!.AsObject(); Herkunft = m.Von; Dirty = m.Dirty; Changed = m.Changed; Restored?.Invoke(this);
+        Data = JsonNode.Parse(m.Data)!.AsObject(); Nachher(); Herkunft = m.Von; Dirty = m.Dirty; Changed = m.Changed; Restored?.Invoke(this);
     }
 
     /// <summary>T-0728: Alle Rückgängig-Schritte seit <paramref name="since"/> werden EIN Schritt mit <paramref name="label"/> (Stand davor = Stand beim Merken).
@@ -230,6 +268,7 @@ public sealed class ProgramDocument
             ["format"] = "tdoc", ["version"] = 1, ["studio"] = Studio, ["title"] = Title,
             ["created"] = Created.ToString("O"), ["changed"] = Changed.ToString("O"), ["data"] = Data.DeepClone(),
         };
+        if (Gesperrt.Count > 0) Buero.Fremdpfad.Freilegen(root["data"]); // T-0830: in der Datei steht der Pfad, wie er war
         if (Meta.Count > 0) root["meta"] = Meta.DeepClone();
         return root.ToJsonString(Pretty);
     }
@@ -312,11 +351,11 @@ public sealed class ProgramDocument
 
     public static ProgramDocument Load(string path, string? expectStudio = null)
     {
-        JsonObject root; string studio, title; JsonObject? data, meta; int version;
+        JsonObject root; string studio, title, text; JsonObject? data, meta; int version;
         var bytes = File.ReadAllBytes(path); var stamp = Stamp(path);
         try
         {
-            string text; using (var reader = new StreamReader(new MemoryStream(bytes), System.Text.Encoding.UTF8, detectEncodingFromByteOrderMarks: true)) text = reader.ReadToEnd();
+            using (var reader = new StreamReader(new MemoryStream(bytes), System.Text.Encoding.UTF8, detectEncodingFromByteOrderMarks: true)) text = reader.ReadToEnd();
             root = JsonDoppelt.Lesen(text) as JsonObject ?? throw new InvalidDataException(); // T-0829f4: bei doppeltem Schlüssel gilt der letzte Wert, das nächste Speichern räumt auf
             if (root["format"] is not JsonValue fv || !fv.TryGetValue<string>(out var format) || format != "tdoc") throw Fail(LoadProblem.Foreign, "Diese Datei ist keine Projektdatei.");
             version = root["version"] is JsonValue vv && vv.TryGetValue<int>(out var n) ? n : 1; // ältere Dateien ohne Angabe gelten als Fassung 1
@@ -329,6 +368,7 @@ public sealed class ProgramDocument
         if (version > FormatVersion) throw Fail(LoadProblem.Newer, $"Diese Datei wurde mit einer neueren Trendo-Fassung gespeichert (Dateiformat {version}, dieses Trendo kennt {FormatVersion}). Bitte aktualisiere Trendo – die Datei bleibt so lange unverändert.");
         if (expectStudio is not null && !studio.Equals(expectStudio, StringComparison.OrdinalIgnoreCase)) throw Fail(LoadProblem.OtherStudio, "Diese Projektdatei gehört zu einem anderen Studio.");
         var d = new ProgramDocument(studio, title, data);
+        if (text.Contains(@"\u00", StringComparison.Ordinal) || Buero.Fremdpfad.Moeglich(text)) d.Nachher(); // der Text der Datei genügt für die Frage, solange kein Buchstabe darin maskiert ist
         d.Path = path; d.Meta = meta ?? []; d._disk = stamp; d._diskHash = System.Security.Cryptography.SHA256.HashData(bytes); return d;
     }
 
@@ -394,7 +434,7 @@ public sealed class ProgramDocument
     {
         var d = Load(autosaveFile);
         target ??= new[] { ".autosave", ".wiederherstellen" }.Where(s => autosaveFile.EndsWith(s, StringComparison.Ordinal)).Select(s => autosaveFile[..^s.Length]).FirstOrDefault();
-        var r = new ProgramDocument(d.Studio, d.Title, d.Data) { Path = target, Dirty = true, Meta = d.Meta };
+        var r = new ProgramDocument(d.Studio, d.Title, d.Data) { Path = target, Dirty = true, Meta = d.Meta, Gesperrt = d.Gesperrt };
         if (target is null)
         {
             var name = System.IO.Path.GetFileNameWithoutExtension(autosaveFile);

@@ -26,7 +26,7 @@ public partial class MainWindow
     {
         var ext = Path.GetExtension(file).ToLowerInvariant();
         if (ext is not (".png" or ".jpg" or ".jpeg" or ".webp")) return file;
-        using var src = SKBitmap.Decode(file);
+        using var src = SkBild.Decode(file);
         if (src is null || Math.Max(src.Width, src.Height) <= WebImageMaxSide) return file;
         var k = WebImageMaxSide / (double)Math.Max(src.Width, src.Height);
         using var dst = src.Resize(new SKImageInfo(Math.Max(1, (int)(src.Width * k)), Math.Max(1, (int)(src.Height * k))), new SKSamplingOptions(SKCubicResampler.Mitchell));
@@ -151,14 +151,14 @@ public partial class MainWindow
             var fam = a.Familie; var n = i++;
             var warn = a.Lizenz.Length == 0 ? " · ⚠ Lizenz fehlt" : WebDesignAssets.NeedsAttribution(a.Lizenz) && a.Urheber.Length == 0 ? " · ⚠ Urheber fehlt" : "";
             Control right = a.Art == "schrift" && fam is not null ? Act($"web-medium-schrift-{n}", "Als Schrift verwenden", () => WebDesignUseFont(fam)) : new Border();
-            list.Children.Add(Row(P($"{a.Art}: {a.Titel} · {a.Datei} · {(a.Lizenz.Length > 0 ? a.Lizenz : "ohne Lizenz")}{(a.Herkunft.Length > 0 ? " · " + a.Herkunft : "")}{warn}", warn.Length > 0 ? Brush.Parse("#F5A524") : Muted, 12), right));
+            list.Children.Add(Row(P($"{a.Art}: {a.Titel} · {a.Datei} · {(a.Lizenz.Length > 0 ? a.Lizenz : "ohne Lizenz")}{(a.Herkunft.Length > 0 ? " · " + a.Herkunft : "")}{warn}", warn.Length > 0 ? SchriftFarbe("#F5A524") : Muted, 12), right));
         }
         sp.Children.Add(list);
 
         // Z6: lokales Modell für Webdesign
         sp.Children.Add(new TextBlock { Text = "KI auf diesem PC für Webdesign", FontSize = 13, FontWeight = FontWeight.SemiBold, Foreground = Text, Margin = new Thickness(0, 8, 0, 0) });
         var rec = WebDesignModelBench.Recommend(WebHardware, WebDesignModelBench.Load(_core.DataRoot));
-        sp.Children.Add(new TextBlock { Name = "web-modell-empfehlung", Text = WebDesignBenchNote.Length > 0 && _wdBenchBusy ? WebDesignBenchNote : rec.Note, FontSize = 12, Foreground = rec.Model is null ? Brush.Parse("#F5A524") : Text, TextWrapping = TextWrapping.Wrap });
+        sp.Children.Add(new TextBlock { Name = "web-modell-empfehlung", Text = WebDesignBenchNote.Length > 0 && _wdBenchBusy ? WebDesignBenchNote : rec.Note, FontSize = 12, Foreground = rec.Model is null ? SchriftFarbe("#F5A524") : Text, TextWrapping = TextWrapping.Wrap });
         foreach (var r in WebDesignModelBench.Load(_core.DataRoot))
             sp.Children.Add(P($"{(r.Passed ? "✓" : "✗")} {r.Model}: {r.Tasks.Count(t => t.Passed)} von {r.Tasks.Count} Aufgaben, {r.Seconds:0} s · {string.Join("; ", r.Tasks.Where(t => !t.Passed).Select(t => t.Task + ": " + t.Note))}", Muted, 11.5));
         var run = Act("web-modell-pruefen", _wdBenchBusy ? "Prüflauf läuft …" : "Prüflauf starten", () => WebDesignBenchRun());

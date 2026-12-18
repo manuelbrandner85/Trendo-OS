@@ -53,6 +53,8 @@ public partial class MainWindow
 
     private Control AlltagPage(string title, Control body) => W45Page(title, AlltagTabs, "alltag", body);
     private TextBox Field(string name, string hint, double w = 340, string? text = null) => new() { Name = name, PlaceholderText = hint, Width = w, Text = text };
+    /// <summary>T-0830f: „1.085“ liest Trendo wie überall als 1085 – das steht dann sichtbar dabei, nie still.</summary>
+    private static string ZahlLesart(string t, string was) => Finance.TausenderPunkt(t) ? $" ({was} „{t}“ gelesen als {Finance.ParseAmount(t):0}; für Nachkommastellen ein Komma: {t.Replace('.', ',')})" : "";
     private static string Clean(TextBox t) => t.Text?.Trim().Trim('"') ?? "";
     /// <summary>T-0209: Pflichtfeld – bei leerem Feld eine klare Meldung statt Absturz oder Stille.</summary>
     private static string Need(TextBox t, string what) => Clean(t) is { Length: > 0 } v ? v : throw new ArgumentException($"Bitte zuerst {what} eintragen.");
@@ -186,7 +188,7 @@ public partial class MainWindow
         var pf = Field("photo-folder", "Ordner mit Fotos"); var pOut = new StackPanel { Name = "photo-preview" };
         sp.Children.Add(Card(Section("Fotos nach Datum ordnen", "Sortiert nach Aufnahmedatum in Ordner wie 2026/2026-10. Erst Probelauf, dann ausführen – rückgängig machbar.",
             Line(pf, Act("photo-sim", "Probelauf", () => Try(V, () => { pOut.Children.Clear(); var p = PhotoSorter.Plan(UserDirFixedNames(Need(pf, "den Ordner mit den Fotos (Probelauf)"))); UserMoves(p); pOut.Children.Add(P($"{p.Count} Fotos würden verschoben:", Text)); foreach (var m in p.Take(20)) pOut.Children.Add(P($"{Path.GetFileName(m.From)} → {Path.GetRelativePath(Clean(pf), m.To)}", null, 11)); })),
-                PlatteZiel(Act("photo-apply", "Ordnen", () => Try(V, () => { var p = PhotoSorter.Plan(UserDirFixedNames(Need(pf, "den Ordner mit den Fotos"))); if (p.Count == 0) { Say("Keine Fotos zum Ordnen gefunden.", V); return; } _lastUndo = Renamer.Apply(CurrentPrincipal, _core.Audit, p, Path.Combine(_core.DataRoot, "werkzeuge", "rueckgaengig")); Say($"{p.Count} Fotos einsortiert. „Rückgängig“ oben setzt es zurück.", V); }), true), () => FotoOrdnenZiel(pf.Text))), pOut))); // T-0815: Ordner und Beispiele
+                PlatteZiel(Act("photo-apply", "Ordnen", () => Try(V, () => { var p = PhotoSorter.Plan(UserDirFixedNames(Need(pf, "den Ordner mit den Fotos"))); if (p.Count == 0) { Say("Keine Fotos zum Ordnen gefunden.", V); return; } var ohne = Renamer.OhneAngaben(p); _lastUndo = Renamer.Apply(CurrentPrincipal, _core.Audit, p, Path.Combine(_core.DataRoot, "werkzeuge", "rueckgaengig")); Say($"{p.Count} Fotos einsortiert. „Rückgängig“ oben setzt es zurück." + (ohne > 0 ? $" Bei {ohne} {(ohne == 1 ? "Foto blieb" : "Fotos blieb")} die Bewertungsdatei (.xmp) liegen: Ein anderes Foto braucht sie noch, am Ziel liegt schon eine, oder sie ist nur eine Verknüpfung." : ""), V); }), true), () => FotoOrdnenZiel(pf.Text))), pOut))); // T-0815: Ordner und Beispiele
 
         var trash = new StackPanel { Spacing = 3, Name = "trash-list" };
         if (_trash.Count > 0) trash.Children.Add(P($"{_trash.Count} Einträge, zusammen {ResourceMonitor.Size(_trash.Sum(t => t.Bytes))}", Text));
@@ -453,7 +455,7 @@ public partial class MainWindow
         long? free = null; try { free = new DriveInfo(Path.GetPathRoot(Path.GetFullPath(_core.DataRoot))!).AvailableFreeSpace; } catch (Exception) { }
         var warn = ResourceWarn.Check(m.RamPercent, free);
         sp.Children.Add(Card(Section("Hinweise zum Rechner", "Trendo warnt nur – es schließt oder löscht nichts von selbst.",
-            warn.Count == 0 ? P("Alles im grünen Bereich.", Text) : new StackPanel { Name = "res-warn", Children = { P(string.Join("\n", warn), Avalonia.Media.Brush.Parse("#F97316")) } })));
+            warn.Count == 0 ? P("Alles im grünen Bereich.", Text) : new StackPanel { Name = "res-warn", Children = { P(string.Join("\n", warn), SchriftFarbe("#F97316")) } })));
 
         var clips = new StackPanel { Spacing = 2 }; var i = 0;
         foreach (var c in Clips.All())
@@ -473,8 +475,8 @@ public partial class MainWindow
         var uo = new TextBlock { Name = "unit-result", Foreground = Text, FontSize = 14 };
         var rate = Field("cur-rate", "Kurs, z. B. 1 € = 1,08 $", 160); var amt = Field("cur-amount", "Betrag", 100);
         sp.Children.Add(Card(Section("Einheiten umrechnen", "Länge, Gewicht, Volumen, Fläche, Tempo, Temperatur, Zeit, Energie, Leistung, Druck, Datenmengen und Winkel. Für Geld trägst du den Kurs selbst ein – Trendo holt keine Kurse aus dem Internet.",
-            Line(uv, uf, P("in"), ut, Act("unit-run", "Umrechnen", () => Try(V, () => { var v = double.Parse(Clean(uv), De); uo.Text = $"= {Calc.Format(Units.Convert(v, (string)uf.SelectedItem!, (string)ut.SelectedItem!))} {ut.SelectedItem}"; })), uo),
-            Line(amt, P("×"), rate, Act("cur-run", "Geld umrechnen", () => Try(V, () => uo.Text = "= " + Calc.Format(Units.Currency(double.Parse(Need(amt, "den Betrag"), De), double.Parse(Need(rate, "den Kurs"), De)))))))));
+            Line(uv, uf, P("in"), ut, Act("unit-run", "Umrechnen", () => Try(V, () => { var v = (double)Finance.ParseAmount(Clean(uv)); uo.Text = $"= {Calc.Format(Units.Convert(v, (string)uf.SelectedItem!, (string)ut.SelectedItem!))} {ut.SelectedItem}" + ZahlLesart(Clean(uv), "Wert"); })), uo),
+            Line(amt, P("×"), rate, Act("cur-run", "Geld umrechnen", () => Try(V, () => uo.Text = "= " + Calc.Format(Units.Currency((double)Finance.ParseAmount(Need(amt, "den Betrag")), (double)Finance.ParseAmount(Need(rate, "den Kurs")))) + ZahlLesart(Need(amt, "den Betrag"), "Betrag") + ZahlLesart(Need(rate, "den Kurs"), "Kurs")))))));
 
         var hex = Field("color-hex", "#2F86F6", 120); var co = new TextBlock { Name = "color-result", Foreground = Text };
         var pf = Field("color-file", "Bild für die Pipette", 260); var px = Field("color-xy", "x,y", 90);

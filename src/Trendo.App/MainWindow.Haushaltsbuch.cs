@@ -62,8 +62,8 @@ public partial class MainWindow
             if (budgets.TryGetValue(cat, out var lim) && lim > 0)
             {
                 var ratio = (double)(amt / lim); var col = ratio >= 1 ? "#F0644B" : ratio >= 0.9 ? "#F5A524" : "#2FBF71";
-                line.Children.Add(new ProgressBar { Value = Math.Min(100, ratio * 100), Height = 4, MinHeight = 4, Foreground = Brush.Parse(col), Background = Brush.Parse("#22FFFFFF") });
-                line.Children.Add(new TextBlock { Text = $"Budget {Eu(lim)} € – {(ratio >= 1 ? "überschritten" : $"noch {Eu(lim - amt)} €")}", Foreground = Brush.Parse(col), FontSize = 10.5 });
+                line.Children.Add(new ProgressBar { Value = Math.Min(100, ratio * 100), Height = 4, MinHeight = 4, Foreground = SchriftFarbe(col), Background = Brush.Parse("#22FFFFFF") });
+                line.Children.Add(new TextBlock { Text = $"Budget {Eu(lim)} € – {(ratio >= 1 ? "überschritten" : $"noch {Eu(lim - amt)} €")}", Foreground = SchriftFarbe(col), FontSize = 10.5 });
             }
             var b = new Button { Name = $"hb-cat-{i}", Content = line, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch, Padding = new Thickness(8, 4), CornerRadius = new CornerRadius(8),
                 Background = on ? Brush.Parse("#33C9A227") : Brushes.Transparent, BorderThickness = new Thickness(0) };
@@ -94,7 +94,7 @@ public partial class MainWindow
             var text = e.Text; var i0 = idx;
             cb.SelectionChanged += (_, _) => { if (cb.SelectedItem is string s && s != e.Category) HbChange($"Kategorie „{s}“", () => { Money.SetCategory(i0, s); MoneyMemory.Learn(text, s); }); };
             g.Children.Add(Pos(cb, 2));
-            g.Children.Add(Pos(new TextBlock { Text = Eu(e.Amount) + " €", Foreground = Brush.Parse(e.Amount < 0 ? "#F0644B" : "#2FBF71"), FontSize = 13, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) }, 3));
+            g.Children.Add(Pos(new TextBlock { Text = Eu(e.Amount) + " €", Foreground = SchriftFarbe(e.Amount < 0 ? "#F0644B" : "#2FBF71"), FontSize = 13, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) }, 3));
             g.Children.Add(Pos(Act($"hb-edit-{k}", "Ändern", () => { _hbEdit = i0; Show("finanzen"); }), 4));
             // T-0253: stornieren statt löschen – die Buchung bleibt sichtbar, eine Gegenbuchung gleicht sie aus
             var reversed = e.Text.StartsWith(Ledger.ReversalPrefix, StringComparison.Ordinal) || Ledger.IsReversed(all, e);
@@ -155,8 +155,8 @@ public partial class MainWindow
                 new TextBlock { Text = e.Date.ToString("dd.MM.yyyy"), Foreground = Muted, FontSize = 12, VerticalAlignment = VerticalAlignment.Center },
                 Pos(new TextBlock { Text = e.Text, Foreground = Text, FontSize = 12.5, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center }, 1),
                 Pos(e.Amount > 0 ? new TextBlock { Text = "Einnahme", Foreground = Muted, FontSize = 12, Width = 160, VerticalAlignment = VerticalAlignment.Center } : cb, 2),
-                Pos(new TextBlock { Text = Eu(e.Amount) + " €", Foreground = Brush.Parse(e.Amount < 0 ? "#F0644B" : "#2FBF71"), FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center }, 3),
-                Pos(new TextBlock { Text = dup ? "schon da" : "neu", Foreground = Brush.Parse(dup ? "#94A3B8" : "#60A5FA"), FontSize = 11, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center }, 4) } });
+                Pos(new TextBlock { Text = Eu(e.Amount) + " €", Foreground = SchriftFarbe(e.Amount < 0 ? "#F0644B" : "#2FBF71"), FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center }, 3),
+                Pos(new TextBlock { Text = dup ? "schon da" : "neu", Foreground = SchriftFarbe(dup ? "#94A3B8" : "#60A5FA"), FontSize = 11, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center }, 4) } });
         }
         var yes = Act("hb-import-yes", $"Ja, {fresh} Buchungen übernehmen", () => HbChange("Kontoauszug übernehmen", () =>
         {
@@ -186,7 +186,7 @@ public partial class MainWindow
                 new Border { Width = 4, Height = 30, CornerRadius = new CornerRadius(2), Background = Brush.Parse(HbColor(r.Category)), Margin = new Thickness(0, 0, 8, 0) },
                 Pos(new StackPanel { Children = { new TextBlock { Text = r.Name, Foreground = Text, FontSize = 12.5, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis },
                     new TextBlock { Text = $"{r.Rhythm} · {r.Category} · nächste etwa am {r.Next:dd.MM.yyyy}", Foreground = Muted, FontSize = 11 } } }, 1),
-                Pos(new TextBlock { Text = Eu(r.Amount) + " €", Foreground = Brush.Parse("#F0644B"), FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center }, 2) } });
+                Pos(new TextBlock { Text = Eu(r.Amount) + " €", Foreground = SchriftFarbe("#F0644B"), FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center }, 2) } });
         if (rec.Count == 0) sp.Children.Add(P("Noch nichts erkannt. Sobald eine Ausgabe zweimal im passenden Abstand vorkommt (z. B. Miete, Streaming), steht sie hier.", Muted, 11.5));
         return Card(sp);
     }

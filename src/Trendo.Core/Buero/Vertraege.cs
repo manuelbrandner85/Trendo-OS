@@ -117,7 +117,7 @@ public static class Vertraege
     /// eindeutig lesen lässt („12.5555“, „1.2.3“) – dann fragt die Oberfläche nach, statt etwas anderes einzutragen.</summary>
     public static decimal? Betrag(string s)
     {
-        s = (s ?? "").Replace("€", "").Trim(); if (s.Length is 0 or > 24) return null;
+        s = (s ?? "").Replace("€", "").Trim(); if (s.Length is 0 or > 24) return null; s = Zahltext.OhneAbstand(s);
         if (!System.Text.RegularExpressions.Regex.IsMatch(s, @"^([0-9]+|[1-9][0-9]{0,2}(\.[0-9]{3})+)(,[0-9]{0,2})?$"))
             { if (!System.Text.RegularExpressions.Regex.IsMatch(s, @"^[0-9]+\.[0-9]{1,2}$")) return null; s = s.Replace('.', ','); }
         return decimal.TryParse(s, NumberStyles.AllowDecimalPoint | NumberStyles.AllowThousands, De, out var d) && d <= VertragsOrdner.MaxKosten ? d : null;

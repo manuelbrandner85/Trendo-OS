@@ -393,7 +393,7 @@ public partial class MainWindow
             }
             gv.InvalidateVisual();
         }
-        try { Draw(); } catch (Exception ex) when (ex is FormatException or ArgumentException or DivideByZeroException) { legend.Children.Add(P(ex.Message, Brush.Parse("#F97316"))); }
+        try { Draw(); } catch (Exception ex) when (ex is FormatException or ArgumentException or DivideByZeroException) { legend.Children.Add(P(ex.Message, SchriftFarbe("#F97316"))); }
         var draw = Act("rc-graph-draw", "Zeichnen", () => Try(V, Draw), true);
         fx.KeyDown += (_, e) => { if (e.Key == Key.Enter) Try(V, Draw); };
         return Card(new StackPanel { Spacing = 8, Children = {
@@ -505,7 +505,7 @@ public partial class MainWindow
         var presets = new List<Control>();
         foreach (var m in new[] { 1, 3, 5, 10, 15, 30, 60 }) { var mm = m; presets.Add(Act($"uhr-tm-{m}", m < 60 ? $"{m} Min." : "1 Std.", () => { TimerStart(TimeSpan.FromMinutes(mm)); Show(V); })); }
         var timer = Card(Section("Timer", "Zählt rückwärts und meldet sich, auch wenn du die Seite wechselst.", _uhrTimer, Line([.. presets]),
-            Line(tmin, Act("uhr-tm-start", "Start", () => Try(V, () => { TimerStart(TimeSpan.FromMinutes(double.Parse(Need(tmin, "die Minuten"), De))); Show(V); }), true),
+            Line(tmin, Act("uhr-tm-start", "Start", () => Try(V, () => { TimerStart(TimeSpan.FromMinutes((double)Finance.ParseAmount(Need(tmin, "die Minuten")))); Show(V); }), true),
                 Act("uhr-tm-pause", _tmEnd is null ? "Weiter" : "Pause", () => { if (_tmEnd is { } e) { _tmPaused = e - DateTime.Now; _tmEnd = null; } else if (_tmPaused > TimeSpan.Zero) _tmEnd = DateTime.Now + _tmPaused; Show(V); }),
                 Act("uhr-tm-stop", "Stopp", () => { _tmEnd = null; _tmPaused = TimeSpan.Zero; Show(V); }))));
         if (_tmEnd is null && _tmPaused == TimeSpan.Zero && timer.GetLogicalDescendants().OfType<Button>().FirstOrDefault(b => b.Name == "uhr-tm-pause") is { } pz) pz.IsVisible = false;
@@ -651,7 +651,7 @@ public partial class MainWindow
                     var at = rest.IndexOf("[[" + l + "]]", StringComparison.Ordinal); if (at < 0) continue;
                     if (at > 0) wp.Children.Add(new TextBlock { Text = rest[..at], Foreground = Text, FontSize = 13.5, VerticalAlignment = VerticalAlignment.Center });
                     var target = all.FirstOrDefault(x => string.Equals(x.Page, Notebook.SafeName(l), StringComparison.OrdinalIgnoreCase)); var name = l;
-                    var b = new Button { Name = $"nb-goto-{i}-{k++}", Content = (target.Page is null ? "＋ " : "↗ ") + l, FontSize = 13, Padding = new Thickness(6, 1), Foreground = Brush.Parse("#7FD3FF"), Background = Brushes.Transparent };
+                    var b = new Button { Name = $"nb-goto-{i}-{k++}", Content = (target.Page is null ? "＋ " : "↗ ") + l, FontSize = 13, Padding = new Thickness(6, 1), Foreground = SchriftFarbe("#7FD3FF"), Background = Brushes.Transparent };
                     ToolTip.SetTip(b, target.Page is null ? "Diese Seite gibt es noch nicht – Klick legt sie in diesem Abschnitt an" : $"Öffnen ({target.Section})");
                     b.Click += (_, _) =>
                     {

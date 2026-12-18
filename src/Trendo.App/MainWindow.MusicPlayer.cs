@@ -329,8 +329,8 @@ public partial class MainWindow
         seek.AddHandler(PointerReleasedEvent, (_, _) => { _mSeeking = false; _mPos = seek.Value; _audio?.Seek(seek.Value); }, Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
         var progress = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Children = { _mTimeL, Pos(seek, 1), Pos(_mTimeR, 2) } };
         var center = new StackPanel { Spacing = 2, Children = { ctl, progress } };
-        if (_mFailed is not null && _mBlocked is null) center.Children.Add(new TextBlock { Name = "music-failed", Text = "⚠ " + _mFailed, Foreground = Brush.Parse("#E8B04B"), FontSize = 11, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center }); // Gegenprüfung T-0731
-        if (_mBlocked is not null) center.Children.Add(new TextBlock { Name = "music-blocked", Text = "BLOCKIERT: " + _mBlocked, Foreground = Brush.Parse("#E8B04B"), FontSize = 11, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center }); // T-0731
+        if (_mFailed is not null && _mBlocked is null) center.Children.Add(new TextBlock { Name = "music-failed", Text = "⚠ " + _mFailed, Foreground = SchriftFarbe("#E8B04B"), FontSize = 11, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center }); // Gegenprüfung T-0731
+        if (_mBlocked is not null) center.Children.Add(new TextBlock { Name = "music-blocked", Text = "BLOCKIERT: " + _mBlocked, Foreground = SchriftFarbe("#E8B04B"), FontSize = 11, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center }); // T-0731
         bar.Children.Add(Pos(center, 1));
         // rechts: Lautstärke, Warteschlange, Player einrichten
         var vol = new Slider { Name = "music-volume", Minimum = 0, Maximum = 100, Value = _mVol, Width = 120, VerticalAlignment = VerticalAlignment.Center };

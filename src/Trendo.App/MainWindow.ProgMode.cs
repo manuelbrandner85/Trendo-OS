@@ -56,12 +56,14 @@ public partial class MainWindow
         ],
         Workspace = ModeWorkspace,
         Properties = ModeProperties,
-        Status = d => { var (m, rows) = ModeFabric(d); return $"{ModeVariants(d).Count} Varianten · Stoff {m:0.##} m bei {d.Number("fabricWidth", 140):0} cm Breite · Preis {ModePrice(d).Gross:0.00} € brutto"; },
+        Status = d => { var m = 0.0; string? eng = null; try { m = ModeFabric(d).Meters; } catch (ArgumentException e) { eng = e.Message; } return $"{ModeVarianten(d).Count} Varianten · {(eng is null ? $"Stoff {m:0.##} m" : "Stoffbedarf offen")} bei {d.Number("fabricWidth", 140):0} cm Breite · Preis {ModePrice(d).Gross:0.00} € brutto"; },
         Help = "Links die Figur mit deinen Maßen, in der Mitte Größen, Varianten und Zuschnitt. Rechts trägst du Werte ein – jede Änderung lässt sich mit Strg+Z zurücknehmen.",
     }, "kleidung", "produkt", "schnitt", "datenblatt", "varianten", "nähen", "mode", "größe", "schuhgröße", "stoff", "sku", "variante", "kalkulation", "preis", "ean", "etikett");
 
     static List<string> Strings(ProgramDocument d, string key) => d.List(key).Select(x => x.AsText() ?? "").Where(x => x.Length > 0).ToList();
     static IReadOnlyList<ProductVariant> ModeVariants(ProgramDocument d) => Fashion.Variants(d.Text("sku"), Strings(d, "sizes"), Strings(d, "colors"), d.Text("material"));
+    /// <summary>Zum Anzeigen: ohne Größe oder Farbe gibt es noch keine Varianten (beim Export meldet sich das).</summary>
+    static IReadOnlyList<ProductVariant> ModeVarianten(ProgramDocument d) => Strings(d, "sizes").Any(x => x.Trim() != "") && Strings(d, "colors").Any(x => x.Trim() != "") ? ModeVariants(d) : [];
     static PriceCalc ModePrice(ProgramDocument d) => Fashion.Price(d.Number("matCost"), d.Number("labour"), d.Number("overhead"), d.Number("profit"));
     static List<(string Name, double W, double H, int Q)> ModePieces(ProgramDocument d) =>
         d.List("pieces").OfType<JsonObject>().Select(p => ((string?)p["name"] ?? "Teil", ProgramDocument.ToNumber(p["w"]), ProgramDocument.ToNumber(p["h"]), (int)ProgramDocument.ToNumber(p["qty"], 1))).ToList();
@@ -102,13 +104,13 @@ public partial class MainWindow
         }
         var variants = new WrapPanel { Name = "mode-variants" };
         string Swatch(string c) => c.ToLowerInvariant() switch { "schwarz" => "#1F1F1F", "weiß" or "weiss" => "#F5F5F5", "navy" => "#1E2F5C", "grau" => "#8A8F98", "bordeaux" => "#6E1A2D", "natur" => "#E8DCC4", "grün" => "#3C7D4A", "rot" => "#C0392B", "blau" => "#2F6BF6", _ => "#B0B6C0" };
-        foreach (var v in ModeVariants(d).Take(24))
+        foreach (var v in ModeVarianten(d).Take(24))
             variants.Children.Add(new Border { Margin = new Thickness(0, 0, 6, 6), Padding = new Thickness(8, 4), CornerRadius = new CornerRadius(8), Background = TileBg, BorderBrush = EdgeLit, BorderThickness = new Thickness(1),
                 Child = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { new Ellipse { Width = 12, Height = 12, Fill = Brush.Parse(Swatch(v.Color)), Stroke = Edge }, new TextBlock { Text = $"{v.Size} · {v.Color}", Foreground = Text, FontSize = 12 } } } });
 
         // Schnittlagebild (Masterprompt 131): Teile ziehen, drehen, automatisch legen
         var width = d.Number("fabricWidth", 140);
-        var layout = ModeMarker(d, width);
+        var layout = ProgramTeil(() => ModeMarker(d, width));
         var price = ModePrice(d);
         var card = new Border { CornerRadius = new CornerRadius(14), Padding = new Thickness(14), Background = Brushes.White, MaxWidth = 380, HorizontalAlignment = HorizontalAlignment.Left, BoxShadow = BoxShadows.Parse("0 6 18 -6 #55000000"),
             Child = new StackPanel { Spacing = 3, Children = {
@@ -120,7 +122,7 @@ public partial class MainWindow
         // die Programm-Hülle scrollt die Arbeitsfläche schon (ScrollWorkspace) – kein zweiter Scrollbereich darin (Prüfung „Einfachheit“, 04.11.2026)
         return new Grid { Name = "mode-scroll", ColumnDefinitions = new ColumnDefinitions("240,16,*"), Margin = new Thickness(4, 4, 10, 4), Children = {
             figure,
-            Pos(new StackPanel { Spacing = 12, Children = { GarmentPanel(d), card, H("Größentabelle", 13), table, H($"Varianten ({ModeVariants(d).Count})", 13), variants, layout } }, 2) } };
+            Pos(new StackPanel { Spacing = 12, Children = { GarmentPanel(d), card, H("Größentabelle", 13), table, H($"Varianten ({ModeVarianten(d).Count})", 13), variants, layout } }, 2) } };
     }
 
     private Control ModeProperties(ProgramDocument d)
@@ -136,8 +138,7 @@ public partial class MainWindow
         void Num(string key, string label, double def = 0)
         {
             var t = new TextBox { Name = "mode-p-" + key, Text = d.Number(key, def).ToString("0.##", De), Width = 90 };
-            void Commit() { if (double.TryParse(t.Text, System.Globalization.NumberStyles.Float, De, out var v) && v != d.Number(key, def)) { d.Set(key, v, label); Show("mode-programm"); } }
-            t.LostFocus += (_, _) => Commit(); OnEnter(t, Commit);
+            FeldAnschluss(t, t.Text, now => ProgramRun("mode-programm", () => { var v = FeldZahl(now, label); if (v != d.Number(key, def)) d.Set(key, v, label); })); // T-0830
             sp.Children.Add(Row(P(label, Text, 12), t));
         }
         void Csv(string key, string label)
@@ -151,7 +152,7 @@ public partial class MainWindow
         if (d.Text("material").Contains('%')) // Textiletikett sofort prüfen (EU-Textilverordnung)
         {
             var lab = FashionPlus.TextileLabel(d.Text("material"));
-            sp.Children.Add(new TextBlock { Name = "mode-label-check", Text = lab.Ok ? "✓ Etikett zulässig" : "⚠ " + string.Join(" · ", lab.Problems) + (lab.Label == "" ? "" : $" – Vorschlag: {lab.Label}"), FontSize = 11, TextWrapping = TextWrapping.Wrap, Foreground = Brush.Parse(lab.Ok ? "#4ADE80" : "#F5A524") });
+            sp.Children.Add(new TextBlock { Name = "mode-label-check", Text = lab.Ok ? "✓ Etikett zulässig" : "⚠ " + string.Join(" · ", lab.Problems) + (lab.Label == "" ? "" : $" – Vorschlag: {lab.Label}"), FontSize = 11, TextWrapping = TextWrapping.Wrap, Foreground = SchriftFarbe(lab.Ok ? "#4ADE80" : "#F5A524") });
         }
         Txt("description", "Beschreibung", true); Txt("care", "Pflege");
         Csv("sizes", "Größen (mit Komma)"); Csv("colors", "Farben (mit Komma)");
@@ -168,16 +169,16 @@ public partial class MainWindow
             var idx = i; var pc = pieces[i];
             TextBox F(string key, string val, double width) => new() { Name = $"mode-pc-{key}-{idx}", Text = val, Width = width, Padding = new Thickness(4, 2), FontSize = 12 };
             var n = F("name", (string?)pc["name"] ?? "", 86); var w = F("w", ProgramDocument.ToNumber(pc["w"]).ToString("0.#", De), 40); var h = F("h", ProgramDocument.ToNumber(pc["h"]).ToString("0.#", De), 40); var q = F("qty", ProgramDocument.ToNumber(pc["qty"], 1).ToString("0", De), 30);
-            void Commit()
+            // T-0830: je Feld ein Anschluss; Ungültiges bleibt stehen und wird gemeldet
+            void Teil(TextBox t, Action<JsonObject, string> set) => FeldAnschluss(t, t.Text ?? "", now => ProgramRun("mode-programm", () =>
             {
-                double Val(TextBox t, double old) => double.TryParse(t.Text, System.Globalization.NumberStyles.Float, De, out var v) && v > 0 ? v : old;
-                var cur = d.List("pieces").OfType<JsonObject>().ElementAtOrDefault(idx); if (cur is null) return;
-                var nn = n.Text?.Trim() is { Length: > 0 } s ? s : (string?)cur["name"] ?? "Teil";
-                var (nw, nh, nq) = (Val(w, ProgramDocument.ToNumber(cur["w"])), Val(h, ProgramDocument.ToNumber(cur["h"])), (int)Val(q, ProgramDocument.ToNumber(cur["qty"], 1)));
-                if (nn == (string?)cur["name"] && nw == ProgramDocument.ToNumber(cur["w"]) && nh == ProgramDocument.ToNumber(cur["h"]) && nq == (int)ProgramDocument.ToNumber(cur["qty"], 1)) return;
-                d.Edit("Schnittteil ändern", x => { if (x["pieces"] is JsonArray l && l[idx] is JsonObject o) { o["name"] = nn; o["w"] = nw; o["h"] = nh; o["qty"] = nq; } }); Show("mode-programm");
-            }
-            foreach (var t in new[] { n, w, h, q }) { t.LostFocus += (_, _) => Commit(); OnEnter(t, Commit); }
+                if (d.List("pieces").OfType<JsonObject>().ElementAtOrDefault(idx) is not { } alt) return;
+                var neu = (JsonObject)alt.DeepClone(); set(neu, now.Trim()); if (JsonNode.DeepEquals(alt, neu)) return;
+                d.Edit("Schnittteil ändern", x => { if (x["pieces"] is JsonArray l && idx < l.Count) l[idx] = neu; });
+            }));
+            string Von(JsonObject x) => $"von „{(string?)x["name"] ?? "Teil"}“";
+            Teil(n, (x, s) => x["name"] = s.Length > 0 ? s : throw new ArgumentException("Das Schnittteil braucht einen Namen.")); Teil(w, (x, s) => x["w"] = FeldZahl(s, "Breite " + Von(x), 0, ueber: true)); Teil(h, (x, s) => x["h"] = FeldZahl(s, "Höhe " + Von(x), 0, ueber: true));
+            Teil(q, (x, s) => x["qty"] = FeldZahl(s, "Anzahl " + Von(x), 1) is var v && v == Math.Floor(v) && v < 1e6 ? (int)v : throw new ArgumentException($"Anzahl {Von(x)}: Bitte eine ganze Zahl eintragen."));
             var del = new Button { Name = $"mode-pc-del-{idx}", Content = "✕", Padding = new Thickness(5, 1) }; ToolTip.SetTip(del, "Teil entfernen");
             del.Click += (_, _) => { d.Edit("Teil entfernen", x => { if (x["pieces"] is JsonArray l && idx < l.Count) l.RemoveAt(idx); }); Show("mode-programm"); };
             TextBlock X() => new() { Text = "×", Foreground = Muted, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(2, 0) };
@@ -268,7 +269,7 @@ public partial class MainWindow
         var title = d.Text("name") + (sizeLabel.Length > 0 ? $" ({sizeLabel})" : "");
         bar.Children.Add(B("mode-marker-pdf", "Als PDF", () => { var f = ExportFrei(Path.Combine(WorkFolder("Produkte"), MarkerFile(d, derived ? MarkerSize : "", ".pdf"))); Marker.Pdf(f, title, pieces, lay, width); _progMsg[K] = "Gespeichert: " + f; NotifyFileResult(_progMsg[K]); }));
         bar.Children.Add(B("mode-marker-svg", "Als SVG (1:1)", () => { var f = ExportFrei(Path.Combine(WorkFolder("Produkte"), MarkerFile(d, derived ? MarkerSize : "", ".svg"))); File.WriteAllText(f, Marker.Svg(title, pieces, lay, width)); _progMsg[K] = "Gespeichert: " + f; NotifyFileResult(_progMsg[K]); }));
-        var facts = new TextBlock { Name = "mode-marker-facts", Text = $"Verbrauch {len / 100:0.00} m bei {width:0} cm Breite · Ausnutzung {eff * 100:0} % · Verschnitt {100 - eff * 100:0} %" + (bad.Count > 0 ? $" · ⚠ {bad.Count} Teile überlappen oder ragen über den Rand" : "") + (lay.Count == 0 && pieces.Count > 0 ? " · ⚠ ein Teil ist breiter als der Stoff" : ""), Foreground = bad.Count > 0 || (lay.Count == 0 && pieces.Count > 0) ? Brush.Parse("#F87171") : Text, FontSize = 12.5, TextWrapping = TextWrapping.Wrap };
+        var facts = new TextBlock { Name = "mode-marker-facts", Text = $"Verbrauch {len / 100:0.00} m bei {width:0} cm Breite · Ausnutzung {eff * 100:0} % · Verschnitt {100 - eff * 100:0} %" + (bad.Count > 0 ? $" · ⚠ {bad.Count} Teile überlappen oder ragen über den Rand" : "") + (lay.Count == 0 && pieces.Count > 0 ? " · ⚠ ein Teil ist breiter als der Stoff" : ""), Foreground = bad.Count > 0 || (lay.Count == 0 && pieces.Count > 0) ? SchriftFarbe("#F87171") : Text, FontSize = 12.5, TextWrapping = TextWrapping.Wrap };
         // Stoffbedarf aller Größen
         var run = new Grid { Name = "mode-marker-run", ColumnDefinitions = new ColumnDefinitions(string.Join(",", Enumerable.Repeat("Auto", sizes.Count + 1))) };
         if (sizes.Count > 1 && pieces.Count > 0)

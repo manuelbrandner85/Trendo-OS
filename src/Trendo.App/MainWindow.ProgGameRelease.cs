@@ -50,7 +50,7 @@ public partial class MainWindow
         if (targets.Contains("steam")) sp.Children.Add(new WrapPanel { Children = { F("steamApp", "steamApp", "Steam App-ID"), new Border { Width = 6 }, F("steamUser", "steamUser", "Steam-Anmeldename (für SteamCMD)") } });
 
         // G3: Lizenzen der Assets prüfen, bevor es nach draußen geht
-        foreach (var w in GameAssets.Check(d.Data, commercial: true)) sp.Children.Add(P("⚠ " + w, Brush.Parse("#F5A524"), 12));
+        foreach (var w in GameAssets.Check(d.Data, commercial: true)) sp.Children.Add(P("⚠ " + w, SchriftFarbe("#F5A524"), 12));
         // Checkliste wie in Spielestudios
         var items = GameRelease.ChecklistFor(targets);
         var done = items.Count(i => GameRelease.Done(d.Data, i.Id));
@@ -69,7 +69,7 @@ public partial class MainWindow
         pack.IsEnabled = targets.Count > 0;
         sp.Children.Add(new WrapPanel { Children = { pack } });
         if (built.Length == 0) sp.Children.Add(P("Tipp: Zuerst im Reiter „Bauen“ das Spiel bauen – daraus entstehen die Pakete.", null, 11.5));
-        foreach (var f in _gamePackages) sp.Children.Add(P("✓ " + Path.GetFileName(f), Brush.Parse("#2FBF71"), 12));
+        foreach (var f in _gamePackages) sp.Children.Add(P("✓ " + Path.GetFileName(f), SchriftFarbe("#2FBF71"), 12));
         foreach (var t in targets.Where(t => t is "itchio" or "steam"))
         {
             var tt = t;

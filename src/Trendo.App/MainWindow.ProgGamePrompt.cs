@@ -108,7 +108,7 @@ public partial class MainWindow
             new WrapPanel { Children = { btnNew, new Border { Width = 8 }, btnChange, new Border { Width = 8 }, btnTeam, new Border { Width = 12 }, IsSimple ? new Border() : ki } } } };
         if (_gpResult is { } r)
         {
-            if (r.Error is { } err) sp.Children.Add(P("⚠ " + err, Brush.Parse("#F5A524"), 12.5));
+            if (r.Error is { } err) sp.Children.Add(P("⚠ " + err, SchriftFarbe("#F5A524"), 12.5));
             if (r.Doc is { } neu)
             {
                 var diff = GameDirector.Diff(_gpBase ?? new JsonObject(), neu);

@@ -28,7 +28,7 @@ public partial class MainWindow
     public const string QuizKey = "quiz-programm", CourseKey = "kurse-programm";
     private void InitQuizKurse() { InitQuiz(); InitKurse(); } // T-0784: eindeutiger Name (T-0780 hat InitReferateZeitleisten)
 
-    static readonly IBrush WkCardBg = Brush.Parse("#1C1813"), WkGold = Brush.Parse("#C9A227"), WkLine = Brush.Parse("#3A3024");
+    static readonly IBrush WkGold = Brush.Parse("#C9A227"); static IBrush WkCardBg => Brush.Parse(C("#1C1813", "#FFFFFF")); static IBrush WkLine => Brush.Parse(C("#3A3024", "#D9CFB8")); // T-0830c: Karten folgen dem Design
     static Border WkCard(Control child, string? name = null, bool on = false) => new()
     {
         Name = name, Padding = new Thickness(14, 12), CornerRadius = new CornerRadius(12), Child = child, Background = WkCardBg,
@@ -968,7 +968,7 @@ public partial class MainWindow
                 var l = cap.Lektionen[i]; var lid = l.Id;
                 var done = who?.Erledigt.Contains(l.Id) == true; var open = who is null || KursKit.Offen(k, who, l.Id);
                 var b = new Button { Name = $"cs-l-{c}-{i}", HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, Padding = new Thickness(8, 5),
-                    Background = l.Id == cur ? Brush.Parse("#3A2F1A") : Brushes.Transparent, BorderBrush = l.Id == cur ? WkGold : WkLine, BorderThickness = new Thickness(1), Opacity = viewing && !open ? 0.5 : 1,
+                    Background = l.Id == cur ? Brush.Parse(C("#3A2F1A", "#F3E9C9")) : Brushes.Transparent, BorderBrush = l.Id == cur ? WkGold : WkLine, BorderThickness = new Thickness(1), Opacity = viewing && !open ? 0.5 : 1,
                     Content = new TextBlock { Text = (viewing ? (done ? "✓ " : open ? "" : "🔒 ") : "") + l.Titel + (KursKit.Quizze(l).Any() ? "  · Quiz" : ""), FontSize = 12.5, Foreground = done ? K4Good : Text, TextWrapping = TextWrapping.Wrap } };
                 b.Click += (_, _) => { if (viewing && !open) { _progMsg[CourseKey] = "Diese Lektion öffnet sich, wenn die vorige abgeschlossen ist."; Show(CourseKey); return; } d.Data["lek"] = lid; Show(CourseKey); };
                 if (!viewing)
@@ -1020,7 +1020,7 @@ public partial class MainWindow
         void SetL(string label, Action<KursLektion> a) => CourseChange(d, label, x => { if (KursKit.Lektion(x, lid) is { } y) a(y); });
         var head = new Grid { ColumnDefinitions = new ColumnDefinitions("*,10,Auto,4,Auto") };
         head.Children.Add(BueroBox("cs-lek-title", l.Titel, "Titel der Lektion", v => SetL("Titel der Lektion", y => y.Titel = v)).Also(t => t.FontSize = 18));
-        head.Children.Add(Pos(BueroBox("cs-lek-min", l.Minuten.ToString(CultureInfo.InvariantCulture), "Minuten", v => { if (int.TryParse(v, out var m) && m is >= 1 and <= 600) SetL("Dauer", y => y.Minuten = m); }, false, 50), 2));
+        head.Children.Add(Pos(BueroBox("cs-lek-min", l.Minuten.ToString(CultureInfo.InvariantCulture), "Minuten", v => { var m = FeldGanz(v, "Dauer in Minuten", 1, 600); SetL("Dauer", y => y.Minuten = m); }, false, 50), 2));
         head.Children.Add(Pos(new TextBlock { Text = "Min.", Foreground = Muted, FontSize = 11, VerticalAlignment = VerticalAlignment.Center }, 4));
         main.Children.Add(new TextBlock { Text = ci >= 0 ? k.Kapitel[ci].Titel : "", Foreground = Muted, FontSize = 11, Margin = new Thickness(0, 0, 0, 2) });
         main.Children.Add(WkCard(head, "cs-lek-head"));
@@ -1030,7 +1030,7 @@ public partial class MainWindow
             void SetB(string label, Action<KursBlock> a) => SetL(label, y => { if (ii < y.Bloecke.Count) a(y.Bloecke[ii]); });
             var sp = new StackPanel { Spacing = 6 };
             sp.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = {
-                new TextBlock { Text = KursKit.ArtName(b.Art), Foreground = WkGold, FontSize = 11, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center },
+                new TextBlock { Text = KursKit.ArtName(b.Art), Foreground = TextAkzent, FontSize = 11, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center },
                 Pos(new StackPanel { Orientation = Orientation.Horizontal, Children = { WkBtn(n + "-up", "↑", CourseKey, () => CourseBlockMove(d, ii, -1), "Nach oben"), WkBtn(n + "-down", "↓", CourseKey, () => CourseBlockMove(d, ii, 1), "Nach unten"), WkBtn(n + "-del", "✕", CourseKey, () => CourseBlockDelete(d, ii), "Baustein löschen") } }, 1) } });
             switch (b.Art)
             {
@@ -1087,7 +1087,7 @@ public partial class MainWindow
                     foreach (var x in b.Text.Split('\n').Where(x => x.Trim().Length > 0)) ul.Children.Add(new TextBlock { Text = "•  " + x.Trim(), FontSize = 15, Foreground = Text, TextWrapping = TextWrapping.Wrap });
                     sp.Children.Add(ul); break;
                 }
-                case "hinweis": sp.Children.Add(new Border { BorderBrush = WkGold, BorderThickness = new Thickness(4, 0, 0, 0), Background = Brush.Parse("#231C12"), Padding = new Thickness(12, 8), CornerRadius = new CornerRadius(6), Child = new TextBlock { Text = b.Text, FontSize = 15, Foreground = Text, TextWrapping = TextWrapping.Wrap } }); break;
+                case "hinweis": sp.Children.Add(new Border { BorderBrush = WkGold, BorderThickness = new Thickness(4, 0, 0, 0), Background = Brush.Parse(C("#231C12", "#FBF6E7")), Padding = new Thickness(12, 8), CornerRadius = new CornerRadius(6), Child = new TextBlock { Text = b.Text, FontSize = 15, Foreground = Text, TextWrapping = TextWrapping.Wrap } }); break;
                 case "bild":
                     if (CourseBitmap(b.Bild) is { } bmp) sp.Children.Add(new Image { Source = bmp, MaxHeight = 360, HorizontalAlignment = HorizontalAlignment.Left });
                     if (b.Text.Length > 0) sp.Children.Add(P(b.Text, Muted, 12));
@@ -1136,7 +1136,7 @@ public partial class MainWindow
         sp.Children.Add(BueroLabeled("Beschreibung", BueroBox("cs-desc", k.Beschreibung, "Worum geht es, für wen ist der Kurs?", v => CourseChange(d, "Beschreibung", x => x.Beschreibung = v), true)));
         if (CourseLesson(d) is { } l && CourseWhere(k, l.Id) is var (ci, _) && ci >= 0)
             sp.Children.Add(BueroLabeled("Kapitel der gewählten Lektion", BueroBox("cs-chapter-title", k.Kapitel[ci].Titel, "Name des Kapitels", v => CourseChange(d, "Kapitel umbenannt", x => x.Kapitel[ci].Titel = v))));
-        sp.Children.Add(BueroLabeled("Quiz bestanden ab (%)", BueroBox("cs-pass", k.Bestehen.ToString(CultureInfo.InvariantCulture), "0 bis 100", v => { if (int.TryParse(v, out var p) && p is >= 0 and <= 100) CourseChange(d, "Bestanden ab", x => x.Bestehen = p); }, false, 60)));
+        sp.Children.Add(BueroLabeled("Quiz bestanden ab (%)", BueroBox("cs-pass", k.Bestehen.ToString(CultureInfo.InvariantCulture), "0 bis 100", v => { var p = FeldGanz(v, "Quiz bestanden ab (%)", 0, 100); CourseChange(d, "Bestanden ab", x => x.Bestehen = p); }, false, 60)));
         var order = new CheckBox { Name = "cs-order", Content = "Lektionen der Reihe nach", IsChecked = k.Reihenfolge, Foreground = Text, FontSize = 12 };
         order.IsCheckedChanged += (_, _) => { if ((order.IsChecked == true) != k.Reihenfolge) ProgramRun(CourseKey, () => CourseChange(d, "Reihenfolge", x => x.Reihenfolge = order.IsChecked == true)); };
         sp.Children.Add(order);

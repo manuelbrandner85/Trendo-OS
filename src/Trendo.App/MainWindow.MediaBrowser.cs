@@ -144,7 +144,7 @@ public partial class MainWindow
         }
         Control body = MediaTab switch { "3d" => AssetPolyHaven(), "bibliothek" => MediaLibraryView(), "merklisten" => MediaCollectionsView(), "schriften" => FontsView(), "symbole" => IconsView(), _ => MediaBrowse() }; // Alle Studios, Runde 8: Iconify
         var sp = new StackPanel { Spacing = 8, Children = { P("Freie Bilder, Klänge, Modelle und Texturen. Alles hier darfst du kostenlos nutzen, auch für Geld – bei manchen musst du den Urheber nennen, das steht immer dabei."), tabs } };
-        if (_mbMsg.Length > 0) sp.Children.Add(new TextBlock { Name = "mb-msg", Text = _mbMsg, Foreground = _mbMsg.StartsWith('⚠') ? Brush.Parse("#F97316") : GoldText(), FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
+        if (_mbMsg.Length > 0) sp.Children.Add(new TextBlock { Name = "mb-msg", Text = _mbMsg, Foreground = _mbMsg.StartsWith('⚠') ? SchriftFarbe("#F97316") : GoldText(), FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
         sp.Children.Add(body);
         return KreativPage("Freie Bilder & Klänge", sp);
     }
@@ -206,7 +206,7 @@ public partial class MainWindow
                 Background = TileBg, BorderBrush = on ? Brush.Parse("#C9A227") : Edge, BorderThickness = new Thickness(on ? 2 : 1),
                 Content = new StackPanel { Children = { pic, new StackPanel { Margin = new Thickness(6, 4), Children = {
                     new TextBlock { Text = h.Title, Foreground = Text, FontSize = 11.5, TextTrimming = TextTrimming.CharacterEllipsis },
-                    new TextBlock { Text = (h.Free ? "frei · " : "Nennung · ") + h.Format.ToUpperInvariant() + (sound && h.Seconds > 0 ? $" · {TimeSpan.FromSeconds(h.Seconds):m\\:ss}" : ""), Foreground = h.Free ? Brush.Parse("#22B35E") : GoldText(), FontSize = 10 } } } } } };
+                    new TextBlock { Text = (h.Free ? "frei · " : "Nennung · ") + h.Format.ToUpperInvariant() + (sound && h.Seconds > 0 ? $" · {TimeSpan.FromSeconds(h.Seconds):m\\:ss}" : ""), Foreground = h.Free ? SchriftFarbe("#22B35E") : GoldText(), FontSize = 10 } } } } } };
             tile.Click += (_, _) => { MediaSel = idx; Show(MB); };
             tile.DoubleTapped += (_, _) => { if (sound) _ = MediaListen(h); };
             grid.Children.Add(tile);

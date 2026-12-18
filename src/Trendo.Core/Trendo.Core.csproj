@@ -44,4 +44,5 @@
     <EmbeddedResource Include="DreiD\rundgang.html" LogicalName="Trendo.Core.DreiD.rundgang.html" /><!-- T-0824b: Seite des HTML-Rundgangs -->
     <EmbeddedResource Include="..\..\docs\programme\katalog.json" LogicalName="Trendo.Core.Programme.katalog.json" Condition="Exists('..\..\docs\programme\katalog.json')" />
   </ItemGroup>
+  <ItemGroup><InternalsVisibleTo Include="Trendo.Core.Tests" /></ItemGroup>
 </Project>

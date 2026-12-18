@@ -28,7 +28,7 @@ public partial class MainWindow
         for (var i = 0; i < _msFollowRows.Count; i++)
         {
             var r = _msFollowRows[i]; var now = i == idx;
-            r.Foreground = now ? Brush.Parse("#FFF1C870") : i < idx ? Brush.Parse("#66FFFFFF") : Text;
+            r.Foreground = now ? SchriftFarbe("#FFF1C870") : i < idx ? Brush.Parse("#66FFFFFF") : Text;
             r.FontSize = now ? 17 : 13.5; r.FontWeight = now ? FontWeight.Bold : FontWeight.Normal;
         }
         if (idx >= 0 && idx < _msFollowRows.Count) _msFollowRows[idx].BringIntoView();
@@ -68,7 +68,7 @@ public partial class MainWindow
         var timed = _msFollowPlan.All(l => l.Timed);
         var sp = new StackPanel { Spacing = 6, Children = {
             new DockPanel { Children = {
-                Dk(new TextBlock { Text = timed ? "✓ Zeiten gemessen" : "Zeiten geschätzt", Foreground = timed ? Brush.Parse("#4ADE80") : Muted, FontSize = 11, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) }, Avalonia.Controls.Dock.Right),
+                Dk(new TextBlock { Text = timed ? "✓ Zeiten gemessen" : "Zeiten geschätzt", Foreground = timed ? SchriftFarbe("#4ADE80") : Muted, FontSize = 11, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) }, Avalonia.Controls.Dock.Right),
                 H("Mitlaufender Liedtext", 13) } },
             new Border { Name = "ms-follow", CornerRadius = new CornerRadius(12), Padding = new Thickness(14, 10), MaxHeight = 260,
                 Background = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative), GradientStops = { new GradientStop(Color.Parse("#26D4A84B"), 0), new GradientStop(Color.Parse("#0AFFFFFF"), 1) } },

@@ -164,7 +164,7 @@ public partial class MainWindow
     /// <summary>Bildwerte aus einem Foto (auf 64 × 64 verkleinert) – Farbton, Sättigung, Helligkeit, Kontrast.</summary>
     public static MusicSuno.ImageStats ImageStatsOf(string file)
     {
-        using var src = SKBitmap.Decode(file) ?? throw new InvalidDataException("Kein lesbares Bild.");
+        using var src = SkBild.Decode(file) ?? throw new InvalidDataException("Kein lesbares Bild.");
         using var small = src.Resize(new SKImageInfo(64, 64), new SKSamplingOptions(SKFilterMode.Linear)) ?? throw new InvalidDataException("Bild nicht verkleinerbar.");
         double sx = 0, sy = 0, sat = 0, light = 0, l2 = 0; var n = 0;
         for (var y = 0; y < small.Height; y++)

@@ -214,7 +214,7 @@ public partial class MainWindow
                         if (Uri.TryCreate(l.Value, UriKind.Absolute, out var u) && u.Scheme == "https") { var url = u.AbsoluteUri; links.Children.Add(Act("ext-link-" + links.Children.Count, l.Key, () => Launch(url))); }
                     detail.Children.Add(links);
                 }
-                catch (System.Text.Json.JsonException) { detail.Children.Add(P("Linkliste ist beschädigt.", Brush.Parse("#F97316"))); }
+                catch (System.Text.Json.JsonException) { detail.Children.Add(P("Linkliste ist beschädigt.", SchriftFarbe("#F97316"))); }
             }
             else detail.Children.Add(new Border { Background = Brush.Parse("#0B1424"), CornerRadius = new CornerRadius(10), Padding = new Thickness(14, 10), Child = new SelectableTextBlock { Name = "ext-text", Text = Exts.EntryText(x), Foreground = Text, TextWrapping = TextWrapping.Wrap } });
             right = new ScrollViewer { Content = detail };

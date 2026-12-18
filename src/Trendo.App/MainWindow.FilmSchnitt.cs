@@ -453,7 +453,7 @@ public partial class MainWindow
 
         // links: Szenen und Einstellungen
         var list = new StackPanel { Name = "film-shots", Spacing = 3 };
-        foreach (var p in b.Problems) list.Children.Add(P("Bitte prüfen: " + p, Brush.Parse("#F5A524"), 11.5));
+        foreach (var p in b.Problems) list.Children.Add(P("Bitte prüfen: " + p, SchriftFarbe("#F5A524"), 11.5));
         var lastScene = -1;
         foreach (var s in shots)
         {
@@ -553,12 +553,7 @@ public partial class MainWindow
         TextBox Num(string name, string label, double value, Action<double> set)
         {
             var t = new TextBox { Name = name, Text = value.ToString("0.##", De), Width = 90, HorizontalAlignment = HorizontalAlignment.Left };
-            void Commit()
-            {
-                if (!double.TryParse((t.Text ?? "").Replace(',', '.'), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var v)) { t.Text = value.ToString("0.##", De); return; }
-                if (Math.Abs(v - value) > 0.0005) ProgramRun(FilmKey, () => set(v));
-            }
-            t.LostFocus += (_, _) => Commit(); OnEnter(t, Commit);
+            FeldAnschluss(t, t.Text, now => ProgramRun(FilmKey, () => { var v = FeldZahl(now, label); if (Math.Abs(v - value) > 0.0005) set(v); })); // T-0830
             sp.Children.Add(P(label, null, 11)); sp.Children.Add(t);
             return t;
         }

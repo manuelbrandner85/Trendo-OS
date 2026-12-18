@@ -38,7 +38,7 @@ public partial class MainWindow
         if (page == "sendung" && s.Kind == "feld") return ClaudeLivePreview(s);
         if (page == MB) return ClaudeMediaPreview(s);
         if (page != MS || s.Kind != "feld" || s.Value is not { Length: > 0 } v || MsSelected is not { } song) return null;
-        TextBlock Warn(string t) => new() { Name = "claude-plan-warn", Text = "⚠ So nicht möglich: " + t, Foreground = Brush.Parse("#FFF8B26A"), FontSize = 12, TextWrapping = TextWrapping.Wrap };
+        TextBlock Warn(string t) => new() { Name = "claude-plan-warn", Text = "⚠ So nicht möglich: " + t, Foreground = SchriftFarbe("#FFF8B26A"), FontSize = 12, TextWrapping = TextWrapping.Wrap };
         var bpm = song.Analysis?.Bpm ?? song.Bpm ?? 0; var meter = song.Analysis?.Meter ?? song.TimeSignature;
         switch (s.Target)
         {
@@ -48,12 +48,12 @@ public partial class MainWindow
                 var before = SongProducer.Check(song.Lyrics, bpm, meter); var after = SongProducer.Check(text, bpm, meter);
                 var sp = new StackPanel { Name = "claude-plan-music", Spacing = 2 };
                 sp.Children.Add(new TextBlock { Text = $"Vorher: {SongProducer.Summary(before)}", Foreground = Muted, FontSize = 11.5, TextWrapping = TextWrapping.Wrap });
-                sp.Children.Add(new TextBlock { Text = $"Nachher: {SongProducer.Summary(after)}", Foreground = after.Issues <= before.Issues ? Brush.Parse("#4ADE80") : Brush.Parse("#FFF8B26A"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap });
+                sp.Children.Add(new TextBlock { Text = $"Nachher: {SongProducer.Summary(after)}", Foreground = after.Issues <= before.Issues ? SchriftFarbe("#4ADE80") : SchriftFarbe("#FFF8B26A"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap });
                 foreach (var sec in after.Sections.Take(6))
                 {
-                    sp.Children.Add(new TextBlock { Text = $"[{sec.Name}]", Foreground = Brush.Parse("#D4A84B"), FontSize = 11, Margin = new Thickness(0, 3, 0, 0) });
+                    sp.Children.Add(new TextBlock { Text = $"[{sec.Name}]", Foreground = SchriftFarbe("#D4A84B"), FontSize = 11, Margin = new Thickness(0, 3, 0, 0) });
                     foreach (var l in sec.Lines.Take(8))
-                        sp.Children.Add(new TextBlock { Text = $"{l.Syllables,2} {l.Rhyme}  {l.Text}" + (l.Hint is { } h ? $"  ← {h}" : ""), Foreground = l.Hint is null ? ClaudeFg : Brush.Parse("#FFF8B26A"), FontSize = 11.5, FontFamily = new FontFamily("Consolas, monospace"), TextWrapping = TextWrapping.Wrap });
+                        sp.Children.Add(new TextBlock { Text = $"{l.Syllables,2} {l.Rhyme}  {l.Text}" + (l.Hint is { } h ? $"  ← {h}" : ""), Foreground = l.Hint is null ? ClaudeFg : SchriftFarbe("#FFF8B26A"), FontSize = 11.5, FontFamily = new FontFamily("Consolas, monospace"), TextWrapping = TextWrapping.Wrap });
                 }
                 return new Border { CornerRadius = new CornerRadius(8), Background = Brush.Parse("#14FFFFFF"), Padding = new Thickness(8, 6), Child = sp };
             }

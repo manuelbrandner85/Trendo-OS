@@ -48,7 +48,7 @@ public partial class MainWindow
         var ring = new DonutChart { Name = "sec-ring", Width = 170, Height = 170, Slices = [("Schutz", scoreCol, Math.Max(0.01, score)), ("offen", "#26FFFFFF", Math.Max(0.01, 100 - score))], Center = score.ToString(), CenterSub = "von 100", Foreground = Text, Muted = Muted, Cursor = Avalonia.Input.Cursor.Default };
         var good = checks.Count(c => c.Level == CheckLevel.Gut); var warn = checks.Count(c => c.Level != CheckLevel.Gut && c.Level != CheckLevel.Hinweis);
         var summary = new StackPanel { Spacing = 6, VerticalAlignment = VerticalAlignment.Center, Children = {
-            new TextBlock { Name = "sec-score", Text = $"Schutz: {score} von 100", FontSize = 24, FontWeight = FontWeight.Bold, Foreground = Brush.Parse(scoreCol) },
+            new TextBlock { Name = "sec-score", Text = $"Schutz: {score} von 100", FontSize = 24, FontWeight = FontWeight.Bold, Foreground = SchriftFarbe(scoreCol) },
             P(checks.Any(c => c.Id == "backup-crypt") && score >= 50 ? "Brauchbar – aber deine Sicherungen sind nicht verschlüsselt (gelbe Karte unten). Die Punkte unten zeigen, was noch besser geht." // T-0754: nicht „gut geschützt“ nennen, solange die Sicherungen offen lesbar sind
               : score >= 80 ? "Gut geschützt. Die Punkte unten zeigen, was noch besser geht." : score >= 50 ? "Brauchbar – ein paar Punkte unten solltest du ansehen." : "Hier ist Handlungsbedarf – fang mit den roten Karten an.", Text, 13),
             P($"{good} von {checks.Count} Prüfungen in Ordnung{(warn > 0 ? $" · {warn} mit Warnung" : "")}", null, 12) } };

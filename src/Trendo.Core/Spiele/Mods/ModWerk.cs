@@ -162,7 +162,7 @@ public sealed class ModWerk
     /// <summary>Bild eines Spiels aus „Spiele bauen“, neu gepackt (nur Bildpunkte). Fehlt die Datei, liegt sie im Netz oder passt sie nicht, bleibt der Eintrag leer.</summary>
     static string PngText(string? datei)
     {
-        if (datei is not { Length: > 0 } || datei.StartsWith(@"\\", StringComparison.Ordinal) || !File.Exists(datei) || new FileInfo(datei).Length > ModPaket.MaxBild) return "";
+        if (datei is not { Length: > 0 } || Trendo.Core.Business.SichererPfad.Netz(datei) || !File.Exists(datei) || new FileInfo(datei).Length > ModPaket.MaxBild) return "";
         try { return Convert.ToBase64String(ModPaket.SauberesPng(File.ReadAllBytes(datei))); }
         catch (Exception e) when (e is InvalidDataException or IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { return ""; }
     }

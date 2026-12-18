@@ -198,8 +198,7 @@ public partial class MainWindow
         TextBox Num(string name, string label, double value, Action<FloorPlan, double> set, string unit = "cm")
         {
             var t = new TextBox { Name = "arch-p-" + name, Text = value.ToString("0.#", De), Width = 90 };
-            void Commit() { if (double.TryParse(t.Text, System.Globalization.NumberStyles.Float, De, out var v) && Math.Abs(v - value) > 1e-6) ArchEdit(label, pl => set(pl, v)); }
-            t.LostFocus += (_, _) => Commit(); OnEnter(t, Commit);
+            FeldAnschluss(t, t.Text, now => ProgramRun(AK, () => { var v = FeldZahl(now, label); if (Math.Abs(v - value) > 1e-6) ArchEdit(label, pl => set(pl, v)); })); // T-0830
             sp.Children.Add(Row(P($"{label} ({unit})", Text, 12), t)); return t;
         }
         void Pick(string name, string label, string value, string[] options, Func<string, string> text, Action<FloorPlan, string> set)

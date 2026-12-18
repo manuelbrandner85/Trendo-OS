@@ -108,7 +108,7 @@ public sealed partial class MailCenter
         if (c.Groups is { Count: > 0 } g) sb.Append(Fold("CATEGORIES:" + string.Join(",", g.Select(V))));
         if (c.Website.Length > 0) sb.Append(Fold("URL:" + c.Website));
         if (c.Note.Length > 0) sb.Append(Fold("NOTE:" + V(c.Note)));
-        if (c.Photo.Length > 0 && File.Exists(c.Photo)) { var t = Path.GetExtension(c.Photo).ToLowerInvariant() == ".png" ? "PNG" : "JPEG"; sb.Append(Fold($"PHOTO;ENCODING=b;TYPE={t}:" + Convert.ToBase64String(File.ReadAllBytes(c.Photo)))); }
+        if (Buero.Dokumentdatei.VorhandenesBild(c.Photo) is { } bild) { var t = Path.GetExtension(bild).ToLowerInvariant() == ".png" ? "PNG" : "JPEG"; sb.Append(Fold($"PHOTO;ENCODING=b;TYPE={t}:" + Convert.ToBase64String(File.ReadAllBytes(bild)))); }
         return sb.Append("END:VCARD\r\n").ToString();
     }
 

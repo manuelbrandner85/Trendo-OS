@@ -42,17 +42,18 @@ public static class ChildWrite
     }
 
     static string Norm(string p) => System.IO.Path.TrimEndingDirectorySeparator(System.IO.Path.GetFullPath(p));
-    static string Final(string p)
+    /// <summary>Wirklicher Ort. T-0830: unter Linux jetzt auch aufgelöst; null = nicht feststellbar, dann ist er nie freigegeben.</summary>
+    static string? Final(string p)
     {
         var full = Norm(p);
-        if (!OperatingSystem.IsWindows()) return full;
+        if (Trendo.Core.Verknuepfung.LinuxWeg) return Trendo.Core.Verknuepfung.Zielpfad(full) is { } z ? Norm(z) : null;
         try { return Norm(new Trendo.Core.WindowsDiskResolver().FinalPath(full)); } catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException) { return full; }
     }
     static bool Under(string path, string root) => string.Equals(path, root, StringComparison.OrdinalIgnoreCase) || path.StartsWith(root + System.IO.Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Systemorte, die nie eine Freigabe-Wurzel sein dürfen (und keine Wurzel darf sie enthalten).</summary>
     /// <summary>Systemorte, einmal aufgelöst (Leistung: sie ändern sich zur Laufzeit nicht).</summary>
-    static readonly Lazy<List<string>> SystemFinal = new(() => SystemDirs().SelectMany(d => { try { return new[] { Norm(d), Final(d) }; } catch (Exception e) when (e is ArgumentException or NotSupportedException or PathTooLongException) { return []; } }).Distinct(StringComparer.OrdinalIgnoreCase).ToList());
+    static readonly Lazy<List<string>> SystemFinal = new(() => SystemDirs().SelectMany(d => { try { return new[] { Norm(d), Final(d) }.OfType<string>(); } catch (Exception e) when (e is ArgumentException or NotSupportedException or PathTooLongException) { return []; } }).Distinct(StringComparer.OrdinalIgnoreCase).ToList());
     static volatile IReadOnlyList<string>? _roots;
 
     static IEnumerable<string> SystemDirs()
@@ -149,8 +150,8 @@ public static class ChildWrite
             if (Environment.GetFolderPath(f) is { Length: > 0 } d) list.Add(d);
         if (KnownDownloads() is { } dl) list.Add(dl);
         list.AddRange(Extra.Keys);
-        return list.SelectMany(r => new[] { Norm(r), Final(r) }).Distinct(StringComparer.OrdinalIgnoreCase).Where(RootOk)
-            .Concat(Inner.Keys.SelectMany(r => new[] { Norm(r), Final(r) }).Distinct(StringComparer.OrdinalIgnoreCase).Where(InnerOk)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        return list.SelectMany(r => new[] { Norm(r), Final(r) }.OfType<string>()).Distinct(StringComparer.OrdinalIgnoreCase).Where(RootOk)
+            .Concat(Inner.Keys.SelectMany(r => new[] { Norm(r), Final(r) }.OfType<string>()).Distinct(StringComparer.OrdinalIgnoreCase).Where(InnerOk)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
     }
 
     /// <summary>Downloads-Ordner des Kontos (bekannter Ordner FOLDERID_Downloads, sonst „Downloads“ im Profil).</summary>
@@ -169,8 +170,9 @@ public static class ChildWrite
     /// <summary>Liegt <paramref name="path"/> in einer Freigabe – als angegebener UND als aufgelöster Pfad (Junction/Symlink mit Ziel draußen: nein)?</summary>
     public static bool InAllowedRoot(string path)
     {
-        string full, fin;
+        string full; string? fin;
         try { full = Norm(path); fin = Final(path); } catch (Exception e) when (e is ArgumentException or NotSupportedException or PathTooLongException) { return false; }
+        if (fin is null) return false;
         var roots = Roots();
         return roots.Any(r => Under(full, r)) && roots.Any(r => Under(fin, r));
     }

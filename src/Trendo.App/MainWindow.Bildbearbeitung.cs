@@ -158,7 +158,7 @@ public partial class MainWindow
 
     void ImgAddDecoded(ProgramDocument d, string file, string shown)
     {
-        using var b = SkiaSharp.SKBitmap.Decode(file) ?? throw new InvalidOperationException("Das ist kein Bild, das Trendo öffnen kann.");
+        using var b = SkBild.Decode(file) ?? throw new InvalidOperationException("Das ist kein Bild, das Trendo öffnen kann.");
         var first = ImageDoc.Layers(d.Data).Count == 0;
         d.Edit("Bild hinzufügen", x =>
         {

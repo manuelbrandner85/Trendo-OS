@@ -296,11 +296,10 @@ public partial class MainWindow
             if (ConOf(d).Vertraege.All(x => x.Id != id)) return;
             ConChange(d, label, o => { if (o.Vertraege.FirstOrDefault(x => x.Id == id) is { } x) a(x); }); ConZeigen(d, id);
         }
-        var fehler = new TextBlock { Name = "con-fehler", Foreground = BueroRot, FontSize = 12, TextWrapping = TextWrapping.Wrap, IsVisible = false };
-        // Was sich nicht verstehen lässt, wird nicht gespeichert – und das steht auch da.
+        // Was sich nicht verstehen lässt, wird nicht gespeichert: Meldung wie in allen Programmen, der Text bleibt zum Verbessern stehen (T-0830d).
         TextBox F(string key, string label, string value, Func<string, Action<Vertrag>?> set, string falsch = "", bool multi = false, string hint = "")
         {
-            var t = BueroBox("con-f-" + key, value, hint.Length > 0 ? hint : label, x => { var a = set(x); fehler.IsVisible = a is null; fehler.Text = a is null ? $"{label}: {falsch}" : ""; if (a is not null) Set(label, a); }, multi);
+            var t = BueroBox("con-f-" + key, value, hint.Length > 0 ? hint : label, x => { Set(label, set(x) ?? throw new ArgumentException($"{label}: {falsch}")); }, multi);
             AutomationProperties.SetName(t, label); return t;
         }
         TextBox Zahl(string key, string label, int wert, Action<Vertrag, int> set) => F(key, label, wert.ToString(CultureInfo.InvariantCulture),
@@ -316,7 +315,6 @@ public partial class MainWindow
         else sp.Children.Add(new WrapPanel { Children = {
             KrBtn("con-letter-btn", "Kündigung schreiben", () => ConToLetter(d), true, ConKey).Also(b => b.Margin = new Thickness(0, 0, 6, 4)),
             KrBtn("con-done-btn", "Als gekündigt markieren", () => ConMarkCancelled(d), key: ConKey) } });
-        sp.Children.Add(fehler);
 
         sp.Children.Add(H("Vertrag", 13));
         sp.Children.Add(BueroLabeled("Name", F("name", "Name", v.Name, t => x => x.Name = t, hint: "z. B. Handyvertrag")));
@@ -359,8 +357,8 @@ public partial class MainWindow
         sp.Children.Add(BueroLabeled("Notiz", F("notiz", "Notiz", v.Notiz, t => x => x.Notiz = t, multi: true, hint: "z. B. Kündigung per Einschreiben geschickt am …")));
         sp.Children.Add(BueroLabeled("Kalender-Erinnerung für alle Verträge: Tage vor dem letzten Kündigungstag", BueroBox("con-lead", ConOf(d).VorlaufTage.ToString(CultureInfo.InvariantCulture), "Tage vorher", t =>
         {
-            var ok = int.TryParse(t.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var n) && n <= 365; fehler.IsVisible = !ok; fehler.Text = ok ? "" : "Erinnerung: Bitte eine ganze Zahl von 0 bis 365. Es gilt weiter der vorige Wert.";
-            if (ok) { ConChange(d, "Vorlauf", o => o.VorlaufTage = n); ProgramGeaendert(ConKey, d); }
+            if (!int.TryParse(t.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var n) || n > 365) throw new ArgumentException("Erinnerung: Bitte eine ganze Zahl von 0 bis 365. Es gilt weiter der vorige Wert.");
+            ConChange(d, "Vorlauf", o => o.VorlaufTage = n); ProgramGeaendert(ConKey, d);
         }, false, 70).Also(t => { t.HorizontalAlignment = HorizontalAlignment.Left; AutomationProperties.SetName(t, "Erinnerung Tage vorher"); })));
         sp.Children.Add(P("Trendo kündigt und versendet nichts. Keine Rechtsberatung – maßgeblich ist dein Vertrag.", Muted, 11));
         return sp;

@@ -65,12 +65,8 @@ public static class KreativSafe
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { return false; }
     }
 
-    /// <summary>Vollständiger lokaler Pfad, keine Netzwerkfreigabe (\\rechner oder //rechner); muss nicht existieren.</summary>
-    public static bool LocalPath([System.Diagnostics.CodeAnalysis.NotNullWhen(true)] string? path) =>
-        !string.IsNullOrWhiteSpace(path) && Path.IsPathFullyQualified(path) && !Network(path);
-
-    /// <summary>T-0829f: Windows nimmt Schräg- und Rückwärtsstrich gleich – auch „/\rechner“, „\/rechner“ und „\??\UNC\rechner“ führen ins Netz.</summary>
-    static bool Network(string p) => p.Length > 1 && (p[0] is '\\' or '/') && (p[1] is '\\' or '/') || p.StartsWith(@"\??", StringComparison.Ordinal);
+    /// <summary>Vollständiger lokaler Pfad, keine Netzwerkfreigabe und kein Gerät, in keiner Schreibweise (<see cref="Trendo.Core.Business.SichererPfad.Form"/>); muss nicht existieren.</summary>
+    public static bool LocalPath([System.Diagnostics.CodeAnalysis.NotNullWhen(true)] string? path) => Trendo.Core.Business.SichererPfad.Form(path) is null;
 
     /// <summary>Wie <see cref="LocalFile"/>, für Ordner: vollständig, lokal, vorhanden.</summary>
     public static bool LocalDir(string? path) =>

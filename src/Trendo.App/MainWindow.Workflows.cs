@@ -231,8 +231,8 @@ public partial class MainWindow
     private Control WorkflowsView()
     {
         var left = new StackPanel { Spacing = 6, Children = { P("Abläufe erledigen Wiederkehrendes von allein. „Probelauf“ zeigt vorher, was passieren würde – ohne etwas zu ändern.", null, 12) } };
-        if (Workflows.LoadProblem is { } lp) left.Children.Add(new TextBlock { Name = "wf-load-problem", Text = "⚠ " + lp, Foreground = Brush.Parse("#FACC15"), FontSize = 12, TextWrapping = TextWrapping.Wrap });
-        if (LastWfError is { } err) left.Children.Add(new TextBlock { Name = "wf-error", Text = "⚠ Ein geplanter Ablauf ist fehlgeschlagen – " + err, Foreground = Brush.Parse("#FACC15"), FontSize = 12, TextWrapping = TextWrapping.Wrap });
+        if (Workflows.LoadProblem is { } lp) left.Children.Add(new TextBlock { Name = "wf-load-problem", Text = "⚠ " + lp, Foreground = SchriftFarbe("#FACC15"), FontSize = 12, TextWrapping = TextWrapping.Wrap });
+        if (LastWfError is { } err) left.Children.Add(new TextBlock { Name = "wf-error", Text = "⚠ Ein geplanter Ablauf ist fehlgeschlagen – " + err, Foreground = SchriftFarbe("#FACC15"), FontSize = 12, TextWrapping = TextWrapping.Wrap });
         // T-0742: ein Satz → die KI legt einen echten Ablauf an (aus, bis du ihn einschaltest). Im Leerzustand ist das die goldene Hauptaktion.
         var kiSatz = new TextBox { Name = "wf-ki-prompt", Text = _wfKiSatz, AcceptsReturn = false, TextWrapping = TextWrapping.Wrap, IsEnabled = !_wfKiBusy,
             PlaceholderText = "Zum Beispiel: Jeden Freitag um 17 Uhr meine Dokumente als ZIP sichern" };
@@ -294,10 +294,10 @@ public partial class MainWindow
             var sel = new Button { Name = $"wf-sel-{n}", HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, Background = Brushes.Transparent, Padding = new Thickness(0),
                 Content = new StackPanel { Spacing = 2, Children = {
                     new TextBlock { Text = w.Name + (w.Enabled ? "" : w.Origin is not null && w.LastAttempt is null ? " (Entwurf der KI – aus)" : " (pausiert)"), Foreground = Text, FontSize = 13, FontWeight = FontWeight.SemiBold },
-                    new TextBlock { Text = $"Startet {TriggerText(w)}{(w.NeedsApproval ? w.IsApproved ? " · freigegeben" : " · braucht Freigabe" : "")}", Foreground = w.IsApproved ? Muted : Brush.Parse("#FACC15"), FontSize = 11, TextWrapping = TextWrapping.Wrap },
+                    new TextBlock { Text = $"Startet {TriggerText(w)}{(w.NeedsApproval ? w.IsApproved ? " · freigegeben" : " · braucht Freigabe" : "")}", Foreground = w.IsApproved ? Muted : SchriftFarbe("#FACC15"), FontSize = 11, TextWrapping = TextWrapping.Wrap },
                     new TextBlock { Text = last is null ? "Noch nie gelaufen." : $"Zuletzt {last.At:dd.MM. HH:mm}: {(last.Ok ? "ok" : "mit Fehler")}" + (w.LastRun is { } good && !last.Ok ? $" · zuletzt geklappt {good:dd.MM. HH:mm}" : ""), Foreground = Muted, FontSize = 10.5 } } } };
             // T-0681: sichtbarer Fehlerstand – ein Fehlschlag gilt nicht als gelaufen
-            if (WorkflowEngine.FailText(w) is { } fail && sel.Content is StackPanel selBox) selBox.Children.Add(new TextBlock { Name = $"wf-fail-{n}", Text = "⚠ " + fail, Foreground = Brush.Parse("#F87171"), FontSize = 10.5, TextWrapping = TextWrapping.Wrap });
+            if (WorkflowEngine.FailText(w) is { } fail && sel.Content is StackPanel selBox) selBox.Children.Add(new TextBlock { Name = $"wf-fail-{n}", Text = "⚠ " + fail, Foreground = SchriftFarbe("#F87171"), FontSize = 10.5, TextWrapping = TextWrapping.Wrap });
             sel.Click += (_, _) => { WfSelected = w.Id; WfNode = -1; _wfNew = false; Show("ablaeufe"); };
             var card = WCard(new StackPanel { Spacing = 2, Children = { sel, row } });
             if (on && card is Border cb) { cb.BorderBrush = Brush.Parse("#FACC15"); cb.BorderThickness = new Thickness(1.5); }
@@ -320,7 +320,7 @@ public partial class MainWindow
         else center.Children.Add(EmptyState("wf-empty", "neu-laden", "Noch kein Ablauf", "Abläufe erledigen Wiederkehrendes von allein: Downloads sortieren, Notizen anlegen, Ordner sichern. Links in einem Satz beschreiben, was passieren soll, oder eine Vorlage antippen – du siehst den Ablauf dann hier als Kette aus Auslöser und Schritten."));
         if (LastWfRun is { } lr)
         {
-            var box = new StackPanel { Name = "wf-run", Spacing = 2, Children = { new TextBlock { Text = lr.DryRun ? "Probelauf – nichts wurde geändert:" : lr.Ok ? "Ausgeführt:" : "Nicht ganz geklappt:", Foreground = lr.Ok ? Text : Brush.Parse("#FACC15"), FontWeight = FontWeight.SemiBold } } };
+            var box = new StackPanel { Name = "wf-run", Spacing = 2, Children = { new TextBlock { Text = lr.DryRun ? "Probelauf – nichts wurde geändert:" : lr.Ok ? "Ausgeführt:" : "Nicht ganz geklappt:", Foreground = lr.Ok ? Text : SchriftFarbe("#FACC15"), FontWeight = FontWeight.SemiBold } } };
             foreach (var l in lr.Lines.Take(30)) box.Children.Add(P("• " + l, null, 11));
             center.Children.Add(WCard(box));
         }

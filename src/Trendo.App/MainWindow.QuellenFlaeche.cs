@@ -310,10 +310,12 @@ public partial class MainWindow
     /// <summary>Kurzes Eingabefeld, dessen Text mit Eingabetaste, beim Verlassen und vor dem Speichern übernommen wird. Esc verwirft.</summary>
     TextBox CiKurz(ProgramDocument d, string? quelle, string name, string label, string hint, string start, Action<string> nimm)
     {
-        var t = new TextBox { Name = name, Text = start, PlaceholderText = hint, FontSize = Schrift.Text }; AutomationProperties.SetName(t, label); var fertig = start;
+        var t = new TextBox { Name = name, Text = start, PlaceholderText = hint, FontSize = Schrift.Text }; AutomationProperties.SetName(t, label); var fertig = start; OffeneEingaben.Ursprung(t, start);
         // T-0829f2: Lehnt Trendo den Text ab, gilt er nicht als übernommen und bleibt im Feld
         void Nimm(bool neu) { var x = (t.Text ?? "").Trim(); if (x == fertig || x.Length == 0) return; var vorher = fertig; fertig = x; try { nimm(x); } catch { fertig = vorher; throw; } if (neu) SeiteNeu(CiteKey); }
-        t.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; _ciFokus = name; EingabeVerlassen(t, () => Nimm(true)); } else if (e.Key == Key.Escape) { t.Text = start; e.Handled = true; } };
+        // T-0830d: auch zurücknehmen, was das Autosichern davon schon angelegt oder umbenannt hat
+        void Verwerfen() { if (!OffeneEingaben.Zurueck(t)) { t.Text = start; return; } t.Text = fertig = OffeneEingaben.Ursprung(t); if (name == "cite-col-rename") CiS(d).Filter = "s:" + fertig; SeiteNeu(CiteKey); }
+        t.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; _ciFokus = name; EingabeVerlassen(t, () => Nimm(true)); } else if (e.Key == Key.Escape) { e.Handled = true; Verwerfen(); } };
         t.LostFocus += (_, _) => { if (t.IsAttachedToVisualTree() && !OffeneEingaben.FokusImMenue(t)) EingabeVerlassen(t, () => Nimm(true)); };
         OffeneEingaben.Anmelden(t, _ => Nimm(false), () => t.Text = start); var fokus = false; t.GotFocus += (_, _) => fokus = true; t.LostFocus += (_, _) => fokus = false;
         // T-0829f3: Nimmt das Neuzeichnen das Feld weg, gilt der Text trotzdem; passt er nicht, steht er danach wieder da
@@ -330,7 +332,7 @@ public partial class MainWindow
             var alt = v.Filter[2..]; sp.Children.Add(ImgFeld("Gewählte Sammlung", CiKurz(d, null, "cite-col-rename", "Sammlung umbenennen", "Name", alt, n => CiteCollectionRename(d, alt, n))));
             sp.Children.Add(CiLinks(T29Btn("cite-col-remove", "Sammlung auflösen", () => ProgramRun(CiteKey, () => CiteCollectionRename(d, alt, null)), "Die Quellen bleiben erhalten")));
         }
-        sp.Children.Add(CiKurz(d, null, "cite-col-new", "Neue Sammlung", "Neue Sammlung", "", n => CiteCollectionAdd(d, n)));
+        sp.Children.Add(CiKurz(d, null, "cite-col-new", "Neue Sammlung", "Neue Sammlung", "", n => { OffeneEingaben.VonVorn(); CiteCollectionAdd(d, n); })); // T-0830d: sonst bliebe nach dem Autosichern auch die halb getippte Sammlung
         return sp;
     }
     static Button CiLinks(Button b) { b.HorizontalAlignment = HorizontalAlignment.Left; return b; }

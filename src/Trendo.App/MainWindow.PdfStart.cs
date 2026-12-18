@@ -22,7 +22,7 @@ public partial class MainWindow
         {
             var b = new Button { Name = name, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, Padding = new Thickness(8, 5), Background = Brushes.Transparent, BorderThickness = new Thickness(0), CornerRadius = new CornerRadius(8),
                 Content = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,8,*"), Children = {
-                    new Border { Width = 30, Height = 38, CornerRadius = new CornerRadius(4), Background = Brush.Parse("#33EF4444"), Child = new TextBlock { Text = "PDF", FontSize = 9, FontWeight = FontWeight.Bold, Foreground = Brush.Parse("#FCA5A5"), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } },
+                    new Border { Width = 30, Height = 38, CornerRadius = new CornerRadius(4), Background = Brush.Parse("#33EF4444"), Child = new TextBlock { Text = "PDF", FontSize = 9, FontWeight = FontWeight.Bold, Foreground = SchriftFarbe("#FCA5A5"), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } },
                     Pos(new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { new TextBlock { Text = f.Name, Foreground = Text, FontSize = 12.5, TextTrimming = TextTrimming.CharacterEllipsis },
                         new TextBlock { Text = $"{f.LastWriteTime:dd.MM.yyyy HH:mm} · {f.Length / 1024.0:0} KB", Foreground = Muted, FontSize = 11 } } }, 2) } } };
             ToolTip.SetTip(b, f.FullName); var path = f.FullName; b.Click += (_, _) => Open(path); Hover(b);

@@ -166,7 +166,7 @@ public partial class MainWindow
                 }) } };
             }
             sp.Children.Add(WCard(new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = {
-                new StackPanel { Children = { new TextBlock { Text = m.Name, Foreground = Text, FontSize = 13 }, P($"{m.GoodFor} · {m.SizeGb:0.0} GB · {(fits ? "passt zu deinem PC" : $"braucht {m.MinRamGb} GB Arbeitsspeicher")} · Lizenz: {m.License}", fits ? null : Brush.Parse("#FACC15"), 10.5) } },
+                new StackPanel { Children = { new TextBlock { Text = m.Name, Foreground = Text, FontSize = 13 }, P($"{m.GoodFor} · {m.SizeGb:0.0} GB · {(fits ? "passt zu deinem PC" : $"braucht {m.MinRamGb} GB Arbeitsspeicher")} · Lizenz: {m.License}", fits ? null : SchriftFarbe("#FACC15"), 10.5) } },
                 Pos(right, 1) } }));
         }
         return KiPage("KI-Quellen", sp);

@@ -129,7 +129,7 @@ public partial class MainWindow
         var c = _case; var sp = new StackPanel { Spacing = 8 };
         var cat = LetterKit.Category(c.Category);
         sp.Children.Add(P($"{cat.Label} · Status: {StateLabel(c.State)} · Rechtsraum: {c.Jurisdiction}", Text, 12.5));
-        if (cat.Warning.Length > 0) sp.Children.Add(P("⚠ " + cat.Warning, Brush.Parse("#FACC15"), 11.5));
+        if (cat.Warning.Length > 0) sp.Children.Add(P("⚠ " + cat.Warning, SchriftFarbe("#FACC15"), 11.5));
         // Verfahrensart
         var proc = Box("case-procedure", "Verfahrensart (z. B. Widerspruchsverfahren)", c.Procedure);
         sp.Children.Add(Row(proc, Btn("case-procedure-ok", c.ProcedureConfirmed ? "✓ Verfahrensart bestätigt" : "Verfahrensart bestätigen", () => { if (string.IsNullOrWhiteSpace(proc.Text)) throw new InvalidOperationException("Bitte die Verfahrensart eintragen."); c.Procedure = proc.Text!.Trim(); c.ProcedureConfirmed = true; SaveCase("Verfahren"); Show("akte"); })));
@@ -162,7 +162,7 @@ public partial class MainWindow
         {
             var an = LetterKit.Analyze(inc.Text);
             var box = new StackPanel { Spacing = 2, Children = { P($"{inc.Id} · {Path.GetFileName(inc.File)} · Texterkennung {inc.Confidence:0} %{(inc.Unreadable.Count > 0 ? $", {inc.Unreadable.Count} unsichere Stellen [?…?]" : "")}{(inc.Ephemeral ? " · forensisch: Löschung nach 120 h" : "")}", Text, 12) } };
-            foreach (var w in an.InjectionWarnings) box.Children.Add(P("⚠ " + w, Brush.Parse("#F87171"), 11));
+            foreach (var w in an.InjectionWarnings) box.Children.Add(P("⚠ " + w, SchriftFarbe("#F87171"), 11));
             if (an.Demands.Count > 0) box.Children.Add(P("Aufforderungen an dich: " + string.Join(" | ", an.Demands.Take(4)), Text, 11));
             if (an.Claims.Count > 0) box.Children.Add(P("Behauptungen des Absenders (nicht geprüft): " + string.Join(" | ", an.Claims.Take(3)), null, 11));
             if (an.References.Count + an.Amounts.Count > 0) box.Children.Add(P($"Zeichen: {string.Join(", ", an.References)}   Beträge: {string.Join(", ", an.Amounts)}", null, 11));
@@ -192,7 +192,7 @@ public partial class MainWindow
         foreach (var (d, i) in c.Deadlines.Select((d, i) => (d, i)).ToList())
         {
             var src = Box($"dl-src-{i}", "Quelle (z. B. Rechtsbehelfsbelehrung S. 2)", w: 240);
-            var line = P($"{(d.Date == DateTime.MinValue ? "Datum offen" : d.Date.ToString("dd.MM.yyyy"))} · {d.Text} · {(d.Status == Verification.Bestaetigt ? $"BESTÄTIGT ({d.ConfirmedSource})" : "UNGEPRÜFT")}", d.Status == Verification.Bestaetigt ? Brush.Parse("#4ADE80") : Brush.Parse("#FACC15"), 11.5);
+            var line = P($"{(d.Date == DateTime.MinValue ? "Datum offen" : d.Date.ToString("dd.MM.yyyy"))} · {d.Text} · {(d.Status == Verification.Bestaetigt ? $"BESTÄTIGT ({d.ConfirmedSource})" : "UNGEPRÜFT")}", d.Status == Verification.Bestaetigt ? SchriftFarbe("#4ADE80") : SchriftFarbe("#FACC15"), 11.5);
             sp.Children.Add(line);
             if (d.Status != Verification.Bestaetigt)
                 sp.Children.Add(Row(src, Btn($"dl-ok-{i}", "Mit Quelle bestätigen", () => { c.Deadlines[i] = LetterKit.Confirm(d, src.Text ?? "", Principal.LocalOwner); SaveCase("Frist bestätigt"); AddReminder(c, c.Deadlines[i]); Show("akte"); }),
@@ -205,9 +205,9 @@ public partial class MainWindow
         foreach (var (ci, i) in cites.Select((x, i) => (x, i)))
         {
             var ok = c.Sources.FirstOrDefault(s => s.Verified && LetterKit.Norm(s.Citation) == LetterKit.Norm(ci));
-            if (ok is not null) { sp.Children.Add(P($"✓ {ci} – {ok.Url} (abgerufen {ok.Retrieved:dd.MM.yyyy}, {ok.Jurisdiction})", Brush.Parse("#4ADE80"), 11.5)); continue; }
+            if (ok is not null) { sp.Children.Add(P($"✓ {ci} – {ok.Url} (abgerufen {ok.Retrieved:dd.MM.yyyy}, {ok.Jurisdiction})", SchriftFarbe("#4ADE80"), 11.5)); continue; }
             var url = Box($"src-url-{i}", "Link zur amtlichen Fundstelle (https://…)", LetterKit.LookupUrl(ci), w: 380);
-            sp.Children.Add(P($"✗ {ci} – nicht belegt", Brush.Parse("#F87171"), 11.5));
+            sp.Children.Add(P($"✗ {ci} – nicht belegt", SchriftFarbe("#F87171"), 11.5));
             sp.Children.Add(Row(url, Btn($"src-open-{i}", "Nachschlagen", () => { if (!_core.Offline && Browsers.Normalize(url.Text ?? "") is { } u) Launch(u.AbsoluteUri); }),
                 Btn($"src-ok-{i}", "Ich habe es geprüft", () =>
                 {
@@ -268,7 +268,7 @@ public partial class MainWindow
         // Prüfung
         var issues = LetterKit.ValidateCase(c); var proof = Proofread.Check(c.Draft);
         sp.Children.Add(H($"Prüfung: {issues.Count(i => i.Blocking)} Pflichtpunkte · {issues.Count(i => !i.Blocking) + proof.Count} Hinweise", 14));
-        foreach (var x in issues) sp.Children.Add(P($"{(x.Blocking ? "✗" : "•")} {x.Field}: {x.Message}", x.Blocking ? Brush.Parse("#F87171") : null, 11.5));
+        foreach (var x in issues) sp.Children.Add(P($"{(x.Blocking ? "✗" : "•")} {x.Field}: {x.Message}", x.Blocking ? SchriftFarbe("#F87171") : null, 11.5));
         foreach (var x in proof) sp.Children.Add(P("• Korrektur: " + x, null, 11.5));
         // Vorschau
         sp.Children.Add(H("Vorschau", 14));
@@ -286,6 +286,7 @@ public partial class MainWindow
         async Task Export(string fmt)
         {
             if (issues.Any(i => i.Blocking)) throw new InvalidOperationException("Erst die Pflichtpunkte erledigen – so geht der Brief nicht raus.");
+            if (fmt == "pdf" && LetterPdf.Grund(d) is { } grund) throw new InvalidOperationException(grund); // T-0830: vor dem Schreiben
             var dir = Cases.Dir(c.Id); var stem = Letters.FileStem(d); var v = 1; while (File.Exists(Path.Combine(dir, $"{stem}-v{v}.docx"))) v++;
             var docx = Path.Combine(dir, $"{stem}-v{v}.docx"); Letters.WriteDocx(d, docx); _finalFile = docx;
             var msg = $"Word-Datei: {Path.GetFileName(docx)} (SHA-256 {LetterKit.Sha(docx)[..16]}…)";
@@ -325,8 +326,8 @@ public partial class MainWindow
             var lost = LetterKit.LostFacts(d.Body, t.Text); var stale = t.MasterSha256 != LetterKit.ShaText(d.Body);
             var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,12,*"), Children = { P(d.Body, Text, 11), Pos(P(t.Text, Text, 11), 2) } };
             sp.Children.Add(new Border { Background = TileBg, CornerRadius = new CornerRadius(8), Padding = new Thickness(10), Child = new StackPanel { Spacing = 4, Children = {
-                P($"Deutsch ↔ {t.Language.ToUpperInvariant()} · ENTWURF – bitte von jemandem prüfen lassen, der die Sprache sicher kann" + (stale ? " · VERALTET: das Original wurde geändert" : ""), stale ? Brush.Parse("#FACC15") : null, 10.5),
-                lost.Count > 0 ? P("⚠ Fehlt in der Übersetzung: " + string.Join(", ", lost), Brush.Parse("#F87171"), 11) : P("✓ Zahlen, Daten und Zeichen stimmen überein.", Brush.Parse("#4ADE80"), 11), grid } } });
+                P($"Deutsch ↔ {t.Language.ToUpperInvariant()} · ENTWURF – bitte von jemandem prüfen lassen, der die Sprache sicher kann" + (stale ? " · VERALTET: das Original wurde geändert" : ""), stale ? SchriftFarbe("#FACC15") : null, 10.5),
+                lost.Count > 0 ? P("⚠ Fehlt in der Übersetzung: " + string.Join(", ", lost), SchriftFarbe("#F87171"), 11) : P("✓ Zahlen, Daten und Zeichen stimmen überein.", SchriftFarbe("#4ADE80"), 11), grid } } });
         }
         // Versandweg + Freigabe
         sp.Children.Add(H("Versandweg und Freigabe", 14));
@@ -343,7 +344,7 @@ public partial class MainWindow
             sp.Children.Add(Row(law, form));
         }
         var (ready, blockers) = LetterKit.ReadyForDelivery(c);
-        foreach (var b in blockers) sp.Children.Add(P("✗ " + b, Brush.Parse("#F87171"), 11.5));
+        foreach (var b in blockers) sp.Children.Add(P("✗ " + b, SchriftFarbe("#F87171"), 11.5));
         var approve = Btn("out-approve", "Endgültige Fassung freigeben", () =>
         {
             if (_finalFile is null) throw new InvalidOperationException("Bitte zuerst eine Ausgabe (PDF/DOCX) erzeugen.");

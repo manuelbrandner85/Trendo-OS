@@ -164,7 +164,7 @@ public partial class MainWindow
             var (idx, e) = rows[k]; var i0 = idx; var kk = k;
             var date = new TextBox { Name = $"geld-b-datum-{k}", Text = e.Date.ToString("dd.MM.yyyy", GeldDe), FontSize = 12, Margin = new Thickness(0, 0, 4, 0) };
             var text = new TextBox { Name = $"geld-b-text-{k}", Text = e.Text, FontSize = 12, Margin = new Thickness(0, 0, 4, 0) };
-            var amount = new TextBox { Name = $"geld-b-betrag-{k}", Text = e.Amount.ToString("0.00", GeldDe), FontSize = 12, TextAlignment = TextAlignment.Right, Margin = new Thickness(0, 0, 4, 0), Foreground = Brush.Parse(e.Amount < 0 ? "#F0644B" : "#2FBF71") };
+            var amount = new TextBox { Name = $"geld-b-betrag-{k}", Text = e.Amount.ToString("0.00", GeldDe), FontSize = 12, TextAlignment = TextAlignment.Right, Margin = new Thickness(0, 0, 4, 0), Foreground = SchriftFarbe(e.Amount < 0 ? "#F0644B" : "#2FBF71") };
             var cats = FinanceExtra.AllCategories.Contains(e.Category) ? FinanceExtra.AllCategories : [.. FinanceExtra.AllCategories, e.Category];
             var cat = new ComboBox { Name = $"geld-b-kat-{k}", ItemsSource = cats, SelectedItem = e.Category, FontSize = 12, HorizontalAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(0, 0, 4, 0) };
             var vat = new ComboBox { Name = $"geld-b-mwst-{k}", ItemsSource = vats, SelectedIndex = e.VatRate == LegalRates.VatStandard ? 2 : e.VatRate == LegalRates.VatReduced ? 1 : 0, FontSize = 12, HorizontalAlignment = HorizontalAlignment.Stretch };
@@ -175,13 +175,12 @@ public partial class MainWindow
                 try { var v = Finance.ParseAmount(amount.Text ?? ""); amount.BorderBrush = Edge; if (v != Cur().Amount) GeldFieldEdit(amount.Name!, "Betrag ändern", () => Money.Replace(i0, Cur() with { Amount = v })); }
                 catch (Exception ex) when (ex is FormatException or OverflowException) { amount.BorderBrush = Brush.Parse("#F0644B"); }
             };
-            void CommitDate()
+            FeldAnschluss(date, date.Text, now => // T-0830: nicht nur ein roter Rand
             {
-                if (!DateOnly.TryParse(date.Text ?? "", GeldDe, out var d)) { date.BorderBrush = Brush.Parse("#F0644B"); return; }
-                if (d != Cur().Date) GeldChange("Datum ändern", () => Money.Replace(i0, Cur() with { Date = d }));
-            }
-            date.KeyDown += (_, a) => { if (a.Key == Key.Enter) CommitDate(); };
-            date.LostFocus += (_, _) => CommitDate();
+                if (!DateOnly.TryParse(now, GeldDe, out var d)) { date.BorderBrush = Brush.Parse("#F0644B"); throw new ArgumentException("Datum: Bitte als Tag.Monat.Jahr eintragen, zum Beispiel 03.11.2026."); }
+                date.BorderBrush = Edge; if (d != Cur().Date) GeldChange("Datum ändern", () => Money.Replace(i0, Cur() with { Date = d }));
+            });
+            FeldAnschluss(amount, amount.Text, now => { try { Finance.ParseAmount(now); } catch (Exception ex) when (ex is FormatException or OverflowException) { throw new ArgumentException("Betrag: Bitte einen Geldbetrag eintragen, zum Beispiel -12,50."); } }); // übernommen wird schon beim Tippen
             cat.SelectionChanged += (_, _) => { if (cat.SelectedItem is string s && s != Cur().Category) GeldChange($"Kategorie „{s}“", () => { Money.SetCategory(i0, s); MoneyMemory.Learn(Cur().Text, s); }, refresh: false); };
             vat.SelectionChanged += (_, _) => { var r = vat.SelectedIndex switch { 1 => LegalRates.VatReduced, 2 => LegalRates.VatStandard, _ => 0m }; if (r != Cur().VatRate) GeldChange("MwSt ändern", () => Money.Replace(i0, Cur() with { VatRate = r }), refresh: false); };
             var row = new Grid { ColumnDefinitions = new ColumnDefinitions("110,*,120,160,100"), Background = Brush.Parse(k % 2 == 0 ? "#0CFFFFFF" : "#00000000"), Children = { date, Pos(text, 1), Pos(amount, 2), Pos(cat, 3), Pos(vat, 4) } };
@@ -317,7 +316,7 @@ public partial class MainWindow
                 Background = _geldSel == v.Id ? Brush.Parse("#33C9A227") : Brushes.Transparent, BorderThickness = new Thickness(0),
                 Content = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = {
                     new StackPanel { Children = { new TextBlock { Text = $"{Rechnungen.Name(v.Art)} {(v.Entwurf ? "(Entwurf)" : v.Nummer)}", Foreground = Text, FontWeight = FontWeight.SemiBold, FontSize = 12.5 },
-                        new TextBlock { Text = (who.Length > 0 ? who + " · " : "") + st.Text, Foreground = Brush.Parse(color), FontSize = 11, TextTrimming = TextTrimming.CharacterEllipsis } } },
+                        new TextBlock { Text = (who.Length > 0 ? who + " · " : "") + st.Text, Foreground = SchriftFarbe(color), FontSize = 11, TextTrimming = TextTrimming.CharacterEllipsis } } },
                     Pos(new TextBlock { Text = GeldEuro(s.Brutto), Foreground = Text, VerticalAlignment = VerticalAlignment.Center, FontSize = 12.5 }, 1) } } };
             var id = v.Id; b.Click += (_, _) => { _geldSel = id; Show("finanzen"); };
             var menu = new ContextMenu();
@@ -332,7 +331,7 @@ public partial class MainWindow
         var offen = buch.Vorgaenge.Where(v => v.Art == "rechnung" && !v.Entwurf && !v.Storniert).Sum(Rechnungen.Offen);
         var ueber = buch.Vorgaenge.Count(v => Rechnungen.Status(v, today).Id == "ueberfaellig");
         var left = new StackPanel { Spacing = 6, Width = 320, Children = { Line(neu, angebot),
-            new TextBlock { Name = "geld-re-offen", Text = $"Offen: {GeldEuro(offen)}" + (ueber > 0 ? $" · {ueber} überfällig" : ""), Foreground = ueber > 0 ? Brush.Parse("#F0644B") : Muted, FontSize = 12 },
+            new TextBlock { Name = "geld-re-offen", Text = $"Offen: {GeldEuro(offen)}" + (ueber > 0 ? $" · {ueber} überfällig" : ""), Foreground = ueber > 0 ? SchriftFarbe("#F0644B") : Muted, FontSize = 12 },
             new ScrollViewer { Content = list, MaxHeight = 560 } } };
         var sel = buch.Vorgaenge.FirstOrDefault(v => v.Id == _geldSel);
         Control right = sel is null ? P("Wähle links einen Beleg oder lege eine neue Rechnung an.", Muted, 12.5) : GeldBelegEditor(buch, sel, level);
@@ -428,7 +427,7 @@ public partial class MainWindow
             check.Children.Clear();
             if (x.Art != "rechnung") return;
             foreach (var c in Rechnungen.Pruefen(b, x))
-                check.Children.Add(new TextBlock { Text = (c.Id == "erechnung" ? "⚠ " : c.Ok ? "✓ " : "✗ ") + c.Text + (c.Ok ? "" : " – " + c.Hinweis), Foreground = Brush.Parse(c.Id == "erechnung" ? "#E0A030" : c.Ok ? "#2FBF71" : "#F0644B"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap });
+                check.Children.Add(new TextBlock { Text = (c.Id == "erechnung" ? "⚠ " : c.Ok ? "✓ " : "✗ ") + c.Text + (c.Ok ? "" : " – " + c.Hinweis), Foreground = SchriftFarbe(c.Id == "erechnung" ? "#E0A030" : c.Ok ? "#2FBF71" : "#F0644B"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap });
         };
         _geldLive();
         sp.Children.Add(sums);
@@ -564,7 +563,7 @@ public partial class MainWindow
                 Fld("geld-firma-mail", f.Email, "E-Mail", 200, (x, v) => x.Email = v), Fld("geld-firma-tel", f.Telefon, "Telefon", 140, (x, v) => x.Telefon = v)),
             Line(Fld("geld-firma-iban", f.Iban, "IBAN", 240, (x, v) => x.Iban = v.Replace(" ", "")), Fld("geld-firma-bank", f.Bank, "Bank", 160, (x, v) => x.Bank = v),
                 Fld("geld-firma-ziel", f.Zahlungsziel.ToString(GeldDe), "Zahlungsziel Tage", 80, (x, v) => { if (int.TryParse(v, out var n) && n is >= 0 and < 366) x.Zahlungsziel = n; }), klein) } };
-        if (f.Iban.Length > 0 && !ERechnung.IbanValid(f.Iban)) sp.Children.Add(P("⚠ Die IBAN hat eine falsche Prüfziffer.", Brush.Parse("#F0644B"), 11.5));
+        if (f.Iban.Length > 0 && !ERechnung.IbanValid(f.Iban)) sp.Children.Add(P("⚠ Die IBAN hat eine falsche Prüfziffer.", SchriftFarbe("#F0644B"), 11.5));
         if (level >= Trendo.Core.Programs.UserLevel.Erweitert)
         {
             var saetze = new TextBox { Name = "geld-steuersaetze", Text = string.Join("; ", buch.Steuer.Erlaubt().Select(x => x.ToString("0.##", GeldDe))), Width = 140 };

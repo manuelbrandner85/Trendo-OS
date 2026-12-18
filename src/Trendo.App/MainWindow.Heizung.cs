@@ -139,7 +139,7 @@ public partial class MainWindow
         kopf.Children.Add(HausFeld(HeizungKey, "hz-ruecklauf", "Rücklauf °C", HausZahl.Feld(b.Ruecklauf), v => HzAendern(d, "Rücklauf", x => { var t = HausZahl.Lesen(v, "Rücklauf", 20, 90); x.Ruecklauf = t <= x.Vorlauf ? t : throw new ArgumentException("Der Rücklauf muss kälter als der Vorlauf sein."); }), 80));
         if (lasten.Count > 0)
         {
-            kopf.Children.Add(GeldKennzahl("hz-summe", "Heizlast (Überschlag)", HausZahl.Text(lasten.Sum(l => l.Summe) / 1000, 1) + " kW", Accent));
+            kopf.Children.Add(GeldKennzahl("hz-summe", "Heizlast (Überschlag)", HausZahl.Text(lasten.Sum(l => l.Summe) / 1000, 1) + " kW", TextAkzent)); // T-0830e: Gold als Schrift im hellen Design dunkler
             if (Heizung.LastAusVerbrauch(b) is { } g) kopf.Children.Add(GeldKennzahl("hz-probe", "Gegenprobe Verbrauch", HausZahl.Text(g / 1000, 1) + " kW"));
         }
         var links = new StackPanel { Name = "hz-liste", Spacing = 2 };
@@ -240,7 +240,7 @@ public partial class MainWindow
         if (z.Heizung)
         {
             rechts.Children.Add(H("Gradtage (Gt20/15)", Schrift.Zwischentitel)); var reihe = new WrapPanel();
-            foreach (var g in b.Gradtage) { var j = g.Jahr; reihe.Children.Add(HausFeld(HeizungKey, "hz-g-" + j, j.ToString(CultureInfo.InvariantCulture), HausZahl.Feld(g.Wert), v => HzAendern(d, "Gradtage", x => { if (v.Trim().Length == 0) x.Gradtage.RemoveAll(q => q.Jahr == j); else x.Gradtage.First(q => q.Jahr == j).Wert = HausZahl.Lesen(v, "Gradtage", 1, 12000); }), 80)); }
+            foreach (var g in b.Gradtage) { var j = g.Jahr; reihe.Children.Add(HausFeld(HeizungKey, "hz-g-" + j, j.ToString(CultureInfo.InvariantCulture), HausZahl.Feld(g.Wert), v => HzAendern(d, "Gradtage", x => { if (v.Trim().Length == 0) { if (!OffeneEingaben.Zwischen) x.Gradtage.RemoveAll(q => q.Jahr == j); } else x.Gradtage.First(q => q.Jahr == j).Wert = HausZahl.Lesen(v, "Gradtage", 1, 12000); }), 80)); }
             if (jahre.FirstOrDefault(j => b.Gradtage.All(g => g.Jahr != j.Jahr)) is { } fehlt) reihe.Children.Add(HausFeld(HeizungKey, "hz-g-neu", $"{fehlt.Jahr} ergänzen", "", v => HzAendern(d, "Gradtage", x => { x.Gradtage.Add(new() { Jahr = fehlt.Jahr, Wert = HausZahl.Lesen(v, "Gradtage", 1, 12000) }); x.Gradtage = [.. x.Gradtage.OrderBy(q => q.Jahr)]; }), 110));
             reihe.Children.Add(HausFeld(HeizungKey, "hz-g-mittel", "Langjähriges Mittel", b.GradMittel is { } m ? HausZahl.Feld(m) : "", v => HzAendern(d, "Mittel", x => x.GradMittel = v.Trim().Length == 0 ? null : HausZahl.Lesen(v, "Mittel", 1, 12000)), 130));
             reihe.Children.Add(HausFeld(HeizungKey, "hz-ww", "Warmwasser kWh im Jahr", b.WarmwasserKwh is { } w2 ? HausZahl.Feld(w2) : "", v => HzAendern(d, "Warmwasser", x => x.WarmwasserKwh = v.Trim().Length == 0 ? null : HausZahl.Lesen(v, "Warmwasser", 0, 100000)), 200));

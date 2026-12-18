@@ -201,6 +201,7 @@ public partial class MainWindow
             Select = k => DaySel = k,
             Rename = k => { DaySel = k; DayEditing = k; Show(DayKey); },
             Renamed = (k, t) => { _dayRefocus = true; ProgramRun(DayKey, () => DayBlockRename(d, k, t)); },
+            Zwischen = (k, t) => ProgramRun(DayKey, () => { DayBlockRename(d, k, t); DayEditing = k; }),
             CancelEdit = () => { _dayRefocus = true; DayEditing = null; Show(DayKey); },
             Delete = k => ProgramRun(DayKey, () => DayBlockDelete(d, k)),
             Toggle = (k, done) => { if (DpItemOf(d, k) is { } item) ProgramRun(DayKey, () => DayPlanToggle(d, item, done)); },

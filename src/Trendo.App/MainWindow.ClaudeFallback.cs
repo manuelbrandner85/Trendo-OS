@@ -276,7 +276,7 @@ public partial class MainWindow
         RenderChatList(dock); RenderChat(dock);
         var status = new TextBlock { Name = "claude-tool-status", Text = $"{label} … (kostenlos auf diesem PC)", Foreground = ClaudeAccent, FontSize = 13, TextWrapping = TextWrapping.Wrap };
         ui.Log.Children.Add(NieKuerzen(status));
-        var (ok, msg) = await KiToolRun(kind, input, chat.Folder, file, DraftRoot(chat.Id), toolCts.Token, t => { status.Text = t + " Zum Anhalten: ■ neben dem Eingabefeld."; status.Foreground = Brush.Parse("#FACC15"); });
+        var (ok, msg) = await KiToolRun(kind, input, chat.Folder, file, DraftRoot(chat.Id), toolCts.Token, t => { status.Text = t + " Zum Anhalten: ■ neben dem Eingabefeld."; status.Foreground = SchriftFarbe("#FACC15"); });
         ui.Running = false; if (ReferenceEquals(ui.Cts, toolCts)) ui.Cts = null; toolCts.Dispose();
         ui.Send.Content = "↑"; ToolTip.SetTip(ui.Send, "Senden (Enter) · neue Zeile mit Umschalt+Enter"); Avalonia.Automation.AutomationProperties.SetName(ui.Send, "Senden");
         var draft = Path.Combine(DraftRoot(chat.Id), file.Replace('/', Path.DirectorySeparatorChar));

@@ -334,7 +334,7 @@ public partial class MainWindow
             CornerRadius = new CornerRadius(12), Padding = new Thickness(14, 10), Margin = new Thickness(0, 0, 0, 10),
             Child = new StackPanel { Spacing = 6, Children = {
                 new TextBlock { Text = "Claude (dein Abo)", Foreground = Text, FontSize = 15, FontWeight = FontWeight.SemiBold },
-                new TextBlock { Name = "claude-state", Text = s.Text, Foreground = s.Ready ? Brush.Parse("#4ADE80") : Text, FontSize = 13, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap },
+                new TextBlock { Name = "claude-state", Text = s.Text, Foreground = s.Ready ? SchriftFarbe("#4ADE80") : Text, FontSize = 13, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap },
                 P(s.Ready && !ClaudeEmbedApproved ? "Claude Code ist mit deinem Abo bereit. „Claude Code öffnen“ startet es sichtbar im Projektordner – dort arbeitest du direkt mit Claude, ohne API."
                   : s.Ready ? "Claude beantwortet Fragen, plant und baut in allen Programmen – wo programmiert wird, arbeitet es wie Claude Code. Volle Funktionen (Befehle, Web, deine Skills) gibst du je Projekt frei. Deine Dokumente aus „Wissen“ gehen nicht automatisch mit."
                   : "Einmal verbinden, dann ist Claude deine Haupt-KI in Trendo. Die Anmeldung läuft über Claude selbst – Trendo sieht nie dein Passwort. Ohne Claude arbeitet die KI auf diesem PC weiter.", Muted, 12),
@@ -348,7 +348,7 @@ public partial class MainWindow
     {
         var w = CWeb;
         var state = new TextBlock { Name = "claude-web-connected", Text = w.Connected ? $"✓ Claude im Web verbunden (seit {w.ConnectedAt!.Value.LocalDateTime.ToString("dd.MM.yyyy", De)}) – in jedem Studio rechts unter „Claude“" : "Claude im Web: noch nicht verbunden",
-            Foreground = w.Connected ? Brush.Parse("#4ADE80") : Text, FontSize = 12.5, TextWrapping = TextWrapping.Wrap };
+            Foreground = w.Connected ? SchriftFarbe("#4ADE80") : Text, FontSize = 12.5, TextWrapping = TextWrapping.Wrap };
         var row = new WrapPanel { Children = { state } };
         if (!w.Connected) { var b = Act("claude-web-connect", "Mit Claude verbinden", () => Show("claude-verbinden"), true); b.Margin = new Thickness(8, 0, 0, 0); row.Children.Add(b); }
         else
@@ -370,7 +370,7 @@ public partial class MainWindow
         var sp = new StackPanel { Spacing = 8 };
         var w = CWeb;
         sp.Children.Add(new TextBlock { Name = "claude-connect-state", Text = w.Connected ? "✓ Verbunden. Claude ist jetzt in jedem Studio rechts unter „Claude Code“ → Reiter „Claude“ angemeldet – mit eigenem Chat je Studio." : "Melde dich unten einmal mit deinem Claude-Abo an (E-Mail, Google oder Apple). Trendo merkt sich die Anmeldung in einem eigenen, geschützten Profil – dein Passwort sieht Trendo nie.",
-            Foreground = w.Connected ? Brush.Parse("#4ADE80") : Text, FontSize = 14, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
+            Foreground = w.Connected ? SchriftFarbe("#4ADE80") : Text, FontSize = 14, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
         if (w.Connected) sp.Children.Add(Act("claude-connect-done", "Fertig", () => Show("ki-quellen"), true));
         Control view = _opt.Isolated ? new Border { Name = "claude-connect-web", Height = 200, Child = P("Testmodus: claude.ai wird nicht geladen.", Muted, 12) }
             : ClaudeWebView("claude-connect-web", u => { var was = CWeb.Connected; if (CWeb.Navigated(u, null) && !was && CWeb.Connected) { _core.Audit.Append(Principal.LocalOwner.Name, "claude.web.verbunden", ""); Show("claude-verbinden"); } });

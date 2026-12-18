@@ -51,8 +51,9 @@ public partial class MainWindow
     static JsonObject? QuizKnoten(JsonObject x, int i) => (x["quiz"]?["fragen"] as JsonArray) is { } a && i >= 0 && i < a.Count ? a[i] as JsonObject : null;
 
     /// <summary>Textfeld, dessen Inhalt mit jedem Zeichen im Dokument steht. Eine Schreibsitzung ist EIN Rückgängig-Schritt; die Seite wird dabei nicht neu gezeichnet.
-    /// <paramref name="wie"/> liefert die Änderung zum Text oder <c>null</c>, wenn der Text (noch) nicht passt – dann bleibt der letzte gültige Wert und das Feld ist rot umrandet.</summary>
-    TextBox QuizFeld(ProgramDocument d, string name, string value, string hint, string label, Func<string, Action<JsonObject>?> wie, Action<string>? live = null, bool multi = false, double width = double.NaN, int max = 4000)
+    /// <paramref name="wie"/> liefert die Änderung zum Text oder <c>null</c>, wenn der Text (noch) nicht passt – dann bleibt der letzte gültige Wert und das Feld ist rot umrandet.
+    /// <paramref name="pruefe"/> wirft die Meldung dazu: beim Verlassen des Felds und vor Speichern, Export und Schließen (T-0830b).</summary>
+    TextBox QuizFeld(ProgramDocument d, string name, string value, string hint, string label, Func<string, Action<JsonObject>?> wie, Action<string>? live = null, bool multi = false, double width = double.NaN, int max = 4000, Action<string>? pruefe = null)
     {
         var t = new TextBox
         {
@@ -74,7 +75,16 @@ public partial class MainWindow
             ProgramSaveSoon(); QuizPruefeGleich(d);
         }
         t.PropertyChanged += (_, e) => { if (e.Property == TextBox.TextProperty) Uebernehmen(); };
-        OffeneEingaben.Anmelden(t, _ => Uebernehmen()); // Speichern, Export, Schließen … fragen zentral nach
+        MainWindow? w = null; string? dok = null, gemeldet = null; var fokus = false;
+        void Melden() { Uebernehmen(); var now = t.Text ?? ""; if (now != stand) pruefe?.Invoke(now); }
+        OffeneEingaben.Anmelden(t, zu => { try { Melden(); } catch { if (zu) gemeldet = t.Text ?? ""; throw; } }, () => t.Text = stand); // Speichern, Export, Schließen … fragen zentral nach
+        if (pruefe is not null)
+        {
+            t.AttachedToVisualTree += (_, _) => { w = TopLevel.GetTopLevel(t) as MainWindow; dok = w?.ProgramActive(w.CurrentView)?.Id; };
+            t.GotFocus += (_, _) => fokus = true;
+            t.LostFocus += (_, _) => { fokus = false; if (!OffeneEingaben.FokusImMenue(t)) w?.EingabeVerlassen(t, Melden); };
+            t.DetachedFromVisualTree += (_, _) => { var now = t.Text ?? ""; if (now != stand && now != gemeldet) w?.EingabeAbloesen(t, dok, fokus, Melden); };
+        }
         t.AddHandler(KeyDownEvent, (_, e) => { if (e.KeyModifiers == KeyModifiers.Control && e.Key is Key.Z or Key.Y) _quizFokus = (d.Id, name); }, RoutingStrategies.Tunnel);
         return t;
     }
@@ -93,10 +103,13 @@ public partial class MainWindow
         if (r.GetVisualDescendants().OfType<StackPanel>().FirstOrDefault(c => c.Name == "quiz-findings") is { } l) { l.Children.Clear(); foreach (var c in QuizBefundZeilen(d, QuizLesen(d))) l.Children.Add(c); }
     }
 
-    /// <summary>Zahlenfeld: übernimmt nur Zahlen im erlaubten Bereich.</summary>
-    TextBox QuizZahl(ProgramDocument d, string name, double value, string hint, string label, double von, double bis, Action<JsonObject, double> set, double width = 70, Action? live = null) =>
-        QuizFeld(d, name, value.ToString("0.####", CultureInfo.GetCultureInfo("de-DE")), hint, label,
-            v => double.TryParse(v.Trim().Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var n) && n >= von && n <= bis ? x => set(x, n) : null, _ => live?.Invoke(), width: width, max: 16).Also(t => t.HorizontalAlignment = HorizontalAlignment.Left);
+    /// <summary>Zahlenfeld: übernimmt nur Zahlen im erlaubten Bereich; alles andere wird gemeldet und bleibt zum Verbessern stehen.</summary>
+    TextBox QuizZahl(ProgramDocument d, string name, double value, string hint, string label, double von, double bis, Action<JsonObject, double> set, double width = 70, Action? live = null, bool ganz = false)
+    {
+        double Lies(string v) => ganz ? FeldGanz(v, label, (int)von, (int)bis) : FeldZahl(v, label, von, bis);
+        return QuizFeld(d, name, value.ToString("0.####", CultureInfo.GetCultureInfo("de-DE")), hint, label, v => { double n; try { n = Lies(v); } catch (ArgumentException) { return null; } return x => set(x, n); },
+            _ => live?.Invoke(), width: width, max: 16, pruefe: v => Lies(v)).Also(t => t.HorizontalAlignment = HorizontalAlignment.Left);
+    }
 
     static void QuizTextAufFarbe(TextBox t)
     {
@@ -630,7 +643,7 @@ public partial class MainWindow
             sp.Children.Add(H($"Frage {s + 1}", 13));
             sp.Children.Add(BueroLabeled("Art der Frage", QuizTypWahl(d, f, s)));
             sp.Children.Add(BueroLabeled("Zeit für diese Frage", QuizZeitWahl(d, q, f, s)));
-            sp.Children.Add(BueroLabeled("Genau in Sekunden (0 = wie das Quiz)", QuizZahl(d, "quiz-q-time", f.Sekunden, "0 bis 3600", "Zeit der Frage", 0, 3600, (x, v) => { if (QuizKnoten(x, s) is { } o) o["sekunden"] = (int)v; })));
+            sp.Children.Add(BueroLabeled("Genau in Sekunden (0 = wie das Quiz)", QuizZahl(d, "quiz-q-time", f.Sekunden, "0 bis 3600", "Zeit der Frage", 0, 3600, (x, v) => { if (QuizKnoten(x, s) is { } o) o["sekunden"] = (int)v; }, ganz: true)));
             if (f.Typ != "umfrage") sp.Children.Add(BueroLabeled("Punkte", QuizPunkteFeld(d, f, s)));
             if (f.Bild is not null) sp.Children.Add(BueroLabeled("Was ist auf dem Bild? (wird vorgelesen)", QuizFeld(d, $"quiz-q-{s}-bildtext", f.BildText ?? "", "Kurze Beschreibung des Bildes", "Bildbeschreibung", v => x => { if (QuizKnoten(x, s) is { } o) { if (v.Length == 0) o.Remove("bildText"); else o["bildText"] = v; } }, max: 300)));
         }
@@ -638,7 +651,7 @@ public partial class MainWindow
         sp.Children.Add(BueroLabeled("Titel", QuizFeld(d, "quiz-title", q.Titel, "Name des Quiz", "Titel", v => Feld("titel", v), max: 200)));
         sp.Children.Add(BueroLabeled("Beschreibung", QuizFeld(d, "quiz-desc", q.Beschreibung, "Worum geht es? (steht auf der Startseite)", "Beschreibung", v => Feld("beschreibung", v), multi: true).Also(t => t.MinHeight = 56)));
         sp.Children.Add(BueroLabeled("Zeit je Frage", BueroCombo(QuizKey, "quiz-time", QuizZeiten(q.Sekunden, "Ohne Zeitlimit"), q.Sekunden.ToString(CultureInfo.InvariantCulture), v => Set("Zeit je Frage", x => x.Sekunden = int.Parse(v, CultureInfo.InvariantCulture)), 190)));
-        sp.Children.Add(BueroLabeled("Bestanden ab (%)", QuizZahl(d, "quiz-pass", q.Bestehen, "0 bis 100", "Bestanden ab", 0, 100, (x, v) => { if (x["quiz"] is JsonObject o) o["bestehen"] = (int)v; })));
+        sp.Children.Add(BueroLabeled("Bestanden ab (%)", QuizZahl(d, "quiz-pass", q.Bestehen, "0 bis 100", "Bestanden ab", 0, 100, (x, v) => { if (x["quiz"] is JsonObject o) o["bestehen"] = (int)v; }, ganz: true)));
         CheckBox Check(string name, string label, bool value, Action<Quiz, bool> set)
         {
             var c = new CheckBox { Name = name, Content = label, IsChecked = value, Foreground = Text, FontSize = 12 };

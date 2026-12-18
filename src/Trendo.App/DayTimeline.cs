@@ -50,6 +50,8 @@ public sealed class DayTimeline : Panel, IWorkSurface
     public Action<string, bool>? Toggle { get; set; }
     /// <summary>Name direkt im Block geändert (Enter oder Fokus weg).</summary>
     public Action<string, string>? Renamed { get; set; }
+    /// <summary>T-0830c: Name sichern, während die Person noch tippt – das Feld bleibt offen.</summary>
+    public Action<string, string>? Zwischen { get; set; }
     public Action? CancelEdit { get; set; }
     readonly string? _editing;
 
@@ -97,9 +99,10 @@ public sealed class DayTimeline : Panel, IWorkSurface
         {
             var box = new TextBox { Name = $"{p}-blk-edit", Text = b.Title, FontSize = 12.5, Padding = new Thickness(4, 1), MinHeight = 0 };
             var done = false;
-            void Commit(bool keep) { if (done) return; done = true; if (keep) Renamed?.Invoke(b.Key, box.Text ?? ""); else CancelEdit?.Invoke(); }
+            void Commit(bool keep) { if (done) return; if (!keep) OffeneEingaben.Zurueck(box); done = true; if (keep) OffeneEingaben.Schreiben(box, () => Renamed?.Invoke(b.Key, box.Text ?? "")); else CancelEdit?.Invoke(); }
             box.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; Commit(true); } else if (e.Key == Key.Escape) { e.Handled = true; Commit(false); } };
             box.LostFocus += (_, _) => Commit(true);
+            OffeneEingaben.Ursprung(box, b.Title); OffeneEingaben.Anmelden(box, zu => { if (done) return; if (zu) Commit(true); else if ((box.Text ?? "").Trim().Length > 0) (Zwischen ?? Renamed)?.Invoke(b.Key, box.Text ?? ""); }, darin: true); // T-0830
             box.AttachedToVisualTree += (_, _) => Trendo.App.UiThread.Post(() => { box.Focus(); box.SelectAll(); });
             head = box;
         }

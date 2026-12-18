@@ -180,7 +180,7 @@ public static partial class WebDesignMods
     public static Prepared Prepare(string source)
     {
         var p = (source ?? "").Trim().Trim('"');
-        if (p.Contains("://", StringComparison.Ordinal) || p.StartsWith(@"\\", StringComparison.Ordinal) || p.StartsWith("//", StringComparison.Ordinal)) return new(null, "Mods nur aus einem Ordner oder einer ZIP-Datei auf diesem PC, nicht aus dem Internet.", "", null);
+        if (p.Contains("://", StringComparison.Ordinal) || Trendo.Core.Business.SichererPfad.Netz(p)) return new(null, "Mods nur aus einem Ordner oder einer ZIP-Datei auf diesem PC, nicht aus dem Internet.", "", null);
         if (!Path.IsPathFullyQualified(p)) return new(null, "Bitte den vollständigen Pfad angeben.", "", null);
         if (WebDesignImport.LocalPathError(p) is { } lerr) return new(null, lerr, "", null);
         string folder;

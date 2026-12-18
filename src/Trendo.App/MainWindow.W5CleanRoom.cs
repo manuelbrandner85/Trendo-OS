@@ -75,12 +75,12 @@ public partial class MainWindow
                 new DockPanel { Children = { Dk(Act("clean-check", "Prüfen", () => CleanCheck(theirs.Text?.Trim('"', ' ') ?? ""), true), Avalonia.Controls.Dock.Right), theirs } } } };
             if (_cleanSims is { } sims)
             {
-                if (sims.Count == 0) check.Children.Add(P("✓ Keine auffällige Ähnlichkeit gefunden.", Brush.Parse("#4ADE80"), 12));
+                if (sims.Count == 0) check.Children.Add(P("✓ Keine auffällige Ähnlichkeit gefunden.", SchriftFarbe("#4ADE80"), 12));
                 var si = 0;
                 foreach (var sm in sims.Take(10))
                 {
                     var idx = si;
-                    var b = new Button { Name = $"clean-sim-{si++}", Content = $"⚠ {sm.Ours} ↔ {sm.Theirs}: {sm.Score:P0} gleich", Foreground = Brush.Parse("#F97316"), FontSize = 11.5, Background = idx == _cleanSimSel ? Brush.Parse("#26D4A84B") : Brushes.Transparent, BorderThickness = new Avalonia.Thickness(0), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left };
+                    var b = new Button { Name = $"clean-sim-{si++}", Content = $"⚠ {sm.Ours} ↔ {sm.Theirs}: {sm.Score:P0} gleich", Foreground = SchriftFarbe("#F97316"), FontSize = 11.5, Background = idx == _cleanSimSel ? Brush.Parse("#26D4A84B") : Brushes.Transparent, BorderThickness = new Avalonia.Thickness(0), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left };
                     b.Click += (_, _) => { _cleanSimSel = idx; Show("nachbau"); };
                     check.Children.Add(b);
                 }
@@ -219,7 +219,7 @@ public partial class MainWindow
             for (var i = 0; i < Math.Min(lines.Length, 400); i++)
             {
                 var hit = marked.Contains(i + 1);
-                sp.Children.Add(new Border { Background = hit ? Brush.Parse("#40F97316") : Brushes.Transparent, Child = new TextBlock { Text = $"{i + 1,4}  {lines[i]}", FontFamily = new FontFamily("Cascadia Code, Consolas, monospace"), FontSize = 11.5, Foreground = hit ? Brush.Parse("#FED7AA") : Text } });
+                sp.Children.Add(new Border { Background = hit ? Brush.Parse("#40F97316") : Brushes.Transparent, Child = new TextBlock { Text = $"{i + 1,4}  {lines[i]}", FontFamily = new FontFamily("Cascadia Code, Consolas, monospace"), FontSize = 11.5, Foreground = hit ? SchriftFarbe("#FED7AA") : Text } });
             }
             if (lines.Length > 400) sp.Children.Add(P($"… {lines.Length - 400} weitere Zeilen", Muted, 11));
             return new Border { Background = Brush.Parse("#14000000"), CornerRadius = new Avalonia.CornerRadius(8), Padding = new Avalonia.Thickness(8, 6), Child = new StackPanel { Spacing = 4, Children = {
@@ -248,7 +248,7 @@ public partial class MainWindow
             Act("clean-req-export", "Als .md exportieren", () => { CleanReqExport(); Show("nachbau"); }) } };
         var sp = new StackPanel { Name = "clean-req", Spacing = 6, Focusable = true };
         sp.Children.Add(P("Was soll dein Programm tun? Je Zeile eine Anforderung mit Herkunft (Quelle) und Datum. Verknüpfe einen Test als „Datei#Testname“ (Datei auch hierher ziehen) – „Abgleichen“ lässt die Tests echt laufen und setzt den Status. Achtung: Das führt Code aus „2-Umsetzung“ mit deinen Rechten aus.", Muted, 11.5));
-        if (doc.Problem is { } problem) sp.Children.Add(new TextBlock { Name = "clean-req-problem", Text = "⚠ " + problem, Foreground = Brush.Parse("#FACC15"), FontSize = 12, TextWrapping = TextWrapping.Wrap });
+        if (doc.Problem is { } problem) sp.Children.Add(new TextBlock { Name = "clean-req-problem", Text = "⚠ " + problem, Foreground = SchriftFarbe("#FACC15"), FontSize = 12, TextWrapping = TextWrapping.Wrap });
         sp.Children.Add(bar);
         sp.Children.Add(new TextBlock { Name = "clean-req-summary", Text = items.Count == 0 ? "Noch keine Anforderung – „＋ Anforderung“." : $"{items.Count(r => r.Status == CleanRoom.StatusDone)} erfüllt · {items.Count(r => r.Status == CleanRoom.StatusPartly)} teilweise · {items.Count(r => r.Status == CleanRoom.StatusOpen)} offen" + (_cleanReqMsg.Length > 0 ? "  —  " + _cleanReqMsg : ""), Foreground = Text, FontSize = 12, TextWrapping = TextWrapping.Wrap });
         // Je Anforderung zwei Zeilen, damit alle Spalten ohne Querscrollen passen: oben WAS (Funktion, Verhalten, Prüfung, Test), unten WOHER (Quelle, Datum, Stufe, Status, Abgleich)
@@ -276,7 +276,7 @@ public partial class MainWindow
                 return cb;
             }
             var status = Pick("status", CleanRoom.Statuses, r.Status, (x, v) => x with { Status = v, Note = "von Hand gesetzt" });
-            status.Foreground = Brush.Parse(r.Status == CleanRoom.StatusDone ? "#4ADE80" : r.Status == CleanRoom.StatusPartly ? "#FACC15" : "#F97316");
+            status.Foreground = SchriftFarbe(r.Status == CleanRoom.StatusDone ? "#4ADE80" : r.Status == CleanRoom.StatusPartly ? "#FACC15" : "#F97316");
             if (r.Note.Length > 0) ToolTip.SetTip(status, r.Note);
             var link = Edit("test", r.Link, (x, v) => x with { Link = v.Trim().Replace('\\', '/') }, "2-Umsetzung/test_x.py#test_name");
             Avalonia.Input.DragDrop.SetAllowDrop(link, true);

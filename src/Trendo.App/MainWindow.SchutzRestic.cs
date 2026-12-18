@@ -85,7 +85,7 @@ public partial class MainWindow
                     Act($"sec-restic-restore-{i++}", "In neuen Ordner zurückholen", () => _ = SchutzResticRestore(snap, pw.Text ?? ""))));
             }
         }
-        if (_resticMsg.Length > 0) sp.Children.Add(new TextBlock { Name = "sec-restic-msg", Text = _resticMsg, TextWrapping = TextWrapping.Wrap, Foreground = _resticMsg.StartsWith('⚠') ? Brush.Parse("#F97316") : Text, FontSize = 12 });
+        if (_resticMsg.Length > 0) sp.Children.Add(new TextBlock { Name = "sec-restic-msg", Text = _resticMsg, TextWrapping = TextWrapping.Wrap, Foreground = _resticMsg.StartsWith('⚠') ? SchriftFarbe("#F97316") : Text, FontSize = 12 });
         return WCard(sp);
     }
 }

@@ -52,7 +52,7 @@ public sealed class MpvView : NativeControlHost
 
     public void Play(string url)
     {
-        if (!Trendo.Core.MpvSafe.TargetAllowed(url)) return; // T-0764 (9. Prüfrunde): nur http(s), rtmp(s), rtsp oder eigene lokale Datei
+        if (!Trendo.Core.MpvSafe.TargetAllowed(url, ausListe: true)) return; // T-0764 (9. Prüfrunde): nur http(s), rtmp(s), rtsp oder eigene lokale Datei
         Url = url;
         if (_proc is { HasExited: false } && Send("loadfile", url)) return; // schnelles Umschalten ohne Neustart
         Start(url);
@@ -74,7 +74,7 @@ public sealed class MpvView : NativeControlHost
     /// <paramref name="wid"/> = Fenster, in das mpv zeichnet (null: kein eingebettetes Fenster).</summary>
     public static List<string> Args(string? wid, string pipe, bool muted, string url)
     {
-        if (!Trendo.Core.MpvSafe.TargetAllowed(url)) throw new ArgumentException("Diese Adresse spielt Trendo nicht ab (nur http, https, rtmp, rtmps, rtsp oder eine eigene Datei).");
+        if (!Trendo.Core.MpvSafe.TargetAllowed(url, ausListe: true)) throw new ArgumentException("Diese Adresse spielt Trendo nicht ab (nur http, https, rtmp, rtmps, rtsp oder eine eigene Datei).");
         var a = new List<string>(Trendo.Core.MpvSafe.Args()); // T-0764 (8. Prüfrunde): nichts aus %APPDATA%\mpv – keine Einstellungen, Skripte, Standardtasten
         a.AddRange(ExtraArgs);
         if (wid is not null) a.Add($"--wid={wid}");
@@ -358,7 +358,7 @@ public partial class MainWindow
         url = real;
         TvApplyLanguage();
         if (TvPlayOverride is { } o) { o(slot, url); TvUpdateNow(); return true; }
-        if (!Trendo.Core.MpvSafe.TargetAllowed(url)) { _tvMsg = "✗ Diese Adresse spielt Trendo nicht ab – erlaubt sind http, https, rtmp, rtmps, rtsp und eigene Aufnahmen."; return false; } // T-0764 (9. Prüfrunde)
+        if (!Trendo.Core.MpvSafe.TargetAllowed(url, ausListe: true)) { _tvMsg = "✗ Diese Adresse spielt Trendo nicht ab – erlaubt sind http, https, rtmp, rtmps, rtsp und eigene Aufnahmen."; return false; } // T-0764 (9. Prüfrunde)
         if (MpvExe is null) { _tvMsg = "Zum Abspielen braucht Trendo den freien Player mpv – einmal „Player jetzt einrichten“ klicken."; return false; }
         var view = slot == "main" ? _tvPlayer : _tvMulti[int.Parse(slot[1..])];
         if (view is null) return false;
@@ -721,7 +721,7 @@ public partial class MainWindow
             var acts = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
             var id = r.Id;
             if (r.State == "läuft") acts.Children.Add(TvButton("tv-rec-stop-" + id, "Beenden", () => { TvStopRecording(id); Show("tv"); }));
-            if (r.File is { } f && File.Exists(f)) { acts.Children.Add(TvButton("tv-rec-play-" + id, "Abspielen", () => { _tvTab = "live"; Show("tv"); TvPlayUrl(f, "main"); }, true)); acts.Children.Add(TvButton("tv-rec-folder-" + id, "Ordner", () => Launch(Path.GetDirectoryName(f)!))); }
+            if (r.File is { } f && File.Exists(f)) { acts.Children.Add(TvButton("tv-rec-play-" + id, "Abspielen", () => { _tvTab = "live"; Show("tv"); Trendo.Core.Buero.Fremdpfad.Vertrauen(f); /* eigene Aufnahme */ TvPlayUrl(f, "main"); }, true)); acts.Children.Add(TvButton("tv-rec-folder-" + id, "Ordner", () => Launch(Path.GetDirectoryName(f)!))); }
             acts.Children.Add(ConfirmRemoveButton("tvrec:" + id, "tv-rec-remove-" + id, "tv", () => { TvStopRecording(id); Tv.RemoveRecording(id); return Task.CompletedTask; }));
             sp.Children.Add(WCard(new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = {
                 new StackPanel { Children = { new TextBlock { Text = r.Title, Foreground = Text, FontSize = 13.5, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap },

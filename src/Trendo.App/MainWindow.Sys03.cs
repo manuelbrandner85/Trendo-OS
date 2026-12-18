@@ -13,7 +13,7 @@ public partial class MainWindow
     private string _reader = "", _readerTitle = "", _netStatus = "";
     private string? _dlStatus, _lastDlUndo; // T-0815 K1 (L3): Rückgängig von „Downloads aufräumen“ – getrennt von Alltag › Dateien (_lastUndo)
     private CancellationTokenSource? _dlCts;
-    private readonly IBrush Warn = Brush.Parse("#F97316");
+    private readonly IBrush Warn = Brush.Parse(C("#F97316", "#9A3412"));
 
     private void InitSys03()
     {
@@ -34,7 +34,7 @@ public partial class MainWindow
             Line(hf, he, Act("hash-run", "Vergleichen", () => Try(V, () =>
             {
                 var (ok, algo, act) = Web.VerifyHash(Clean(hf), he.Text ?? ""); ho.Children.Clear();
-                ho.Children.Add(P(ok ? $"✓ Stimmt überein ({algo})." : $"✗ Stimmt NICHT überein ({algo}). Datei nicht öffnen.\nBerechnet: {act}", ok ? Brush.Parse("#22C55E") : Brush.Parse("#EF4444"), 12.5));
+                ho.Children.Add(P(ok ? $"✓ Stimmt überein ({algo})." : $"✗ Stimmt NICHT überein ({algo}). Datei nicht öffnen.\nBerechnet: {act}", ok ? SchriftFarbe("#22C55E") : SchriftFarbe("#EF4444"), 12.5));
                 _core.Audit.Append("app", "hash.verify", $"{Path.GetFileName(Clean(hf))} {algo} {(ok ? "ok" : "abweichend")}");
             }), true)), ho)));
 
@@ -142,7 +142,7 @@ public partial class MainWindow
         foreach (var g in bms.GroupBy(b => b.Folder).Take(10))
         {
             list.Children.Add(P(g.Key.Length > 0 ? "" + g.Key : "Ohne Ordner", Text, 11.5));
-            foreach (var b in g.Take(15)) { var url = b.Url; list.Children.Add(Act("bm-open-" + list.Children.Count, b.Title.Length > 0 ? b.Title : url, () => { if (!_core.Offline) Launch(url); })); }
+            foreach (var b in g.Take(15)) { var url = b.Url; list.Children.Add(Act("bm-open-" + list.Children.Count, b.Title.Length > 0 ? b.Title : url, () => { if (!_core.Offline) LaunchWeb(url); })); }
         }
         sp.Children.Add(Card(Section("Lesezeichen", $"Deine Lesezeichen auf diesem Rechner ({bms.Count}). Einlesen aus Chrome, Edge oder Firefox: dort „Lesezeichen exportieren“ wählen und die HTML-Datei hier angeben.",
             Line(bt, bu, bf, Act("bm-add", "Speichern", () => Try(V, () => { Bookmarks.Add(_core.DataRoot, new(bt.Text?.Trim() ?? "", Clean(bu), bf.Text?.Trim() ?? "")); Show(V); }), true)),

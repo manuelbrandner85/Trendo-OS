@@ -117,8 +117,8 @@ public partial class MainWindow
         if (AuPluginChecked is { } r)
         {
             sp.Children.Add(P($"{r.Format} · {r.Arch} · Signatur {(r.Signed ? "vorhanden" : "keine")} · SHA-256 {(r.Sha256.Length > 12 ? r.Sha256[..12] + "…" : "–")}", Text, 11));
-            if (r.Problem is not null) sp.Children.Add(P("✗ " + r.Problem, Brush.Parse("#F87171"), 11));
-            foreach (var x in r.Risks.Take(8)) sp.Children.Add(P((x.Serious ? "⚠ " : "• ") + x.Text, x.Serious ? Brush.Parse("#FACC15") : Muted, 10.5));
+            if (r.Problem is not null) sp.Children.Add(P("✗ " + r.Problem, SchriftFarbe("#F87171"), 11));
+            foreach (var x in r.Risks.Take(8)) sp.Children.Add(P((x.Serious ? "⚠ " : "• ") + x.Text, x.Serious ? SchriftFarbe("#FACC15") : Muted, 10.5));
             var approved = PluginApprovals.IsApproved(r);
             if (r.Loadable && !approved)
             {
@@ -137,7 +137,7 @@ public partial class MainWindow
                 if (AuPluginLast is { Ok: true } o && o.Params.Count > 0)
                     sp.Children.Add(P("Parameter: " + string.Join(", ", o.Params.Take(12).Select(p => $"{p.Name}={p.Value}")) + (o.Params.Count > 12 ? $" … (+{o.Params.Count - 12})" : ""), Muted, 10.5));
             }
-            if (AuPluginCrashReport is { } cr) sp.Children.Add(P("Absturzbericht: " + Path.GetFileName(cr), Brush.Parse("#F87171"), 11));
+            if (AuPluginCrashReport is { } cr) sp.Children.Add(P("Absturzbericht: " + Path.GetFileName(cr), SchriftFarbe("#F87171"), 11));
         }
         if (PluginRuntime() is null) sp.Children.Add(Nav2("Plugin-Host einrichten (KI-Bibliothek)", "ki-bibliothek"));
         return sp;

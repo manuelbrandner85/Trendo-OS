@@ -110,7 +110,7 @@ public partial class MainWindow
         var url = new TextBox { Name = "ext-cat-url", PlaceholderText = "Optional: GitHub-Adresse eines Katalogs (https://raw.githubusercontent.com/…/katalog.json)", Width = 420, Text = ExtCatalogUrl };
         sp.Children.Add(new WrapPanel { Children = { Act("ext-cat-local", "Mitgelieferten Katalog zeigen", ExtCatalogLoadLocal, true), url, Act("ext-cat-remote", "GitHub-Katalog laden", () => _ = ExtCatalogLoadRemote(url.Text?.Trim() ?? "")) } });
         sp.Children.Add(P("Jede Erweiterung wird vor dem Installieren per SHA-256-Prüfsumme geprüft. Es gibt keinen offiziellen Online-Katalog – GitHub-Kataloge sind von Dritten und ungeprüft.", null, 10.5));
-        foreach (var m in _extCatErr) sp.Children.Add(P("Übersprungen: " + m, Avalonia.Media.Brush.Parse("#F97316"), 10.5));
+        foreach (var m in _extCatErr) sp.Children.Add(P("Übersprungen: " + m, SchriftFarbe("#F97316"), 10.5));
         var i = 0;
         foreach (var e in ExtCatalog)
         {

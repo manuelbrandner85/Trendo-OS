@@ -108,7 +108,7 @@ public partial class MainWindow
     private Button Act(string name, string label, Action click, bool primary = false)
     {
         var b = new Button { Name = name, Content = label, FontSize = 12, Padding = new Thickness(12, 6), CornerRadius = new CornerRadius(8), Foreground = Text, Background = primary ? Accent : Brushes.Transparent, BorderBrush = Edge, BorderThickness = new Thickness(primary ? 0 : 1) };
-        b.Click += (_, _) => click();
+        b.Click += (_, _) => { try { click(); } catch (W45Feld f) { Toast(f.Message); f.Feld.Focus(); } }; // T-0830e
         return b;
     }
 

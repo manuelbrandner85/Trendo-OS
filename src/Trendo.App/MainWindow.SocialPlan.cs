@@ -257,7 +257,7 @@ public partial class MainWindow
         if (!File.Exists(quelle)) throw new InvalidOperationException("Das Bild des Beitrags gibt es nicht mehr – rechts „Anderes Bild …“.");
         var f = SocialPlan.FormatOf(b.Format) ?? b.Kanaele.Select(SocialPlan.KanalOf).OfType<Kanal>().SelectMany(k => k.Formate).FirstOrDefault()
             ?? throw new InvalidOperationException("Erst einen Kanal wählen – das Format richtet sich nach dem Kanal.");
-        using var src = SKBitmap.Decode(quelle) ?? throw new InvalidDataException("Das Bild lässt sich nicht öffnen.");
+        using var src = SkBild.Decode(quelle) ?? throw new InvalidDataException("Das Bild lässt sich nicht öffnen.");
         var (x, y, w, h) = SocialPlan.Zuschnitt(src.Width, src.Height, f);
         using var dst = new SKBitmap(f.Breite, f.Hoehe, SKColorType.Rgba8888, SKAlphaType.Premul);
         using (var c = new SKCanvas(dst))
@@ -323,7 +323,7 @@ public partial class MainWindow
 
     static (int W, int H)? SocialImageSize(string file)
     {
-        try { using var codec = SKCodec.Create(file); return codec is null ? null : (codec.Info.Width, codec.Info.Height); }
+        try { using var codec = SkBild.Codec(file); return codec is null ? null : (codec.Info.Width, codec.Info.Height); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException) { return null; }
     }
 

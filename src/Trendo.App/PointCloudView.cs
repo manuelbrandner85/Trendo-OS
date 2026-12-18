@@ -13,7 +13,7 @@ public sealed class PointCloudView : Control, IWorkSurface
     /// <summary>T-0828a: meldet sich im Programmkatalog selbst als Arbeitsfläche.</summary>
     public string WorkSurfaceKind => "Punktwolken-Ansicht";
     const int MaxDraw = 120_000;
-    public PointCloud? Cloud { get; set; }
+    public PointCloud? Cloud { get; set { field = value; _info = null; } }
     public double Yaw { get; set; } = -35;
     public double Pitch { get; set; } = 28;
     public double Zoom { get; set; } = 1;
@@ -29,9 +29,17 @@ public sealed class PointCloudView : Control, IWorkSurface
 
     public PointCloudView() { ClipToBounds = true; Focusable = true; }
 
+    /// <summary>T-0830c: Maße der Wolke, einmal berechnet. Vorher ging jeder gezeichnete Punkt dafür durch alle Punkte – bei 10.000 Punkten über sieben Sekunden je Bild.</summary>
+    (PointCloud Wolke, int Punkte, CloudInfo Info)? _info;
+    CloudInfo Masse()
+    {
+        var pc = Cloud!; if (_info is { } m && ReferenceEquals(m.Wolke, pc) && m.Punkte == pc.Points.Count) return m.Info;
+        var i = pc.Info(); _info = (pc, pc.Points.Count, i); return i;
+    }
+
     (P3 C, double R) Frame()
     {
-        var i = Cloud!.Info();
+        var i = Masse();
         return (i.Center, Math.Max(1e-9, 0.5 * Math.Sqrt(i.SizeX * i.SizeX + i.SizeY * i.SizeY + i.SizeZ * i.SizeZ)));
     }
 
@@ -65,7 +73,7 @@ public sealed class PointCloudView : Control, IWorkSurface
     {
         ctx.FillRectangle(new LinearGradientBrush { StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative), GradientStops = { new GradientStop(Color.Parse("#2D2D2D"), 0), new GradientStop(Color.Parse("#0A1322"), 1) } }, new Rect(Bounds.Size));
         if (Cloud is not { Points.Count: > 0 } pc) return;
-        var info = pc.Info(); var step = Math.Max(1, pc.Points.Count / MaxDraw);
+        var info = Masse(); var step = Math.Max(1, pc.Points.Count / MaxDraw);
         var idx = new List<(int I, double X, double Y, double D)>(pc.Points.Count / step + 1);
         for (var i = 0; i < pc.Points.Count; i += step) { var (x, y, d) = Project(pc.Points[i]); if (x >= -2 && y >= -2 && x <= Bounds.Width + 2 && y <= Bounds.Height + 2) idx.Add((i, x, y, d)); }
         idx.Sort((a, b) => a.D.CompareTo(b.D)); // hinten zuerst

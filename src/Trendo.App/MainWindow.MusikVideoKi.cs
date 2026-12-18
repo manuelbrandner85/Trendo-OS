@@ -341,9 +341,9 @@ public partial class MainWindow
             fmt.Children.Add(b);
         }
         sp.Children.Add(fmt);
-        if (!SingReady) sp.Children.Add(P("Hinweis: Ohne „Wan 2.2 S2V“ werden Gesangs-Einstellungen als Szene ohne lippensynchrones Singen erzeugt.", Brush.Parse("#FACC15"), 11));
-        if (!CheckReady) sp.Children.Add(P("Hinweis: Ohne „Artefakt-Prüfung“ prüft Trendo die Einstellungen nicht auf Fehlbildungen.", Brush.Parse("#FACC15"), 11));
-        if (MvStillNotice.Length > 0) { var lic = P(MvStillNotice.Trim(), Brush.Parse("#FACC15"), 11); lic.Name = "ms-vk-license"; sp.Children.Add(NieKuerzen(lic)); } // T-0790 (M3)
+        if (!SingReady) sp.Children.Add(P("Hinweis: Ohne „Wan 2.2 S2V“ werden Gesangs-Einstellungen als Szene ohne lippensynchrones Singen erzeugt.", SchriftFarbe("#FACC15"), 11));
+        if (!CheckReady) sp.Children.Add(P("Hinweis: Ohne „Artefakt-Prüfung“ prüft Trendo die Einstellungen nicht auf Fehlbildungen.", SchriftFarbe("#FACC15"), 11));
+        if (MvStillNotice.Length > 0) { var lic = P(MvStillNotice.Trim(), SchriftFarbe("#FACC15"), 11); lic.Name = "ms-vk-license"; sp.Children.Add(NieKuerzen(lic)); } // T-0790 (M3)
         var prev = ShotClips(s, "vorschau"); var fin = ShotClips(s, "final");
         if (_mvKiCts is not null)
         {
@@ -367,7 +367,7 @@ public partial class MainWindow
                 var ci = c.Index;
                 list.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("26,*,Auto"), Children = {
                     new TextBlock { Text = (ci + 1).ToString(), Foreground = Muted, FontSize = 11 },
-                    Pos(new TextBlock { Text = c.Report, Foreground = c.Ok ? Brush.Parse("#4ADE80") : Brush.Parse("#F87171"), FontSize = 11, TextTrimming = TextTrimming.CharacterEllipsis }, 1),
+                    Pos(new TextBlock { Text = c.Report, Foreground = c.Ok ? SchriftFarbe("#4ADE80") : SchriftFarbe("#F87171"), FontSize = 11, TextTrimming = TextTrimming.CharacterEllipsis }, 1),
                     Pos(Act($"ms-vk-redo-{ci}", "↻", () => { MsShotReroll(s.Id, ci); _ = MsRenderVideo(s.Id, fin.Count == 0, ci); }), 2) } });
             }
             sp.Children.Add(new Border { Background = Brush.Parse("#0FFFFFFF"), CornerRadius = new CornerRadius(10), Padding = new Thickness(6), MaxHeight = 180, Child = new ScrollViewer { Content = list } });

@@ -76,7 +76,7 @@ public partial class MainWindow
         detail.Children.Add(H("Rechte", 14));
         // Befund N3: alte Freigabe für eine andere Prüfsumme – ehrlich sagen und neu fragen lassen
         if (Exts.GrantOutdated(x))
-            detail.Children.Add(new TextBlock { Name = "ext-grant-outdated", Text = "Die frühere Freigabe gilt nicht mehr: Die Erweiterung wurde verändert oder Trendo prüft inzwischen genauer. Bitte die Rechte neu prüfen und freigeben.", Foreground = Brush.Parse("#F97316"), FontSize = 12, TextWrapping = TextWrapping.Wrap });
+            detail.Children.Add(new TextBlock { Name = "ext-grant-outdated", Text = "Die frühere Freigabe gilt nicht mehr: Die Erweiterung wurde verändert oder Trendo prüft inzwischen genauer. Bitte die Rechte neu prüfen und freigeben.", Foreground = SchriftFarbe("#F97316"), FontSize = 12, TextWrapping = TextWrapping.Wrap });
         var rights = new StackPanel { Name = "ext-rights", Spacing = 3 };
         foreach (var r in x.Manifest.Permissions ?? [])
         {
@@ -211,7 +211,7 @@ public partial class MainWindow
         }
         ExtManifest m;
         try { m = ExtensionWorkshop.Load(_extWsDir); }
-        catch (Exception x) when (x is IOException or System.Text.Json.JsonException or InvalidDataException) { sp.Children.Add(P("Beschreibung nicht lesbar: " + x.Message, Brush.Parse("#F97316"), 11.5)); return Card(sp); }
+        catch (Exception x) when (x is IOException or System.Text.Json.JsonException or InvalidDataException) { sp.Children.Add(P("Beschreibung nicht lesbar: " + x.Message, SchriftFarbe("#F97316"), 11.5)); return Card(sp); }
         var cmd = m.Commands?.FirstOrDefault() ?? new ExtCommand("umwandeln", "Umwandeln", [".csv"], ".md");
         TextBlock Label(string t) => new() { Text = t, Foreground = Muted, FontSize = 11, TextWrapping = TextWrapping.Wrap };
         TextBox Field(string name, string label, string? text) { var t = new TextBox { Name = name, Text = text, FontSize = 12 }; sp.Children.Add(Label(label)); sp.Children.Add(t); return t; }

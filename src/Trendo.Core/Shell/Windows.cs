@@ -33,6 +33,8 @@ public sealed class WindowManager
     private readonly List<DeskWindow> _stack = [];
     private readonly List<DeskWindow> _taskOrder = [];
     public double AreaW { get; set; } = 1000;
+    /// <summary>T-0830: läuft, bevor ein Fenster verschwindet oder ein anderes nach vorn kommt. Trendo übernimmt hier Text aus dem offenen Feld – danach wäre es ausgeblendet.</summary>
+    public Action? Vorher { get; set; }
     public double AreaH { get; set; } = 640;
 
     /// <summary>Fenster in Taskleisten-Reihenfolge (Öffnungsreihenfolge).</summary>
@@ -84,15 +86,15 @@ public sealed class WindowManager
         var p = w.History[^1]; w.History.RemoveAt(w.History.Count - 1);
         return p;
     }
-    public void Activate(string id) { if (Get(id) is not { } w) return; w.Minimized = false; _stack.Remove(w); _stack.Add(w); }
-    public void Minimize(string id) { if (Get(id) is { } w) w.Minimized = true; }
-    public void ToggleMaximize(string id) { if (Get(id) is { } w) { w.Maximized = !w.Maximized; Activate(id); } }
+    public void Activate(string id) { if (Active?.Id != id) Vorher?.Invoke(); if (Get(id) is not { } w) return; w.Minimized = false; _stack.Remove(w); _stack.Add(w); }
+    public void Minimize(string id) { Vorher?.Invoke(); if (Get(id) is { } w) w.Minimized = true; }
+    public void ToggleMaximize(string id) { Vorher?.Invoke(); if (Get(id) is { } w) { w.Maximized = !w.Maximized; Activate(id); } }
     public void Close(string id)
     {
         if (Get(id) is { } w) { _stack.Remove(w); _taskOrder.Remove(w); }
         if (_stack.Count <= NoticeAfter) Notice = null;
     }
-    public void MinimizeAll() { foreach (var w in _stack) w.Minimized = true; }
+    public void MinimizeAll() { Vorher?.Invoke(); foreach (var w in _stack) w.Minimized = true; }
 
     /// <summary>Taskleisten-Klick: aktives Fenster minimieren, sonst nach vorn holen.</summary>
     public void TaskbarClick(string id) { if (Active?.Id == id) Minimize(id); else Activate(id); }

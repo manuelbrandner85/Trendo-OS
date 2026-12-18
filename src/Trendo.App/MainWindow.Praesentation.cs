@@ -171,11 +171,15 @@ public partial class MainWindow
 
     public void DeckSetText(int i, string text)
     {
-        if (i < 0 || i >= CurrentSlide.Shapes.Count) return;
-        DeckSnapshot(); var s = CurrentSlide.Shapes[i];
+        if (i >= 0 && i < CurrentSlide.Shapes.Count) DeckSetText(CurrentSlide.Shapes[i], text, CurrentSlide.Shapes[i].Role == "pic" && text.Length == 0);
+    }
+    void DeckSetText(SlideShape s, string text, bool entfernen)
+    {
+        if (Deck.Slides.FirstOrDefault(f => f.Shapes.Contains(s)) is not { } folie) return;
+        DeckSnapshot();
         if (s.Kind == ShapeKind.Tabelle) s.Table = text.Replace("\r", "").Split('\n').Select(l => l.Split('|').Select(c => c.Trim()).ToList()).ToList();
         else s.Text = text;
-        if (s.Role == "pic" && text.Length == 0) CurrentSlide.Shapes.Remove(s);
+        if (entfernen) folie.Shapes.Remove(s);
         DeckChanged();
     }
 
@@ -183,6 +187,7 @@ public partial class MainWindow
 
     public void DeckDeleteShape() { if (DeckSelected is null) return; DeckSnapshot(); CurrentSlide.Shapes.RemoveAt(_dkSel); _dkSel = -1; DeckChanged(); }
 
+    internal int DeckUndoCount => _dkUndo.Count;
     public void DeckUndo() { if (_dkUndo.Count == 0) return; _dkRedo.Add(Deck); Deck = _dkUndo[^1]; _dkUndo.RemoveAt(_dkUndo.Count - 1); AfterDeckSwap(); }
     public void DeckRedo() { if (_dkRedo.Count == 0) return; _dkUndo.Add(Deck); Deck = _dkRedo[^1]; _dkRedo.RemoveAt(_dkRedo.Count - 1); AfterDeckSwap(); }
 
@@ -354,7 +359,7 @@ public partial class MainWindow
         {
             var path = f;
             var b = new Button { Name = $"praesentation-recent-{i++}", HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, Padding = new Thickness(10, 6),
-                Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Children = { new TextBlock { Text = "▭", FontSize = 18, Foreground = Brush.Parse("#F97316") },
+                Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Children = { new TextBlock { Text = "▭", FontSize = 18, Foreground = SchriftFarbe("#F97316") },
                     new StackPanel { Children = { new TextBlock { Text = Path.GetFileName(path), Foreground = Text, FontSize = 13 }, new TextBlock { Text = $"{Path.GetDirectoryName(path)} · {File.GetLastWriteTime(path):dd.MM.yyyy HH:mm}", Foreground = Muted, FontSize = 12 } } } } } };
             b.Click += (_, _) => { try { DeckOpen(path); } catch (Exception ex) when (ex is IOException or InvalidDataException or System.Xml.XmlException) { _dkMsg = "Öffnen ging nicht: " + Trendo.Core.FriendlyError.Say(ex); } Show("praesentation"); };
             sp.Children.Add(b);
@@ -608,19 +613,20 @@ public partial class MainWindow
         {
             Name = "praesentation-editor", AcceptsReturn = true, AcceptsTab = true, TextWrapping = TextWrapping.Wrap, Width = Math.Max(120, r.Width), MinHeight = Math.Max(36, r.Height),
             FontSize = Math.Max(10, s.FontSize * 2.54 / 72 * k), Background = Brushes.White, Foreground = Brushes.Black, BorderBrush = Accent,
-            Text = s.Kind == ShapeKind.Tabelle ? string.Join('\n', (s.Table ?? []).Select(row => string.Join(" | ", row))) : s.Text,
+            Text = DeckText(s),
         };
         Canvas.SetLeft(tb, r.X); Canvas.SetTop(tb, r.Y);
-        tb.KeyDown += (_, e) =>
+        tb.AddHandler(KeyDownEvent, (_, e) => // T-0830c: vor dem Feld selbst – ein mehrzeiliges Feld macht aus Strg+Enter sonst eine neue Zeile
         {
             var ctrl = Tasten.Strg(e.KeyModifiers);
-            if (e.Key == Key.Escape) { CloseDeckEditor(false); v.Focus(); e.Handled = true; }
+            if (e.Key == Key.Escape) { var zurueck = OffeneEingaben.Zurueck(tb); CloseDeckEditor(false); if (zurueck) Show("praesentation"); else v.Focus(); e.Handled = true; }
             else if (e.Key == Key.Enter && ctrl) { CloseDeckEditor(true); v.Focus(); e.Handled = true; }
+            else if (e.Key == Key.S && e.KeyModifiers == KeyModifiers.Control) { CloseDeckEditor(true); v.Focus(); e.Handled = true; _ = DeckSaveClick(false); } // T-0830: wirkte im offenen Textfeld bisher nicht
             // T-0701: Strg+B/I/U formatiert nur die markierte Stelle – mehrere Textformate in einem Feld
             else if (ctrl && e.Key is Key.B or Key.I or Key.U && s.Kind != ShapeKind.Tabelle) { DeckFormatText(e.Key == Key.B ? "fett" : e.Key == Key.I ? "kursiv" : "unterstrichen"); e.Handled = true; }
-        };
+        }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         tb.LostFocus += (_, _) => { if (_dkEditor == tb) { CloseDeckEditor(true); Show("praesentation"); } };
-        tb.Tag = index;
+        tb.Tag = s; OffeneEingaben.Ursprung(tb, tb.Text ?? ""); OffeneEingaben.Anmelden(tb, zu => { if (_dkEditor != tb) return; if (zu) CloseDeckEditor(true); else DeckTake(tb, true); }, darin: true); // T-0830
         _dkEditor = tb; _dkOverlay.Children.Add(tb);
         _ui.Post(() => { tb.Focus(); if (s.Text is "Titel" or "Untertitel" or "Neuer Text" or "Titel der Präsentation" or "Erster Punkt\nZweiter Punkt\nDritter Punkt") tb.SelectAll(); else tb.CaretIndex = tb.Text?.Length ?? 0; });
     }
@@ -629,17 +635,24 @@ public partial class MainWindow
     {
         if (_dkEditor is not { } tb) return;
         _dkEditor = null; _dkOverlay?.Children.Remove(tb);
-        if (!commit || tb.Tag is not int i || i >= CurrentSlide.Shapes.Count) return;
-        var s = CurrentSlide.Shapes[i];
-        var old = s.Kind == ShapeKind.Tabelle ? string.Join('\n', (s.Table ?? []).Select(row => string.Join(" | ", row))) : s.Text;
-        if ((tb.Text ?? "") != old) DeckSetText(i, tb.Text ?? "");
+        if (commit) OffeneEingaben.Schreiben(tb, () => DeckTake(tb, false), this);
+    }
+
+    static string DeckText(SlideShape s) => s.Kind == ShapeKind.Tabelle ? string.Join('\n', (s.Table ?? []).Select(row => string.Join(" | ", row))) : s.Text;
+    /// <summary>T-0830c: Das offene Textfeld gehört zu dem Objekt in <c>Tag</c>, nicht zu einer Stelle in der Liste.</summary>
+    /// <param name="zwischen">Nur gesichert, das Feld bleibt offen: Ein geleerter Bild-Platzhalter bleibt dann noch auf der Folie.</param>
+    void DeckTake(TextBox tb, bool zwischen)
+    {
+        if (tb.Tag is not SlideShape s) return;
+        var text = tb.Text ?? ""; var weg = !zwischen && s.Role == "pic" && text.Length == 0 && OffeneEingaben.Ursprung(tb).Length > 0;
+        if (weg || text != DeckText(s)) DeckSetText(s, text, weg);
     }
 
     /// <summary>T-0701: Fett, kursiv oder unterstrichen. Ist das Textfeld auf der Folie offen und etwas markiert, gilt es nur für die Markierung
     /// (der getippte Text wird vorher übernommen, das Feld bleibt offen); sonst für den ganzen Text des gewählten Objekts.</summary>
     public void DeckFormatText(string what)
     {
-        if (_dkEditor is { Tag: int i } tb && i < CurrentSlide.Shapes.Count && tb.SelectionStart != tb.SelectionEnd)
+        if (_dkEditor is { Tag: SlideShape form } tb && CurrentSlide.Shapes.IndexOf(form) is >= 0 and var i && tb.SelectionStart != tb.SelectionEnd)
         {
             var (a, b) = (Math.Min(tb.SelectionStart, tb.SelectionEnd), Math.Max(tb.SelectionStart, tb.SelectionEnd));
             var s = CurrentSlide.Shapes[i];

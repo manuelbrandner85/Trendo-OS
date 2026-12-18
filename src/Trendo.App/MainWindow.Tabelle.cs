@@ -112,6 +112,7 @@ public partial class MainWindow
         return (sum, nums > 0 ? sum / nums : null, count, nums);
     }
 
+    internal int SheetUndoCount => _shUndo.Count;
     public void SheetUndo() { if (_shUndo.Count == 0) return; _shRedo.Add(SheetDocument); SheetDocument = _shUndo[^1]; _shUndo.RemoveAt(_shUndo.Count - 1); AfterDocSwap(); }
     public void SheetRedo() { if (_shRedo.Count == 0) return; _shUndo.Add(SheetDocument); SheetDocument = _shRedo[^1]; _shRedo.RemoveAt(_shRedo.Count - 1); AfterDocSwap(); }
 
@@ -345,7 +346,8 @@ public partial class MainWindow
 
     private void AfterDocSwap() { SheetIndex = Math.Min(SheetIndex, SheetDocument.Sheets.Count - 1); _shCalc = new SheetCalc(SheetDocument); SheetDirty = true; if (SheetGrid is { } g) { g.Doc = SheetDocument; g.Sheet = ActiveSheet; g.Calc = _shCalc; g.InvalidateVisual(); } SheetCsvHinweis(); RefreshSheetChrome(); }
 
-    private void SheetSnapshot() { _shUndo.Add(SheetDocument.Clone()); if (_shUndo.Count > 100) _shUndo.RemoveAt(0); _shRedo.Clear(); }
+    /// <summary>T-0830c: Kommt eine andere Änderung, solange eine Zelle offen ist (Zeile einfügen, sortieren), wird erst die Zelle übernommen – danach stünde an ihrer Stelle womöglich eine andere.</summary>
+    private void SheetSnapshot() { if (!_shNimmt && _shEditor is not null) CommitEditor(); _shUndo.Add(SheetDocument.Clone()); if (_shUndo.Count > 100) _shUndo.RemoveAt(0); _shRedo.Clear(); }
 
     private void SheetChanged() { SheetDirty = true; _shCalc.Invalidate(); SheetGrid?.InvalidateVisual(); foreach (var c in _shCharts) c.InvalidateVisual(); RefreshSheetChrome(); }
 
@@ -896,19 +898,21 @@ public partial class MainWindow
     {
         if (SheetGrid is not { } g || _shOverlay is null || g.CellRect(_shActive.Row, _shActive.Col) is not { } rect) return;
         CloseEditor(true);
-        var (row, col) = _shActive;
-        var tb = new TextBox { Name = "tabelle-editor", Text = first ?? ActiveSheet.Raw(row, col), MinWidth = rect.Width, Height = rect.Height, MinHeight = 0, Padding = new Thickness(3, 2), FontSize = 13,
+        var (row, col) = _shActive; var (blatt, alt) = (ActiveSheet, ActiveSheet.Raw(row, col)); _shEditZiel = (blatt.Name, row, col); // T-0830c: Das Feld gehört zu dieser Zelle, auch wenn inzwischen eine andere gewählt ist
+        var tb = new TextBox { Name = "tabelle-editor", Text = first ?? alt, MinWidth = rect.Width, Height = rect.Height, MinHeight = 0, Padding = new Thickness(3, 2), FontSize = 13,
             Background = Brushes.White, Foreground = Brushes.Black, BorderBrush = Brush.Parse("#C9A227"), BorderThickness = new Thickness(2), CornerRadius = new CornerRadius(0) };
         Canvas.SetLeft(tb, rect.X); Canvas.SetTop(tb, rect.Y);
         tb.KeyDown += (_, e) =>
         {
             var shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
             if (e.Key is Key.Enter or Key.Tab) { CommitEditor(); g.Select(e.Key == Key.Enter ? (shift ? row - 1 : row + 1) : row, e.Key == Key.Tab ? (shift ? col - 1 : col + 1) : col); g.Focus(); e.Handled = true; }
-            else if (e.Key == Key.Escape) { CloseEditor(false); g.Focus(); e.Handled = true; }
+            else if (e.Key == Key.Escape) { OffeneEingaben.Zurueck(tb); CloseEditor(false); g.Focus(); e.Handled = true; }
+            else if (e.Key == Key.S && e.KeyModifiers == KeyModifiers.Control) { CommitEditor(); g.Focus(); e.Handled = true; _ = SheetSaveClick(false); } // T-0830: wirkte in der offenen Zelle bisher nicht
         };
         tb.TextChanged += (_, _) => { if (_shFormula is { } f) f.Text = tb.Text; };
         tb.LostFocus += (_, _) => { if (_shEditor == tb) CommitEditor(); };
-        _shEditor = tb; _shOverlay.Children.Add(tb);
+        OffeneEingaben.Anmelden(tb, zu => { if (_shEditor != tb) return; if (zu) CommitEditor(); else CellTake(tb.Text ?? ""); }, darin: true); // T-0830
+        OffeneEingaben.Ursprung(tb, alt); _shEditor = tb; _shOverlay.Children.Add(tb);
         _ui.Post(() => { tb.Focus(); tb.CaretIndex = tb.Text?.Length ?? 0; });
     }
 
@@ -916,10 +920,17 @@ public partial class MainWindow
     {
         if (_shEditor is not { } tb) return;
         _shEditor = null; _shOverlay?.Children.Remove(tb);
-        var text = tb.Text ?? "";
-        if (text == ActiveSheet.Raw(_shActive.Row, _shActive.Col)) return;
-        if (!CanWrite(_shActive.Row, _shActive.Col, text)) return;
-        SheetSnapshot(); WriteCell(_shActive.Row, _shActive.Col, text); SheetChanged();
+        OffeneEingaben.Schreiben(tb, () => CellTake(tb.Text ?? ""), this);
+    }
+
+    (string Blatt, int Row, int Col) _shEditZiel; bool _shNimmt;
+    void CellTake(string text)
+    {
+        var (name, row, col) = _shEditZiel; var da = SheetIndex; var ziel = SheetDocument.Sheets.FindIndex(s => s.Name == name); if (ziel < 0 || _shNimmt) return;
+        _shNimmt = true; SheetIndex = ziel; // WriteCell und CanWrite arbeiten auf dem aktiven Blatt
+        try { if (text == ActiveSheet.Raw(row, col) || !CanWrite(row, col, text)) return; SheetSnapshot(); WriteCell(row, col, text); }
+        finally { SheetIndex = da; _shNimmt = false; }
+        SheetChanged();
     }
 
     private void CloseEditor(bool commit) { if (_shEditor is null) return; if (commit) CommitEditor(); else { _shOverlay?.Children.Remove(_shEditor); _shEditor = null; RefreshSheetChrome(); } }
@@ -937,7 +948,7 @@ public partial class MainWindow
         var what = cell is null || cell.Raw.Length == 0 ? "Leer – einfach lostippen." :
             cell.IsFormula ? (v.IsError ? $"Formel mit Fehler {v.Text}: {SheetErrorHelp(v.Text)}" : $"Formel, Ergebnis: {SheetFormat.Display(v, cell)}") :
             v.IsNumber ? (cell.NumCode is { } nc ? $"Zahl, eigenes Format „{SwapSep(nc)}“" : $"Zahl ({cell.Format})") : v.Kind == CellValue.K.Bool ? "Wahrheitswert" : "Text";
-        sp.Children.Add(new TextBlock { Name = "tabelle-side-what", Text = what, Foreground = v.IsError ? Brush.Parse("#F87171") : Muted, FontSize = 12.5, TextWrapping = TextWrapping.Wrap });
+        sp.Children.Add(new TextBlock { Name = "tabelle-side-what", Text = what, Foreground = v.IsError ? SchriftFarbe("#F87171") : Muted, FontSize = 12.5, TextWrapping = TextWrapping.Wrap });
         if (cell?.Note is { } noteText) sp.Children.Add(new Border { Name = "tabelle-side-note", Background = Brush.Parse("#FFFFF7D6"), CornerRadius = new CornerRadius(6), Padding = new Thickness(8, 6), Child = new TextBlock { Text = "" + noteText, Foreground = Brushes.Black, FontSize = 12.5, TextWrapping = TextWrapping.Wrap } });
         if (SheetExtras.ValidationFor(ActiveSheet, r, c) is { } vrule) sp.Children.Add(new TextBlock { Text = "Erlaubt: " + string.Join(", ", vrule.Items), Foreground = Muted, FontSize = 12, TextWrapping = TextWrapping.Wrap });
         if (ActiveSheet.Protected) sp.Children.Add(new TextBlock { Text = cell?.Unlocked == true ? "Freigegeben – änderbar trotz Blattschutz." : "Blatt geschützt.", Foreground = Muted, FontSize = 12, TextWrapping = TextWrapping.Wrap });

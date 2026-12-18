@@ -48,7 +48,25 @@ public static class Verknuepfung
     {
         if (!path.StartsWith('/')) return null;
         link ??= static p => File.GetAttributes(p).HasFlag(FileAttributes.ReparsePoint) ? new FileInfo(p).LinkTarget ?? throw new IOException("Verknüpfung nicht lesbar") : null; // GetAttributes wirft, wenn der Eintrag fehlt
-        var teile = path.Split('/', StringSplitOptions.RemoveEmptyEntries).ToList(); string? name = null;
+        return Folgen(path, "/", '/', letztenTeil, link);
+    }
+
+    /// <summary>T-0830: Wohin ein Schreibzugriff wirklich ginge. Anders als bei <see cref="Realpath"/> darf der Rest des Pfades fehlen (neue Datei, neuer Ordner); auch eine Verknüpfung ins Leere zählt mit
+    /// ihrem Ziel. <c>null</c> = nicht feststellbar (Kreis, kein Zugriff): Wer damit etwas freigibt, muss ablehnen. Geht auch mit Windows-Pfaden, damit die Regeln dort prüfbar sind.</summary>
+    public static string? Zielpfad(string path, Func<string, string?>? link = null)
+    {
+        var wurzel = path.StartsWith('/') ? "/" : Path.GetPathRoot(path); if (string.IsNullOrEmpty(wurzel)) return null;
+        return Folgen(path[wurzel.Length..], wurzel, wurzel == "/" ? '/' : '\\', true, link ?? s_ziele.Value ?? LinkZiel);
+    }
+    static string? LinkZiel(string p)
+    {
+        try { return File.GetAttributes(p).HasFlag(FileAttributes.ReparsePoint) ? new FileInfo(p).LinkTarget ?? throw new IOException("Verknüpfung nicht lesbar") : null; }
+        catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException) { return null; }
+    }
+
+    static string? Folgen(string path, string wurzel, char trenner, bool letztenTeil, Func<string, string?> link)
+    {
+        var teile = path.Split(trenner, StringSplitOptions.RemoveEmptyEntries).ToList(); string? name = null;
         if (!letztenTeil) { if (teile.Count == 0 || teile[^1] is "." or "..") return null; name = teile[^1]; teile.RemoveAt(teile.Count - 1); }
         var offen = new Stack<string>(Enumerable.Reverse(teile)); var fertig = new List<string>(); var schritte = 0;
         try
@@ -57,16 +75,39 @@ public static class Verknuepfung
             {
                 if (teil == ".") continue;
                 if (teil == "..") { if (fertig.Count > 0) fertig.RemoveAt(fertig.Count - 1); continue; } // fertig ist schon aufgelöst, „..“ zählt also vom Ziel aus
-                if (link("/" + string.Join('/', fertig.Append(teil))) is not { } ziel) { fertig.Add(teil); continue; }
+                if (link(wurzel + string.Join(trenner, fertig.Append(teil))) is not { } ziel) { fertig.Add(teil); continue; }
                 if (ziel.Length == 0 || ++schritte > 40) return null;
-                if (ziel[0] == '/') fertig.Clear();
-                foreach (var z in ziel.Split('/', StringSplitOptions.RemoveEmptyEntries).Reverse()) offen.Push(z);
+                if (ziel.StartsWith(wurzel, StringComparison.OrdinalIgnoreCase)) { fertig.Clear(); ziel = ziel[wurzel.Length..]; } else if (Path.IsPathRooted(ziel)) return null; // anderes Laufwerk (nur Windows)
+                foreach (var z in ziel.Split(trenner, StringSplitOptions.RemoveEmptyEntries).Reverse()) offen.Push(z);
             }
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { return null; }
         if (name is not null) fertig.Add(name);
-        return "/" + string.Join('/', fertig);
+        return wurzel + string.Join(trenner, fertig);
     }
+
+    /// <summary>T-0830: Dateien eines Ordners mit Unterordnern, ohne einer Verknüpfung zu folgen: Sie kann auf einen anderen Rechner zeigen oder im Kreis führen. Verstecktes und Systemdateien bleiben wie bisher außen vor.</summary>
+    /// <param name="link">Wird für jede ausgelassene Verknüpfung gerufen.</param>
+    public static IEnumerable<FileInfo> Dateien(string dir, Action<string>? link = null)
+    {
+        var offen = new Stack<DirectoryInfo>([new DirectoryInfo(dir)]); var opt = new EnumerationOptions { IgnoreInaccessible = true };
+        while (offen.TryPop(out var d))
+        {
+            FileSystemInfo[] da; try { da = d.GetFileSystemInfos("*", opt); } catch (Exception e) when ((e is IOException or UnauthorizedAccessException) && d.FullName != new DirectoryInfo(dir).FullName) { continue; } // Unterordner inzwischen weg
+            foreach (var e in da)
+            {
+                if ((e.Attributes.HasFlag(FileAttributes.ReparsePoint) || ImTest) && Ist(e.FullName)) { link?.Invoke(e.FullName); continue; }
+                if (e is DirectoryInfo unter) offen.Push(unter); else yield return (FileInfo)e;
+            }
+        }
+    }
+
+    static readonly AsyncLocal<Func<string, string?>?> s_ziele = new();
+    /// <summary>Wird der Linux-Weg benutzt? Unter Windows nur im Test (<see cref="ZieleTestweise"/>).</summary>
+    internal static bool LinuxWeg => !OperatingSystem.IsWindows() || s_ziele.Value is not null;
+    /// <summary>NUR FÜR TESTS: Ziel je Verknüpfung vorgeben (null = keine Verknüpfung). Damit laufen Kinderschutz und geschützte Ordner auch unter Windows über den Linux-Weg.</summary>
+    public static IDisposable ZieleTestweise(Func<string, string?> ziel) { s_ziele.Value = ziel; return new ZieleEnde(); }
+    sealed class ZieleEnde : IDisposable { public void Dispose() => s_ziele.Value = null; }
 
     static readonly AsyncLocal<Func<string, uint?>?> s_test = new();
     internal static bool ImTest => s_test.Value is not null;

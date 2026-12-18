@@ -136,7 +136,7 @@ public partial class MainWindow
     static void FrameCheckShow(TextBlock ct, CrossCheckResult? cc)
     {
         ct.Text = cc?.Text ?? "Gegenprobe nicht möglich";
-        ct.Foreground = Brush.Parse(cc is { Pending: true } ? "#9CA3AF" : cc is { Ok: true } ? "#4ADE80" : "#F87171");
+        ct.Foreground = SchriftFarbe(cc is { Pending: true } ? "#9CA3AF" : cc is { Ok: true } ? "#4ADE80" : "#F87171");
         ToolTip.SetTip(ct, cc is null or { Pending: true } ? "Die Gegenprobe rechnet im Hintergrund – jede Änderung startet sie neu." :
             "Geprüft mit: " + string.Join(", ", cc.Methods) + (cc.Skipped is null ? "" : ". Nicht geprüft: " + cc.Skipped) + ". Einzelwerte im Export „Gegenprobe (Bericht)“.");
     }
@@ -223,8 +223,7 @@ public partial class MainWindow
         void Num(string name, string label, double value, Action<FrameModel, double> set, string unit)
         {
             var t = new TextBox { Name = "tk-p-" + name, Text = value.ToString("0.###", De), Width = 90 };
-            void Commit() { if (double.TryParse(t.Text, System.Globalization.NumberStyles.Float, De, out var v) && Math.Abs(v - value) > 1e-9) FrameEdit(label, f => set(f, v)); }
-            t.LostFocus += (_, _) => Commit(); OnEnter(t, Commit);
+            FeldAnschluss(t, t.Text, now => ProgramRun(TK, () => { var v = FeldZahl(now, label); if (Math.Abs(v - value) > 1e-9) FrameEdit(label, f => set(f, v)); })); // T-0830
             sp.Children.Add(Row(P($"{label} ({unit})", Text, 12), t));
         }
         if (err is not null) sp.Children.Add(new Border { Name = "tk-error", Background = Brush.Parse("#33EF4444"), CornerRadius = new CornerRadius(8), Padding = new Thickness(8, 6), Child = new TextBlock { Text = "⚠ " + err, Foreground = Text, FontSize = 12, TextWrapping = TextWrapping.Wrap } });
@@ -263,18 +262,18 @@ public partial class MainWindow
             if (r?.Of(mem.Id) is { } x)
             {
                 sp.Children.Add(H("Ergebnis", 12));
-                sp.Children.Add(new TextBlock { Name = "tk-verdict", Text = x.Verdict, Foreground = Brush.Parse(x.Ok ? "#4ADE80" : "#F87171"), FontSize = 12.5, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
+                sp.Children.Add(new TextBlock { Name = "tk-verdict", Text = x.Verdict, Foreground = SchriftFarbe(x.Ok ? "#4ADE80" : "#F87171"), FontSize = 12.5, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
                 Fact("max. Moment", $"{x.MaxM:0.##} kNm"); Fact("max. Querkraft", $"{x.MaxV:0.##} kN"); Fact("Normalkraft", $"{x.MaxN:0.##} kN" + (x.MaxN < 0 ? " (Druck)" : x.MaxN > 0 ? " (Zug)" : ""));
-                Fact("Spannung", $"{x.Stress_MPa:0.#} N/mm²"); Fact("Sicherheit", $"{x.Safety:0.##}", Brush.Parse(x.Safety >= 1.5 ? "#4ADE80" : "#F87171"));
-                Fact("Durchbiegung", $"{x.MaxDefl_mm:0.#} mm (L/300 = {x.L * 1000 / 300:0.#} mm)", Brush.Parse(x.MaxDefl_mm <= x.L * 1000 / 300 ? "#4ADE80" : "#F87171"));
+                Fact("Spannung", $"{x.Stress_MPa:0.#} N/mm²"); Fact("Sicherheit", $"{x.Safety:0.##}", SchriftFarbe(x.Safety >= 1.5 ? "#4ADE80" : "#F87171"));
+                Fact("Durchbiegung", $"{x.MaxDefl_mm:0.#} mm (L/300 = {x.L * 1000 / 300:0.#} mm)", SchriftFarbe(x.MaxDefl_mm <= x.L * 1000 / 300 ? "#4ADE80" : "#F87171"));
                 if (FrameState.Eurocode)
                 {
                     try
                     {
                         var ec = Eurocode.Check(m).Of(mem.Id)!;
                         sp.Children.Add(H("Eurocode (1,35·G + 1,5·Q)", 12));
-                        sp.Children.Add(new TextBlock { Name = "tk-ec-verdict", Text = ec.Text, Foreground = Brush.Parse(ec.Ok ? "#4ADE80" : "#F87171"), FontSize = 12.5, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
-                        void Eta(string name, string label, double v) { sp.Children.Add(new StackPanel { Name = name, Spacing = 2, Children = { new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { new TextBlock { Text = label, Foreground = Text, FontSize = 12 }, Pos(new TextBlock { Text = $"{v * 100:0} %", Foreground = Brush.Parse(v <= 1 ? "#4ADE80" : "#F87171"), FontSize = 12, FontWeight = FontWeight.SemiBold }, 1) } }, new ProgressBar { Minimum = 0, Maximum = 100, Value = Math.Min(100, v * 100), Height = 6, Foreground = Brush.Parse(v <= 0.8 ? "#4ADE80" : v <= 1 ? "#FACC15" : "#F87171") } } }); }
+                        sp.Children.Add(new TextBlock { Name = "tk-ec-verdict", Text = ec.Text, Foreground = SchriftFarbe(ec.Ok ? "#4ADE80" : "#F87171"), FontSize = 12.5, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
+                        void Eta(string name, string label, double v) { sp.Children.Add(new StackPanel { Name = name, Spacing = 2, Children = { new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { new TextBlock { Text = label, Foreground = Text, FontSize = 12 }, Pos(new TextBlock { Text = $"{v * 100:0} %", Foreground = SchriftFarbe(v <= 1 ? "#4ADE80" : "#F87171"), FontSize = 12, FontWeight = FontWeight.SemiBold }, 1) } }, new ProgressBar { Minimum = 0, Maximum = 100, Value = Math.Min(100, v * 100), Height = 6, Foreground = SchriftFarbe(v <= 0.8 ? "#4ADE80" : v <= 1 ? "#FACC15" : "#F87171") } } }); }
                         if (!double.IsNaN(ec.EtaStress)) Eta("tk-ec-eta", "Ausnutzung Querschnitt η", ec.EtaStress);
                         if (ec.EtaBuckle is { } eb) Eta("tk-ec-buckle", $"Ausnutzung Knicken (χ = {ec.Chi:0.00})", eb);
                         Fact("N_Ed / M_Ed", $"{ec.NEd:0.##} kN · {ec.MEd:0.##} kNm"); Fact("f_d", $"{ec.FdMPa:0.#} N/mm²");
@@ -282,7 +281,7 @@ public partial class MainWindow
                     }
                     catch (InvalidOperationException) { }
                 }
-                if (x.BuckleSafety is { } bk) Fact("Knicksicherheit", $"{bk:0.##}", Brush.Parse(bk >= 2 ? "#4ADE80" : "#F87171"));
+                if (x.BuckleSafety is { } bk) Fact("Knicksicherheit", $"{bk:0.##}", SchriftFarbe(bk >= 2 ? "#4ADE80" : "#F87171"));
                 // Vorschlag: kleinstes IPE, das hält
                 if (!x.Ok && mem.Section.StartsWith("IPE", StringComparison.OrdinalIgnoreCase))
                 {
@@ -320,13 +319,13 @@ public partial class MainWindow
             Fact("Eigengewicht", m.SelfWeight ? "mitgerechnet" : "nicht mitgerechnet");
             if (r is not null)
             {
-                sp.Children.Add(new TextBlock { Name = "tk-verdict", Text = r.Ok ? "✓ Alle Stäbe halten." : $"⚠ {r.Members.Count(x => !x.Ok)} Stab/Stäbe reichen nicht – rot markiert.", Foreground = Brush.Parse(r.Ok ? "#4ADE80" : "#F87171"), FontSize = 12.5, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
+                sp.Children.Add(new TextBlock { Name = "tk-verdict", Text = r.Ok ? "✓ Alle Stäbe halten." : $"⚠ {r.Members.Count(x => !x.Ok)} Stab/Stäbe reichen nicht – rot markiert.", Foreground = SchriftFarbe(r.Ok ? "#4ADE80" : "#F87171"), FontSize = 12.5, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
                 var k = 0;
                 foreach (var x in r.Members)
                 {
                     var id = x.Id; var idx = ++k;
                     var b = new Button { Name = $"tk-member-{idx - 1}", HorizontalAlignment = HorizontalAlignment.Stretch, Background = Brushes.Transparent, Padding = new Thickness(6, 3),
-                        Content = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { new TextBlock { Text = $"S{idx} · {m.Member(id)!.Section}", Foreground = Text, FontSize = 12 }, Pos(new TextBlock { Text = $"M {x.MaxM:0.#} · η {(x.Safety > 0 ? 1.5 / x.Safety : 0):0.00}", Foreground = Brush.Parse(x.Ok ? "#4ADE80" : "#F87171"), FontSize = 11 }, 1) } } };
+                        Content = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { new TextBlock { Text = $"S{idx} · {m.Member(id)!.Section}", Foreground = Text, FontSize = 12 }, Pos(new TextBlock { Text = $"M {x.MaxM:0.#} · η {(x.Safety > 0 ? 1.5 / x.Safety : 0):0.00}", Foreground = SchriftFarbe(x.Ok ? "#4ADE80" : "#F87171"), FontSize = 11 }, 1) } } };
                     b.Click += (_, _) => FrameSelect(id); sp.Children.Add(b);
                 }
                 // T-0748: Gegenprobe – Gleichgewicht, Lehrbuchformel (wenn passend) und zweite Rechnung mit Teilstäben

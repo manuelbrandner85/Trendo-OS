@@ -32,10 +32,10 @@ public partial class MainWindow
         {
             if (string.IsNullOrWhiteSpace(cn.Text)) { Say("Bitte zuerst den Namen des Kontakts eintragen.", "biz-betrieb"); return; }
             DateOnly? next = DateOnly.TryParse(cd.Text, System.Globalization.CultureInfo.GetCultureInfo("de-DE"), out var d) ? d : null;
-            BizContacts.Add(new(cn.Text!, cf.Text ?? "", cm.Text ?? "", BusinessOps.Stages[Math.Max(0, stage.SelectedIndex)], next, ParseD(cv.Text))); Say($"Kontakt „{cn.Text}“ gespeichert.", "biz-betrieb");
+            BizContacts.Add(new(cn.Text!, cf.Text ?? "", cm.Text ?? "", BusinessOps.Stages[Math.Max(0, stage.SelectedIndex)], next, ParseD(cv))); Say($"Kontakt „{cn.Text}“ gespeichert.", "biz-betrieb");
         }, true) } } } };
         var due = BusinessOps.Due(contacts, today);
-        csec.Children.Add(new TextBlock { Name = "op-due", Text = due.Count == 0 ? "Heute steht nichts an." : $"Heute melden: {string.Join(", ", due.Select(x => x.Name))}", Foreground = due.Count > 0 ? Brush.Parse("#FACC15") : Muted, TextWrapping = TextWrapping.Wrap });
+        csec.Children.Add(new TextBlock { Name = "op-due", Text = due.Count == 0 ? "Heute steht nichts an." : $"Heute melden: {string.Join(", ", due.Select(x => x.Name))}", Foreground = due.Count > 0 ? SchriftFarbe("#FACC15") : Muted, TextWrapping = TextWrapping.Wrap });
         foreach (var s in BusinessOps.Stages) csec.Children.Add(P($"{s}: {string.Join(", ", contacts.Where(x => x.Stage == s).Select(x => x.Name))}", null, 11));
         csec.Children.Add(P($"Erwarteter Wert offener Angebote: {BusinessOps.PipelineValue(contacts):N0} €", Text, 11));
         sp.Children.Add(Card(csec));
@@ -46,7 +46,7 @@ public partial class MainWindow
         var mn = T("op-m-name", "Name"); var mt = T("op-m-team", "Team", 100); var mp = new ComboBox { Name = "op-m-plan", ItemsSource = tiers.Select(t => t.Name).ToList(), SelectedIndex = 0, Width = 120 };
         var mr = new ComboBox { Name = "op-m-role", ItemsSource = BusinessOps.Roles, SelectedIndex = 2, Width = 110 };
         var msec = new StackPanel { Spacing = 4, Children = { H("Mitglieder und Tarife", 14),
-            new WrapPanel { Children = { tn, tp, Act("op-t-add", "Tarif anlegen", () => { if (string.IsNullOrWhiteSpace(tn.Text)) { Say("Bitte zuerst den Namen des Tarifs eintragen.", "biz-betrieb"); return; } BizTiers.Add(new(tn.Text!, ParseD(tp.Text))); Say($"Tarif „{tn.Text}“ angelegt.", "biz-betrieb"); }) } },
+            new WrapPanel { Children = { tn, tp, Act("op-t-add", "Tarif anlegen", () => { if (string.IsNullOrWhiteSpace(tn.Text)) { Say("Bitte zuerst den Namen des Tarifs eintragen.", "biz-betrieb"); return; } BizTiers.Add(new(tn.Text!, ParseD(tp, true))); Say($"Tarif „{tn.Text}“ angelegt.", "biz-betrieb"); }) } },
             new WrapPanel { Children = { mn, mt, mp, mr, Act("op-m-add", "Mitglied anlegen", () => { if (tiers.Count == 0) { Say("Bitte zuerst oben einen Tarif anlegen.", "biz-betrieb"); return; } if (string.IsNullOrWhiteSpace(mn.Text)) { Say("Bitte zuerst den Namen des Mitglieds eintragen.", "biz-betrieb"); return; } BizMembers.Add(new(mn.Text!, "", tiers[Math.Max(0, mp.SelectedIndex)].Name, string.IsNullOrWhiteSpace(mt.Text) ? "Standard" : mt.Text!, BusinessOps.Roles[Math.Max(0, mr.SelectedIndex)], today)); Say($"Mitglied „{mn.Text}“ angelegt.", "biz-betrieb"); }) } },
             new TextBlock { Name = "op-mrr", Text = $"{members.Count(m => m.Active)} aktive Mitglieder · {BusinessOps.Mrr(members, tiers):N2} € pro Monat", Foreground = Text } } };
         foreach (var g in members.GroupBy(m => m.Team)) msec.Children.Add(P($"Team {g.Key}: {string.Join(", ", g.Select(m => $"{m.Name} ({m.Role}, {m.Plan})"))}", null, 11));
@@ -70,9 +70,9 @@ public partial class MainWindow
         var prods = BizProducts.All();
         var pn = T("op-p-name", "Produkt"); var ps = T("op-p-sup", "Lieferant"); var pc = T("op-p-cost", "Einkauf €", 80); var pp = T("op-p-price", "Verkauf €", 80); var pst = T("op-p-stock", "Bestand", 70); var pl = T("op-p-lead", "Liefertage", 80); var pd = T("op-p-daily", "Verkauf/Tag", 90);
         var wsec = new StackPanel { Spacing = 4, Children = { H("Ware und Lieferanten", 14), new WrapPanel { Children = { pn, ps, pc, pp, pst, pl, pd, Act("op-p-add", "Hinzufügen", () =>
-        { if (string.IsNullOrWhiteSpace(pn.Text)) { Say("Bitte zuerst den Produktnamen eintragen.", "biz-betrieb"); return; } BizProducts.Add(new(pn.Text!, ps.Text ?? "", ParseD(pc.Text), ParseD(pp.Text), (int)ParseD(pst.Text), (int)ParseD(pl.Text), ParseD(pd.Text))); Say($"Produkt „{pn.Text}“ hinzugefügt.", "biz-betrieb"); }) } } } };
+        { if (string.IsNullOrWhiteSpace(pn.Text)) { Say("Bitte zuerst den Produktnamen eintragen.", "biz-betrieb"); return; } BizProducts.Add(new(pn.Text!, ps.Text ?? "", ParseD(pc), ParseD(pp), (int)ParseD(pst), (int)ParseD(pl), ParseD(pd))); Say($"Produkt „{pn.Text}“ hinzugefügt.", "biz-betrieb"); }) } } } };
         var k = 0;
-        foreach (var p in prods) wsec.Children.Add(new TextBlock { Name = $"op-p-row-{k++}", Text = $"{(BusinessOps.NeedsOrder(p) ? "⚠ nachbestellen: " + BusinessOps.OrderQty(p) + " Stück · " : "✓ ")}{p.Name} ({p.Supplier}) · Bestand {p.Stock} · Marge {BusinessOps.UnitMargin(p):P0}", Foreground = BusinessOps.NeedsOrder(p) ? Brush.Parse("#FACC15") : Text, FontSize = 11.5 });
+        foreach (var p in prods) wsec.Children.Add(new TextBlock { Name = $"op-p-row-{k++}", Text = $"{(BusinessOps.NeedsOrder(p) ? "⚠ nachbestellen: " + BusinessOps.OrderQty(p) + " Stück · " : "✓ ")}{p.Name} ({p.Supplier}) · Bestand {p.Stock} · Marge {BusinessOps.UnitMargin(p):P0}", Foreground = BusinessOps.NeedsOrder(p) ? SchriftFarbe("#FACC15") : Text, FontSize = 11.5 });
         sp.Children.Add(Card(wsec));
 
         // BUS-023 Anfragen

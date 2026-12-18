@@ -166,9 +166,21 @@ public static partial class AssistChain
     }
 
     /// <summary>Wert aus dem Plan in einen JSON-Wert für die Stelle verwandeln: steht dort Text, bleibt es Text; sonst gilt gültiges JSON.</summary>
-    public static JsonNode? ValueFor(JsonObject document, string path, string raw)
+    public static JsonNode? ValueFor(JsonObject document, string path, string raw) => ValueFor(document, path, raw, false);
+
+    /// <summary>T-0830g: Merkmal im Plan – der „wert“ kam als JSON-Zeichenkette, nicht als JSON-Zahl.</summary>
+    public const string WertIstText = "wert#text";
+    /// <summary>T-0830g: Sieht wie eine getippte Zahl aus („1.250“, „1.500,00“, „-3 €“)?</summary>
+    public static bool ZahlText(string s) => ZahlTextRx().IsMatch(s.Trim());
+    [GeneratedRegex(@"^[+\-−]?[\d.,\s\u00A0]*\d[\d.,\s\u00A0]*(€|EUR)?$")] private static partial Regex ZahlTextRx();
+
+    /// <param name="alsText">Der Wert kam als Zeichenkette. Steht an der Stelle eine Zahl, gilt die Trendo-Regel (<see cref="Finance.ParseAmount"/>: „1.250“ = 1250); Mehrdeutiges wird abgelehnt.</param>
+    public static JsonNode? ValueFor(JsonObject document, string path, string raw, bool alsText)
     {
         var existing = DocPath.Get(document, path);
+        if (alsText && existing is JsonValue nv && nv.GetValueKind() == JsonValueKind.Number)
+            return Finance.TryParseAmount(raw, out var z) ? JsonValue.Create(z)
+                : throw new ArgumentException($"„{raw}“ ist für „{path}“ keine eindeutige Zahl. Erwartet wird z. B. 1250 oder 1.250,50. Nichts geändert.");
         if (existing is JsonValue ev && ev.GetValueKind() == JsonValueKind.String)
             return JsonValue.Create(DocPath.Unwrap(JsonValue.Create(raw)) is JsonValue uv && uv.GetValueKind() == JsonValueKind.String ? uv.GetValue<string>() : raw);
         try { return JsonNode.Parse(raw); }
@@ -220,10 +232,12 @@ public static partial class AssistChain
     public static string NormalizePath(string path) => IndexBrackets().Replace(path ?? "", "/$1").Replace('.', '/').Trim('/');
 
     /// <summary>Eine geprüfte Änderung an den Daten ausführen (ohne Rückgängig – das übernimmt der Aufrufer mit <see cref="ProgramDocument.Edit"/>).</summary>
-    public static void ApplyEdit(JsonObject document, string path, string raw)
+    public static void ApplyEdit(JsonObject document, string path, string raw) => ApplyEdit(document, path, raw, false);
+    /// <inheritdoc cref="ApplyEdit(JsonObject, string, string)"/>
+    public static void ApplyEdit(JsonObject document, string path, string raw, bool alsText)
     {
         path = NormalizePath(path);
-        var value = ValueFor(document, path, raw);
+        var value = ValueFor(document, path, raw, alsText);
         CheckEdit(document, path, value);
         DocPath.Set(document, path, value);
     }

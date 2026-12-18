@@ -58,7 +58,7 @@ public partial class MainWindow
             var save = btn("bib-key-save", "Speichern", () => { BibSetKey(src.Name, key.Text ?? ""); _bibMsg = string.IsNullOrWhiteSpace(key.Text) ? "Schlüssel entfernt." : "✓ Schlüssel geschützt gespeichert."; Show(BIB); }, false);
             var get = btn("bib-key-get", "Schlüssel holen", () => Launch(src.KeyHelpUrl!), false);
             sp.Children.Add(new WrapPanel { Children = { new TextBlock { Text = $"{src.Name}-Schlüssel", Foreground = Muted, FontSize = 12, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 4) }, key, new Border { Width = 4 }, save, get,
-                new TextBlock { Text = have ? "✓ eingerichtet" : src.Name == FreeModels.Sketchfab ? "Suchen geht ohne – Laden braucht ihn" : "nötig zum Suchen und Laden", Foreground = have ? Brush.Parse("#4ADE80") : Muted, FontSize = 11.5, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 4) } } });
+                new TextBlock { Text = have ? "✓ eingerichtet" : src.Name == FreeModels.Sketchfab ? "Suchen geht ohne – Laden braucht ihn" : "nötig zum Suchen und Laden", Foreground = have ? SchriftFarbe("#4ADE80") : Muted, FontSize = 11.5, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 4) } } });
         }
         return sp;
     }

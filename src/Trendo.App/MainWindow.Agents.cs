@@ -73,7 +73,7 @@ public partial class MainWindow
                             Child = new TextBlock { Text = r.Name.Length > 0 ? r.Name[..1].ToUpperInvariant() : "?", Foreground = Brushes.White, FontWeight = FontWeight.Bold, FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } },
                         new TextBlock { Text = (r.Id.StartsWith("eigen.") ? "• " : "") + r.Name, Foreground = Text, FontSize = 13, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis } } },
                     new TextBlock { Text = r.Does, Foreground = Muted, FontSize = 10.5, TextWrapping = TextWrapping.Wrap, MaxHeight = 28, TextTrimming = TextTrimming.CharacterEllipsis },
-                    new TextBlock { Text = r.MayWriteFiles ? "darf nach Freigabe speichern" : "nur Vorschläge", Foreground = r.MayWriteFiles ? Brush.Parse("#FACC15") : Muted, FontSize = 9.5 } } } };
+                    new TextBlock { Text = r.MayWriteFiles ? "darf nach Freigabe speichern" : "nur Vorschläge", Foreground = r.MayWriteFiles ? SchriftFarbe("#FACC15") : Muted, FontSize = 9.5 } } } };
             Hover(b);
             ToolTip.SetTip(b, r.Does + (r.Studio is { } rs ? $" · gehört zu „{StudioCatalog.For(rs)?.Name}“" : ""));
             b.Click += (_, _) => { _agentRole = r.Id; Show("ki-rollen"); };

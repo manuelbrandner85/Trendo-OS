@@ -265,7 +265,7 @@ public partial class MainWindow
         var sp = new StackPanel { Spacing = 8, Width = 290 };
         sp.Children.Add(H("Hinweise", 13));
         var shown = CodeLernen.HinweiseGezeigt(d, a.Id);
-        for (var i = 0; i < shown && i < a.Hinweise.Count; i++) sp.Children.Add(new TextBlock { Name = "cl-hinweis-" + i, Text = $"💡 {a.Hinweise[i].Replace("`", "")}", Foreground = Brush.Parse("#FDE68A"), FontSize = 12.5, TextWrapping = TextWrapping.Wrap });
+        for (var i = 0; i < shown && i < a.Hinweise.Count; i++) sp.Children.Add(new TextBlock { Name = "cl-hinweis-" + i, Text = $"💡 {a.Hinweise[i].Replace("`", "")}", Foreground = SchriftFarbe("#FDE68A"), FontSize = 12.5, TextWrapping = TextWrapping.Wrap });
         var hb = new Button { Name = "cl-hinweis", Content = shown < a.Hinweise.Count ? $"Hinweis {shown + 1} von {a.Hinweise.Count} zeigen" : "Alle Hinweise gezeigt", IsEnabled = shown < a.Hinweise.Count, Padding = new Thickness(10, 4) };
         hb.Click += (_, _) => ProgramRun(CodeLearnKey, () => CodeLernen.Hinweis(d));
         sp.Children.Add(hb);

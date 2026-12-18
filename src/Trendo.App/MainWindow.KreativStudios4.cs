@@ -45,7 +45,9 @@ public partial class MainWindow
     static TextBlock K4Mono(string text, IBrush? fg = null, string? name = null) =>
         new() { Name = name, Text = text, Foreground = fg ?? Text, FontFamily = new FontFamily("Cascadia Code, Consolas, Menlo, monospace"), FontSize = 12, TextWrapping = TextWrapping.NoWrap };
 
-    static readonly IBrush K4Warn = Brush.Parse("#F5A524"), K4Good = Brush.Parse("#4ADE80"), K4Bad = Brush.Parse("#F87171");
+    static IBrush K4Warn => TextWarn;
+    static IBrush K4Good => TextGut;
+    static IBrush K4Bad => TextFehler;
 
     // ======================================================================
     // Code mit KI
@@ -554,7 +556,7 @@ public partial class MainWindow
         foreach (var e in entries.Take(CtDrawMax))
         {
             var en = e; var openFile = !e.IsDir && string.Equals(e.Path, _caDocFile, StringComparison.OrdinalIgnoreCase);
-            var b = new CtTreeButton { Name = "ca-node-" + i++, Background = openFile ? Brush.Parse("#2A3A55") : Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(6 + 14 * e.Depth, 3, 6, 3), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left,
+            var b = new CtTreeButton { Name = "ca-node-" + i++, Background = openFile ? Brush.Parse(C("#2A3A55", "#E3E9F3")) : Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(6 + 14 * e.Depth, 3, 6, 3), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left,
                 Content = new TextBlock { Text = (e.IsDir ? (_caCollapsed.Contains(e.Path) ? "▸ " : "▾ ") : "  ") + e.Name, Foreground = e.IsDir ? Text : Muted, FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis } };
             ToolTip.SetTip(b, Path.GetRelativePath(root, e.Path));
             b.Tag = new CtNode(e.Path, e.IsDir); // T-0811 K1: Ordner? mitgeführt, Auswahl-Muster für Bildschirmleser (CtTreeButton)
