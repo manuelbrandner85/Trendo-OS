@@ -29,6 +29,8 @@ env:
   # keine __pycache__-Dateien im Arbeitsordner: Python 3.12 legt sonst .pyc ab, deren Inhalt die Repo-Prüfungen
   # (z. B. test_no_former_agent_left) als Dateien im Repo mitlesen – auf dem PC liegen sie nicht im frischen Klon
   PYTHONDONTWRITEBYTECODE: "1"
+  # Kennung des GitHub-Rechners: nur damit markieren Tests „Braucht den PC – …“ (BrauchtDenPc.Wenn / Ueberspringen.AufGitHubBrauchtDenPc)
+  TRENDO_TESTRECHNER: github-runner
 
 jobs:
   bau:
@@ -126,9 +128,6 @@ jobs:
       - name: Bau auspacken und Pakete wiederherstellen (ohne neu zu bauen)
         run: tar -xf bau.tar && rm bau.tar && dotnet restore "${{ matrix.projekt }}" -nologo
       - name: Tests
-        env:
-          # qpdf holt der Test selbst über Trendos verwaltete Installation (offizielle Quelle, Prüfsumme, ohne Admin) – wie auf dem PC
-          TRENDO_INSTALL_QPDF: "1"
         run: |
           E="$RUNNER_TEMP/ergebnis"; mkdir -p "$E"  # außerhalb des Repos: Repo-Prüfungen sollen keine Testausgaben mitlesen
           dotnet test "${{ matrix.projekt }}" -c Release --no-build --no-restore --list-tests > "$E/liste.txt" 2>&1 || { cat "$E/liste.txt"; exit 1; }

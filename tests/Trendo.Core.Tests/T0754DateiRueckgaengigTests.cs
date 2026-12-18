@@ -317,6 +317,7 @@ public class T0754DateiRueckgaengigTests
     public void Langer_Pfad_echt()
     {
         if (!OperatingSystem.IsWindows()) { Ueberspringen.Weil("nur unter Windows prüfbar"); return; } // T-0805: nicht still bestanden
+        Ueberspringen.AufGitHubBrauchtDenPc("Papierkorb des Windows-Desktops mit Pfad über 260 Zeichen; der Windows-Server des GitHub-Rechners legt die Datei dort nicht ab (Lauf 1 und 2)."); // T-0831
         var root = NewRoot();
         try
         {

@@ -192,6 +192,7 @@ public class GameFree_Ui
     public async Task Browser_side_win_and_lose()
     {
         if (WebsitePreview.FindBrowser() is null) { Assert.Skip("Übersprungen – kein Chrome/Edge auf diesem PC."); return; }
+        BrauchtDenPc.Wenn("Spiel in Chrome mit Bild-für-Bild-Takt; auf dem GitHub-Rechner ohne Grafikkarte startet die Spielschleife nicht in der Zeitgrenze (Lauf 2)."); // T-0831
         var beleg = Environment.GetEnvironmentVariable("TRENDO_BELEG_DIR");
         var (w, d) = Game("retro-plattform", [".............", ".............", "S.o.#.......Z", "#############"], "seite", menu: false);
         var img = Path.Combine(Path.GetTempPath(), "trendo-frei-" + Guid.NewGuid().ToString("N")[..8] + ".png"); File.WriteAllBytes(img, Png);
