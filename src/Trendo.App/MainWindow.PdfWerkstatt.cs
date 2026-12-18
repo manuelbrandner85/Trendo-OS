@@ -418,6 +418,8 @@ public partial class MainWindow
 
     /// <summary>Eine laufende Arbeit. Sie gehört genau einem Dokument; beim Schließen wird sie abgebrochen und meldet nichts mehr.</summary>
     sealed class PwLauf(string was) { public string Was => was; public string Stand = was; public readonly CancellationTokenSource Cts = new(); }
+    /// <summary>Für Tests: nach jeder fertigen Ergebnisdatei (im Hintergrundfaden) – so lässt sich „mitten im Lauf“ ohne Zeitannahmen herstellen.</summary>
+    internal Action<string>? PwNachDatei { get; set; }
     readonly List<PwLauf> _pwLaeufe = []; internal static readonly SemaphoreSlim PwNacheinander = new(1, 1);
 
     /// <summary>Läuft am offenen Dokument gerade etwas im Hintergrund?</summary>
@@ -547,7 +549,7 @@ public partial class MainWindow
             for (var versuch = 0; ; versuch++)
             {
                 var ziel = PdfTools.Free(Path.Combine(dir, Path.GetFileName(datei))); a.Created?.Invoke(ziel);
-                try { File.Move(z.Path, ziel); outs.Add((ziel, note)); File.Delete(datei); return; } catch (IOException) when (versuch < 5 && File.Exists(ziel) && File.Exists(z.Path)) { } // Name inzwischen vergeben: nächster
+                try { File.Move(z.Path, ziel); outs.Add((ziel, note)); File.Delete(datei); PwNachDatei?.Invoke(ziel); return; } catch (IOException) when (versuch < 5 && File.Exists(ziel) && File.Exists(z.Path)) { } // Name inzwischen vergeben: nächster
             }
         }
         // Eingabe eines Werkzeugs: die Originaldatei oder – wenn im Raster gedreht, gelöscht oder umgestellt – eine Zwischendatei mit genau diesen Seiten. null: alle Seiten gelöscht.

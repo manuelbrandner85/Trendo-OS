@@ -121,6 +121,21 @@ public class T0829e2_Ui
         finally { Zu(w); }
     }
 
+    [AvaloniaFact(DisplayName = "T-0829e4 Bewerbung: ein offener Briefentwurf wird beim Übergeben nie ohne Rückfrage ersetzt; „behalten“ lässt ihn, „ersetzen“ übernimmt; Claude kann nicht selbst ersetzen")]
+    public async Task Offener_brief_bewerbung()
+    {
+        const string K = MainWindow.CvKey; var (w, d, _) = Auf(K, "beispiel"); void Geben() { w.Show(K); Settle(); w.CvToLetter(d); Settle(); if (w.CurrentView == K) w.Show(K); Settle(); }
+        try
+        {
+            Geben(); Assert.Equal("brief", w.CurrentView); Assert.Contains("Bewerbung", w.Letter.Subject); Geben(); Assert.Equal("brief", w.CurrentView); // leer bzw. unveränderte eigene Übergabe: keine Frage
+            TypeInto(w, "letter-body", "Mein mühsam geschriebener Text"); Geben(); Assert.Equal(K, w.CurrentView); Assert.NotNull(V<Button>(w, "cv-letter-ja")); Assert.Equal("Mein mühsam geschriebener Text", w.Letter.Body);
+            Click(w, "cv-letter-nein"); Assert.Null(w.TryFind<Button>("cv-letter-ja")); Assert.Equal("Mein mühsam geschriebener Text", w.Letter.Body); Geben(); w.ClaudeConsentOverride = _ => Task.FromResult(true);
+            var r = await Call(w.ClaudeBridgeForTest(Ordner(), K), "klicken", new() { ["ziel"] = "cv-letter-ja" }); Assert.True(Nein(r)); Assert.Contains("Person", Text(r)); Assert.Equal("Mein mühsam geschriebener Text", w.Letter.Body);
+            w.Show(K); Settle(); Click(w, "cv-letter-ja"); Assert.Equal("brief", w.CurrentView); Assert.NotEqual("Mein mühsam geschriebener Text", w.Letter.Body); Assert.True(w.LetterUndo()); Assert.Equal("Mein mühsam geschriebener Text", w.Letter.Body);
+        }
+        finally { Zu(w); }
+    }
+
     [AvaloniaFact(DisplayName = "T-0829e2 W8: Liste und Vertragsangaben sagen, dass die Kündigung bis zum Termin beim Anbieter sein muss")]
     public void Zugang()
     {

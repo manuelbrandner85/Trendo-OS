@@ -119,7 +119,7 @@ public partial class MainWindow
             var o = new JsonObject { ["id"] = id }; foreach (var f in fields) o[f.Key] = f.Read();
             s.Live = o; s.Typing?.Stop(); s.Link.Reset(s.Get(), s.Title?.Invoke()); // neuer Verlauf; die alte Sicherung (falls ungespeichert) bleibt
         }
-        else foreach (var f in fields) f.Write(s.Live[f.Key]?.GetValue<string>() ?? "");
+        else foreach (var f in fields) if (s.Live[f.Key] is { } wert) f.Write(wert.GetValue<string>()); else s.Live[f.Key] = f.Read(); // unbekannt: der Wert bleibt, nie still leer
         foreach (var f in fields)
         {
             var fld = f;

@@ -30,11 +30,25 @@ public class T0829a2Sicher_Ui
     static string Wert(ProgramDocument d, string key) => key == Cv ? MainWindow.CvOf(d).Cv.Person.Name : MainWindow.CardOf(d).Vorne.Texte[0].Text;
     static string Alt(string key) => key == Cv ? "Erika Muster" : "Alles Gute";
     static Point Auf(MainWindow w) { var ed = w.VecEditors[Card]; w.UpdateLayout(); var s = ed.Doc.Shapes[0]; return ed.Surface.TranslatePoint(new Point(s.Cx, s.Cy), w)!.Value; }
+    /// <summary>T-0829e5: zwei Klicks mit fest gleichem Zeitstempel. Unter Last lagen zwischen ihnen mehr als die 500 ms eines Doppelklicks – dann öffnete sich das Feld nicht.
+    /// Die Prüfumgebung nimmt die Zeit aus einer Stoppuhr im Fenster; sie steht während der Klicks still. Ohne Stoppuhr schlägt der Test fehl, statt still wieder von der Last abzuhängen.</summary>
+    internal static void Doppelklick(MainWindow w, Point p, int pause = 0)
+    {
+        var fenster = w.PlatformImpl!; var uhr = fenster.GetType().GetFields(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Select(f => f.GetValue(fenster)).OfType<System.Diagnostics.Stopwatch>().Single();
+        Assert.True(uhr.IsRunning); uhr.Stop(); try { for (var i = 0; i < 2; i++) { if (i > 0 && pause > 0) Thread.Sleep(pause); w.MouseDown(p, MouseButton.Left); w.MouseUp(p, MouseButton.Left); } } finally { uhr.Start(); }
+    }
+
+    [AvaloniaFact(DisplayName = "T-0829e5: der Doppelklick des Tests öffnet das Kartenfeld auch, wenn der Rechner zwischen den Klicks 700 ms hängt")]
+    public void Doppelklick_unter_last()
+    {
+        var (w, _, _) = Auf(Card); try { Doppelklick(w, Auf(w), 700); Assert.Equal(Alt(Card), Offen(w, Card)?.Text); } finally { w.Close(); }
+    }
+
     /// <summary>Das Feld auf der Fläche mit der Maus öffnen und (freiwillig) etwas schreiben – es bleibt offen.</summary>
     static TextBox Oeffne(MainWindow w, string key, string? text)
     {
         if (key == Cv) { var b = w.CvBlaetter[0].Stelle("person.name")!; b.BringIntoView(); Settle(); RealClick(w, b); }
-        else { var p = Auf(w); for (var i = 0; i < 2; i++) { w.MouseDown(p, MouseButton.Left); w.MouseUp(p, MouseButton.Left); } }
+        else { var p = Auf(w); Doppelklick(w, p); }
         var t = Offen(w, key); Assert.NotNull(t); Assert.True(t.IsFocused); Assert.Equal(Alt(key), t.Text);
         if (text is not null) { w.KeyTextInput(text); Settle(); Assert.Equal(text, Offen(w, key)?.Text); }
         return t;

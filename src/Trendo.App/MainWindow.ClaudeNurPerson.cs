@@ -58,7 +58,7 @@ public partial class MainWindow
     };
 
     /// <summary>T-0829e2: Zugriff auf eine Datei im Netz erlauben (Verträge, PDF-Werkstatt) und einen offenen Briefentwurf ersetzen – entscheidet nur die Person.</summary>
-    static bool FreigabeKnopf(string id) => id == "con-letter-ja" || id.StartsWith("pw-file-frei-", StringComparison.Ordinal) || id.StartsWith("con-doc-", StringComparison.Ordinal) && id.EndsWith("-frei", StringComparison.Ordinal);
+    static bool FreigabeKnopf(string id) => id is "con-letter-ja" or "cv-letter-ja" || id.StartsWith("pw-file-frei-", StringComparison.Ordinal) || id.StartsWith("con-doc-", StringComparison.Ordinal) && id.EndsWith("-frei", StringComparison.Ordinal);
 
     static string? SeitenKnopfBefehl(string name) =>
         SeitenKnoepfe.TryGetValue(name, out var b) ? b : name.StartsWith("sb-stand-pruefen-", StringComparison.Ordinal) ? "sb-pruefen" : null;

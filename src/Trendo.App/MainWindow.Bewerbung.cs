@@ -247,10 +247,17 @@ public partial class MainWindow
         Anschreiben.AlsBrief(a.Cv, a.Stelle, a.Anschreiben.Trim().Length > 0 ? a.Anschreiben : Anschreiben.Entwurf(a.Cv, a.Stelle), CvNow.Date, a.EigeneAnrede);
 
     /// <summary>Anschreiben an „Briefe schreiben“ übergeben (Brief-Kern, gleiches Format wie dort).</summary>
-    public void CvToLetter(ProgramDocument d)
+    /// <remarks>T-0829e4: wie bei „Verträge“ wird ein offener, nicht gespeicherter Entwurf nie ohne Rückfrage ersetzt.</remarks>
+    public void CvToLetter(ProgramDocument d) => CvToLetter(d, false);
+    string? _cvBrief; ProgramDocument? _cvBriefFrage;
+
+    void CvToLetter(ProgramDocument d, bool ersetzen)
     {
-        var draft = CvLetterDraftOf(CvOf(d));
+        var draft = CvLetterDraftOf(CvOf(d)); _cvBriefFrage = null;
+        if (!ersetzen && BriefOffen(_cvBrief)) { _cvBriefFrage = d; _progMsg[CvKey] = "In „Briefe schreiben“ liegt noch ein Entwurf. Soll das Anschreiben ihn ersetzen?"; return; }
+        LetterCommit("Text geschrieben"); // der bisherige Brief bleibt über Rückgängig erreichbar
         _letter = draft; _letterGallery = false; _letterSaved = false; _letterStep = 3;
+        LetterCommit("Anschreiben übernommen"); _cvBrief = LetterState().ToJsonString();
         _letterMsg = "Anschreiben aus „Bewerbung & Lebenslauf“ übernommen – hier Design, Unterschrift und Feinschliff. Versendet wird nichts.";
         _progMsg[CvKey] = "Anschreiben an „Briefe schreiben“ übergeben.";
         Trendo.App.UiThread.Post(() => Show("brief")); // nach dem Neuzeichnen des Programms (ProgramRun) wechseln

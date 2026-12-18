@@ -825,7 +825,17 @@ public partial class MainWindow
                 DockPanel.SetDock(top, Avalonia.Controls.Dock.Top); DockPanel.SetDock(parts.Status, Avalonia.Controls.Dock.Bottom);
                 root = new DockPanel { Name = "prog-root", LastChildFill = true, Children = { top, parts.Status, parts.Grid } };
                 // T-0825k: Im kleinen Fenster rollt eine hohe Knopfleiste, sonst läge die Arbeitsfläche unter dem Fensterrand (Pixel-Spiele: 39 px hoch)
-                if (bandRolle is not null) root.SizeChanged += (_, e) => bandRolle.MaxHeight = Math.Max(96, Math.Min(spec.BandAnteil * e.NewSize.Height, e.NewSize.Height - (spec.ScrollWorkspace ? 400 : 260) - cards.Sum(c => c.Bounds.Height)));
+                // T-0829e5: Braucht die Kopfzeile im engen Fenster zwei oder drei Zeilen, geht das von der Knopfleiste ab – sonst schob sich die Arbeitsfläche über deren unterste Knöpfe
+                if (bandRolle is not null)
+                {
+                    void Hoehe()
+                    {
+                        var h = root.Bounds.Height; if (h <= 0) return; var rest = h - (spec.ScrollWorkspace ? 400 : 260) - cards.Sum(c => c.Bounds.Height);
+                        if (head.Bounds.Height > 45) rest = Math.Min(rest, h - (spec.ScrollWorkspace ? 360 : 220) - head.Bounds.Height - parts.Status.Bounds.Height - 8 - top.Margin.Bottom - top.Spacing * (cards.Count + 1) - cards.Sum(c => c.Bounds.Height));
+                        bandRolle.MaxHeight = Math.Max(96, Math.Min(spec.BandAnteil * h, rest));
+                    }
+                    root.SizeChanged += (_, _) => Hoehe(); head.SizeChanged += (_, e) => { if (e.HeightChanged) Hoehe(); };
+                }
             }
             else
             {
@@ -908,7 +918,6 @@ public partial class MainWindow
             if (docs.Count > 3) { grid.RowDefinitions = new RowDefinitions("Auto,Auto"); Grid.SetRow(tabs, 1); Grid.SetColumnSpan(tabs, 7); tabs.Margin = new Thickness(0, 6, 0, 0); grid.Children.Add(tabs); }
             else grid.Children.Add(Pos(tabs, 3));
         }
-        if (tabs is not null && docs.Count is 2 or 3) HeadTabsFit(grid, tabs);
         // „Neues Dokument.“ / „Vorlage … geöffnet.“ sagt nur, was gerade geschah: nach ein paar Sekunden verschwindet es wieder (die Meldung selbst bleibt abrufbar)
         var passing = msg is not null && !msgIsError && (msg == "Neues Dokument." || msg.StartsWith("Vorlage „", StringComparison.Ordinal));
         if (passing && _progNoteGone.GetValueOrDefault(key) == d.Id + msg) msg = null;
@@ -940,7 +949,8 @@ public partial class MainWindow
             grid.Children.Add(stufe);
         }
         else grid.Children.Add(Pos(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Center, Children = { LevelArea(key), help } }, 6));
-        if (menuBar is null || menuOwnRow) HeadEng(grid);
+        var wander = tabs is not null && docs.Count is 2 or 3 ? tabs : null; // Reiter, die bei wenig Platz in eine eigene Zeile wandern
+        HeadEng(grid, wander, menuOwnRow ? null : menuBar as Menu);
         if (menuOwnRow && menuBar is Menu own)
         {
             own.HorizontalAlignment = HorizontalAlignment.Left; own.Margin = new Thickness(0, 0, 0, 2);
@@ -957,21 +967,6 @@ public partial class MainWindow
         return new Border { Name = "prog-band", BorderBrush = Edge, BorderThickness = new Thickness(0, 0, 0, 1), Padding = new Thickness(2, 0, 2, 6), Child = grid };
     }
 
-    /// <summary>T-0829f2: Mit zwei oder drei Dokumenten ragten Stufenwahl und „?“ rechts aus dem Fenster, sobald Name, Reiter und Hauptschritt zusammen zu breit waren.
-    /// Dann stehen die Reiter – wie ab vier Dokumenten immer – in einer eigenen Zeile darunter; ist wieder Platz, kommen sie zurück.</summary>
-    static void HeadTabsFit(Grid grid, Panel tabs)
-    {
-        var zeile = -1; var breit = 0.0; // Breite der Reiter nebeneinander, gemessen solange sie in der Kopfzeile stehen
-        grid.SizeChanged += (_, e) =>
-        {
-            if (Grid.GetRow(tabs) == 0) breit = tabs.DesiredSize.Width; var andere = grid.Children.Where(c => c != tabs && Grid.GetRow(c) == 0 && c.IsVisible && Grid.GetColumn(c) != 4).ToList();
-            var voll = andere.Sum(c => c is Menu ? 44 : c.DesiredSize.Width) + breit + grid.ColumnSpacing * (grid.ColumnDefinitions.Count - 1) > e.NewSize.Width + 0.5; // die Menüleiste selbst schrumpft bis auf „…“ (MenuBarFit)
-            if (voll == Grid.GetRow(tabs) > 0) return;
-            if (voll && zeile < 0) { zeile = grid.RowDefinitions.Count; grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto)); }
-            Grid.SetRow(tabs, voll ? zeile : 0); Grid.SetColumn(tabs, voll ? 0 : 3); Grid.SetColumnSpan(tabs, voll ? 7 : 1); tabs.Margin = voll ? new Thickness(0, 6, 0, 0) : default;
-        };
-    }
-
     /// <summary>T-0710: Menüleiste und Kopfzeile bleiben eine Zeile (die Arbeitsfläche bleibt im oberen Drittel). Reicht die Breite nicht (schmales Fenster, viele Fachmenüs),
     /// stehen die hinteren Menüs unter „…“ – erreichbar mit Maus, Pfeiltasten und Alt+Buchstabe; nichts wird abgeschnitten.</summary>
     void MenuBarFitIn(Grid grid, Menu menuBar, Button? stopp = null)
@@ -983,32 +978,39 @@ public partial class MainWindow
         // 3. passt auch die nicht, wandern hintere Menüs für die paar Sekunden des flüchtigen Hinweises unter „…“ (Alt+Buchstabe geht weiter)
         //    und kommen zurück, sobald er weg ist.
         // T-0825k: Andere Hinweise (Ergebnis, Fehler) verdrängen keine Menüs. Passen sie nicht ganz in den Rest, stehen sie in einer eigenen Zeile darunter (vorher blieb im kleinen Fenster „Tre…“).
-        var note = grid.Children.OfType<SelectableTextBlock>().FirstOrDefault(c => c.Name == "prog-msg" && Grid.GetRow(c) == 0);
+        var note = grid.Children.OfType<SelectableTextBlock>().FirstOrDefault(c => c.Name == "prog-msg" && Grid.GetRow(c) == 1);
+        const int haupt = 1; // Reihe 0 hat HeadEng für die Menüleiste freigehalten
         var full = note?.Text ?? "";
         var kurz = full == "Neues Dokument." ? full
             : full.StartsWith("Vorlage „", StringComparison.Ordinal) && full.EndsWith("“ geöffnet.", StringComparison.Ordinal) ? "Vorlage geöffnet." : null;
         void Fit()
         {
             if (grid.Bounds.Width <= 0) return;
-            var others = grid.Children.Where(c => !ReferenceEquals(c, menuBar) && Grid.GetRow(c) == 0 && c.IsVisible && Grid.GetColumn(c) != 4).ToList();
-            var avail = grid.Bounds.Width - others.Sum(c => c.DesiredSize.Width) - grid.ColumnSpacing * others.Count - 4;
+            var others = grid.Children.Where(c => !ReferenceEquals(c, menuBar) && Grid.GetRow(c) == haupt && c.IsVisible && Grid.GetColumn(c) != 4).ToList();
+            var avail = grid.Bounds.Width - others.Sum(c => c.DesiredSize.Width) - grid.ColumnSpacing * (grid.ColumnDefinitions.Count - 1) - 4; // T-0829e5: auch leere Spalten haben ihren Abstand – sonst ragte „?“ ein Stück hinaus
+            if (Grid.GetRow(menuBar) < haupt) // T-0829e5: eigene Zeile darüber – der Hinweis teilt sich den Rest nur noch mit den Knöpfen
+            {
+                MenuBarFit(menuBar, grid.Bounds.Width - 4); if (note is not { IsVisible: true }) return;
+                if (kurz is null) Darunter(!PasstIn(note, full, avail)); else note.Text = HeadNoteWidth(note, full) <= avail ? full : kurz; return;
+            }
             if (note is not { IsVisible: true }) { MenuBarFit(menuBar, avail); return; }
             var menus = MenuBarNeed(menuBar);
-            var rest = avail - menus - grid.ColumnSpacing;
+            var rest = avail - menus;
             if (kurz is null) { Darunter(!PasstIn(note, full, rest)); MenuBarFit(menuBar, avail); return; }
             if (menus <= 0 || HeadNoteWidth(note, full) <= rest) { note.Text = full; MenuBarFit(menuBar, avail); return; }
             note.Text = kurz;
             var need = HeadNoteWidth(note, kurz);
-            MenuBarFit(menuBar, need <= rest ? avail : avail - need - grid.ColumnSpacing);
+            MenuBarFit(menuBar, need <= rest ? avail : avail - need);
         }
         var eigene = -1;
         void Darunter(bool ja)
         {
-            if (ja == Grid.GetRow(note!) > 0) return;
+            if (ja == Grid.GetRow(note!) > haupt) return;
             if (ja && eigene < 0) { eigene = grid.RowDefinitions.Count; grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto)); }
-            Grid.SetRow(note!, ja ? eigene : 0); Grid.SetColumn(note!, ja ? 0 : 4); Grid.SetColumnSpan(note!, ja ? 7 : 1); note!.Margin = ja ? new Thickness(6, 4, 6, 0) : default;
+            Grid.SetRow(note!, ja ? eigene : haupt); Grid.SetColumn(note!, ja ? 0 : 4); Grid.SetColumnSpan(note!, ja ? 7 : 1); note!.Margin = ja ? new Thickness(6, 4, 6, 0) : default;
         }
         grid.SizeChanged += (_, _) => Trendo.App.UiThread.Post(Fit, Avalonia.Threading.DispatcherPriority.Background);
+        menuBar.SizeChanged += (_, e) => { if (e.WidthChanged) Trendo.App.UiThread.Post(Fit, Avalonia.Threading.DispatcherPriority.Background); }; // T-0829e5: in der eigenen Zeile ändert eine größere Schrift nur die Leiste, nicht die Kopfzeile
         if (stopp is not null) stopp.PropertyChanged += (_, e) => { if (e.Property == Visual.IsVisibleProperty) Trendo.App.UiThread.Post(Fit, Avalonia.Threading.DispatcherPriority.Background); };
         if (note is not null)
             note.PropertyChanged += (_, e) => { if (e.Property == Visual.IsVisibleProperty) Trendo.App.UiThread.Post(Fit, Avalonia.Threading.DispatcherPriority.Background); };

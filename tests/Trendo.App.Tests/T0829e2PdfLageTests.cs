@@ -66,6 +66,33 @@ public class T0829e2PdfLage_Ui : IDisposable
         PdfTools.AddNote(a, F("n.pdf"), 0, 30, h - 50, "Bitte prüfen"); Assert.Equal("FreeText", PdfTools.Annotations(F("n.pdf"), 0)[^1].Kind);
     }
 
+    [Theory(DisplayName = "T-0829e4: Formularfelder liegen auf gedrehten und zugeschnittenen Seiten wie auf einer schlichten gleicher Größe – gelesen, ausgefüllt und geglättet, Text aufrecht")]
+    [InlineData("/MediaBox[0 0 300 400]/Rotate 90", "", 400, 300)]
+    [InlineData("/MediaBox[0 0 300 400]/Rotate 180", "", 300, 400)]
+    [InlineData("/MediaBox[0 0 300 400]/Rotate 270", "", 400, 300)]
+    [InlineData("/MediaBox[0 0 600 800]/CropBox[100 200 400 600]", "", 300, 400)]
+    [InlineData("/MediaBox[0 0 600 800]/CropBox[100 200 400 600]/Rotate 90", "", 400, 300)]
+    [InlineData("", "/MediaBox[-50 30 250 430]/Rotate 270", 400, 300)]
+    public void Feldlage(string seite, string eltern, int b, int h)
+    {
+        FormFieldSpec[] felder = [new("name", "text", 0, 30, 40, 160, 24), new("ja", "haken", 0, 220, 90, 24, 18)]; var w = new Dictionary<string, string> { ["name"] = "Anna LANG", ["ja"] = "ja" };
+        SKBitmap Glatt(string n, string s, string e)
+        {
+            var a = Seite(F(n + ".pdf"), s, "", e); PdfFormular.AddFields(a, F(n + "-f.pdf"), felder);
+            Assert.Equal([(30d, 40d, 160d, 24d), (220d, 90d, 24d, 18d)], PdfFormular.Fields(F(n + "-f.pdf")).Select(x => (x.X, x.YTop, x.W, x.H)));
+            PdfFormular.Fill(F(n + "-f.pdf"), F(n + "-g.pdf"), w, flatten: true); PdfFormular.Fill(F(n + "-f.pdf"), F(n + "-o.pdf"), w); return PdfView.RenderSk(F(n + "-g.pdf"), 0, 144);
+        }
+        using var ist = Glatt("a", seite, eltern); using var offen = PdfView.RenderSk(F("a-o.pdf"), 0, 144); using var soll = Glatt("s", $"/MediaBox[0 0 {b} {h}]", ""); Assert.Equal((soll.Width, soll.Height), (ist.Width, ist.Height));
+        static bool Dunkel(SKColor c) => c.Red < 120 && c.Green < 120 && c.Blue < 150;
+        foreach (var (x, y, bb, hh) in new[] { (30, 40, 160, 24), (220, 90, 24, 18) })
+        {
+            SKRectI Kasten(SKBitmap m) { int x0 = 9999, y0 = 9999, x1 = -1, y1 = -1; for (var yy = y * 2; yy < (y + hh) * 2; yy++) for (var xx = x * 2; xx < (x + bb) * 2; xx++) if (Dunkel(m.GetPixel(xx, yy))) { x0 = Math.Min(x0, xx); y0 = Math.Min(y0, yy); x1 = Math.Max(x1, xx); y1 = Math.Max(y1, yy); } Assert.True(x1 > 0, $"Feld {x}/{y} leer"); return new(x0, y0, x1, y1); }
+            var (fi, fs) = (Kasten(ist), Kasten(soll)); Assert.True(fi.Width > fi.Height, $"Text liegt quer: {fi}");
+            Assert.True(Math.Abs(fi.Left - fs.Left) <= 8 && Math.Abs(fi.Top - fs.Top) <= 10 && Math.Abs(fi.Bottom - fs.Bottom) <= 10, $"{fi} statt {fs}"); var fo = Kasten(offen); Assert.True(fo.Width > fo.Height, $"ungeglättet quer: {fo}");
+        }
+        Assert.Equal(Zahl(soll, new(0, 0, soll.Width, soll.Height), Dunkel) / 1000.0, Zahl(ist, new(0, 0, ist.Width, ist.Height), Dunkel) / 1000.0, 0.5); // nichts daneben
+    }
+
     [Theory(DisplayName = "W3: „VERTRAULICH“ steht auf A4, A5 und A3, hoch und quer, ganz auf der Seite – auch bei zu groß gewählter Schrift")]
     [InlineData(595, 842, 0, -45)] [InlineData(842, 595, 0, -45)] [InlineData(420, 595, 0, -45)] [InlineData(842, 1191, 0, -45)] [InlineData(595, 842, 200, -45)] [InlineData(595, 842, 0, 0)] [InlineData(595, 842, 0, 90)] [InlineData(595, 842, 120, 30)]
     public void Ganz(int b, int h, double groesse, double winkel)

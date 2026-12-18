@@ -288,9 +288,19 @@ public static class PdfForm
         Regex.Matches(s, @"(\d+)\s+(\d+)\s+obj\b(.*?)endobj", RegexOptions.Singleline).Select(m => (int.Parse(m.Groups[1].Value), int.Parse(m.Groups[2].Value), m.Groups[3].Value)).GroupBy(o => o.Item1).Select(g => g.Last()).ToList();
     public static List<Field> Fields(string file)
     {
-        var s = Encoding.Latin1.GetString(File.ReadAllBytes(file));
-        return Objects(s).Where(o => Regex.IsMatch(o.Body, @"/FT\s*/(Tx|Btn)") && Regex.IsMatch(o.Body, @"/T\s*\("))
-            .Select(o => new Field(o.Obj, o.Gen, Unesc(Regex.Match(o.Body, @"/T\s*\(((?:\\.|[^\\)])*)\)").Groups[1].Value), Regex.Match(o.Body, @"/FT\s*/(\w+)").Groups[1].Value,
+        var s = Encoding.Latin1.GetString(File.ReadAllBytes(file)); var alle = Objects(s); var nach = alle.ToDictionary(o => o.Obj, o => o.Body);
+        string Voll(string body) // T-0829e4: voller Name („kunde.ort“) über die Elternfelder
+        {
+            var teile = new List<string>(); string? b = body;
+            for (var tiefe = 0; b is not null && tiefe < 50; tiefe++)
+            {
+                if (Regex.Match(b, @"/T\s*\(((?:\\.|[^\\)])*)\)") is { Success: true } t) teile.Insert(0, Unesc(t.Groups[1].Value));
+                b = Regex.Match(b, @"/Parent\s+(\d+)\s+\d+\s+R") is { Success: true } p && int.TryParse(p.Groups[1].Value, out var nr) ? nach.GetValueOrDefault(nr) : null;
+            }
+            return string.Join(".", teile);
+        }
+        return alle.Where(o => Regex.IsMatch(o.Body, @"/FT\s*/(Tx|Btn)") && Regex.IsMatch(o.Body, @"/T\s*\("))
+            .Select(o => new Field(o.Obj, o.Gen, Voll(o.Body), Regex.Match(o.Body, @"/FT\s*/(\w+)").Groups[1].Value,
                 Regex.Match(o.Body, @"/V\s*\(((?:\\.|[^\\)])*)\)") is { Success: true } v ? Unesc(v.Groups[1].Value) : Regex.Match(o.Body, @"/V\s*/(\w+)").Groups[1].Value)).ToList();
     }
     public static string Fill(string file, Dictionary<string, string> values)
@@ -303,9 +313,10 @@ public static class PdfForm
         var size = int.Parse(Regex.Match(trailer, @"/Size\s+(\d+)").Groups[1].Value); var root = Regex.Match(trailer, @"/Root\s+(\d+\s+\d+\s+R)").Groups[1].Value;
         var sb = new StringBuilder(); var offsets = new SortedDictionary<int, (long Off, int Gen)>(); long pos = bytes.Length + 1;
         void Emit(int obj, int gen, string body) { var t = $"{obj} {gen} obj{body}endobj\n"; offsets[obj] = (pos, gen); sb.Append(t); pos += Encoding.Latin1.GetByteCount(t); }
-        foreach (var f in Fields(file).Where(f => values.ContainsKey(f.Name)))
+        var felder = Fields(file); var werte = PdfFormular.Zuordnen(felder.Select(f => f.Name), values);
+        foreach (var f in felder.Where(f => werte.ContainsKey(f.Name)))
         {
-            var body = objs.First(o => o.Obj == f.Obj).Body; var v = values[f.Name];
+            var body = objs.First(o => o.Obj == f.Obj).Body; var v = werte[f.Name];
             body = Regex.Replace(body, @"/V\s*(\((?:\\.|[^\\)])*\)|/\w+)", "");
             var val = f.Type == "Btn" ? (v is "ja" or "Yes" or "On" or "true" ? "/Yes" : "/Off") : $"({Esc(v)})";
             var lt = body.IndexOf("<<", StringComparison.Ordinal); body = body[..(lt + 2)] + " /V " + val + (f.Type == "Btn" ? " /AS " + val : "") + " " + body[(lt + 2)..];

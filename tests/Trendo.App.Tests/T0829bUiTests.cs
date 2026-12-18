@@ -467,6 +467,7 @@ public class T0829bArena_Ui
             const string runde = """{"q":"Alt?","revealed":false,"answers":[{"source":"X · x1","text":"eins","sec":1.5,"ok":true},{"source":"Y · y1","text":"zwei","sec":2,"ok":true}],"order":[1,0],"stars":[0,0]}""";
             d.Edit("alt", x => { foreach (var k in x.Select(p => p.Key).ToList()) x.Remove(k); x["question"] = "Entwurf"; x["sources"] = new JsonArray("X|x1", "Y|y1"); x["rounds"] = new JsonArray(JsonNode.Parse(runde)); x["seed"] = "42"; x["system"] = ""; x["series"] = ""; x["batch"] = new JsonArray(); });
             var stand = d.Data.ToJsonString(); w.Show(K); T0829b.Pump(); Assert.Equal(stand, d.Data.ToJsonString()); Assert.Equal("Entwurf", T0829b.Get<TextBox>(w, "models-question").Text);
+            w.Height = 1200; T0829b.Pump(); // T-0829e5: mit Knopfleiste und doppelt breiter Ersatzschrift braucht die Kopfzeile zwei Zeilen (vorher abgeschnitten); bei 1000 px blieb der Liste vorher schon nur 20 px
             T0829b.Click(w, "models-star-0-0-2"); T0829b.Click(w, "models-star-0-1-5"); var r = Runde(d, 0); Assert.Equal("[5,2]", r["stars"]!.ToJsonString()); Assert.Equal(["q", "revealed", "answers", "order", "stars"], r.AsObject().Select(p => p.Key)); // keine neuen Felder hineingeschrieben
             T0829b.Click(w, "models-reveal-0"); Assert.Equal("Antwort B – X · x1", T0829b.Get<TextBlock>(w, "models-head-0-1").Text);
             var f = Path.Combine(root, "v.tdoc"); d.Save(f); Assert.Equal(d.Data.ToJsonString(), ProgramDocument.Load(f).Data.ToJsonString());

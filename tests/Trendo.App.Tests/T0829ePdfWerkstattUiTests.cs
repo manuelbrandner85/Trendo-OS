@@ -162,9 +162,18 @@ public class T0829ePdfWerkstatt_Ui
         {
             w.PwGeduld = TimeSpan.Zero; using var halt = new Halt(); Click(w, "pw-run-now"); Assert.True(w.PwArbeitet); Assert.False(V<Button>(w, "pw-run-now").IsEffectivelyEnabled); Assert.Contains("läuft", Txt(w, "pw-stand"));
             Click(w, "pw-cancel"); Assert.False(w.PwArbeitet); Assert.Contains("Abgebrochen", w.ProgramMessage(K)); Assert.True(V<Button>(w, "pw-run-now").IsEffectivelyEnabled); Assert.Empty(Erg(d)); halt.Los();
-            // mitten im Lauf abbrechen: was schon fertig war, verschwindet wieder
-            Click(w, "pw-run-now"); var mitten = w.PwArbeitet; if (mitten) { Click(w, "pw-cancel"); Assert.Empty(Erg(d)); } else d.Edit("leer", x => x["results"] = new JsonArray());
-            Click(w, "pw-run-now"); Fertig(w); Settle(); Assert.Equal(12, Erg(d).Count); Assert.All(Erg(d), f => Assert.True(File.Exists(f))); Assert.Equal(mitten ? 12 : 24, Directory.GetFiles(Path.GetDirectoryName(Erg(d)[0])!).Length); // der nächste Lauf wartet, bis der abgebrochene aufgeräumt hat
+            // mitten im Lauf abbrechen: was schon fertig war, verschwindet wieder. T-0829e6: die Arbeit hält nach der dritten Datei an, statt auf die Rechnergeschwindigkeit zu setzen
+            var schon = new System.Collections.Concurrent.ConcurrentQueue<string>(); using var dritte = new ManualResetEventSlim(); using var weiter = new ManualResetEventSlim();
+            w.PwNachDatei = f => { schon.Enqueue(f); if (schon.Count == 3) { dritte.Set(); weiter.Wait(TimeSpan.FromSeconds(60)); } };
+            try
+            {
+                Click(w, "pw-run-now"); Assert.True(w.PwArbeitet); Assert.True(dritte.Wait(TimeSpan.FromSeconds(60)), "drei Dateien fertig"); Assert.All(schon, f => Assert.True(File.Exists(f), f));
+                Click(w, "pw-cancel"); Assert.False(w.PwArbeitet); Assert.Empty(Erg(d));
+            }
+            finally { weiter.Set(); }
+            w.PwNachDatei = null; Click(w, "pw-run-now"); Fertig(w); Settle(); Assert.Equal(12, Erg(d).Count); Assert.All(Erg(d), f => Assert.True(File.Exists(f)));
+            Assert.All(schon.Where(f => !Erg(d).Contains(f)), f => Assert.False(File.Exists(f), f)); // der nächste Lauf wartet, bis der abgebrochene aufgeräumt hat
+            Assert.Equal(12, Directory.GetFiles(Path.GetDirectoryName(Erg(d)[0])!).Length);
         }
         finally { w.Close(); }
     }
