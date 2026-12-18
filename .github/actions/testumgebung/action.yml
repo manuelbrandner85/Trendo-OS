@@ -1,14 +1,21 @@
-# T-0831: gleiche Testumgebung für jeden Test-Job – .NET und Python in fester Version, NuGet-Zwischenspeicher und dieselben
-# Ländereinstellungen wie auf einem deutschen PC (Zahlen-/Datumsformat de-DE, Zeitzone Mitteleuropa). Die Tests wurden auf einem
-# solchen PC geprüft; ohne diese Einstellungen würden Formate wie „1.234,56 €“ auf dem englischen Runner anders aussehen.
+# T-0831: gleiche Testumgebung für jeden Test-Job, so nah wie möglich am PC, auf dem die Tests entstanden sind:
+# - .NET und Python in fester Version, NuGet-Zwischenspeicher
+# - deutsche Ländereinstellungen (Zahlen-/Datumsformat de-DE) und Zeitzone Mitteleuropa
+# - die freien Programme, die auf dem PC eingerichtet sind und ohne die einzelne Tests nicht prüfbar sind: FFmpeg (wie winget
+#   „Gyan.FFmpeg“) und Bambu Studio (wie „Programme von GitHub“) – feste Version, Prüfsumme von GitHub, kein Admin nötig
+# - Windows PowerShell einmal vorwärmen: der erste Befehlskatalog auf einem frischen Runner (viele vorinstallierte Module) dauert
+#   über eine Minute; auf dem PC liegt dieser Zwischenspeicher längst vor
 # Nur der GitHub-Rechner wird eingestellt – nichts davon betrifft den PC des Nutzers.
 name: Testumgebung
-description: .NET, Python, NuGet-Zwischenspeicher, deutsche Ländereinstellungen
+description: .NET, Python, NuGet-Zwischenspeicher, deutsche Ländereinstellungen, freie Prüfprogramme
 inputs:
   dotnet-version:
     required: true
   python-version:
     required: true
+  programme:
+    description: "FFmpeg und Bambu Studio einrichten (true/false)"
+    default: "true"
 runs:
   using: composite
   steps:
@@ -30,3 +37,42 @@ runs:
         Set-WinHomeLocation -GeoId 94
         tzutil /s "W. Europe Standard Time"
         "Kultur: $((Get-Culture).Name), Zeitzone: $((Get-TimeZone).Id)"
+    - name: Windows PowerShell vorwärmen (Befehlskatalog)
+      shell: pwsh
+      run: |
+        $sw = [Diagnostics.Stopwatch]::StartNew()
+        powershell -NoProfile -Command '$z = "Get-Chi"; ([System.Management.Automation.CommandCompletion]::CompleteInput($z, $z.Length, $null)).CompletionMatches.Count | Out-Null'
+        "Vorgewärmt in $([int]$sw.Elapsed.TotalSeconds) s"
+    - name: Zwischenspeicher der Prüfprogramme
+      if: inputs.programme == 'true'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ runner.temp }}/programm-downloads
+        key: programme-ffmpeg-9.1-bambu-02.09.02.65
+    - name: FFmpeg und Bambu Studio einrichten (feste Version, Prüfsumme)
+      if: inputs.programme == 'true'
+      shell: bash
+      env:
+        FFMPEG_URL: https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-full_build.7z
+        FFMPEG_SHA256: 1a86f2c8b51b4990ae9a0b0f8bd4f345f5c79389d293ac3fda128a58ec507b16
+        BAMBU_URL: https://github.com/bambulab/BambuStudio/releases/download/v02.09.02.65/Bambu_Studio_v02.09.02.65-20261207204539.zip
+        BAMBU_SHA256: bd011efb3be7dcd3038e78b24469db97e57c21fe08599ad658668261b3f0cd9b
+      run: |
+        set -euo pipefail
+        dl="$RUNNER_TEMP/programm-downloads"; ziel="$RUNNER_TEMP/programme"; mkdir -p "$dl" "$ziel"
+        laden() { # laden <url> <sha256> <datei>
+          [ -f "$dl/$3" ] && echo "$2  $dl/$3" | sha256sum -c --quiet - && return 0
+          curl -sSfL --retry 5 --retry-all-errors -o "$dl/$3" "$1"
+          echo "$2  $dl/$3" | sha256sum -c -
+        }
+        laden "$FFMPEG_URL" "$FFMPEG_SHA256" ffmpeg.7z
+        7z x -y -bso0 -o"$ziel/ffmpeg" "$dl/ffmpeg.7z"
+        bin=$(dirname "$(find "$ziel/ffmpeg" -name ffmpeg.exe | head -1)")
+        cygpath -w "$bin" >> "$GITHUB_PATH"
+        "$bin/ffmpeg.exe" -hide_banner -version | head -1
+        laden "$BAMBU_URL" "$BAMBU_SHA256" bambu.zip
+        7z x -y -bso0 -o"$ziel/bambu" "$dl/bambu.zip"
+        exe=$(find "$ziel/bambu" -iname bambu-studio.exe | head -1)
+        [ -n "$exe" ] || { echo "bambu-studio.exe nicht im Paket"; exit 1; }
+        echo "TRENDO_BAMBU_STUDIO=$(cygpath -w "$exe")" >> "$GITHUB_ENV"
+        echo "Bambu Studio: $(basename "$(dirname "$exe")")/bambu-studio.exe"

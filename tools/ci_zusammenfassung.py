@@ -34,7 +34,7 @@ GRUEN = ("Passed", "NotExecuted")
 # Echtläufe, die man ausdrücklich anfordert (Umgebungsvariable mit Belegordner) – laufen auch auf dem PC nur auf Anforderung
 AUF_ANFORDERUNG = re.compile(r"Echtlauf|nur mit TRENDO_|setzen\b|=1 setzen|TRENDO_[A-Z0-9_]+=", re.I)
 # Gründe, die ein fehlendes Programm, Gerät oder fehlende Prüfdaten auf dieser Maschine nennen
-BRAUCHT_PC = re.compile(r"fehlt|nicht gefunden|nicht installiert|nicht vorhanden|nicht gesetzt|BLOCKIERT|braucht|läuft nicht|"
+BRAUCHT_PC = re.compile(r"Braucht den PC|fehlt|nicht gefunden|nicht installiert|nicht vorhanden|nicht gesetzt|BLOCKIERT|braucht|läuft nicht|"
                         r"keine? .*(Daten|Referenz|Verbindung)|Netzwerkadresse|nur unter Windows", re.I)
 
 
@@ -67,8 +67,9 @@ def trx_lesen(pfad):
             grund = ""
             for pfad_text in ("t:Output/t:ErrorInfo/t:Message", "t:Output/t:StdOut", "t:Output/t:TextMessages/t:Message"):
                 e = r.find(pfad_text, NS)
-                if e is not None and (e.text or "").strip():
-                    grund = e.text.strip().splitlines()[0].strip()
+                inhalt = (e.text if e is not None else None) or ""  # fehlender Text -> leerer Grund -> „ohne Grund“ = rot
+                if inhalt.strip():
+                    grund = inhalt.strip().splitlines()[0].strip()
                     break
             skip.append((name, grund))
         elif o not in GRUEN:
