@@ -25,12 +25,25 @@ public static partial class Finance
     {
         s = s.Trim().Replace("€", "").Replace(" ", "").Replace("\u00A0", "").Replace("\u202F", "").Replace("\u2009", "").Replace('−', '-'); s = Buero.Zahltext.OhneAbstand(s);
         if (TausenderPunkte().IsMatch(s)) s = s.Replace(".", "");
-        else if (s.Contains(',') && s.Contains('.')) s = s.IndexOf(',') > s.IndexOf('.') ? s.Replace(".", "").Replace(',', '.') : s.Replace(",", "");
+        else if (s.Contains(',') && s.Contains('.'))
+        {
+            var deutsch = s.LastIndexOf(',') > s.LastIndexOf('.'); var ganz = s[..s.IndexOf(deutsch ? ',' : '.')];
+            // T-0830f: Tausenderstellen nur in Dreiergruppen – „1.25,5“ ist keine Zahl statt still 125,5
+            if (!System.Text.RegularExpressions.Regex.IsMatch(ganz, deutsch ? @"^[+-]?\d{1,3}(\.\d{3})+$" : @"^[+-]?\d{1,3}(,\d{3})+$")) throw new FormatException($"„{s}“ ist keine eindeutige Zahl.");
+            s = deutsch ? s.Replace(".", "").Replace(',', '.') : s.Replace(",", "");
+        }
         else if (s.Contains(',')) s = s.Replace(',', '.');
         return decimal.Parse(s, NumberStyles.Number | NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture);
     }
 
     [System.Text.RegularExpressions.GeneratedRegex(@"^[+-]?[1-9]\d{0,2}(\.\d{3})+$")] private static partial System.Text.RegularExpressions.Regex TausenderPunkte();
+
+    /// <summary>T-0830f: <see cref="ParseAmount"/> ohne Ausnahme – für Felder und KI-Werte, die eine Zahl brauchen. Unlesbares ergibt <c>false</c>, nie still 0.</summary>
+    public static bool TryParseAmount(string? s, out decimal v)
+    {
+        v = 0; if (string.IsNullOrWhiteSpace(s)) return false;
+        try { v = ParseAmount(s); return true; } catch (Exception e) when (e is FormatException or OverflowException) { return false; }
+    }
 
     /// <summary>T-0830e: Sieht der Text aus wie „1.250“? <see cref="ParseAmount"/> liest ihn als 1250, ein Rechner mit Dezimalpunkt als 1,25. Für Vorschauen, die das offen zeigen müssen.</summary>
     public static bool TausenderPunkt(string s) => TausenderPunkte().IsMatch(s.Trim());

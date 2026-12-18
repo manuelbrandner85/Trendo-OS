@@ -32,7 +32,7 @@ public sealed record AssistStep(AssistAction Action, Dictionary<string, string> 
     /// <summary>Wie oft (bei Aktionen ohne Parameter: „füge 3 Zeilen hinzu“).</summary>
     public int Times => Args.TryGetValue(AssistPlanner.TimesKey, out var t) && int.TryParse(t, out var n) ? n : 1;
     public string Text => Action.Label + (Times > 1 ? $" ({Times}×)" : "") + (Action.Parameters.Count == 0 ? "" : " – " + string.Join(", ", Action.Parameters.Where(p => Args.ContainsKey(p.Name)).Select(p => $"{p.Label}: {Show(p, Args[p.Name])}")));
-    static string Show(AssistParam p, string v) => p.Kind switch { AssistKind.YesNo => v == "ja" ? "ja" : "nein", AssistKind.Date when DateTime.TryParse(v, CultureInfo.InvariantCulture, out var d) => d.ToString("dd.MM.yyyy", CultureInfo.GetCultureInfo("de-DE")), _ when Finance.TausenderPunkt(v) => $"{v} (als Zahl: {Finance.ParseAmount(v):0})", _ => v }; // T-0830e: „1.250“ eindeutig zeigen
+    string Show(AssistParam p, string v) => p.Kind switch { AssistKind.YesNo => v == "ja" ? "ja" : "nein", AssistKind.Date when DateTime.TryParse(v, CultureInfo.InvariantCulture, out var d) => d.ToString("dd.MM.yyyy", CultureInfo.GetCultureInfo("de-DE")), _ when Action.Id != AssistChain.EditAction && Finance.TausenderPunkt(v) => $"{v} (als Zahl: {Finance.ParseAmount(v):0})", _ => v }; // T-0830e: „1.250“ eindeutig zeigen
     /// <summary>T-0779 (Gegenprüfung M4): Kurzform der Plan-Zeile – lange Werte auf <see cref="ShowMax"/> Zeichen, Zeilen mit „ / “. Nur für Fachaktionen mit Dokument-Vorschau;
     /// dort steht die volle Fassung aufklappbar daneben. <see cref="Text"/> bleibt vollständig.</summary>
     public string ShortText => Action.Label + (Times > 1 ? $" ({Times}×)" : "") + (Action.Parameters.Count == 0 ? "" : " – " + string.Join(", ", Action.Parameters.Where(p => Args.ContainsKey(p.Name)).Select(p => $"{p.Label}: {Short(Show(p, Args[p.Name]))}")));
@@ -297,7 +297,7 @@ public static partial class AssistPlanner
                 if (st["args"] is JsonObject eo && a.Id == AssistChain.EditAction) // T-0707: Inhalt fürs Dokument – Text, Liste oder Gruppe; geprüft wird beim Ausführen (AssistChain.CheckEdit)
                 {
                     foreach (var p in a.Parameters)
-                        if (eo[p.Name] is { } node && (node is JsonValue ev ? Finance.JsonText(ev) : node.ToJsonString()) is { Length: > 0 } ve && ve.Length <= AssistChain.MaxValue) args[p.Name] = ve;
+                        if (eo[p.Name] is { } node && (node is JsonValue ev ? ev.ToString() /* T-0830f: Zahlen bleiben JSON-Text, AssistChain.ValueFor liest sie als JSON (2.375 = 2,375) */ : node.ToJsonString()) is { Length: > 0 } ve && ve.Length <= AssistChain.MaxValue) args[p.Name] = ve;
                 }
                 else if (st["args"] is JsonObject ao)
                     foreach (var p in a.Parameters)

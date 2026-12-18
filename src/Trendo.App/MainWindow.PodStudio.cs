@@ -169,7 +169,7 @@ public partial class MainWindow
         var apply = new Button { Name = "pod-apply", Content = "Preis dafür berechnen", Padding = new Thickness(12, 5) };
         apply.Click += (_, _) =>
         {
-            if (!decimal.TryParse(want.Text, NumberStyles.Number, De, out var w)) return;
+            if (!Finance.TryParseAmount(want.Text, out var w)) { Toast($"„{want.Text}“ ist kein Betrag. Bitte so eintragen: 8 oder 8,50."); want.Focus(); return; } // T-0830f: nicht still nichts
             if (PodPrice.ForProfit(PodPriceOf(d), w) is { } g) ProgramRun(PodKey, () => d.Set("gross", (double)g, "Preis berechnet"));
             else Toast("Mit diesen Gebühren lässt sich kein Preis berechnen.");
         };

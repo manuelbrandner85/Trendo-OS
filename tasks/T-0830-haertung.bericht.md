@@ -260,3 +260,46 @@ Das Feld wird mit einer Meldung abgelehnt. Der Text bleibt stehen, und der Curso
 - `T0823a Netzplan_rechner` prüfte noch das alte Verhalten aus der Zeit vor T-0830d (Feld springt zurück). Jetzt prüft er, dass der abgelehnte Text im Feld bleibt.
 
 Nicht gelaufen: der Volltest.
+
+## Nachtrag T-0830f
+
+Nachprüfung T-0830e: zwei Blocker und zwei kleinere Punkte.
+
+### 1. Rückschritt bei „Inhalt im Dokument ändern“
+
+T-0830e hatte JSON-Zahlen für diesen Weg in „2,375“ umgeschrieben. `AssistChain.ValueFor` las das als Text, und `CheckEdit` lehnte ab („die KI wollte Text eintragen“).
+
+Jetzt bleibt die Zahl dort JSON-Text, wie auf 2c2bb59c. `ValueFor` liest sie als JSON: 2.375 ist 2,375. Die Vorschau dieses Wegs zeigt keine deutsche Lesart mehr, weil sie dort nicht gilt. Die übrigen KI-Wege (Assistent mit Feldern, Studio-Abläufe, Brücke) behalten die Umschreibung aus T-0830e.
+
+### 2. Zahlenleser mit stillem Tausender-Irrtum
+
+Diese Leser lasen deutsch mit Tausenderpunkt, ohne die Dreiergruppe zu prüfen („0.5“ wurde 5, „29.99“ wurde 2999). Sie folgen jetzt der Regel von `Finance.ParseAmount`, über das neue `Finance.TryParseAmount`:
+- POD-Preis-Adapter
+- Tabellen-Adapter (KI-Zellen)
+- Kasse: Rabatt und gegebener Betrag
+- POD-Studio: Wunschgewinn. Unlesbares meldet sich jetzt, statt still nichts zu tun.
+- Alltag: Minuten, Einheiten, Geld umrechnen. Beim Geldumrechnen steht die Lesart von „1.085“ sichtbar dabei.
+
+Gesucht habe ich systematisch nach `NumberStyles.Number`, `AllowThousands` und `double.Parse(…, De)`. Leser mit `Replace('.', ',')` oder `NumberStyles.Float` lehnen „1.25“ ab statt es falsch zu lesen; sie bleiben, wie sie sind.
+
+Neu ist außerdem: „1.25,5“ und „1,23.5“ sind in `ParseAmount` und in der Tabellen-Formel keine Zahl mehr, statt still 125,5. Tausenderstellen gelten nur in Dreiergruppen.
+
+### 3. Claude-Brücke „feld_setzen“
+
+Die Brücke prüft das Feld sofort. Lehnt das Programm ab (geworfen oder als eigene Meldung), bekommt Claude den Satz zurück: „Das Programm hat … nicht übernommen: … Der Text steht noch im Feld, gesetzt ist er nicht.“
+
+### 4. Pflichtwerte in Markt und Betrieb
+
+Tarifpreis, Mitbewerberpreis und Testziel werden verlangt, wenn sie leer sind. Kontaktwert, Einkauf, Verkauf, Bestand, Liefertage und Tagesabsatz dürfen leer 0 bleiben.
+
+### Tests
+
+- Rot vor der Korrektur:
+  - Core `T0830fTests` und `T0830eTests`: 23 rot
+  - App `T0830f_Ui`: 4 von 4
+- Grün danach:
+  - Core: T0830, Assist, PromptAction, Sheet, Finance, Pod, Kasse, Haushalt, Rechnung, Bank, Zahl (721)
+  - App: T0830e/f, Markt, Betrieb, BusinessFeedback, ClaudeBridge, Helfer, PodStudio, Kasse, T0780, AssistChain, T0823a, StudiosAlle, T0820a (256 bestanden). Dazu 3 Echt-KI-Läufe, die nur mit Schalter laufen; sie werden sichtbar als übersprungen gemeldet.
+- `BusinessFeedbackTests.Tier_add_confirms` trägt jetzt einen Preis ein, weil er Pflicht ist.
+
+Nicht gelaufen: der Volltest.

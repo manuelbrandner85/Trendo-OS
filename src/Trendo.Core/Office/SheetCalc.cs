@@ -303,6 +303,7 @@ public static class SheetFormat
     {
         s = s.Trim().Replace(" ", "").Replace(" ", "");
         if (s.Length == 0) { d = 0; return false; }
+        if (s.Contains(',') && s.Contains('.') && !System.Text.RegularExpressions.Regex.IsMatch(s[..s.IndexOf(',')], @"^[+-]?\d{1,3}(\.\d{3})+$")) { d = 0; return false; } // T-0830f: „1.25,5“ ist keine Zahl
         if (s.Contains(','))
             return double.TryParse(s, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint | NumberStyles.AllowThousands | NumberStyles.AllowExponent, De, out d);
         // ohne Komma: „1.234.567“ ist Tausendertrennung, „1.5“ ein Dezimalpunkt

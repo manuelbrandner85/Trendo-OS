@@ -53,6 +53,8 @@ public partial class MainWindow
 
     private Control AlltagPage(string title, Control body) => W45Page(title, AlltagTabs, "alltag", body);
     private TextBox Field(string name, string hint, double w = 340, string? text = null) => new() { Name = name, PlaceholderText = hint, Width = w, Text = text };
+    /// <summary>T-0830f: „1.085“ liest Trendo wie überall als 1085 – das steht dann sichtbar dabei, nie still.</summary>
+    private static string ZahlLesart(string t, string was) => Finance.TausenderPunkt(t) ? $" ({was} „{t}“ gelesen als {Finance.ParseAmount(t):0}; für Nachkommastellen ein Komma: {t.Replace('.', ',')})" : "";
     private static string Clean(TextBox t) => t.Text?.Trim().Trim('"') ?? "";
     /// <summary>T-0209: Pflichtfeld – bei leerem Feld eine klare Meldung statt Absturz oder Stille.</summary>
     private static string Need(TextBox t, string what) => Clean(t) is { Length: > 0 } v ? v : throw new ArgumentException($"Bitte zuerst {what} eintragen.");
@@ -473,8 +475,8 @@ public partial class MainWindow
         var uo = new TextBlock { Name = "unit-result", Foreground = Text, FontSize = 14 };
         var rate = Field("cur-rate", "Kurs, z. B. 1 € = 1,08 $", 160); var amt = Field("cur-amount", "Betrag", 100);
         sp.Children.Add(Card(Section("Einheiten umrechnen", "Länge, Gewicht, Volumen, Fläche, Tempo, Temperatur, Zeit, Energie, Leistung, Druck, Datenmengen und Winkel. Für Geld trägst du den Kurs selbst ein – Trendo holt keine Kurse aus dem Internet.",
-            Line(uv, uf, P("in"), ut, Act("unit-run", "Umrechnen", () => Try(V, () => { var v = double.Parse(Clean(uv), De); uo.Text = $"= {Calc.Format(Units.Convert(v, (string)uf.SelectedItem!, (string)ut.SelectedItem!))} {ut.SelectedItem}"; })), uo),
-            Line(amt, P("×"), rate, Act("cur-run", "Geld umrechnen", () => Try(V, () => uo.Text = "= " + Calc.Format(Units.Currency(double.Parse(Need(amt, "den Betrag"), De), double.Parse(Need(rate, "den Kurs"), De)))))))));
+            Line(uv, uf, P("in"), ut, Act("unit-run", "Umrechnen", () => Try(V, () => { var v = (double)Finance.ParseAmount(Clean(uv)); uo.Text = $"= {Calc.Format(Units.Convert(v, (string)uf.SelectedItem!, (string)ut.SelectedItem!))} {ut.SelectedItem}" + ZahlLesart(Clean(uv), "Wert"); })), uo),
+            Line(amt, P("×"), rate, Act("cur-run", "Geld umrechnen", () => Try(V, () => uo.Text = "= " + Calc.Format(Units.Currency((double)Finance.ParseAmount(Need(amt, "den Betrag")), (double)Finance.ParseAmount(Need(rate, "den Kurs")))) + ZahlLesart(Need(amt, "den Betrag"), "Betrag") + ZahlLesart(Need(rate, "den Kurs"), "Kurs")))))));
 
         var hex = Field("color-hex", "#2F86F6", 120); var co = new TextBlock { Name = "color-result", Foreground = Text };
         var pf = Field("color-file", "Bild für die Pipette", 260); var px = Field("color-xy", "x,y", 90);

@@ -505,7 +505,7 @@ public partial class MainWindow
         var presets = new List<Control>();
         foreach (var m in new[] { 1, 3, 5, 10, 15, 30, 60 }) { var mm = m; presets.Add(Act($"uhr-tm-{m}", m < 60 ? $"{m} Min." : "1 Std.", () => { TimerStart(TimeSpan.FromMinutes(mm)); Show(V); })); }
         var timer = Card(Section("Timer", "Zählt rückwärts und meldet sich, auch wenn du die Seite wechselst.", _uhrTimer, Line([.. presets]),
-            Line(tmin, Act("uhr-tm-start", "Start", () => Try(V, () => { TimerStart(TimeSpan.FromMinutes(double.Parse(Need(tmin, "die Minuten"), De))); Show(V); }), true),
+            Line(tmin, Act("uhr-tm-start", "Start", () => Try(V, () => { TimerStart(TimeSpan.FromMinutes((double)Finance.ParseAmount(Need(tmin, "die Minuten")))); Show(V); }), true),
                 Act("uhr-tm-pause", _tmEnd is null ? "Weiter" : "Pause", () => { if (_tmEnd is { } e) { _tmPaused = e - DateTime.Now; _tmEnd = null; } else if (_tmPaused > TimeSpan.Zero) _tmEnd = DateTime.Now + _tmPaused; Show(V); }),
                 Act("uhr-tm-stop", "Stopp", () => { _tmEnd = null; _tmPaused = TimeSpan.Zero; Show(V); }))));
         if (_tmEnd is null && _tmPaused == TimeSpan.Zero && timer.GetLogicalDescendants().OfType<Button>().FirstOrDefault(b => b.Name == "uhr-tm-pause") is { } pz) pz.IsVisible = false;

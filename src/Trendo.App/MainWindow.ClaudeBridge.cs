@@ -114,7 +114,21 @@ public partial class MainWindow
                 {
                     case TextBox tb when tb.PasswordChar != default || ClaudeActions.Secret(tb.PlaceholderText ?? "", tb.Name ?? ""): return McpResult.Fail("Geheimnisfelder füllt nur der Nutzer selbst aus.");
                     case TextBox tb when ClaudePfadfeld(tb): return McpResult.Fail("Den Ort wählt die Person selbst (Dateiauswahl) – Claude trägt keine Pfade ein."); // T-0813 Korrektur 4: auch wenn das Feld nicht in eine Zeile mit Auswahlknopf gesetzt werden konnte und darum beschreibbar blieb
-                    case TextBox tb when tb.IsEffectivelyEnabled && !tb.IsReadOnly: tb.Focus(); tb.Text = value; break; // T-0780: wie getippt – beim Verlassen übernimmt das Programm den Wert (danach Prüfung des Schritts)
+                    case TextBox tb when tb.IsEffectivelyEnabled && !tb.IsReadOnly:
+                    {
+                        var feldKey = BridgeKey(run); var vorher = feldKey is not null && _progErr.TryGetValue(feldKey, out var alt) ? alt.Error : null;
+                        tb.Focus(); tb.Text = value;
+                        // T-0830f: gleich prüfen, ob das Programm den Wert nimmt – eine Ablehnung (geworfen oder als Meldung des Programms) geht mit ihrem Satz an Claude zurück,
+                        // der Text gilt nicht als gesetzt
+                        var abgelehnt = OffeneEingaben.Unpassende(this).FirstOrDefault(x => x.Feld == tb);
+                        var grund = abgelehnt.Feld is not null ? Trendo.Core.FriendlyError.From(abgelehnt.Fehler) : feldKey is not null && ProgramError(feldKey) is { } neu && !ReferenceEquals(neu, vorher) ? neu : null;
+                        if (grund is not null)
+                        {
+                            ClaudeFlash(c); await Pump();
+                            return McpResult.Fail($"Das Programm hat „{value}“ nicht übernommen: {grund.Sentence} Der Text steht noch im Feld, gesetzt ist er nicht.");
+                        }
+                        break;
+                    } // T-0780: wie getippt – beim Verlassen übernimmt das Programm den Wert (danach Prüfung des Schritts)
                     case Slider s when double.TryParse(value.Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture, out var v): s.Value = Math.Clamp(v, s.Minimum, s.Maximum); break;
                     case NumericUpDown n when decimal.TryParse(value.Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture, out var v): n.Value = v; break;
                     case ToggleButton t when bool.TryParse(value, out var v): t.IsChecked = v; break;

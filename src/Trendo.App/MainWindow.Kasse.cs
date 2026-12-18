@@ -19,7 +19,7 @@ public partial class MainWindow
     {
         var t = text.Trim(); if (t.Length == 0) return (0, 0);
         var pct = t.EndsWith('%'); var num = t.TrimEnd('%', '€', ' ').Trim();
-        if (!decimal.TryParse(num, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.GetCultureInfo("de-DE"), out var v) || v < 0) throw new ArgumentException("Rabatt bitte als „10 %“ oder „5 €“.");
+        if (!Finance.TryParseAmount(num, out var v) || v < 0) throw new ArgumentException("Rabatt bitte als „10 %“ oder „5 €“.");
         return pct ? (v, 0) : (0, v);
     }
     readonly List<(string Product, decimal Qty)> _cart = [];
@@ -67,7 +67,7 @@ public partial class MainWindow
     /// <summary>Kassieren (öffentlich für Tests und die KI).</summary>
     public CashSale? KasseCheckout()
     {
-        var given = _kassePay == "bar" ? (decimal.TryParse(_kasseGiven.Replace("€", "").Trim(), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.GetCultureInfo("de-DE"), out var g) ? g : 0m) : 0m;
+        var given = _kassePay == "bar" ? (Finance.TryParseAmount(_kasseGiven, out var g) ? g : 0m) : 0m;
         try
         {
             var (dp, de) = ParseDiscount(_kasseDiscount);
@@ -148,7 +148,7 @@ public partial class MainWindow
         {
             var given = new TextBox { Name = "kasse-given", Text = _kasseGiven, PlaceholderText = "gegeben €", Width = 120, FontSize = 16 };
             var change = new TextBlock { Name = "kasse-change", Foreground = Text, FontSize = 16, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 0) };
-            void Upd() { var ok = decimal.TryParse((given.Text ?? "").Replace("€", "").Trim(), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.GetCultureInfo("de-DE"), out var gv); _kasseGiven = given.Text ?? ""; change.Text = !ok || total == 0 ? "" : gv >= total ? $"Rückgeld {Eu(gv - total)} €" : $"Es fehlen {Eu(total - gv)} €"; change.Foreground = SchriftFarbe(ok && gv < total ? "#F0644B" : "#2FBF71"); }
+            void Upd() { var ok = Finance.TryParseAmount(given.Text, out var gv); /* T-0830f: „0.5“ ist 0,50 €, nicht 5 € */ _kasseGiven = given.Text ?? ""; change.Text = !ok || total == 0 ? "" : gv >= total ? $"Rückgeld {Eu(gv - total)} €" : $"Es fehlen {Eu(total - gv)} €"; change.Foreground = SchriftFarbe(ok && gv < total ? "#F0644B" : "#2FBF71"); }
             given.TextChanged += (_, _) => Upd(); Upd();
             var quick = new WrapPanel();
             foreach (var v in new[] { total, 5m, 10m, 20m, 50m, 100m }.Where(v => v >= total && total > 0).Distinct().Take(5))

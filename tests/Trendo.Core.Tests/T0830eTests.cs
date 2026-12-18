@@ -25,7 +25,8 @@ public class T0830eTests
     public void Inhalt(string json, decimal soll)
     {
         var p = AssistChain.FromKi("x", """{"steps":[{"action":"dokument.setzen","args":{"pfad":"menge","wert":""" + json + """}}]}""", []);
-        Assert.Equal(soll, Finance.ParseAmount(p.Steps[0].Args["wert"]));
+        var doc = JsonNode.Parse("""{"menge":1.0}""")!.AsObject(); AssistChain.ApplyEdit(doc, "menge", p.Steps[0].Args["wert"]); // T-0830f: als Zahl ins Dokument
+        Assert.Equal(soll, doc["menge"]!.GetValue<decimal>());
     }
 
     [Theory(DisplayName = "T-0830e Studio-Abläufe (Geld, Modell, Spiele …): JSON-Zahl aus dem KI-Vorschlag behält ihren Wert"), MemberData(nameof(Zahlen))]
