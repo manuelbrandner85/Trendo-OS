@@ -8,6 +8,9 @@ Befehle:
       weil sie feste Namen in %TEMP%, feste Ports oder die Prozessliste teilen) und verteilt sie nach Dauer gleichmäßig auf n Gruppen
       (längste zuerst in die jeweils leichteste Gruppe). Unbekannte Klassen bekommen den Median. Schreibt gruppe-<i>.txt und plan.txt.
       Harte Prüfung: Summe der Klassen aller Gruppen == Zahl der Klassen in der Liste, sonst Exitcode 1.
+      T-0831: <seriell.txt> = „eigener-rechner“ – jede Gruppe läuft auf einem eigenen Rechner (GitHub-Runner, eigener Prozess). Dann gibt es
+      keine seriell-Einheit, und Klassen einer xUnit-Sammlung dürfen auf mehrere Gruppen verteilt werden: innerhalb jedes Prozesses laufen
+      sie weiter nacheinander (gleiche [Collection]), zwei Prozesse teilen sich keinen PC. Nie für Gruppen auf demselben PC verwenden.
   zusammenfassen <ausgabeordner> [zeiten-neu.tsv]
       Liest alle *.trx im Ordner, schreibt zusammenfassung.txt und optional neue Klassenzeiten. Steht im Ordner eine soll.txt
       (je Zeile ein Teil: kern, api, paket, gruppe-1 …), muss es je Teil eine <teil>.exit geben und – außer bei „paket“ – eine <teil>.trx.
@@ -84,12 +87,13 @@ def teilen(liste, zeitdatei, seriell_datei, testordner, n, aus):
     zeiten = zeiten_lesen(zeitdatei)
     median = statistics.median(zeiten.values()) if zeiten else 1.0
     seriell = set()
-    if os.path.exists(seriell_datei):
+    eigener_rechner = seriell_datei == "eigener-rechner"
+    if not eigener_rechner and os.path.exists(seriell_datei):
         for z in io.open(seriell_datei, encoding="utf-8"):
             z = z.split("#")[0].strip()
             if z:
                 seriell.add(z)
-    samml = sammlungen(testordner)
+    samml = {} if eigener_rechner else sammlungen(testordner)
     # Gehört eine serielle Klasse zu einer Collection, kommt die ganze Collection in die serielle Einheit: so laufen ihre
     # Klassen weiter nacheinander (wie vor der Aufteilung) und nie gleichzeitig in zwei Prozessen.
     seriell_samml = {samml[k] for k in seriell if k in samml}

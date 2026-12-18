@@ -15,6 +15,14 @@ public static class Ueberspringen
 {
     [DoesNotReturn]
     public static void Weil(string grund) => throw new UebersprungenException("Übersprungen – " + grund);
+
+    /// <summary>T-0831: nur auf dem GitHub-Rechner (TRENDO_TESTRECHNER=github-runner, gesetzt ausschließlich von .github/workflows/tests.yml)
+    /// „übersprungen“ mit „Braucht den PC – …“, weil die Umgebung dort keine Aussage zulässt (z. B. geteilte virtuelle CPU, andere
+    /// Shell des Windows-Servers). Auf dem PC läuft der Test unverändert mit denselben Grenzen; die GitHub-Übersicht listet ihn.</summary>
+    public static void AufGitHubBrauchtDenPc(string grund)
+    {
+        if (Environment.GetEnvironmentVariable("TRENDO_TESTRECHNER") == "github-runner") Weil("Braucht den PC – " + grund);
+    }
 }
 
 public sealed class UebersprungenException(string message) : Exception(message);

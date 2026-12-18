@@ -223,6 +223,7 @@ public class T0828eFotosFix_Ui
     [AvaloniaFact(DisplayName = "T-0828e Alle Ordner weg: statt einer leeren Seite steht da, was fehlt")]
     public void Alles_weg()
     {
+        BrauchtDenPc.Wenn("Fotoordner im laufenden Betrieb umbenennen; auf dem GitHub-Rechner hält Windows den frisch beschriebenen Ordner noch fest (Zugriff verweigert, Lauf 1 und 2)."); // T-0831
         using var t = new Lauf().Auf(); var weg = t.Dir + " weg"; Directory.Move(t.Dir, weg); t.Tap("fv-reload"); Assert.Contains(t.Dir, t.Text("fv-problems-text")); Directory.Move(weg, t.Dir); t.Tap("fv-reload"); t.Da(); Assert.Equal(12, t.R.Count);
     }
 

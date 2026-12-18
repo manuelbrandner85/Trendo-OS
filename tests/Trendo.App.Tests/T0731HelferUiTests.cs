@@ -335,6 +335,7 @@ public class T0731HelferUiTests
     public void Real_screen_grab_foreign_window()
     {
         if (!ScreenGrab.Available) { Assert.Skip("Übersprungen – das eingebaute Bildschirmfoto gibt es nur unter Windows."); return; }
+        BrauchtDenPc.Wenn("echter Bildschirm mit sichtbarem Fremdfenster; der GitHub-Rechner zeigt keins an (Lauf 2: Fenster 0, 0, 0, 0)."); // T-0831
         // Fremdes Fenster: eigener PowerShell-Prozess mit Windows Forms, randlos, immer oben, Gold (212,168,75) mit Aufschrift.
         const int X = 240, Y = 240, W = 420, H = 200;
         var script = "Add-Type -AssemblyName System.Windows.Forms; Add-Type -AssemblyName System.Drawing; " +

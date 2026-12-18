@@ -1,0 +1,285 @@
+# T-0831: Alle Tests von Trendo OS auf GitHub statt auf dem PC – genauso streng wie tools/volltest.sh.
+# Ein Bau, danach Kern-, API- und Paket-Tests als eigene Jobs und die App-Tests in 12 Gruppen nebeneinander (Verteilung nach
+# gemessenen Klassenzeiten aus tools/testzeiten-app.tsv, wie im Volltest). Der Abschluss-Job prüft alles noch einmal zusammen:
+# fehlende Klasse, roter Test, Test ohne Grund übersprungen oder fehlender Teil = rot. Übersicht auf Deutsch in der Zusammenfassung.
+# Wird auch von release.yml aufgerufen (workflow_call) – ein Release gibt es nur, wenn hier alles grün ist.
+name: Tests
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_VERSION: "10.0.405"
+  PYTHON_VERSION: "3.12"
+  APP_GRUPPEN: "12"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
+  # keine __pycache__-Dateien im Arbeitsordner: Python 3.12 legt sonst .pyc ab, deren Inhalt die Repo-Prüfungen
+  # (z. B. test_no_former_agent_left) als Dateien im Repo mitlesen – auf dem PC liegen sie nicht im frischen Klon
+  PYTHONDONTWRITEBYTECODE: "1"
+  # Kennung des GitHub-Rechners: nur damit markieren Tests „Braucht den PC – …“ (BrauchtDenPc.Wenn / Ueberspringen.AufGitHubBrauchtDenPc)
+  TRENDO_TESTRECHNER: github-runner
+
+jobs:
+  bau:
+    name: Bau (Release)
+    runs-on: windows-2025
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: auschecken
+        continue-on-error: true  # GitHub-Netz bricht selten ab (Lauf 1: Gruppe 2) – dann einmal neu versuchen statt rot ohne Test
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.auschecken.outcome == 'failure'
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - name: NuGet-Pakete aus dem Zwischenspeicher
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', '**/Directory.Build.props') }}
+          restore-keys: nuget-${{ runner.os }}-
+      - name: Modellordner muss leer sein
+        run: |
+          d=src/Trendo.App/Assets/ki/modelle
+          if [ -d "$d" ] && [ -n "$(find "$d" -type f ! -name .gitkeep -print -quit)" ]; then echo "ROT: $d ist nicht leer"; exit 1; fi
+      - name: Bauen
+        run: dotnet build Trendo.sln -c Release -nologo
+      - name: Liste aller App-Testklassen
+        run: |
+          set -o pipefail
+          tests/Trendo.App.Tests/bin/Release/net10.0/Trendo.App.Tests.exe -list classes | tr -d '\r' > klassen-liste.txt
+          grep -E '^[A-Za-z_][A-Za-z0-9_.+`]*$' klassen-liste.txt > klassen-alle.txt
+          echo "App-Testklassen: $(grep -c . klassen-alle.txt)"
+          [ "$(grep -c . klassen-alle.txt)" -gt 0 ] || { echo "ROT: keine App-Testklassen gefunden"; exit 1; }
+      - name: Bau verpacken
+        run: |
+          find src tests tools -type d -path '*/bin/Release' -prune -print > bau-ordner.txt
+          cat bau-ordner.txt
+          tar -cf bau.tar -T bau-ordner.txt
+          ls -l bau.tar
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bau
+          path: bau.tar
+          retention-days: 1
+          compression-level: 1
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: klassen
+          path: klassen-alle.txt
+          retention-days: 7
+          if-no-files-found: error
+
+  kern-api:
+    name: ${{ matrix.teil }}-Tests
+    needs: bau
+    runs-on: windows-2025
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - teil: kern
+            projekt: tests/Trendo.Core.Tests
+          - teil: api
+            projekt: tests/Trendo.Api.Tests
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: auschecken
+        continue-on-error: true  # GitHub-Netz bricht selten ab (Lauf 1: Gruppe 2) – dann einmal neu versuchen statt rot ohne Test
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.auschecken.outcome == 'failure'
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/testumgebung
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+          python-version: ${{ env.PYTHON_VERSION }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: bau
+      - name: Bau auspacken und Pakete wiederherstellen (ohne neu zu bauen)
+        run: tar -xf bau.tar && rm bau.tar && dotnet restore "${{ matrix.projekt }}" -nologo
+      - name: Tests
+        run: |
+          E="$RUNNER_TEMP/ergebnis"; mkdir -p "$E"  # außerhalb des Repos: Repo-Prüfungen sollen keine Testausgaben mitlesen
+          dotnet test "${{ matrix.projekt }}" -c Release --no-build --no-restore --list-tests > "$E/liste.txt" 2>&1 || { cat "$E/liste.txt"; exit 1; }
+          awk 'f && /^    /{n++} /The following Tests are available|Die folgenden Tests sind verfügbar/{f=1} END{print n+0}' "$E/liste.txt" > "$E/liste-zahl.txt"
+          echo "Tests laut Liste: $(cat "$E/liste-zahl.txt")"
+          set +e
+          dotnet test "${{ matrix.projekt }}" -c Release --no-build --no-restore --results-directory "$(cygpath -w "$E")" \
+            --logger "trx;LogFileName=${{ matrix.teil }}.trx" --logger "console;verbosity=minimal"
+          code=$?
+          echo "$code" > "$E/exit.txt"
+          exit "$code"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ergebnis-${{ matrix.teil }}
+          path: |
+            ${{ runner.temp }}/ergebnis/*.trx
+            ${{ runner.temp }}/ergebnis/exit.txt
+            ${{ runner.temp }}/ergebnis/liste-zahl.txt
+          retention-days: 7
+          if-no-files-found: warn
+
+  paket:
+    name: Paket-Tests
+    runs-on: windows-2025
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: auschecken
+        continue-on-error: true  # GitHub-Netz bricht selten ab (Lauf 1: Gruppe 2) – dann einmal neu versuchen statt rot ohne Test
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.auschecken.outcome == 'failure'
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Tests
+        run: |
+          mkdir -p "$RUNNER_TEMP/ergebnis-paket"
+          set +e
+          python -m unittest discover -v -s tests/claude_handoff > "$RUNNER_TEMP/ergebnis-paket/paket.log" 2>&1
+          code=$?
+          # 0 gefundene Tests zählen rot (wie in tools/volltest.sh)
+          grep -q '^Ran [1-9]' "$RUNNER_TEMP/ergebnis-paket/paket.log" || code=5
+          echo "$code" > "$RUNNER_TEMP/ergebnis-paket/exit.txt"
+          tail -n 30 "$RUNNER_TEMP/ergebnis-paket/paket.log"
+          exit "$code"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ergebnis-paket
+          path: ${{ runner.temp }}/ergebnis-paket
+          retention-days: 7
+
+  app:
+    name: App-Tests Gruppe ${{ matrix.gruppe }}
+    needs: bau
+    runs-on: windows-2025
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        gruppe: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: auschecken
+        continue-on-error: true  # GitHub-Netz bricht selten ab (Lauf 1: Gruppe 2) – dann einmal neu versuchen statt rot ohne Test
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.auschecken.outcome == 'failure'
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/testumgebung
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+          python-version: ${{ env.PYTHON_VERSION }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: bau
+      - name: Bau auspacken
+        run: tar -xf bau.tar && rm bau.tar
+      - name: Tests (tools/volltest.sh, nur diese Gruppe)
+        env:
+          # Die Tests wurden auf einem PC mit 32 GB Arbeitsspeicher geprüft; einige erwarten die dazu passende Modellwahl
+          # (z. B. „qwen3:14b“, „FLUX.2 klein … Laden“). Der Runner hat 16 GB – so sieht .NET dieselben 32 GB (Wert hexadezimal).
+          DOTNET_GCTotalPhysicalMemory: "800000000"
+        run: |
+          set +e
+          bash tools/volltest.sh --ohne-bau -n "$APP_GRUPPEN" --gruppe "${{ matrix.gruppe }}" --eigener-rechner --zeitlimit 60 -o "$RUNNER_TEMP/ergebnis"
+          code=$?
+          echo "$code" > "$RUNNER_TEMP/ergebnis/exit.txt"
+          exit "$code"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ergebnis-gruppe-${{ matrix.gruppe }}
+          path: |
+            ${{ runner.temp }}/ergebnis/exit.txt
+            ${{ runner.temp }}/ergebnis/lauf-*/gruppe-${{ matrix.gruppe }}.*
+            ${{ runner.temp }}/ergebnis/lauf-*/plan.txt
+            ${{ runner.temp }}/ergebnis/lauf-*/zusammenfassung.txt
+            ${{ runner.temp }}/ergebnis/lauf-*/cpu.txt
+          retention-days: 7
+          if-no-files-found: warn
+
+  abschluss:
+    name: Abschluss (alle Ergebnisse prüfen)
+    needs: [bau, kern-api, paket, app]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: auschecken
+        continue-on-error: true  # GitHub-Netz bricht selten ab (Lauf 1: Gruppe 2) – dann einmal neu versuchen statt rot ohne Test
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.auschecken.outcome == 'failure'
+        with:
+          persist-credentials: false
+          sparse-checkout: tools
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: ergebnis-*
+          path: ergebnisse
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: needs.bau.result == 'success'
+        with:
+          name: klassen
+          path: klassen
+      - name: Ergebnisse prüfen und Übersicht schreiben
+        run: |
+          mkdir -p klassen && touch klassen/klassen-alle.txt
+          python tools/ci_zusammenfassung.py ergebnisse klassen/klassen-alle.txt "$APP_GRUPPEN" "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: testergebnisse-trx
+          path: ergebnisse/**/*.trx
+          retention-days: 7
+          if-no-files-found: warn

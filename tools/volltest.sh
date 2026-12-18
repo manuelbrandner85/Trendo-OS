@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # T-0817: Volltest mit App-Tests in N parallelen Gruppen (getrennte Prozesse), Kern-, API- und Paket-Tests daneben.
 #
-#   tools/volltest.sh [-n GRUPPEN] [-o ORDNER] [-t THREADS] [--zeitlimit MINUTEN] [--ohne-bau] [--nur-app] [--klassen "A B …"] [--zeiten DATEI]
+#   tools/volltest.sh [-n GRUPPEN] [-o ORDNER] [-t THREADS] [--zeitlimit MINUTEN] [--ohne-bau] [--nur-app] [--klassen "A B …"] [--zeiten DATEI] [--gruppe K [--eigener-rechner]]
 #
 #   -n           Zahl der App-Gruppen (Standard 5; sinnvoll 4–6)
 #   -o           Ergebnisordner (Standard: $TEMP/trendo-volltest-<Zeit>); jeder Lauf schreibt in einen eigenen Unterordner lauf-<ID>
@@ -11,6 +11,12 @@
 #   --nur-app    nur App-Tests (z. B. für einen Probelauf)
 #   --klassen    nur diese App-Testklassen (Kurznamen) verteilen – Probelauf auf einer Teilmenge
 #   --zeiten     Klassenzeiten für die Verteilung (Standard tools/testzeiten-app.tsv)
+#   --gruppe K   T-0831: nur App-Gruppe K von N ausführen (für GitHub Actions: je Gruppe ein Runner). Verteilt wird wie immer
+#                über ALLE Klassen (gleiche Gruppen wie im Volltest, alle gruppe-*.txt werden geschrieben); gilt als --nur-app.
+#   --eigener-rechner  T-0831: jede Gruppe läuft auf einem EIGENEN Rechner (GitHub-Runner). Dann teilen sich die Klassen aus
+#                tools/testgruppen-seriell.txt keinen PC mehr und müssen nicht in eine Gruppe; Klassen einer xUnit-Sammlung dürfen
+#                auf mehrere Gruppen verteilt werden (in jedem Prozess laufen sie weiter nacheinander).
+#                Nie verwenden, wenn mehrere Gruppen auf DEMSELBEN PC laufen.
 #
 # Ergebnis im Laufordner: zusammenfassung.txt (eine für alles), *.trx, *.log, *.exit („code sekunden“), soll.txt (alle Teile, die
 # ein Ergebnis liefern müssen), cpu.txt (Auslastung alle 5 s), testzeiten-app.tsv (neu gemessene Klassenzeiten; nach einem grünen
@@ -18,7 +24,7 @@
 # Exitcode 0 nur, wenn alles grün ist; 1 bei rotem Test, fehlendem Ergebnis, Zeitlimit, Klassenverlust oder Abbruch.
 set -u
 cd "$(dirname "$0")/.."
-N=5; OUT=""; THREADS=4; BAU=1; NURAPP=0; KLASSEN=""; ZEITEN="tools/testzeiten-app.tsv"; LIMIT_MIN=90
+N=5; OUT=""; THREADS=4; BAU=1; NURAPP=0; KLASSEN=""; ZEITEN="tools/testzeiten-app.tsv"; LIMIT_MIN=90; GRUPPE=""; SERIELL=tools/testgruppen-seriell.txt
 while [ $# -gt 0 ]; do
   case "$1" in
     -n) N="$2"; shift 2;;
@@ -29,9 +35,16 @@ while [ $# -gt 0 ]; do
     --nur-app) NURAPP=1; shift;;
     --klassen) KLASSEN="$2"; shift 2;;
     --zeiten) ZEITEN="$2"; shift 2;;
+    --gruppe) GRUPPE="$2"; NURAPP=1; shift 2;;
+    --eigener-rechner) SERIELL=""; shift;;
     *) echo "Unbekannte Angabe: $1" >&2; exit 2;;
   esac
 done
+if [ -n "$GRUPPE" ]; then
+  case "$GRUPPE" in ""|*[!0-9]*) echo "--gruppe braucht eine Zahl" >&2; exit 2;; esac
+  [ "$GRUPPE" -ge 1 ] && [ "$GRUPPE" -le "$N" ] || { echo "--gruppe $GRUPPE liegt nicht zwischen 1 und $N" >&2; exit 2; }
+fi
+[ -n "$SERIELL" ] || [ -n "$GRUPPE" ] || { echo "--eigener-rechner nur zusammen mit --gruppe" >&2; exit 2; }
 [ -n "$OUT" ] || OUT="${TEMP:-/tmp}/trendo-volltest-$(date +%Y%m%d-%H%M%S)"
 # eigener Unterordner je Lauf: ein alter, noch laufender Prozess kann nicht in die Ergebnisse dieses Laufs schreiben
 LAUF_ID="$(date +%Y%m%d-%H%M%S)-$$"
@@ -112,18 +125,25 @@ if [ -n "$KLASSEN" ]; then
 else
   cp "$RUN/klassen-alle.txt" "$RUN/klassen.txt"
 fi
-python tools/testgruppen.py teilen "$RUN/klassen.txt" "$ZEITEN" tools/testgruppen-seriell.txt tests/Trendo.App.Tests "$N" "$RUN" || exit 1
+python tools/testgruppen.py teilen "$RUN/klassen.txt" "$ZEITEN" "${SERIELL:-eigener-rechner}" tests/Trendo.App.Tests "$N" "$RUN" || exit 1
 # harter Abgleich: jede gewählte Klasse steckt in genau einer Gruppe
 SOLL_KL=$(sort -u "$RUN/klassen.txt" | wc -l); IST_KL=$(cat "$RUN"/gruppe-*.txt | grep -c .)
 [ "$SOLL_KL" = "$IST_KL" ] || { echo "ROT: $SOLL_KL Klassen gewählt, aber $IST_KL in den Gruppen"; exit 1; }
-for g in "$RUN"/gruppe-*.txt; do
+if [ -n "$GRUPPE" ]; then
+  # die Verteilung kann weniger Gruppen ergeben, als verlangt (nie leere Gruppen) – dann fehlt die Datei: rot, nie still grün
+  [ -f "$RUN/gruppe-$GRUPPE.txt" ] || { echo "ROT: Gruppe $GRUPPE gibt es in der Verteilung nicht (siehe $RUN/plan.txt)"; exit 1; }
+  GRUPPEN=("$RUN/gruppe-$GRUPPE.txt")
+else
+  GRUPPEN=("$RUN"/gruppe-*.txt)
+fi
+for g in "${GRUPPEN[@]}"; do
   name=$(basename "$g" .txt)
   ARGS=()
   while read -r k; do k=${k%$'\r'}; [ -n "$k" ] && ARGS+=(-class "$k"); done < "$g"
   [ ${#ARGS[@]} -gt 0 ] || { echo "ROT: $name ist leer"; exit 1; }  # ohne -class liefe sonst die ganze Suite
   starte "$name" "$EXE" "${ARGS[@]}" -maxThreads "$THREADS" -noColor -trx "$(win "$RUN/$name.trx")"
 done
-echo "Läuft: $(ls "$RUN"/gruppe-*.txt | wc -l) App-Gruppen ($IST_KL Klassen)$([ "$NURAPP" = 0 ] && echo ", Kern, API, Paket") – Zeitlimit je Prozess $LIMIT_MIN min – Ergebnisse in $RUN"
+echo "Läuft: ${#GRUPPEN[@]} App-Gruppe(n) ($(cat "${GRUPPEN[@]}" | grep -c .) von $IST_KL Klassen)$([ "$NURAPP" = 0 ] && echo ", Kern, API, Paket") – Zeitlimit je Prozess $LIMIT_MIN min – Ergebnisse in $RUN"
 for p in "${PIDS[@]}"; do wait "$p"; done
 # Pakettests: 0 gefundene Tests zählen rot (ältere Python-Versionen enden dann mit 0)
 if [ -f "$RUN/paket.exit" ] && ! grep -q '^Ran [1-9]' "$RUN/paket.log"; then echo "5 $(cut -d' ' -f2 < "$RUN/paket.exit")" > "$RUN/paket.exit"; fi

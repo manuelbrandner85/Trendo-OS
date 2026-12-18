@@ -49,6 +49,8 @@ public class T0804Lastmessung(ITestOutputHelper log)
     [InlineData(true)]
     public void Unbelastet_faktor_eins(bool parallel)
     {
+        Ueberspringen.AufGitHubBrauchtDenPc("Lastfaktor ≤ 1,05 braucht einen eigenen Rechner; die geteilte virtuelle CPU des GitHub-Rechners liegt auch ohne Fremdlast bei 1,14–1,36 (Lauf 1 und 2)."); // T-0831
+
         var ms = Enumerable.Range(0, 10).Select(_ => Lastmessung.Measure(() => Werk(parallel), parallel)).ToList();
         foreach (var m in ms) log.WriteLine(m.ToString());
         var ruhig = ms.Where(m => m.Fremdlast < 0.1).ToList();
