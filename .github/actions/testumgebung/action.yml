@@ -1,0 +1,32 @@
+# T-0831: gleiche Testumgebung für jeden Test-Job – .NET und Python in fester Version, NuGet-Zwischenspeicher und dieselben
+# Ländereinstellungen wie auf einem deutschen PC (Zahlen-/Datumsformat de-DE, Zeitzone Mitteleuropa). Die Tests wurden auf einem
+# solchen PC geprüft; ohne diese Einstellungen würden Formate wie „1.234,56 €“ auf dem englischen Runner anders aussehen.
+# Nur der GitHub-Rechner wird eingestellt – nichts davon betrifft den PC des Nutzers.
+name: Testumgebung
+description: .NET, Python, NuGet-Zwischenspeicher, deutsche Ländereinstellungen
+inputs:
+  dotnet-version:
+    required: true
+  python-version:
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+      with:
+        dotnet-version: ${{ inputs.dotnet-version }}
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: ${{ inputs.python-version }}
+    - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.nuget/packages
+        key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', '**/Directory.Build.props') }}
+        restore-keys: nuget-${{ runner.os }}-
+    - name: Deutsche Ländereinstellungen und Zeitzone (nur auf dem GitHub-Rechner)
+      shell: pwsh
+      run: |
+        Set-Culture de-DE
+        Set-WinHomeLocation -GeoId 94
+        tzutil /s "W. Europe Standard Time"
+        "Kultur: $((Get-Culture).Name), Zeitzone: $((Get-TimeZone).Id)"

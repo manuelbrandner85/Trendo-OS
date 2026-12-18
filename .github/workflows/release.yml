@@ -1,0 +1,164 @@
+# T-0831: Windows-Release von Trendo OS auf GitHub bauen und veröffentlichen – nur von Hand (tools/release-ausloesen.sh oder
+# „Run workflow“), nur von main. Zuerst laufen ALLE Tests (tests.yml) für genau diesen Stand; nur wenn sie grün sind, wird gebaut.
+# Prüfungen wie im bisherigen lokalen Ablauf: Version in Trendo.App.csproj, installer/neuerungen/<V>.md vorhanden (Release-Text),
+# Modellordner leer, Stand gleich origin/main, Sicherheitsprüfung der Pakete, sauberer Stand nach dem Bau, 7 Dateien.
+# Kein Linux-Abbild (eigener Ablauf trendo-os-abbild.yml), keine KI-Modelle, keine Codesignatur (das Release heißt „unsigniert“).
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version, z. B. 0.9.153 (muss in src/Trendo.App/Trendo.App.csproj stehen)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: trendo-release
+  cancel-in-progress: false
+
+jobs:
+  vorpruefung:
+    name: Vorprüfung
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Nur von main, Version gültig
+        env:
+          VER: ${{ inputs.version }}
+        run: |
+          [ "$GITHUB_REF" = "refs/heads/main" ] || { echo "Abbruch: Release nur von main (gestartet von $GITHUB_REF)"; exit 2; }
+          [[ "$VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Abbruch: Version „$VER“ hat nicht die Form 1.2.3"; exit 2; }
+
+  tests:
+    name: Tests
+    needs: vorpruefung
+    uses: ./.github/workflows/tests.yml
+    permissions:
+      contents: read
+
+  release:
+    name: Bauen und veröffentlichen
+    needs: tests
+    runs-on: windows-2025
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    env:
+      VER: ${{ inputs.version }}
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_NOLOGO: "1"
+      VPK_VERSION: "1.2.161"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "10.0.405"
+      - name: Prüfungen vor dem Bau
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git fetch -q --no-tags "https://github.com/$GITHUB_REPOSITORY" main
+          [ "$(git rev-parse HEAD)" = "$GITHUB_SHA" ] || { echo "Abbruch: Arbeitsstand ist nicht $GITHUB_SHA"; exit 2; }
+          [ "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA" ] || { echo "Abbruch: main hat sich seit dem Start bewegt (jetzt $(git rev-parse FETCH_HEAD))"; exit 2; }
+          grep -q "<Version>$VER</Version>" src/Trendo.App/Trendo.App.csproj || { echo "Abbruch: Version $VER steht nicht in Trendo.App.csproj"; exit 2; }
+          [ -s "installer/neuerungen/$VER.md" ] || { echo "Abbruch: installer/neuerungen/$VER.md fehlt oder ist leer"; exit 2; }
+          d=src/Trendo.App/Assets/ki/modelle
+          if [ -d "$d" ] && [ -n "$(find "$d" -type f ! -name .gitkeep -print -quit)" ]; then echo "Abbruch: $d ist nicht leer"; exit 2; fi
+          [ -z "$(git status --porcelain)" ] || { echo "Abbruch: Arbeitsstand nicht sauber"; git status --porcelain; exit 2; }
+          code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/tags/v$VER")
+          [ "$code" = 404 ] || { echo "Abbruch: Release v$VER gibt es schon (HTTP $code)"; exit 2; }
+          code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/git/ref/tags/v$VER")
+          [ "$code" = 404 ] || { echo "Abbruch: Tag v$VER gibt es schon (HTTP $code)"; exit 2; }
+          echo "Alles in Ordnung: main @ $GITHUB_SHA, Version $VER"
+      - name: Sicherheitsprüfung der Pakete
+        run: bash scripts/vuln_scan.sh
+      - name: Velopack-Werkzeug (feste Version)
+        run: dotnet tool install -g vpk --version "$VPK_VERSION"
+      - name: Setup bauen
+        run: bash installer/build-setup.sh "$VER"
+      - name: Bau prüfen
+        run: |
+          set -euo pipefail
+          [ -z "$(git status --porcelain)" ] || { echo "Abbruch: der Bau hat Dateien im Repo verändert"; git status --porcelain; exit 2; }
+          cd artifacts/setup
+          for f in TrendoOS-Setup.exe "TrendoOS-$VER-full.nupkg" releases.win.json RELEASES assets.win.json SHA256SUMS.txt TrendoOS-win-Portable.zip; do
+            [ -s "$f" ] || { echo "Abbruch: $f fehlt"; exit 2; }
+          done
+          sha256sum -c SHA256SUMS.txt
+          ls -l
+      - name: Release anlegen und Dateien hochladen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          API="https://api.github.com/repos/$GITHUB_REPOSITORY"
+          H=(-H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28")
+          python - "$VER" "$GITHUB_SHA" > release.json <<'PY'
+          import io, json, sys
+          ver, sha = sys.argv[1], sys.argv[2]
+          text = io.open(f"installer/neuerungen/{ver}.md", encoding="utf-8").read().rstrip()
+          text += f"\n\n---\nGebaut von main @ {sha[:8]} auf GitHub Actions. **Nicht code-signiert.**\n"
+          print(json.dumps({"tag_name": f"v{ver}", "target_commitish": sha, "name": f"Trendo OS {ver} (unsigniert)",
+                            "body": text, "draft": False, "prerelease": False, "make_latest": "true"}))
+          PY
+          curl -sS --fail-with-body "${H[@]}" -X POST "$API/releases" --data-binary @release.json > antwort.json
+          ID=$(python -c "import json; print(json.load(open('antwort.json'))['id'])")
+          echo "RELEASE_ID=$ID" >> "$GITHUB_ENV"
+          cd artifacts/setup
+          for f in TrendoOS-Setup.exe "TrendoOS-$VER-full.nupkg" releases.win.json RELEASES assets.win.json SHA256SUMS.txt TrendoOS-win-Portable.zip; do
+            echo "Lade hoch: $f"
+            curl -sS --fail-with-body "${H[@]}" -H "Content-Type: application/octet-stream" --data-binary @"$f" \
+              "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$ID/assets?name=$f" > /dev/null
+          done
+      - name: Abschlussprüfung des Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          API="https://api.github.com/repos/$GITHUB_REPOSITORY"
+          H=(-H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json")
+          curl -sS --fail-with-body "${H[@]}" "$API/releases/$RELEASE_ID" > release-ist.json
+          curl -sS --fail-with-body "${H[@]}" "$API/git/ref/tags/v$VER" > tag-ist.json
+          python - "$VER" "$GITHUB_SHA" <<'PY'
+          import json, sys
+          ver, sha = sys.argv[1], sys.argv[2]
+          r = json.load(open("release-ist.json")); t = json.load(open("tag-ist.json"))
+          soll = {"TrendoOS-Setup.exe", f"TrendoOS-{ver}-full.nupkg", "releases.win.json", "RELEASES", "assets.win.json",
+                  "SHA256SUMS.txt", "TrendoOS-win-Portable.zip"}
+          ist = {a["name"]: a for a in r["assets"]}
+          fehler = []
+          if set(ist) != soll: fehler.append(f"Dateien: {sorted(ist)} statt {sorted(soll)}")
+          if any(a["state"] != "uploaded" or a["size"] == 0 for a in ist.values()): fehler.append("nicht jede Datei vollständig hochgeladen")
+          if r["draft"] or r["prerelease"]: fehler.append("Release ist Entwurf oder Vorabversion")
+          if r["name"] != f"Trendo OS {ver} (unsigniert)": fehler.append(f"Name {r['name']}")
+          if t["object"]["type"] != "commit" or t["object"]["sha"] != sha: fehler.append(f"Tag zeigt auf {t['object']['type']} {t['object']['sha']}")
+          if fehler: sys.exit("ROT: " + "; ".join(fehler))
+          print(f"Release {r['html_url']}: 7 Dateien, Tag v{ver} -> {sha}")
+          PY
+          # Prüfsummen der hochgeladenen Dateien gegen SHA256SUMS.txt (frisch aus dem Release geladen)
+          mkdir -p geladen && cd geladen
+          for f in SHA256SUMS.txt TrendoOS-Setup.exe TrendoOS-win-Portable.zip; do
+            url=$(python -c "import json,sys; print(next(a['url'] for a in json.load(open('../release-ist.json'))['assets'] if a['name']==sys.argv[1]))" "$f")
+            curl -sS --fail -L -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/octet-stream" -o "$f" "$url"
+          done
+          sha256sum -c SHA256SUMS.txt
+          cmp SHA256SUMS.txt ../artifacts/setup/SHA256SUMS.txt
+          {
+            echo "## Release Trendo OS $VER (unsigniert)"
+            echo
+            echo "- Stand: main @ \`$GITHUB_SHA\`"
+            echo "- 7 Dateien hochgeladen, SHA-256 von Setup und Portable stimmt"
+            echo "- Codesignatur: keine (QA-017/QA-019 nicht bestanden – unverändert offen)"
+          } >> "$GITHUB_STEP_SUMMARY"
