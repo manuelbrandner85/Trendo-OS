@@ -23,7 +23,7 @@ public class T0829e5_Ui
 {
     const string K = MainWindow.FoKey;
 
-    static string Roh(string ziel, params string[] o)
+    internal static string Roh(string ziel, params string[] o)
     {
         using var ms = new MemoryStream(); var lage = new List<long>(); void W(string s) => ms.Write(Encoding.Latin1.GetBytes(s));
         W("%PDF-1.7\n"); for (var i = 0; i < o.Length; i++) { lage.Add(ms.Position); W($"{i + 1} 0 obj\n{o[i]}\nendobj\n"); }
@@ -31,20 +31,20 @@ public class T0829e5_Ui
         W($"trailer\n<</Size {o.Length + 1}/Root 1 0 R>>\nstartxref\n{x}\n%%EOF\n"); File.WriteAllBytes(ziel, ms.ToArray()); return ziel;
     }
     /// <summary>kunde.ort, firma.ort, kunde.plz; mit <paramref name="einzeln"/> außerdem ein Feld „ort“ ohne Gruppe (und dann kein firma.ort).</summary>
-    static string Nest(string ziel, bool einzeln = false) => Roh(ziel,
+    internal static string Nest(string ziel, bool einzeln = false, string vorbelegt = "") => Roh(ziel,
         $"<</Type/Catalog/Pages 2 0 R/AcroForm<</Fields[4 0 R {(einzeln ? "8 0 R" : "5 0 R")}]/DA(/F1 12 Tf 0 g)/DR<</Font<</F1 9 0 R>>>>>>>>", "<</Type/Pages/Kids[3 0 R]/Count 1/MediaBox[0 0 595 842]>>",
         $"<</Type/Page/Parent 2 0 R/Resources<<>>/Annots[6 0 R 7 0 R 8 0 R]>>", "<</T(kunde)/Kids[6 0 R 7 0 R]>>", "<</T(firma)/Kids[8 0 R]>>",
-        "<</Type/Annot/Subtype/Widget/Parent 4 0 R/T(ort)/FT/Tx/P 3 0 R/Rect[72 600 200 620]>>", "<</Type/Annot/Subtype/Widget/Parent 4 0 R/T(plz)/FT/Tx/P 3 0 R/Rect[72 560 200 580]>>",
-        $"<</Type/Annot/Subtype/Widget{(einzeln ? "" : "/Parent 5 0 R")}/T(ort)/FT/Tx/V(Vorher)/P 3 0 R/Rect[72 520 200 540]>>", "<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>");
+        $"<</Type/Annot/Subtype/Widget/Parent 4 0 R/T(ort)/FT/Tx{(vorbelegt.Length > 0 ? $"/V({vorbelegt})" : "")}/P 3 0 R/Rect[72 600 200 620]>>", "<</Type/Annot/Subtype/Widget/Parent 4 0 R/T(plz)/FT/Tx/P 3 0 R/Rect[72 560 200 580]>>",
+        $"<</Type/Annot/Subtype/Widget{(einzeln ? "" : "/Parent 5 0 R")}/T(ort)/FT/Tx/V({(vorbelegt.Length > 0 ? vorbelegt : "Vorher")})/P 3 0 R/Rect[72 520 200 540]>>", "<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>");
 
-    static (MainWindow W, ProgramDocument D) Alt(string pdf, JsonObject werte)
+    internal static (MainWindow W, ProgramDocument D) Alt(string pdf, JsonObject werte)
     {
         var (w, _, root) = Ui.Open(knopfleiste: false); Directory.CreateDirectory(root); w.Width = 1600; w.Height = 1000; w.ProgramSetLevel(UserLevel.Einfach);
         var t = Path.Combine(root, "alt.tdoc"); new ProgramDocument("STUDIO-FORMS-01", "Alt", new JsonObject { ["file"] = pdf, ["values"] = werte, ["overlays"] = new JsonArray(), ["page"] = 0 }).Save(t);
         w.ProgramOpen(K, t); w.Show(K); Settle(); return (w, w.ProgramActive(K)!);
     }
-    static string Hinweis(MainWindow w) => string.Join("\n", V<Border>(w, "fo-namen").GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text));
-    static Dictionary<string, string> Werte(string f) => PdfFormular.Fields(f).ToDictionary(x => x.Name, x => x.Value);
+    internal static string Hinweis(MainWindow w) => string.Join("\n", V<Border>(w, "fo-namen").GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text));
+    internal static Dictionary<string, string> Werte(string f) => PdfFormular.Fields(f).ToDictionary(x => x.Name, x => x.Value);
 
     [AvaloniaFact(DisplayName = "T-0829e5: ein altes Dokument mit mehrdeutigem kurzen Feldnamen meldet den Wert und die möglichen Felder beim Öffnen und beim Speichern; ein Klick trägt ihn ein")]
     public void Mehrdeutig()
@@ -86,7 +86,7 @@ public class T0829e5_Ui
         }
         finally { w.Close(); }
     }
-    static void Until(Func<bool> b, string was) { for (var i = 0; i < 400 && !b(); i++) { Settle(); Thread.Sleep(10); } Assert.True(b(), was); }
+    internal static void Until(Func<bool> b, string was) { for (var i = 0; i < 400 && !b(); i++) { Settle(); Thread.Sleep(10); } Assert.True(b(), was); }
 
     // ---------- Festschreiben ----------
     static string Feldseite(string ziel, string seite, string rect, string feld, string schrift) => Roh(ziel, $"<</Type/Catalog/Pages 2 0 R/AcroForm<</Fields[4 0 R]/DR<</Font<</F1 5 0 R>>>>>>>>", "<</Type/Pages/Kids[3 0 R]/Count 1>>",

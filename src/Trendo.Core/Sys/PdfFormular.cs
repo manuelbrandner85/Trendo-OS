@@ -71,20 +71,27 @@ public static class PdfFormular
     /// bekommen; leer = es gibt kein solches Feld mehr. <paramref name="NurHier"/> = das Feld, das den Wert als einziges behält.</summary>
     public sealed record AlterWert(string Name, string Wert, IReadOnlyList<string> Felder, string? NurHier)
     {
-        public string Satz(string anzeige) => NurHier is not null ? $"„{anzeige}“ steht jetzt nur im Feld „{NurHier}“, nicht in {Liste()}."
+        /// <summary>T-0829e6: das Feld war früher bewusst geleert.</summary>
+        public bool Geleert => Wert.Trim().Length == 0;
+        public string Satz(string anzeige) => Geleert ? (NurHier is not null ? $"Das Feld „{Name}“ war früher geleert. Jetzt ist nur „{NurHier}“ leer, in {Liste()} steht wieder der Wert aus der Vorlage."
+                : $"Das Feld „{Name}“ war früher geleert. Jetzt steht in {Liste()} wieder der Wert aus der Vorlage.")
+            : NurHier is not null ? $"„{anzeige}“ steht jetzt nur im Feld „{NurHier}“, nicht in {Liste()}."
             : Felder.Count > 0 ? $"„{anzeige}“ (Feld „{Name}“) ist nicht eingetragen. Möglich sind: {Liste()}." : $"„{anzeige}“ ist nicht eingetragen: Das Feld „{Name}“ gibt es in diesem Formular nicht.";
         string Liste() => string.Join(", ", Felder);
     }
 
-    /// <summary>T-0829e5: Werte, die mit <see cref="Zuordnen"/> nicht oder nur in einem Teil der früheren Felder ankommen. <paramref name="alt"/> = der Stand stammt aus der Zeit der kurzen Namen.</summary>
-    public static List<AlterWert> NichtZugeordnet(IEnumerable<string> namen, IReadOnlyDictionary<string, string> values, bool alt)
+    /// <summary>T-0829e5: Werte, die mit <see cref="Zuordnen"/> nicht oder nur in einem Teil der früheren Felder ankommen. <paramref name="alt"/> = der Stand stammt aus der Zeit der kurzen Namen.
+    /// T-0829e6: auch ein früher bewusst geleertes Feld – sonst stünde still wieder die Vorbelegung der Datei drin. Es fehlt nur, wenn laut <paramref name="inDatei"/> (Werte der Datei)
+    /// alle betroffenen Felder ohnehin leer sind oder es kein solches Feld mehr gibt; ohne <paramref name="inDatei"/> wird es immer gemeldet.</summary>
+    public static List<AlterWert> NichtZugeordnet(IEnumerable<string> namen, IReadOnlyDictionary<string, string> values, bool alt, IReadOnlyDictionary<string, string>? inDatei = null)
     {
         var alle = namen.ToHashSet(StringComparer.Ordinal); var res = new List<AlterWert>();
         foreach (var (k, v) in values)
         {
-            if (v.Trim().Length == 0) continue; var da = alle.Contains(k); if (da && !alt) continue;
+            var da = alle.Contains(k); if (da && !alt) continue;
             var lang = k.Length == 0 ? [] : alle.Where(n => n.EndsWith("." + k, StringComparison.Ordinal)).ToList(); if (da && lang.Count == 0 || !da && lang.Count == 1) continue;
             var offen = lang.Where(n => !values.ContainsKey(n)).ToList(); if (lang.Count > 0 && offen.Count == 0) continue; // inzwischen überall etwas eingetragen
+            if (v.Trim().Length == 0 && (offen.Count == 0 || inDatei is not null && offen.All(n => inDatei.GetValueOrDefault(n, "").Trim().Length == 0))) continue; // leer bleibt leer: nichts geht verloren
             res.Add(new(k, v, offen, da ? k : null));
         }
         return res;

@@ -110,7 +110,8 @@ public partial class MainWindow
     List<PdfFormular.AlterWert> FoOffen(ProgramDocument d)
     {
         if (d.Data["values"] is not JsonObject { Count: > 0 } o) return [];
-        try { return FoFields(d) is not { Count: > 0 } felder ? [] : PdfFormular.NichtZugeordnet(felder.Select(x => x.Name), o.Where(kv => kv.Value is not null).ToDictionary(kv => kv.Key, kv => kv.Value.AsText() ?? "", StringComparer.Ordinal), d.Text("feldnamen") != "voll"); }
+        try { return FoFields(d) is not { Count: > 0 } felder ? [] : PdfFormular.NichtZugeordnet(felder.Select(x => x.Name), o.Where(kv => kv.Value is not null).ToDictionary(kv => kv.Key, kv => kv.Value.AsText() ?? "", StringComparer.Ordinal), d.Text("feldnamen") != "voll",
+            felder.GroupBy(x => x.Name).ToDictionary(g => g.Key, g => g.First().Value, StringComparer.Ordinal)); }
         catch (Exception e) when (e is not OutOfMemoryException) { return []; } // nicht lesbar: das sagt schon die Seite
     }
 
@@ -122,7 +123,7 @@ public partial class MainWindow
         {
             if (a.NurHier is null) werte.Remove(a.Name);
             if (eintragen) foreach (var f in felder.Where(x => a.Felder.Contains(x.Name)))
-                if (f.ReadOnly || f.Kind is "Auswahl" or "Liste" or "Optionsfeld" && !f.Options.Contains(a.Wert)) nicht.Add($"„{p.Display(a.Wert)}“ passt nicht in „{f.Name}“"); else werte[f.Name] = a.Wert;
+                if (f.ReadOnly || f.Kind is "Auswahl" or "Liste" or "Optionsfeld" && !a.Geleert && !f.Options.Contains(a.Wert)) nicht.Add($"„{p.Display(a.Wert)}“ passt nicht in „{f.Name}“"); else werte[f.Name] = a.Wert;
         }
         d.Edit(eintragen ? "Alte Werte eintragen" : "Alte Werte so lassen", x => { x["values"] = new JsonObject(werte.Select(kv => KeyValuePair.Create(kv.Key, (JsonNode?)kv.Value))); x["feldnamen"] = "voll"; });
         _progMsg[FoKey] = nicht.Count > 0 ? string.Join(", ", nicht) + "." : eintragen ? "Eingetragen – bitte kurz prüfen." : "Bleibt so. Mit Rückgängig kommen die Werte zurück.";
@@ -134,7 +135,7 @@ public partial class MainWindow
         var texte = new StackPanel { Spacing = 4, Children = { new TextBlock { Text = offen.Count == 1 ? "Eine Eingabe braucht deine Entscheidung" : $"{offen.Count} Eingaben brauchen deine Entscheidung", Foreground = Text, FontSize = 13, FontWeight = FontWeight.SemiBold } } };
         foreach (var a in offen) texte.Children.Add(new TextBlock { Text = a.Satz(p.Display(a.Wert)), Foreground = Text, FontSize = 12.5, TextWrapping = TextWrapping.Wrap });
         var knoepfe = new WrapPanel { ItemSpacing = 8, LineSpacing = 6, Margin = new Thickness(0, 4, 0, 0) };
-        if (offen.Any(a => a.Felder.Count > 0)) knoepfe.Children.Add(KrBtn("fo-namen-ja", "In alle diese Felder eintragen", () => FoOffenErledigen(d, true), true, FoKey));
+        if (offen.Any(a => a.Felder.Count > 0)) knoepfe.Children.Add(KrBtn("fo-namen-ja", offen.Any(a => a.Geleert) ? "In alle diese Felder übernehmen" : "In alle diese Felder eintragen", () => FoOffenErledigen(d, true), true, FoKey));
         knoepfe.Children.Add(KrBtn("fo-namen-nein", offen.All(a => a.NurHier is not null) ? "So lassen" : "Nicht übernehmen", () => FoOffenErledigen(d, false), false, FoKey)); texte.Children.Add(knoepfe);
         return new Border { Name = "fo-namen", BorderBrush = BueroWarn, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 8), Margin = new Thickness(0, 0, 0, 8), Child = texte };
     }
