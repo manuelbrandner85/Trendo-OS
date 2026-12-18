@@ -303,3 +303,31 @@ Tarifpreis, Mitbewerberpreis und Testziel werden verlangt, wenn sie leer sind. K
 - `BusinessFeedbackTests.Tier_add_confirms` trägt jetzt einen Preis ein, weil er Pflicht ist.
 
 Nicht gelaufen: der Volltest.
+
+## Nachtrag T-0830g
+
+Nachprüfung T-0830f: ein vorbestehender Blocker und ein kleiner Punkt.
+
+### 1. „Inhalt ändern“ mit Zeichenketten in Zahlenfeldern
+
+Schrieb die KI eine Zeichenkette wie "1.250" an eine Stelle mit einer Zahl, las `AssistChain.ValueFor` sie als JSON-Zahl (1,25). Die Vorschau zeigte nur „1.250“.
+
+Jetzt gilt:
+- `Assist.cs` merkt sich, dass eine Zeichenkette kam (`AssistChain.WertIstText`).
+- An einer Stelle mit einer Zahl liest Trendo die Zeichenkette nach der Trendo-Regel (`ParseAmount`): „1.250“ ist 1250, „1.500,00“ ist 1500.
+- Mehrdeutiges („1.25,5“, „1,23.5“, „12..5“) wird mit einem Satz abgelehnt, nichts wird geändert.
+- Die Vorschau zeigt den gelesenen Wert: „„1.250“ → 1250 in einem Zahlenfeld“ oder „… keine eindeutige Zahl, wird abgelehnt“.
+- Zeichenketten in Textfeldern bleiben Text. JSON-Zahlen bleiben wie in T-0830f.
+
+### 2. Bank-CSV (`Finance.ImportCsv`)
+
+`Finance.ImportCsvGeprueft` meldet übersprungene Zeilen mit Anzahl und Zeilennummern, im Satz wie bei der Bank-CSV. `ImportCsv` behält seine Schnittstelle. Fehlt die Datumsspalte, gibt es jetzt eine verständliche Meldung statt eines Absturzes. Ein Aufrufer in der Oberfläche fehlt im Code; die Meldung steht für den ersten bereit.
+
+### Tests
+
+- Rot vor der Korrektur: Core `T0830gTests` 9 von 14.
+- Grün danach:
+  - Core: T0830, Assist, Finance, W5Finance, PromptAction, Bank (602)
+  - App: Assist, T0780, T0707, T0830e/f, ProgramKi (38). Dazu 1 Echt-KI-Lauf, der nur mit Schalter läuft; er wird sichtbar als übersprungen gemeldet.
+
+Nicht gelaufen: der Volltest.

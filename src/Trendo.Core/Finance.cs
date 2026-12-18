@@ -75,9 +75,20 @@ public static partial class Finance
     }
 
     /// <summary>Liest Bank-CSV (Trennzeichen ; oder ,). Spalten werden über Kopfzeile erkannt: Datum/Buchungstag, Betrag, Verwendungszweck/Text/Beschreibung.</summary>
-    public static IReadOnlyList<Entry> ImportCsv(string csv)
+    public static IReadOnlyList<Entry> ImportCsv(string csv) => ImportCsvGeprueft(csv).Eintraege;
+
+    /// <summary>T-0830g: Ergebnis des CSV-Imports mit den Zeilen, die nicht gelesen werden konnten (Zeilennummer in der Datei, ab 1).</summary>
+    public sealed record CsvImport(IReadOnlyList<Entry> Eintraege, IReadOnlyList<int> Uebersprungen)
     {
-        var lines = csv.Replace("\r", "").Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        /// <summary>Satz für die Person, null = alles gelesen.</summary>
+        public string? Hinweis => Uebersprungen.Count == 0 ? null
+            : $"{Uebersprungen.Count} {(Uebersprungen.Count == 1 ? "Zeile" : "Zeilen")} ohne lesbares Datum oder Betrag übersprungen (Zeile {string.Join(", ", Uebersprungen.Take(20))}{(Uebersprungen.Count > 20 ? " …" : "")}), z. B. Saldo- oder Fußzeilen.";
+    }
+
+    /// <summary>Wie <see cref="ImportCsv"/>, meldet aber jede übersprungene Zeile – nichts verschwindet still.</summary>
+    public static CsvImport ImportCsvGeprueft(string csv)
+    {
+        var alle = csv.Replace("\r", "").Split('\n'); var nr = Enumerable.Range(0, alle.Length).Where(i => alle[i].Trim().Length > 0).ToArray(); var lines = nr.Select(i => alle[i]).ToArray();
         var hi = Array.FindIndex(lines, l => l.Contains("Betrag", StringComparison.OrdinalIgnoreCase) || l.Contains("Amount", StringComparison.OrdinalIgnoreCase));
         if (hi < 0) throw new InvalidDataException("Keine Spalte „Betrag“ gefunden.");
         var sep = lines[hi].Count(c => c == ';') >= lines[hi].Count(c => c == ',') ? ';' : ',';
@@ -86,17 +97,19 @@ public static partial class Finance
         int cd = Col("buchungstag", "datum", "date"), ca = Col("betrag", "amount"), ct = Col("verwendungszweck", "beschreibung", "text", "empfänger", "name", "description");
         // Empfänger/Auftraggeber eigens (T-0301): erst er sagt, wofür das Geld war („Stadtwerke – Abschlag“ statt nur „Abschlag“)
         var cp = Col("empfänger", "auftraggeber", "begünstigter", "beguenstigter", "zahlungspflichtiger", "payee", "name"); if (cp == ct) cp = -1;
-        var res = new List<Entry>();
-        foreach (var l in lines.Skip(hi + 1))
+        if (cd < 0) throw new InvalidDataException("Keine Spalte „Datum“ oder „Buchungstag“ gefunden."); // T-0830g: vorher Absturz beim ersten Eintrag
+        var res = new List<Entry>(); var weg = new List<int>();
+        for (var li = hi + 1; li < lines.Length; li++)
         {
-            var f = SplitCsv(l, sep); if (f.Length <= Math.Max(cd, ca)) continue;
-            if (!DateOnly.TryParse(f[cd].Trim(), De, out var d) && !DateOnly.TryParse(f[cd].Trim(), CultureInfo.InvariantCulture, out d)) continue;
-            decimal a; try { a = ParseAmount(f[ca]); } catch (FormatException) { continue; }
+            var l = lines[li]; var zeile = nr[li] + 1;
+            var f = SplitCsv(l, sep); if (f.Length <= Math.Max(cd, ca)) { weg.Add(zeile); continue; }
+            if (!DateOnly.TryParse(f[cd].Trim(), De, out var d) && !DateOnly.TryParse(f[cd].Trim(), CultureInfo.InvariantCulture, out d)) { weg.Add(zeile); continue; }
+            if (!TryParseAmount(f[ca], out var a)) { weg.Add(zeile); continue; }
             var purpose = ct >= 0 && ct < f.Length ? f[ct].Trim() : ""; var payee = cp >= 0 && cp < f.Length ? f[cp].Trim() : "";
             var text = payee.Length == 0 ? purpose : purpose.Length == 0 || purpose.StartsWith(payee, StringComparison.OrdinalIgnoreCase) ? (purpose.Length == 0 ? payee : purpose) : payee + " – " + purpose;
             res.Add(new(d, text, a, a > 0 ? "Einnahmen" : Guess(text)));
         }
-        return res;
+        return new(res, weg);
     }
 
     public static string Guess(string text)

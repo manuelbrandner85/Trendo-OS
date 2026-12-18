@@ -107,7 +107,7 @@ public sealed partial class ProgramAssistTarget(ProgramSpec spec, ProgramDocumen
             {
                 doc.Rollback(before with { Data = _after, Von = _von }); // auf den bisherigen Vorschau-Stand setzen
                 if (ki is not null) { ki.Prepare(doc, step.Args); _produce.Add(ki); }
-                else if (cmd is null) doc.Edit(AssistChain.UndoPrefix + "Inhalt", d => AssistChain.ApplyEdit(d, step.Args.GetValueOrDefault("pfad") ?? "", step.Args.GetValueOrDefault("wert") ?? ""));
+                else if (cmd is null) doc.Edit(AssistChain.UndoPrefix + "Inhalt", d => AssistChain.ApplyEdit(d, step.Args.GetValueOrDefault("pfad") ?? "", step.Args.GetValueOrDefault("wert") ?? "", step.Args.ContainsKey(AssistChain.WertIstText)));
                 else for (var i = 0; i < step.Times; i++) cmd.Run(doc);
                 if (spec.KiCheck is { } check && check(JsonNode.Parse(_start.Data)!.AsObject(), doc.Data) is { } why) throw new InvalidOperationException(why); // T-0780: gemeinsame Prüfung jeder KI-Änderung
                 _after = doc.Data.ToJsonString(); _von = doc.Herkunft;
