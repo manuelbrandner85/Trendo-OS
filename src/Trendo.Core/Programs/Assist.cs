@@ -32,7 +32,7 @@ public sealed record AssistStep(AssistAction Action, Dictionary<string, string> 
     /// <summary>Wie oft (bei Aktionen ohne Parameter: „füge 3 Zeilen hinzu“).</summary>
     public int Times => Args.TryGetValue(AssistPlanner.TimesKey, out var t) && int.TryParse(t, out var n) ? n : 1;
     public string Text => Action.Label + (Times > 1 ? $" ({Times}×)" : "") + (Action.Parameters.Count == 0 ? "" : " – " + string.Join(", ", Action.Parameters.Where(p => Args.ContainsKey(p.Name)).Select(p => $"{p.Label}: {Show(p, Args[p.Name])}")));
-    static string Show(AssistParam p, string v) => p.Kind switch { AssistKind.YesNo => v == "ja" ? "ja" : "nein", AssistKind.Date when DateTime.TryParse(v, CultureInfo.InvariantCulture, out var d) => d.ToString("dd.MM.yyyy", CultureInfo.GetCultureInfo("de-DE")), _ => v };
+    static string Show(AssistParam p, string v) => p.Kind switch { AssistKind.YesNo => v == "ja" ? "ja" : "nein", AssistKind.Date when DateTime.TryParse(v, CultureInfo.InvariantCulture, out var d) => d.ToString("dd.MM.yyyy", CultureInfo.GetCultureInfo("de-DE")), _ when Finance.TausenderPunkt(v) => $"{v} (als Zahl: {Finance.ParseAmount(v):0})", _ => v }; // T-0830e: „1.250“ eindeutig zeigen
     /// <summary>T-0779 (Gegenprüfung M4): Kurzform der Plan-Zeile – lange Werte auf <see cref="ShowMax"/> Zeichen, Zeilen mit „ / “. Nur für Fachaktionen mit Dokument-Vorschau;
     /// dort steht die volle Fassung aufklappbar daneben. <see cref="Text"/> bleibt vollständig.</summary>
     public string ShortText => Action.Label + (Times > 1 ? $" ({Times}×)" : "") + (Action.Parameters.Count == 0 ? "" : " – " + string.Join(", ", Action.Parameters.Where(p => Args.ContainsKey(p.Name)).Select(p => $"{p.Label}: {Short(Show(p, Args[p.Name]))}")));
@@ -297,7 +297,7 @@ public static partial class AssistPlanner
                 if (st["args"] is JsonObject eo && a.Id == AssistChain.EditAction) // T-0707: Inhalt fürs Dokument – Text, Liste oder Gruppe; geprüft wird beim Ausführen (AssistChain.CheckEdit)
                 {
                     foreach (var p in a.Parameters)
-                        if (eo[p.Name] is { } node && (node is JsonValue ev ? ev.ToString() : node.ToJsonString()) is { Length: > 0 } ve && ve.Length <= AssistChain.MaxValue) args[p.Name] = ve;
+                        if (eo[p.Name] is { } node && (node is JsonValue ev ? Finance.JsonText(ev) : node.ToJsonString()) is { Length: > 0 } ve && ve.Length <= AssistChain.MaxValue) args[p.Name] = ve;
                 }
                 else if (st["args"] is JsonObject ao)
                     foreach (var p in a.Parameters)
@@ -311,7 +311,7 @@ public static partial class AssistPlanner
                         else if (p.Kind == AssistKind.Text && p.Multiline && ao[p.Name] is JsonArray ja && ja.Count > 0 && ja.All(x => x is JsonValue xv && xv.GetValueKind() == System.Text.Json.JsonValueKind.String)
                                  && string.Join("\n", ja.Select(x => x!.GetValue<string>().Trim())) is { Length: > 0 } joined && joined.Length < p.Max)
                             args[p.Name] = joined;
-                        else if (ao[p.Name] is JsonValue jv && jv.ToString() is { Length: > 0 } v && v.Length < p.Max && (p.Kind != AssistKind.Choice || (p.Options ?? []).Contains(v)) && (p.Kind != AssistKind.Number || double.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out _)))
+                        else if (ao[p.Name] is JsonValue jv && Finance.JsonText(jv) is { Length: > 0 } v && v.Length < p.Max && (p.Kind != AssistKind.Choice || (p.Options ?? []).Contains(v)) && (p.Kind != AssistKind.Number || double.TryParse(v.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out _))) // T-0830e: JSON-Zahlen ohne Tausender-Irrtum
                             args[p.Name] = p.Kind == AssistKind.YesNo ? (v is "ja" or "true" or "Ja" ? "ja" : "nein") : v;
                 // T-0821i (Bericht T-0821c: „behaltens“ statt „behalten“ → still 5 statt 12 Stände): Felder, die die Aktion nicht kennt,
                 // fallen nicht mehr still heraus, sondern stehen unter „Nicht verstanden“ – mit dem ähnlichsten echten Feld als Vorschlag.

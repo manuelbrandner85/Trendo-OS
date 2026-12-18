@@ -109,7 +109,7 @@ public partial class MainWindow
             {
                 var c = BridgeZiel(Need(a, "ziel"), false) ?? throw new ArgumentException("Dieses Element gibt es auf der Seite nicht: " + Need(a, "ziel"));
                 if (BridgeBestaetigt(BridgeVorfrage(run, "feld_setzen", a)) is { } refusedField) return refusedField;
-                var value = a["wert"].AsText() ?? "";
+                var value = a["wert"] is System.Text.Json.Nodes.JsonValue wv ? Trendo.Core.Finance.JsonText(wv) : a["wert"].AsText() ?? ""; // T-0830e: Zahl 1.250 kommt als „1,25“ ins Feld, nicht als „1.250“ (= 1250)
                 switch (c)
                 {
                     case TextBox tb when tb.PasswordChar != default || ClaudeActions.Secret(tb.PlaceholderText ?? "", tb.Name ?? ""): return McpResult.Fail("Geheimnisfelder füllt nur der Nutzer selbst aus.");

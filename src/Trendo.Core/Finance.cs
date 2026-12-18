@@ -32,6 +32,22 @@ public static partial class Finance
 
     [System.Text.RegularExpressions.GeneratedRegex(@"^[+-]?[1-9]\d{0,2}(\.\d{3})+$")] private static partial System.Text.RegularExpressions.Regex TausenderPunkte();
 
+    /// <summary>T-0830e: Sieht der Text aus wie „1.250“? <see cref="ParseAmount"/> liest ihn als 1250, ein Rechner mit Dezimalpunkt als 1,25. Für Vorschauen, die das offen zeigen müssen.</summary>
+    public static bool TausenderPunkt(string s) => TausenderPunkte().IsMatch(s.Trim());
+
+    /// <summary>T-0830e: Eine Zahl aus JSON (KI, Claude) als Text für die Felder und Leser von Trendo. JSON schreibt immer mit Dezimalpunkt: 1.250 ist 1,25.
+    /// Steht danach eine Form da, die auf Deutsch eine Tausenderstelle wäre („2.375“), kommt ein Komma hinein („2,375“) – so lesen <see cref="ParseAmount"/>, die Zahlenfelder und Leser mit Punkt-statt-Komma denselben Wert.</summary>
+    public static string JsonZahl(string json)
+    {
+        if (!decimal.TryParse(json, NumberStyles.Float, CultureInfo.InvariantCulture, out var d)) return json; // zu groß für decimal: bleibt, wie es ist
+        var s = d.ToString("0.############################", CultureInfo.InvariantCulture);
+        return TausenderPunkte().IsMatch(s) ? s.Replace('.', ',') : s;
+    }
+    /// <summary>Wert eines JSON-Felds als Text: Zeichenketten unverändert, Zahlen über <see cref="JsonZahl"/>.</summary>
+    public static string JsonText(System.Text.Json.Nodes.JsonValue v) => v.GetValueKind() == JsonValueKind.Number ? JsonZahl(v.ToJsonString()) : v.ToString();
+    /// <inheritdoc cref="JsonText(System.Text.Json.Nodes.JsonValue)"/>
+    public static string JsonText(JsonElement e) => e.ValueKind switch { JsonValueKind.String => e.GetString() ?? "", JsonValueKind.Number => JsonZahl(e.GetRawText()), _ => e.ToString() };
+
     static string[] SplitCsv(string line, char sep)
     {
         var res = new List<string>(); var sb = new StringBuilder(); var q = false;

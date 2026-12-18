@@ -469,7 +469,7 @@ public sealed class StudioWorkflow
         return ReadSuggestion(text);
     }
 
-    private static (string Action, Dictionary<string, string> Parameters)? ReadSuggestion(string text)
+    internal static (string Action, Dictionary<string, string> Parameters)? ReadSuggestion(string text)
     {
         var a = text.IndexOf('{');
         var b = text.LastIndexOf('}');
@@ -486,7 +486,7 @@ public sealed class StudioWorkflow
                 foreach (var prop in p.EnumerateObject())
                 {
                     if (Forbidden(prop.Name)) continue;
-                    map[prop.Name] = prop.Value.ValueKind == JsonValueKind.String ? prop.Value.GetString() ?? "" : prop.Value.ToString();
+                    map[prop.Name] = Finance.JsonText(prop.Value); // T-0830e: JSON-Zahl 1.250 ist 1,25, nicht 1250
                 }
             }
             if (id.Length == 0) return null;
@@ -770,7 +770,7 @@ public sealed class StudioWorkflow
     private static string Describe(RunState state, IStudioActionAdapter adapter)
     {
         var required = adapter.RequiredFields.Where(state.Parameters.ContainsKey).ToList();
-        var bits = required.Select(k => k + "=" + Trim(Redact(state.Parameters[k]), 300));
+        var bits = required.Select(k => k + "=" + Trim(Redact(state.Parameters[k]), 300) + (Finance.TausenderPunkt(state.Parameters[k]) ? $" (als Zahl: {Finance.ParseAmount(state.Parameters[k]):0})" : ""));
         var others = state.Parameters.Count - required.Count;
         return "Einmalige Freigabe für " + state.ActionId + ". " + string.Join(", ", bits)
             + (others > 0 ? $" (dazu {others} weitere Angaben)" : "") + ". Gilt nur für diesen Vorgang.";

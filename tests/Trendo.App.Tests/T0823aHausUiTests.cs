@@ -345,7 +345,7 @@ public class T0823aHaus_Ui
         {
             var d = Open(w, NP, "beispiel"); var n = MainWindow.NpBuchVon(d).Netze.Count; Tap(w, "prog-cmd-np-v-2"); Tippe(w, "np-r-netz", "192.168.50.0/24"); Tippe(w, "np-r-praefix", "26"); var t = string.Join(" ", w.GetLogicalTexts()); Assert.Contains("192.168.50.192/26", t);
             Tippe(w, "np-r-netz", "fd00:1::/62"); Tippe(w, "np-r-praefix", "64"); Assert.Contains("fd00:1:0:3::/64", string.Join(" ", w.GetLogicalTexts()));
-            Tippe(w, "np-r-netz", "300.1.1.0/24"); Assert.Equal("fd00:1::/62", w.Find<TextBox>("np-r-netz").Text); Assert.Equal(n, MainWindow.NpBuchVon(d).Netze.Count);
+            Tippe(w, "np-r-netz", "300.1.1.0/24"); Assert.Equal("300.1.1.0/24", w.Find<TextBox>("np-r-netz").Text); Assert.Contains("fd00:1:0:3::/64", string.Join(" ", w.GetLogicalTexts())); Assert.Equal(n, MainWindow.NpBuchVon(d).Netze.Count); // T-0830d: Abgelehntes bleibt zum Verbessern im Feld, die Rechnung bleibt beim letzten gültigen Netz
             Tippe(w, "np-r-netz", "192.168.50.0/24"); Tippe(w, "np-r-bedarf", "Büro 50; Gäste 25"); Tap(w, "np-r-uebernehmen"); Assert.Equal(["192.168.50.0/26", "192.168.50.64/27"], MainWindow.NpBuchVon(d).Netze.Skip(n).Select(x => x.Cidr));
         }
         finally { w.Close(); }

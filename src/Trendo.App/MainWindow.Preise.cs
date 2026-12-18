@@ -396,7 +396,7 @@ public partial class MainWindow
             var lab = new TextBlock { Text = $"{BizJson.Num(m, "0")} Stück", Foreground = Text, FontSize = Schrift.Hilfe };
             Canvas.SetLeft(lab, Math.Min(x + 4, L + W - 70)); Canvas.SetTop(lab, T); c.Children.Add(lab);
         }
-        var l1 = new TextBlock { Text = "Erlös", Foreground = Accent, FontSize = Schrift.Hilfe }; Canvas.SetLeft(l1, L + W - 90); Canvas.SetTop(l1, T + H + 2); c.Children.Add(l1);
+        var l1 = new TextBlock { Text = "Erlös", Foreground = TextAkzent /* T-0830e */, FontSize = Schrift.Hilfe }; Canvas.SetLeft(l1, L + W - 90); Canvas.SetTop(l1, T + H + 2); c.Children.Add(l1);
         var l2 = new TextBlock { Text = "Kosten", Foreground = Muted, FontSize = Schrift.Hilfe }; Canvas.SetLeft(l2, L + W - 44); Canvas.SetTop(l2, T + H + 2); c.Children.Add(l2);
         var l3 = new TextBlock { Text = "0", Foreground = Muted, FontSize = Schrift.Hilfe }; Canvas.SetLeft(l3, L); Canvas.SetTop(l3, T + H + 2); c.Children.Add(l3);
         AutomationProperties.SetName(c, $"Diagramm Gewinnschwelle: Erlös und Kosten bis {maxX:0} Stück" + (be.Menge is { } mm ? $", Schnittpunkt bei {mm:0} Stück" : ""));

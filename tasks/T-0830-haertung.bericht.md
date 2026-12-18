@@ -206,3 +206,57 @@ Nicht gelaufen: der Volltest.
 - Durchgeführte Tests: siehe oben
 - Gemessene Verbesserungen: verlorene Eingaben 142 von 297 auf 0; still verworfene Zahlen 44 von 149 auf 5, alle in Verträge
 - Offene Probleme: Zahlenfelder in Verträge; Dateien, die fremde Programme selbst nachladen; Linux-Teil nicht auf einem Linux-Gerät geprüft
+
+## Nachtrag T-0830e
+
+Abnahme T-0830d: ein Blocker und zwei kleinere Punkte.
+
+### 1. Zahlen aus KI- und Claude-Antworten (Blocker)
+
+Ursache: JSON-Zahlen wurden als Rohtext weitergereicht. `{"stunden":1.250}` kam als „1.250“ an, und `Finance.ParseAmount` liest das seit T-0830d deutsch als 1250.
+
+Behoben an einer Stelle: `Finance.JsonText` / `Finance.JsonZahl` lesen JSON-Zahlen invariant und geben sie so weiter, dass Beträge, Zahlenfelder und Leser mit Punkt den gleichen Wert sehen:
+- 1.250 wird „1.25“
+- 0.125 bleibt „0.125“
+- 2.375 wird „2,375“
+- 1250 bleibt „1250“
+
+Angeschlossene Wege:
+- Programm-Assistent und „Inhalt ändern“ (`Assist.cs`). Dazu gehören Preise, Heizung, Technik und alle Programme mit KI-Aktionen.
+- Studio-Abläufe (`StudioWorkflow`). Alle Adapter lesen dort: Geld, Kalkulation, Reisekosten, DreiD, Modell, Spiele, Business.
+- Claude-Brücke „feld_setzen“.
+
+Weitere JSON-Leser, die nicht angeschlossen werden mussten:
+- Spielbibel: Zahlen landen dort nur in Textfeldern.
+- Datei-Leser: sie lesen eigene Dateien, keine KI-Antworten.
+
+Sie lesen keine Beträge aus KI-Zahlen.
+
+Eine Zeichenkette „1.250“ bleibt deutsch gelesen (1250). Die Vorschau zeigt sie jetzt eindeutig: „1.250 (als Zahl: 1250)“.
+
+### 2. Markt und Betrieb
+
+Unlesbare Eingaben werden nicht mehr still zu 0. Betroffen sind diese Felder:
+- Mitbewerberpreis
+- Testziel und Ergebnis
+- Tarifpreis
+- Kontaktwert
+- Einkauf, Verkauf, Bestand, Liefertage, Verkauf je Tag
+
+Das Feld wird mit einer Meldung abgelehnt. Der Text bleibt stehen, und der Cursor geht ins Feld. „50 %“ und „12,50 €“ werden richtig gelesen; ein leeres Feld bleibt 0. Gespeicherte Listen laden unverändert, weil sich ihr Format nicht ändert.
+
+### 3. Kontrast im hellen Design
+
+„Erlös“ (Preise) und „6 kW“ (Heizung) erreichten vorher 2,98 bis 3,17 : 1. Sie nutzen jetzt die Schriftfarbe für Gold. Gemessen werden die vier Stile hell; dunkel ist unverändert.
+
+### Tests
+
+- Rot vor der Korrektur:
+  - Core `T0830eTests`: 13 von 23
+  - App `T0830e_Ui`: 7 von 9 (Kontrast hell in vier Stilen, Markt, Betrieb, Claude-Brücke)
+- Grün danach:
+  - Core: T0830e, Assist, AssistChain, StudioWorkflow, PromptAction, Finance (129)
+  - App: T0830e, Markt, Betrieb, BusinessFeedback, ClaudeBridge, T0820a, T0823a (69)
+- `T0823a Netzplan_rechner` prüfte noch das alte Verhalten aus der Zeit vor T-0830d (Feld springt zurück). Jetzt prüft er, dass der abgelehnte Text im Feld bleibt.
+
+Nicht gelaufen: der Volltest.

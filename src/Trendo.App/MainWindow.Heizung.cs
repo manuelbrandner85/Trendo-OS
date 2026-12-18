@@ -139,7 +139,7 @@ public partial class MainWindow
         kopf.Children.Add(HausFeld(HeizungKey, "hz-ruecklauf", "Rücklauf °C", HausZahl.Feld(b.Ruecklauf), v => HzAendern(d, "Rücklauf", x => { var t = HausZahl.Lesen(v, "Rücklauf", 20, 90); x.Ruecklauf = t <= x.Vorlauf ? t : throw new ArgumentException("Der Rücklauf muss kälter als der Vorlauf sein."); }), 80));
         if (lasten.Count > 0)
         {
-            kopf.Children.Add(GeldKennzahl("hz-summe", "Heizlast (Überschlag)", HausZahl.Text(lasten.Sum(l => l.Summe) / 1000, 1) + " kW", Accent));
+            kopf.Children.Add(GeldKennzahl("hz-summe", "Heizlast (Überschlag)", HausZahl.Text(lasten.Sum(l => l.Summe) / 1000, 1) + " kW", TextAkzent)); // T-0830e: Gold als Schrift im hellen Design dunkler
             if (Heizung.LastAusVerbrauch(b) is { } g) kopf.Children.Add(GeldKennzahl("hz-probe", "Gegenprobe Verbrauch", HausZahl.Text(g / 1000, 1) + " kW"));
         }
         var links = new StackPanel { Name = "hz-liste", Spacing = 2 };
