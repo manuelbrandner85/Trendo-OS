@@ -1,6 +1,6 @@
 # KI-Podcast (Wondercraft) – Umsetzungsstand
 
-Studio: KI-Podcast (Wondercraft) (STUDIO-AIPODCAST-01) · Bereich: Kreativ & Medien · Seite: `ki-podcast-programm` · Stand: 0.9.152 (Stand e4336e4)
+Studio: KI-Podcast (Wondercraft) (STUDIO-AIPODCAST-01) · Bereich: Kreativ & Medien · Seite: `ki-podcast-programm` · Stand: 0.9.152 (Stand 983af37)
 
 Stufen: Geplant · In Arbeit · Implementiert · Getestet · Blockiert. „Getestet“ nur, wenn der zugehörige Test im letzten echten Lauf bestanden hat.
 
@@ -9,7 +9,7 @@ Stufen: Geplant · In Arbeit · Implementiert · Getestet · Blockiert. „Getes
 | WC-01 | Reihe planen: Titel (höchstens 120 Zeichen), 1 bis 30 Folgen, Thema je Folge (höchstens 300 Zeichen); Themen bleiben beim Ändern der Anzahl | Implementiert | `T0834KiPodcastTests.Reihe_Anzahl, T0834KiPodcast_Ui` |
 | WC-02 | Eine Folge mit übernommener MP3 wird beim Verkleinern nie still entfernt | Implementiert | `T0834KiPodcastTests.Reihe_Anzahl` |
 | WC-03 | Wunschlänge 1, 3, 5, 10, 15 Minuten mit ehrlichem Hinweis: Gratisseite etwa 1 bis 1,5 Minuten je Folge (Test „etwa 5 Minuten lang“ ergab 1:24) | Implementiert | `T0834KiPodcastTests.Laenge_ehrlich, T0834KiPodcast_Ui` |
-| WC-04 | Deutscher Einfügetext je Folge: Folge n von N, Thema, Sprache, Länge, Bezug auf vorige und nächste Folge, Zusammenfassung in der letzten; höchstens 1000 Zeichen | Implementiert | `T0834KiPodcastTests.Einfuegetext` |
+| WC-04 | Deutscher Einfügetext je Folge: Folge n von N, Thema, Sprache, Länge, Bezug auf vorige und nächste Folge, Zusammenfassung in der letzten; höchstens 1500 Zeichen | Implementiert | `T0834KiPodcastTests.Einfuegetext` |
 | WC-05 | „Text kopieren“ in die Zwischenablage, „Folge starten“ kopiert, hakt Schritt 1 ab, merkt den Startzeitpunkt und öffnet die Seite | Implementiert | `T0834KiPodcast_Ui` |
 | WC-06 | Checkliste mit sieben Schritten je Folge, abhaken und zurücknehmen, gespeichert im Dokument; ganz sichtbar bei der aktuellen Folge, die übrigen zeigen „n von 7 erledigt“ | Implementiert | `T0834KiPodcastTests.Checkliste, T0834KiPodcast_Ui` |
 | WC-07 | Wondercraft-Seite im eingebauten Browser (WebView2, eigenes Profil wie bei Mixamo); im Fenster bleiben nur Wondercraft, Anmeldeseiten (Google, Apple, Microsoft) und Tondateien, alles andere öffnet der normale Browser | Implementiert | `T0834KiPodcastTests.Adressen, T0834KiPodcast_Ui` |
@@ -26,5 +26,13 @@ Stufen: Geplant · In Arbeit · Implementiert · Getestet · Blockiert. „Getes
 | WC-18 | Auftrag außerhalb des Studios: Reihe aus Themen als Textdatei mit Einfügetexten und Checkliste | Implementiert | `T0834KiPodcastTests.Adapter_einfuegetexte` |
 | WC-19 | Echter Lauf auf der Wondercraft-Seite im eingebauten Browser | Geplant | `–` |
 | WC-20 | Längere Folgen als etwa 1,5 Minuten | Geplant | `–` |
+| WC-21 | Regieanweisung in jedem Einfügetext: lebendiges Gespräch, Gefühle passend zum Inhalt (ernst, freudig, begeistert, nachdenklich), kurzes Lachen und Schmunzeln, Pausen, Betonung, keine Vorlese-Stimme, einwandfreies Hochdeutsch | Implementiert | `T0834KiPodcastTests.Regie_und_Aussprache_im_Text, T0834KiPodcast_Ui.Begriffe_und_Regie` |
+| WC-22 | Begriffsliste je Reihe: englische Wörter, Abkürzungen (buchstabiert oder als Wort) und Fremdwörter aus Titel, Themen und Notizen vorschlagen; Hinweis ändern, entfernen (bleibt entfernt), Namen selbst ergänzen; höchstens 40 Begriffe | Implementiert | `T0834KiPodcastTests.Begriffe_erkennen, T0834KiPodcastTests.Begriffsliste, T0834KiPodcast_Ui.Begriffe_und_Regie` |
+| WC-23 | Aussprachezeile im Einfügetext nur für Begriffe, die in Thema oder Notizen vorkommen (ganzes Wort), mit dem Hinweis der Person | Implementiert | `T0834KiPodcastTests.Regie_und_Aussprache_im_Text` |
+| WC-24 | Ausspracheprüfung nach der Übernahme: MP3 lokal als 16-kHz-Mono an whisper.cpp (KI-Bibliothek), Wörter mit Sicherheit gegen die Begriffsliste, nicht gehörte und unsicher erkannte Wörter mit Zeitmarke; ohne Whisper klarer Hinweis | Implementiert | `T0834KiPodcastTests.Aussprache_Abgleich, T0834KiPodcast_Ui.Pruefung_nach_Uebernahme` |
+| WC-25 | Klangprüfung: Tonhöhenschwankung je 3 s (zwei Stimmen zählen nicht als Schwankung), Lautstärke-Schwankung, Pausen je Minute, lange Pausen, Tempo; Hinweise wie „monoton“, ehrlich als Anhaltspunkt beschriftet | Implementiert | `T0834KiPodcastTests.Klang_messen` |
+| WC-26 | Feintuning im Wondercraft-Studio: nur was wondercraft.ai öffentlich schreibt, mit Quelle; ehrlicher Hinweis, dass der Plan dazu nichts sagt; Bedingungen nur verlinkt | Implementiert | `T0834KiPodcastTests.Feintuning_belegt, T0834KiPodcast_Ui.Begriffe_und_Regie` |
+| WC-27 | Echte Ausspracheprüfung mit whisper.cpp auf einer echten deutschen Sprachaufnahme | Geplant | `T0834KiPodcast_Ui.Echte_Spracherkennung` |
+| WC-28 | Höchstlänge des Eingabefelds auf der Gratisseite | Geplant | `–` |
 
-0 von 20 Funktionen getestet (noch kein Testlauf eingelesen).
+0 von 28 Funktionen getestet (noch kein Testlauf eingelesen).

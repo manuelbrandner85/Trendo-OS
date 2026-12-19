@@ -41,7 +41,7 @@ Die Liste mit Prüfung je Zeile steht in `docs/spec/kataloge/STUDIO-AIPODCAST-01
 
 **Studio-Bild:** STUDIO-AIPODCAST-01.jpg wurde lokal mit FLUX.2 [klein] 4B erzeugt, die Prüfsummen stimmen. Die Herkunft steht in STUDIOBILDER.json.
 
-**Neuerungstext:** `installer/neuerungen/0.9.153.md`.
+**Neuerungstext:** Entwurf in `tasks/T-0834-neuerungen-entwurf.md`, wie bei T-0825i. Eine eigene Datei `installer/neuerungen/0.9.153.md` hätte die Version verschoben (LicensingTests: Version muss zur neuesten Notiz passen).
 
 **Katalog:**
 - Funktionsliste: `docs/spec/kataloge/STUDIO-AIPODCAST-01_KATALOG.md`.
@@ -55,6 +55,31 @@ Die Liste mit Prüfung je Zeile steht in `docs/spec/kataloge/STUDIO-AIPODCAST-01
 - Die volle Checkliste steht nur bei der aktuellen Folge (gestartet, sonst die erste ohne MP3). Die anderen Folgen zeigen „n von 7 Schritten erledigt“.
 - Dadurch bleibt auch eine Reihe mit 30 Folgen überschaubar, und die Grenze von 40 Knöpfen in „Einfach“ gilt.
 - Die Stufenwahl ist wie bei allen Programmen in `einfach-vorher-ausgeblendet.txt` eingetragen.
+
+## Teil B: Stimmqualität (Nachtrag 19.12.2026)
+
+Trendo kann die Stimmen bei Wondercraft nicht selbst verändern. Umgesetzt ist deshalb:
+
+- **Regie im Einfügetext:** feste Regieanweisung in jedem Text (`WondercraftKlang.Regie`): natürliches Gespräch, Gefühle passend zum Inhalt, Lachen und Schmunzeln, Pausen, Betonung, keine Vorlese-Stimme, einwandfreies Hochdeutsch.
+- **Begriffsliste je Reihe (Karte „Aussprache und Begriffe“):**
+  - findet Abkürzungen (buchstabiert, englisch buchstabiert oder als Wort), englische Wörter und Fremdwörter in Titel, Themen und Notizen;
+  - Hinweise kann die Person ändern, Einträge entfernen (sie bleiben entfernt) und Namen selbst ergänzen;
+  - die Aussprache kommt in den Text der Folge, in der der Begriff vorkommt;
+  - Text höchstens 1500 Zeichen; das eigene Thema und die Regie bleiben immer vollständig.
+- **Prüfung nach der Übernahme (Knopf „Aussprache und Klang prüfen“):**
+  - Trendo liest die MP3 selbst (NLayer) und gibt Whisper eine 16-kHz-Mono-WAV. whisper.cpp ist das Programm aus der KI-Bibliothek, das schon Lippensync S3-09 und das Musikverstehen nutzen.
+  - Whisper liefert Wörter mit Sicherheit (`-ojf`). Trendo gleicht sie mit der Begriffsliste ab und zeigt nicht gehörte oder unsicher erkannte Wörter mit Zeitmarke.
+  - Dazu misst Trendo Tonhöhe (Schwankung je 3 Sekunden, damit zwei Stimmen nicht als Schwankung zählen), Lautstärke, Pausen je Minute, lange Pausen und das Tempo. Daraus entstehen Hinweise wie „monoton“.
+  - Ohne Whisper sagt Trendo das klar und misst nur den Klang. Das Ergebnis bleibt an der Folge gespeichert.
+  - Beschriftung: „Automatische Prüfung, keine Garantie“.
+- **Feintuning:** nur, was wondercraft.ai öffentlich schreibt („Highlight a word, add emotion or a laugh“, Stimmen aus der Bibliothek), mit Quelle. Ehrlicher Zusatz: Ob das im Gratisplan enthalten ist, steht dort nicht. Die Bedingungen sind nur verlinkt (support.wondercraft.ai).
+- **Offen (WC-27, WC-28):**
+  - Echter Whisper-Lauf: Auf dem Prüf-PC liegt das Modell large-v3-turbo nur halb geladen vor; der Download ist nicht freigegeben. Der Test `Echte_Spracherkennung` meldet „Braucht den PC“ mit Grund.
+  - Höchstlänge des Eingabefelds: wondercraft.ai nennt keine; prüfbar nur über die normale Anzeige.
+
+**Nebenbefund Verträge:**
+- Durch das neue Programm verschob sich die Aufteilung von T-0830 (3). Dabei fiel auf, dass die Suche im Studio „Verträge“ (`con-suche`) ohne Änderungsmarke in den Dokumentdaten stand: Strg+S speicherte sie, Autosichern nicht.
+- Die Suche ist jetzt Ansichtszustand je offenem Dokument. Ältere Dateien liefern den Anfangswert.
 
 ## Abweichungen mit Grund
 
@@ -71,14 +96,16 @@ Die Liste mit Prüfung je Zeile steht in `docs/spec/kataloge/STUDIO-AIPODCAST-01
 
 ## Belege
 
-- Kern: `tests/Trendo.Core.Tests/T0834KiPodcastTests.cs`, 8 Tests:
+- Kern: `tests/Trendo.Core.Tests/T0834KiPodcastTests.cs`, 14 Tests (8 aus Teil A, 6 aus Teil B: Regie und Aussprache, Begriffe erkennen, Begriffsliste, Abgleich mit Whisper, Klang messen, Feintuning mit Quelle):
   - Adressen, Reihe und Anzahl, Einfügetext, Länge, Download-Kandidaten, Übernahme, Checkliste, Adapter;
   - lokal grün, zusammen mit PromptActionTests und QA-15: 96 von 96.
-- UI: `tests/Trendo.App.Tests/T0834KiPodcastUiTests.cs`, 3 Tests:
+- UI: `tests/Trendo.App.Tests/T0834KiPodcastUiTests.cs`, 6 Tests (3 aus Teil A; aus Teil B Begriffe und Regie, Prüfung nach der Übernahme mit echter MP3 und Whisper-Ersatz, echter Whisper-Lauf „Braucht den PC“):
   - der ganze Weg bis zum Podcast-Studio, Browser und Abmelden, Kinderprofil;
   - lokal grün, zusammen mit UebersichtEinfach, PromptBar, StudioFolds, StudioImages, ProgramCatalog und FreigabenKern: 23 von 23;
   - die Ersatzseite auf 127.0.0.1 wird geöffnet, aber nie von Trendo abgerufen (0 Abrufe).
-- Bilder aus dem UI-Test: `reports/T-0834/bilder/kipodcast-reihe.png`, `kipodcast-fund.png`, `kipodcast-folge.png`.
+- Bilder aus dem UI-Test: `reports/T-0834/bilder/kipodcast-reihe.png`, `kipodcast-fund.png`, `kipodcast-folge.png`, `kipodcast-begriffe.png`, `kipodcast-pruefung.png`.
+- Stufe „Einfach“: Dokumentansicht 30 Knöpfe und 389 Wörter (Grenzen 40 und 400); Feintuning zugeklappt.
+- Erster GitHub-Lauf 50426668845 (Stand 983af37f6): rot durch T-0808 (Abmelden-Knöpfe nicht in der Platten-Liste), den Versionstest (eigene Datei 0.9.153.md) und T-0830 (3) Verträge-Suche. Alle drei sind behoben. Die PowerShell-Tests T-0825a und T-0755 waren im Ausgangsstand nicht rot; sie berühren dieses Studio nicht und werden im zweiten Lauf beobachtet.
 - GitHub-Volltest: siehe unten.
 
 ## Offen

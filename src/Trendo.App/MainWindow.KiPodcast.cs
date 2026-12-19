@@ -9,6 +9,7 @@ using Avalonia.Media;
 using Avalonia.Platform;
 using Trendo.Core;
 using Trendo.Core.Kreativ;
+using Trendo.Core.Media;
 using Trendo.Core.Programs;
 using Path = System.IO.Path;
 
@@ -24,6 +25,8 @@ public partial class MainWindow
     public const string WcKey = "ki-podcast-programm";
     const string WcStudio = "STUDIO-AIPODCAST-01";
     const string WcAktion = "kipodcast.seite";
+    /// <summary>Knöpfe, die die gespeicherte Wondercraft-Anmeldung löschen – Claude darf sie nur mit Zustimmung drücken (ClaudeActions.PlattenKnoepfe).</summary>
+    internal static readonly string[] WcPlattenKnoepfe = ["prog-cmd-wc-abmelden", "wc-seite-abmelden"];
 
     /// <summary>Tests: Ersatzseite (z. B. auf 127.0.0.1) statt der echten Wondercraft-Seite.</summary>
     public Uri? WcSeiteOverride { get; set; }
@@ -31,9 +34,11 @@ public partial class MainWindow
     public string WcLetzteAdresse { get; private set; } = "";
     /// <summary>Gerade angebotener Fund im Download-Ordner (wartet auf Ja oder Nein der Person).</summary>
     public string? WcFund { get; private set; }
+    /// <summary>Tests: Spracherkennung ersetzen (16-kHz-WAV → whisper.cpp-JSON). Ohne Ersatz läuft whisper.cpp aus der KI-Bibliothek, falls eingerichtet.</summary>
+    public Func<string, Task<string?>>? WcWhisperOverride { get; set; }
 
     bool _wcWebOpen; NativeWebView? _wcWeb; FileSystemWatcher? _wcWatch; Avalonia.Threading.DispatcherTimer? _wcTimer; string? _wcDoc; bool _wcSucht;
-    ApprovalRequest? _wcFreigabe; DateTime _wcLetzterStart = DateTime.MinValue;
+    bool _wcFeinAuf; ApprovalRequest? _wcFreigabe; DateTime _wcLetzterStart = DateTime.MinValue;
 
     Uri WcSeite => WcSeiteOverride ?? new Uri(WondercraftReihe.Url);
 
@@ -334,6 +339,63 @@ public partial class MainWindow
         catch (Exception e) when (e is not OutOfMemoryException) { _progMsg[WcKey] = "Kopieren ging nicht – markiere den Text und kopiere ihn mit Strg+C."; }
     }
 
+    // ───────────── Aussprache- und Klangprüfung (B3) ─────────────
+
+    const string WcOhneWhisper = "Ausspracheprüfung: Auf diesem PC fehlt die Spracherkennung (Whisper). In der KI-Bibliothek unter „Sprache zu Text“ ein Modell laden, dann erneut prüfen. Tonhöhe, Lautstärke und Pausen sind trotzdem gemessen.";
+
+    /// <summary>Ist whisper.cpp mit einem Modell „Sprache zu Text“ aus der KI-Bibliothek eingerichtet?</summary>
+    public bool WcWhisperBereit => WhisperModel() is not null;
+
+    /// <summary>whisper.cpp auf einer 16-kHz-WAV: Deutsch, ein Wort je Abschnitt, Sicherheit je Token (-ojf). Null, wenn nicht eingerichtet oder fehlgeschlagen.</summary>
+    public async Task<string?> WcWhisperLauf(string wav)
+    {
+        if (WhisperModel() is not { } modell) return null;
+        using var gpu = await GpuSlot("sprache", "KI-Podcast: Aussprache prüfen");
+        var basis = Path.Combine(Path.GetDirectoryName(wav)!, Path.GetFileNameWithoutExtension(wav) + "-woerter");
+        try
+        {
+            var r = await Task.Run(() => Cli.Run(KiStore.RuntimeExe(KiRuntime.WhisperCpp), ["-m", KiStore.ModelFile(modell, modell.Files[0]), "-f", wav, "-l", "de", "-ml", "1", "-sow", "-ojf", "-of", basis], timeoutMs: 1_800_000));
+            return r.Ok && File.Exists(basis + ".json") ? await File.ReadAllTextAsync(basis + ".json") : null;
+        }
+        finally { TryDelete(basis + ".json"); }
+    }
+
+    /// <summary>Übernommene MP3 lokal prüfen: Klang (Tonhöhe, Lautstärke, Pausen, Tempo) immer, Aussprache mit Whisper gegen die Begriffsliste, wenn
+    /// die Spracherkennung eingerichtet ist. Nichts verlässt den PC. Das Ergebnis steht an der Folge.</summary>
+    public async Task<bool> WcPruefen(ProgramDocument d, int nr)
+    {
+        var f = WondercraftReihe.Folgen(d.Data).ElementAtOrDefault(nr - 1);
+        if (f is null || f.Datei.Length == 0 || !File.Exists(f.Datei)) { _progMsg[WcKey] = $"Folge {nr} hat keine MP3 zum Prüfen – erst herunterladen und übernehmen."; Show(WcKey); return false; }
+        _progMsg[WcKey] = $"Folge {nr} wird geprüft …"; Show(WcKey);
+        string? wav = null;
+        try
+        {
+            var buf = await Task.Run(() => AudioFile.Read(f.Datei));
+            string? json = null; string? ohne = null;
+            if (WcWhisperOverride is not null || (WcWhisperBereit && !_opt.Isolated))
+            {
+                wav = Path.Combine(Path.GetTempPath(), "trendo-kipodcast-" + Guid.NewGuid().ToString("N") + ".wav");
+                await Task.Run(() => AudioFile.WriteWav(WondercraftKlang.Mono16k(buf), wav));
+                json = WcWhisperOverride is { } o ? await o(wav) : await WcWhisperLauf(wav);
+                if (json is null) ohne = "Ausspracheprüfung: Die Spracherkennung lief nicht durch. Tonhöhe, Lautstärke und Pausen sind trotzdem gemessen.";
+            }
+            else ohne = WcOhneWhisper;
+            var woerter = json is null ? null : WondercraftKlang.Woerter(json);
+            var klang = await Task.Run(() => WondercraftKlang.Messen(buf, woerter));
+            var funde = woerter is null ? null : WondercraftKlang.Abgleich(woerter, WondercraftKlang.Begriffe(d.Data));
+            d.Edit($"Folge {nr} geprüft", x => WondercraftReihe.PruefungSetzen(x, nr, WondercraftKlang.Ergebnis(klang, funde, ohne, DateTime.Now)));
+            _core.Audit.Append(CurrentPrincipal.Name, "kipodcast.pruefen", $"Folge {nr}");
+            _progMsg[WcKey] = funde is null ? $"Folge {nr}: Klang gemessen. {(ohne ?? "")}" : $"Folge {nr} geprüft: {funde.Count} {(funde.Count == 1 ? "Stelle" : "Stellen")} zum Anhören.";
+            return true;
+        }
+        catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException or FormatException or System.Text.Json.JsonException or InvalidOperationException or NotSupportedException)
+        {
+            _progMsg[WcKey] = $"Die Prüfung von Folge {nr} ging nicht: {e.Message}";
+            return false;
+        }
+        finally { if (wav is not null) TryDelete(wav); Show(WcKey); }
+    }
+
     // ───────────── Oberfläche ─────────────
 
     static readonly IBrush WcWahl = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.Parse("#26C9A227"));
@@ -387,6 +449,32 @@ public partial class MainWindow
             reihe.Children.Add(new TextBlock { Name = "wc-laenge-hinweis", Text = ehrlich, Foreground = TextWarn, FontSize = Schrift.Text, TextWrapping = TextWrapping.Wrap });
         sp.Children.Add(GeldKarte(reihe, "wc-reihe"));
 
+        // 1b. Aussprache: Begriffsliste der Reihe (B2)
+        var bg = new StackPanel { Spacing = 6 };
+        bg.Children.Add(WcTitel("Aussprache und Begriffe"));
+        bg.Children.Add(new TextBlock { Text = "Englische Wörter, Abkürzungen und Namen mit Aussprachehinweis – für den Einfügetext und die Prüfung der MP3.", Foreground = Muted, FontSize = Schrift.Text, TextWrapping = TextWrapping.Wrap });
+        bg.Children.Add(GeldBeschriftet("Notizen zur Reihe (Namen, Fachwörter, Stil)", GeldFeld(WcKey, "wc-notizen", WondercraftKlang.Notizen(r), "Notizen zur Reihe", v => d.Edit("Notizen", x => WondercraftKlang.NotizenSetzen(x, v)), 640, multi: true)));
+        var begriffe = WondercraftKlang.Begriffe(r);
+        for (var i = 0; i < begriffe.Count; i++)
+        {
+            var b = begriffe[i]; var idx = i;
+            var zeile = new WrapPanel { Name = $"wc-begriff-{idx}" };
+            zeile.Children.Add(new TextBlock { Text = $"„{b.Wort}“ · {b.Art}", Foreground = Text, FontSize = Schrift.Text, VerticalAlignment = VerticalAlignment.Center, MinWidth = 220, Margin = new Thickness(0, 0, Raster.A8, Raster.A8) });
+            var hw = GeldFeld(WcKey, $"wc-begriff-hinweis-{idx}", b.Hinweis, $"Aussprachehinweis für {b.Wort}", v => d.Edit($"Aussprache „{b.Wort}“", x => WondercraftKlang.BegriffSetzen(x, b.Wort, v, b.Art)), 360);
+            hw.Margin = new Thickness(0, 0, Raster.A8, Raster.A8);
+            zeile.Children.Add(hw);
+            zeile.Children.Add(WcKnopf($"wc-begriff-weg-{idx}", "Entfernen", () => ProgramRun(WcKey, () => d.Edit($"„{b.Wort}“ entfernt", x => WondercraftKlang.BegriffEntfernen(x, b.Wort))), tip: $"„{b.Wort}“ aus der Begriffsliste nehmen"));
+            bg.Children.Add(zeile);
+        }
+        if (begriffe.Count == 0) bg.Children.Add(new TextBlock { Name = "wc-begriffe-leer", Text = "Noch keine Begriffe. „Begriffe vorschlagen“ sucht in Titel, Themen und Notizen.", Foreground = Muted, FontSize = Schrift.Text, TextWrapping = TextWrapping.Wrap });
+        bg.Children.Add(GeldBeschriftet("Eigenen Begriff hinzufügen (z. B. einen Namen)", GeldFeld(WcKey, "wc-begriff-neu", "", "Wort oder Name", v => { if (v.Trim().Length > 0) d.Edit("Begriff hinzugefügt", x => WondercraftKlang.BegriffSetzen(x, v, "Aussprache prüfen")); }, 360)));
+        bg.Children.Add(new WrapPanel { Children = { WcKnopf("wc-begriffe-vorschlagen", "Begriffe vorschlagen", () => ProgramRun(WcKey, () =>
+        {
+            var neu = 0; d.Edit("Begriffe vorgeschlagen", x => neu = WondercraftKlang.Vorschlagen(x));
+            _progMsg[WcKey] = neu == 0 ? "Keine neuen Begriffe gefunden. Namen trägst du selbst ein." : $"{neu} {(neu == 1 ? "Begriff" : "Begriffe")} vorgeschlagen – bitte die Hinweise prüfen.";
+        }), tip: "Englische Wörter, Abkürzungen und Fremdwörter in Titel, Themen und Notizen finden") } });
+        sp.Children.Add(GeldKarte(bg, "wc-begriffe"));
+
         // 2. Wondercraft-Seite
         var seite = new StackPanel { Spacing = 6 };
         seite.Children.Add(WcTitel("Wondercraft"));
@@ -406,6 +494,22 @@ public partial class MainWindow
             seite.Children.Add(new TextBlock { Text = "Anmeldung klappt hier nicht? „Im Browser öffnen“ – Trendo übernimmt die MP3 genauso aus dem Download-Ordner.", Foreground = Muted, FontSize = Schrift.Hilfe, TextWrapping = TextWrapping.Wrap });
         }
         if (_wcWebOpen || Directory.Exists(WcProfil)) seite.Children.Add(PlatteZiel(WcKnopf("wc-seite-abmelden", "Bei Wondercraft abmelden (Sitzung löschen)", WcAbmelden), $"die gespeicherte Wondercraft-Anmeldung im Ordner „{WcProfil}“"));
+        seite.Children.Add(new WrapPanel { Children = { WcKnopf("wc-bedingungen-oeffnen", "Bedingungen von Wondercraft lesen", () => LaunchWeb(WondercraftReihe.BedingungenUrl), tip: "Öffnet die Nutzungsbedingungen auf der Seite von Wondercraft im Browser") } });
+        var fein = new StackPanel { Name = "wc-feintuning", Spacing = 4 };
+        for (var i = 0; i < WondercraftKlang.Feintuning.Length; i++)
+        {
+            var (schritt, quelle) = WondercraftKlang.Feintuning[i];
+            var tb = new TextBlock { Name = $"wc-fein-{i}", Text = $"{i + 1}. {schritt}" + (quelle.Length > 0 ? $" (Quelle: {quelle})" : ""), Foreground = Text, FontSize = Schrift.Text, TextWrapping = TextWrapping.Wrap };
+            AutomationProperties.SetName(tb, $"Feintuning Schritt {i + 1}: {schritt}");
+            fein.Children.Add(tb);
+        }
+        fein.Children.Add(new TextBlock { Text = WondercraftKlang.FeintuningEhrlich, Foreground = Muted, FontSize = Schrift.Hilfe, TextWrapping = TextWrapping.Wrap });
+        // zugeklappt: die Seite bleibt ruhig (V10: „Einfach“ höchstens 400 Wörter), aufgeklappt mit Tastatur erreichbar
+        var feinAuf = new Expander { Name = "wc-feintuning-auf", Header = "Feintuning im Wondercraft-Studio (nach Anmeldung)", IsExpanded = _wcFeinAuf, HorizontalAlignment = HorizontalAlignment.Stretch,
+            Content = new Border { Padding = new Thickness(Raster.A4, Raster.A8), Child = fein } };
+        AutomationProperties.SetName(feinAuf, "Feintuning im Wondercraft-Studio");
+        feinAuf.PropertyChanged += (_, e) => { if (e.Property == Expander.IsExpandedProperty) _wcFeinAuf = feinAuf.IsExpanded; };
+        seite.Children.Add(feinAuf);
         sp.Children.Add(GeldKarte(seite, "wc-seite"));
 
         // 3. Fertige Folgen übernehmen
@@ -502,7 +606,17 @@ public partial class MainWindow
                 WcKnopf($"wc-anlegen-{nr}", "Im Studio „Podcast aufnehmen“ anlegen", () => _ = WcImPodcastStudio(d, nr), true, "Folge zum Schneiden, mit Kapiteln, Intro und Outro, MP3 und Feed", da),
                 WcKnopf($"wc-abspielen-{nr}", "Abspielen", () => Launch(f.Datei), an: da),
                 WcKnopf($"wc-loesen-{nr}", "MP3 von der Folge lösen", () => ProgramRun(WcKey, () => d.Edit($"Folge {nr}: MP3 gelöst", x => WondercraftReihe.Loesen(x, nr))), tip: "Die Datei bleibt im Ordner, die Folge kann eine neue MP3 bekommen."),
+                WcKnopf($"wc-pruefen-{nr}", "Aussprache und Klang prüfen", () => _ = WcPruefen(d, nr), tip: "Lokal: Begriffe mit Whisper abgleichen, Tonhöhe, Lautstärke und Pausen messen", an: da),
             } });
+            var ergebnis = WondercraftKlang.Zeilen(WondercraftReihe.Pruefung(d.Data, nr));
+            if (ergebnis.Count > 0)
+            {
+                var pr = new StackPanel { Name = $"wc-pruefung-{nr}", Spacing = 2 };
+                pr.Children.Add(new TextBlock { Text = "Prüfung", Foreground = Text, FontSize = Schrift.Text, FontWeight = FontWeight.SemiBold });
+                foreach (var z in ergebnis) pr.Children.Add(new SelectableTextBlock { Text = z, Foreground = Text, FontSize = Schrift.Text, TextWrapping = TextWrapping.Wrap });
+                pr.Children.Add(new TextBlock { Text = WondercraftKlang.Ehrlich, Foreground = Muted, FontSize = Schrift.Hilfe, TextWrapping = TextWrapping.Wrap });
+                sp.Children.Add(new Border { Padding = new Thickness(Raster.A12, Raster.A8), CornerRadius = new CornerRadius(8), BorderBrush = Edge, BorderThickness = new Thickness(1), Child = pr });
+            }
         }
         return sp;
     }

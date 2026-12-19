@@ -58,7 +58,7 @@ public class T0834KiPodcastTests
         Assert.False(WondercraftReihe.Beobachten(j)); // nur echtes true zählt als Zustimmung
     }
 
-    [Fact(DisplayName = "T-0834 KI-Podcast (Wondercraft) – Einfügetext: Deutsch, Folge n von N, Länge, Bezug auf vorige und nächste Folge, höchstens 1000 Zeichen")]
+    [Fact(DisplayName = "T-0834 KI-Podcast (Wondercraft) – Einfügetext: Deutsch, Folge n von N, Länge, Bezug auf vorige und nächste Folge, höchstens 1500 Zeichen")]
     public void Einfuegetext()
     {
         var r = WondercraftReihe.NeueReihe("Gärtnern auf dem Balkon", 3, 5);
@@ -76,7 +76,7 @@ public class T0834KiPodcastTests
         Assert.DoesNotContain("nächste Folge", t3);
 
         var allein = WondercraftReihe.NeueReihe("", 1, 1); WondercraftReihe.Thema(allein, 1, "Tee");
-        Assert.Equal("Deutschsprachiger Podcast. Thema: Tee. Sprache: Deutsch. Länge: etwa 1 Minute. Zwei Stimmen im lockeren Gespräch, leicht verständlich, mit einem konkreten Beispiel.", WondercraftReihe.Text(allein, 1));
+        Assert.Equal("Deutschsprachiger Podcast. Thema: Tee. Sprache: Deutsch. Länge: etwa 1 Minute. Zwei Stimmen im lockeren Gespräch, leicht verständlich, mit einem konkreten Beispiel.\n\n" + WondercraftKlang.Regie, WondercraftReihe.Text(allein, 1));
 
         var lang = WondercraftReihe.NeueReihe(new string('T', 120), 3, 5);
         for (var i = 1; i <= 3; i++) WondercraftReihe.Thema(lang, i, new string((char)('a' + i), 300));
@@ -192,4 +192,167 @@ public class T0834KiPodcastTests
         Assert.Contains("Sprache „German“ wählen", t);
         Assert.Contains("1:24", t);
     });
+
+    // ───────────── B: Stimmqualität ─────────────
+
+    [Fact(DisplayName = "T-0834 KI-Podcast (Wondercraft) – Regie im Einfügetext: lebendig, Gefühle, Lachen, Pausen, keine Vorlese-Stimme; Aussprache nur für Begriffe dieser Folge; höchstens 1500 Zeichen")]
+    public void Regie_und_Aussprache_im_Text()
+    {
+        foreach (var w in new[] { "lebendiges Gespräch", "keine Vorlese-Stimme", "Lachen oder Schmunzeln", "Pausen", "Betonung", "ernst", "freudig", "Hochdeutsch" })
+            Assert.Contains(w, WondercraftKlang.Regie);
+        var r = WondercraftReihe.NeueReihe("Technik", 2, 5);
+        WondercraftReihe.Thema(r, 1, "Wie ein Podcast entsteht");
+        WondercraftReihe.Thema(r, 2, "Was die NASA plant");
+        Assert.Equal(2, WondercraftKlang.Vorschlagen(r));
+        var t1 = WondercraftReihe.Text(r, 1); var t2 = WondercraftReihe.Text(r, 2);
+        Assert.Contains(WondercraftKlang.Regie, t1);
+        Assert.Contains("Aussprache: „Podcast“ englisch aussprechen.", t1);
+        Assert.DoesNotContain("NASA“", t1);
+        Assert.Contains("„NASA“ als Wort sprechen", t2);
+        // Hinweis von der Person geändert → so im Text; Wort nur als ganzes Wort („Podcaster“ zählt nicht als „Podcast“)
+        WondercraftKlang.BegriffSetzen(r, "Podcast", "englisch: Pod-kast");
+        Assert.Contains("„Podcast“ englisch: Pod-kast", WondercraftReihe.Text(r, 1));
+        WondercraftReihe.Thema(r, 1, "Ein Tag als Podcaster");
+        Assert.DoesNotContain("Aussprache", WondercraftReihe.Text(r, 1));
+        // sehr lang: Thema und Regie bleiben, Aussprache gekürzt, nie über der Grenze
+        var lang = WondercraftReihe.NeueReihe(new string('T', 120), 3, 5);
+        WondercraftReihe.Thema(lang, 2, new string('x', 280) + " Meeting Podcast");
+        for (var i = 0; i < 30; i++) WondercraftKlang.BegriffSetzen(lang, "Wort" + i, new string('h', 100));
+        WondercraftKlang.NotizenSetzen(lang, string.Join(" ", Enumerable.Range(0, 30).Select(i => "Wort" + i)));
+        var tl = WondercraftReihe.Text(lang, 2);
+        Assert.True(tl.Length <= WondercraftReihe.MaxText, tl.Length.ToString());
+        Assert.Contains(new string('x', 280), tl); Assert.Contains(WondercraftKlang.Regie, tl);
+    }
+
+    [Fact(DisplayName = "T-0834 KI-Podcast (Wondercraft) – Begriffe erkennen: Abkürzungen, englische Wörter, Fremdwörter; deutsche Wörter auf -ing und Umlaute bleiben unberührt")]
+    public void Begriffe_erkennen()
+    {
+        var b = WondercraftKlang.Erkennen("KI-Podcast über Social Media, Meeting-Tipps, die NASA, Recycling und Coaching. Im Frühling gießen wir den Hering? Nein: Lehrling, Schmetterling, Ring.");
+        string? H(string w) => b.FirstOrDefault(x => x.Wort == w)?.Hinweis;
+        Assert.Equal("Buchstaben einzeln: K-I", H("KI"));
+        Assert.Equal("als Wort sprechen", H("NASA"));
+        Assert.Equal("englisch aussprechen", H("Podcast"));
+        Assert.Equal("englisch aussprechen", H("Social"));
+        Assert.Equal("englisch aussprechen", H("Media"));
+        Assert.Equal("englisch aussprechen", H("Meeting"));
+        Assert.Equal("englisch aussprechen", H("Recycling"));
+        Assert.NotNull(H("Coaching"));
+        foreach (var de in new[] { "Frühling", "gießen", "Hering", "Lehrling", "Schmetterling", "Ring", "Tipps", "über", "Nein" }) Assert.Null(H(de));
+        Assert.Equal("englisch buchstabieren: A-I", WondercraftKlang.Erkennen("AI")[0].Hinweis);
+        Assert.Equal("Fremdwort – Aussprache prüfen", WondercraftKlang.Erkennen("Couture")[0].Hinweis);
+        Assert.Empty(WondercraftKlang.Erkennen("Der Garten blüht im Sommer 2026."));
+    }
+
+    [Fact(DisplayName = "T-0834 KI-Podcast (Wondercraft) – Begriffsliste: Vorschlag, Hinweis ändern bleibt, Entfernen bleibt entfernt, Notizen zählen, Grenzen mit verständlicher Ablehnung")]
+    public void Begriffsliste()
+    {
+        var r = WondercraftReihe.NeueReihe("Social Media für Vereine", 2, 3);
+        WondercraftKlang.NotizenSetzen(r, "Gast: Erika Muster vom TÜV");
+        Assert.Equal(3, WondercraftKlang.Vorschlagen(r)); // Social, Media, TÜV
+        WondercraftKlang.BegriffSetzen(r, "media", "englisch: Mie-di-a"); // Groß/klein egal, nur Hinweis geändert
+        WondercraftKlang.BegriffEntfernen(r, "Social");
+        WondercraftKlang.BegriffSetzen(r, "Erika Muster", "Name, Betonung auf E");
+        Assert.Equal(0, WondercraftKlang.Vorschlagen(r));
+        var l = WondercraftKlang.Begriffe(r);
+        Assert.Equal(["Media", "TÜV", "Erika Muster"], l.Select(x => x.Wort));
+        Assert.Equal("englisch: Mie-di-a", l[0].Hinweis);
+        Assert.Equal("eigener Begriff", l[2].Art);
+        // wieder eingetragen gilt der entfernte Begriff wieder
+        WondercraftKlang.BegriffSetzen(r, "Social", "englisch");
+        Assert.Contains(WondercraftKlang.Begriffe(r), x => x.Wort == "Social");
+
+        Assert.Contains("zuerst ein Wort", Assert.Throws<ArgumentException>(() => WondercraftKlang.BegriffSetzen(r, "  ", "x")).Message);
+        Assert.Contains("zu lang", Assert.Throws<ArgumentException>(() => WondercraftKlang.BegriffSetzen(r, new string('w', 61), "x")).Message);
+        Assert.Contains("zu lang", Assert.Throws<ArgumentException>(() => WondercraftKlang.BegriffSetzen(r, "Wort", new string('h', 121))).Message);
+        Assert.Contains("zu lang", Assert.Throws<ArgumentException>(() => WondercraftKlang.NotizenSetzen(r, new string('n', 1001))).Message);
+        for (var i = WondercraftKlang.Begriffe(r).Count; i < WondercraftKlang.MaxBegriffe; i++) WondercraftKlang.BegriffSetzen(r, "W" + i, "");
+        Assert.Contains("schon 40", Assert.Throws<InvalidOperationException>(() => WondercraftKlang.BegriffSetzen(r, "Zuviel", "")).Message);
+        WondercraftKlang.BegriffSetzen(r, "W10", "geändert"); // Ändern geht auch bei voller Liste
+    }
+
+    /// <summary>whisper.cpp-Ausgabe mit -ml 1 -ojf (ein Wort je Abschnitt, Sicherheit je Token).</summary>
+    internal static string WhisperJson(params (string Wort, int Von, int Bis, double P)[] w) => new JsonObject
+    {
+        ["transcription"] = new JsonArray([.. w.Select(x => (JsonNode)new JsonObject
+        {
+            ["text"] = " " + x.Wort, ["offsets"] = new JsonObject { ["from"] = x.Von, ["to"] = x.Bis },
+            ["tokens"] = new JsonArray(new JsonObject { ["text"] = "[_BEG_]", ["p"] = 0.1 }, new JsonObject { ["text"] = " " + x.Wort, ["p"] = x.P }),
+        })]),
+    }.ToJsonString();
+
+    [Fact(DisplayName = "T-0834 KI-Podcast (Wondercraft) – Aussprache: Whisper-Wörter mit Sicherheit lesen, Begriffe abgleichen (auch über zwei Wörter), Funde mit Zeitmarke")]
+    public void Aussprache_Abgleich()
+    {
+        var json = WhisperJson(("Heute", 0, 400, 0.95), ("reden", 400, 800, 0.9), ("wir", 800, 1000, 0.97), ("über", 1000, 1300, 0.9), ("Social", 1300, 1700, 0.88),
+            ("Media", 1700, 2100, 0.85), ("und", 2100, 2300, 0.99), ("die", 2300, 2400, 0.99), ("Nasa,", 62000, 62500, 0.31), ("Quuxblatt", 75000, 75600, 0.2));
+        var w = WondercraftKlang.Woerter(json);
+        Assert.Equal(10, w.Count);
+        Assert.Equal("Social", w[4].Text); Assert.Equal(1.3, w[4].Von, 3); Assert.Equal(0.88, w[4].Sicherheit!.Value, 3);
+        var begriffe = new List<WondercraftKlang.Begriff> { new("Social Media", "englisch", "Englisch"), new("NASA", "als Wort sprechen", "Abkürzung"), new("Meeting", "englisch", "Englisch") };
+        var f = WondercraftKlang.Abgleich(w, begriffe);
+        Assert.DoesNotContain(f, x => x.Wort == "Social Media");
+        var nasa = Assert.Single(f, x => x.Wort == "NASA");
+        Assert.Equal("1:02", WondercraftKlang.Zeit(nasa.Zeit!.Value)); Assert.Contains("unsicher erkannt (31", nasa.Was); Assert.Contains("als Wort sprechen", nasa.Was);
+        var meeting = Assert.Single(f, x => x.Wort == "Meeting"); Assert.Null(meeting.Zeit); Assert.Contains("nicht erkannt", meeting.Was);
+        var sonst = Assert.Single(f, x => x.Wort == "Quuxblatt"); Assert.Equal(75.0, sonst.Zeit!.Value, 3);
+        Assert.DoesNotContain(f, x => x.Wort == "die"); // kurze Füllwörter nie
+        // ohne Token-Sicherheit (-oj): nur „nicht erkannt“
+        var ohne = WondercraftKlang.Woerter("""{"transcription":[{"text":" Hallo","offsets":{"from":0,"to":300}},{"text":"[Musik]","offsets":{"from":300,"to":900}}]}""");
+        Assert.Single(ohne); Assert.Null(ohne[0].Sicherheit);
+        // Ergebnis bleibt an der Folge und wird lesbar angezeigt
+        var e = WondercraftKlang.Ergebnis(null, f, null, new DateTime(2026, 12, 19, 10, 0, 0, DateTimeKind.Utc));
+        var z = WondercraftKlang.Zeilen(JsonNode.Parse(e.ToJsonString()) as JsonObject);
+        Assert.Contains("1:02 · „NASA“: unsicher erkannt (31 %) – anhören, als Wort sprechen", z.Select(x => x.Replace(' ', ' ')));
+        Assert.Contains(z, x => x.StartsWith("„Meeting“: nicht erkannt", StringComparison.Ordinal));
+        Assert.Equal(["Aussprache: alle Begriffe erkannt, keine unsicheren Wörter."], WondercraftKlang.Zeilen(WondercraftKlang.Ergebnis(null, [], null, DateTime.UtcNow)));
+    }
+
+    /// <summary>Sprechähnlicher Ton: Grundton mit Obertönen, wahlweise mit wechselnder Tonhöhe, Lautstärke und Pausen.</summary>
+    internal static Trendo.Core.Media.AudioBuf Stimme(bool lebendig, double sekunden = 30, int rate = 16000)
+    {
+        var n = (int)(sekunden * rate); var x = new float[n]; double phase = 0;
+        for (var i = 0; i < n; i++)
+        {
+            var t = i / (double)rate;
+            var f0 = lebendig ? 165 * Math.Pow(2, 4.0 / 12 * Math.Sin(2 * Math.PI * 0.7 * t)) : 150;
+            phase += 2 * Math.PI * f0 / rate;
+            var amp = lebendig ? 0.25 + 0.2 * Math.Sin(2 * Math.PI * 0.45 * t) : 0.35;
+            if (lebendig && t % 2.5 > 2.0) amp = 0; // Pause von 0,5 s alle 2,5 s
+            x[i] = (float)(amp * (Math.Sin(phase) + 0.5 * Math.Sin(2 * phase) + 0.25 * Math.Sin(3 * phase)) / 1.75);
+        }
+        return new Trendo.Core.Media.AudioBuf(rate, [x, x]);
+    }
+
+    [Fact(DisplayName = "T-0834 KI-Podcast (Wondercraft) – Klang: gleichförmige Stimme ohne Pausen heißt „monoton“ und „kaum Pausen“, wechselnde Stimme „lebendig“ mit Betonung; Stille wird gemeldet")]
+    public void Klang_messen()
+    {
+        var mono = WondercraftKlang.Messen(Stimme(false));
+        Assert.True(mono.TonhoeheHalbtoene < 1.2, mono.TonhoeheHalbtoene.ToString());
+        Assert.Contains(mono.Hinweise, h => h.StartsWith("Tonhöhe: wirkt monoton", StringComparison.Ordinal));
+        Assert.Contains(mono.Hinweise, h => h.StartsWith("Lautstärke: sehr gleichförmig", StringComparison.Ordinal));
+        Assert.Contains(mono.Hinweise, h => h.StartsWith("Pausen: kaum Pausen", StringComparison.Ordinal));
+
+        var lebendig = WondercraftKlang.Messen(Stimme(true));
+        Assert.True(lebendig.TonhoeheHalbtoene >= 2.0, lebendig.TonhoeheHalbtoene.ToString());
+        Assert.Contains(lebendig.Hinweise, h => h.StartsWith("Tonhöhe: lebendig", StringComparison.Ordinal));
+        Assert.Contains(lebendig.Hinweise, h => h.StartsWith("Lautstärke: mit Betonung", StringComparison.Ordinal));
+        Assert.InRange(lebendig.PausenProMinute, 20, 28); // 0,5 s Pause alle 2,5 s
+        Assert.Equal(30, lebendig.Sekunden, 1);
+
+        var still = WondercraftKlang.Messen(Trendo.Core.Media.AudioBuf.Silence(5, 16000, 1));
+        Assert.Equal(["Die Datei ist stumm oder zu kurz für eine Messung."], still.Hinweise);
+        // 16-kHz-Mono für Whisper: Länge stimmt, Stereo wird gemittelt
+        var m = WondercraftKlang.Mono16k(new Trendo.Core.Media.AudioBuf(44100, [new float[44100], Enumerable.Repeat(0.5f, 44100).ToArray()]));
+        Assert.Equal(16000, m.Rate); Assert.Single(m.Data); Assert.Equal(16000, m.Length); Assert.Equal(0.25f, m.Data[0][8000], 3);
+    }
+
+    [Fact(DisplayName = "T-0834 KI-Podcast (Wondercraft) – Feintuning nur mit Quelle von wondercraft.ai, ehrlicher Hinweis zum Plan; Bedingungen nur verlinkt")]
+    public void Feintuning_belegt()
+    {
+        Assert.All(WondercraftKlang.Feintuning.Where(f => f.Quelle.Length > 0), f => Assert.StartsWith("https://www.wondercraft.ai/", f.Quelle));
+        Assert.Contains(WondercraftKlang.Feintuning, f => f.Schritt.Contains("Highlight a word, add emotion or a laugh", StringComparison.Ordinal));
+        Assert.Contains("kostenlosen Plan", WondercraftKlang.FeintuningEhrlich);
+        Assert.StartsWith("https://support.wondercraft.ai/", WondercraftReihe.BedingungenUrl);
+        Assert.True(WondercraftReihe.Innen(new Uri(WondercraftReihe.BedingungenUrl)));
+    }
 }

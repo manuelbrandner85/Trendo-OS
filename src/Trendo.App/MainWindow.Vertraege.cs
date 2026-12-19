@@ -91,7 +91,7 @@ public partial class MainWindow
     public Vertrag ConAdd(ProgramDocument d)
     {
         var v = new Vertrag { Id = NewId("v"), Name = "Neuer Vertrag", Beginn = Vertraege.Iso(ConNow), Kategorie = "Sonstiges" };
-        ConChange(d, "Vertrag", o => o.Vertraege.Insert(0, v)); d.Data["sel"] = v.Id; d.Data["ansicht"] = "vertrag"; d.Data["suche"] = ""; d.Data["filter"] = "";
+        ConChange(d, "Vertrag", o => o.Vertraege.Insert(0, v)); d.Data["sel"] = v.Id; d.Data["ansicht"] = "vertrag"; d.Data.Remove("suche"); _conSuche.AddOrUpdate(d, ""); d.Data["filter"] = "";
         _progMsg[ConKey] = "Neuer Vertrag – im Bereich „Vertrag“ Anbieter, Beginn, Vertragsdauer und Kündigungsfrist eintragen.";
         return v;
     }

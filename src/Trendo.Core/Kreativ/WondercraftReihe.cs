@@ -13,7 +13,9 @@ public static class WondercraftReihe
     /// <summary>Die einzige Seite, die das Studio öffnet (kostenloser Podcast-Generator).</summary>
     public const string Url = "https://www.wondercraft.ai/tools/ai-podcast-generator";
     public const string Herkunft = "erzeugt mit Wondercraft";
-    public const int MaxFolgen = 30, MaxLaenge = 30, MaxTitel = 120, MaxThema = 300, MaxText = 1000;
+    public const int MaxFolgen = 30, MaxLaenge = 30, MaxTitel = 120, MaxThema = 300, MaxText = 1500;
+    /// <summary>Nutzungsbedingungen von Wondercraft (im Fuß ihrer Seiten verlinkt). Trendo verweist nur darauf und gibt sie nicht wieder.</summary>
+    public const string BedingungenUrl = "https://support.wondercraft.ai/articles/3391606129-terms-of-service";
     /// <summary>Was unser Test auf der Gratisseite ergab (19.12.2026, Wunsch „etwa 5 Minuten lang“ → 1:24). Nur Erfahrungswert, keine Zusage von Wondercraft.</summary>
     public const string LaengeEhrlich = "Die Gratisseite macht nach unserem Test etwa 1 bis 1,5 Minuten pro Folge (Test mit „etwa 5 Minuten lang“ ergab 1:24). Längere Folgen gibt Wondercraft dort nicht her.";
     public const string KontoHinweis = "Zum Herunterladen verlangt Wondercraft ein kostenloses Konto. Das legst du selbst auf der Seite an – Trendo sieht und speichert keine Anmeldedaten.";
@@ -142,7 +144,8 @@ public static class WondercraftReihe
     /// <summary>Ehrlicher Hinweis zur Wunschlänge: über 1,5 Minuten liefert die Gratisseite nach unserem Test nicht.</summary>
     public static string? LaengeHinweis(int minuten) => minuten > 1 ? LaengeEhrlich : null;
 
-    /// <summary>Fertiger deutscher Text zum Einfügen auf der Wondercraft-Seite (höchstens 1000 Zeichen).</summary>
+    /// <summary>Fertiger deutscher Text zum Einfügen auf der Wondercraft-Seite (höchstens 1500 Zeichen): Auftrag, Regieanweisung für lebendige Stimmen
+    /// und die Aussprache der Begriffe aus der Begriffsliste, die in dieser Folge vorkommen. Eine Höchstlänge nennt Wondercraft nicht (offen, siehe Katalog).</summary>
     public static string Text(JsonObject r, int nr)
     {
         Eintrag(r, nr); var alle = Folgen(r); var f = alle[nr - 1];
@@ -156,12 +159,18 @@ public static class WondercraftReihe
         sb.Append("Zwei Stimmen im lockeren Gespräch, leicht verständlich, mit einem konkreten Beispiel. ");
         if (n > 1 && nr == 1) sb.Append("Stellt die Reihe am Anfang in einem Satz vor. ");
         if (nr > 1 && alle[nr - 2].Thema.Length > 0) sb.Append($"Knüpft kurz an die vorige Folge „{alle[nr - 2].Thema}“ an. ");
-        if (nr < n && alle[nr].Thema.Length > 0) sb.Append($"Endet mit einem Satz Ausblick auf die nächste Folge „{alle[nr].Thema}“.");
-        else if (n > 1 && nr == n) sb.Append("Endet mit einer kurzen Zusammenfassung der ganzen Reihe.");
-        var t = sb.ToString().Trim();
+        if (nr < n && alle[nr].Thema.Length > 0) sb.Append($"Endet mit einem Satz Ausblick auf die nächste Folge „{alle[nr].Thema}“. ");
+        else if (n > 1 && nr == n) sb.Append("Endet mit einer kurzen Zusammenfassung der ganzen Reihe. ");
+        var regie = WondercraftKlang.Regie; var aussprache = WondercraftKlang.Aussprache(r, f.Thema);
+        var t = (sb.ToString().TrimEnd() + "\n\n" + regie + (aussprache.Length > 0 ? "\n" + aussprache : "")).Trim();
         if (t.Length <= MaxText) return t;
-        // zu lang (sehr lange Themen): Bezüge auf andere Folgen weglassen, das eigene Thema bleibt vollständig
-        var kurz = $"Deutschsprachiger Podcast{(titel.Length > 0 ? $" der Reihe „{titel}“" : "")}, Folge {nr}. Thema: {f.Thema}. Sprache: Deutsch. Länge: etwa {f.Minuten} Minuten. Zwei Stimmen im Gespräch, leicht verständlich.";
+        // zu lang (sehr lange Themen): Bezüge auf andere Folgen weglassen, das eigene Thema und die Regie bleiben vollständig, die Aussprache wird gekürzt
+        var kurz = $"Deutschsprachiger Podcast{(titel.Length > 0 ? $" der Reihe „{titel}“" : "")}, Folge {nr}. Thema: {f.Thema}. Sprache: Deutsch. Länge: etwa {f.Minuten} Minuten. Zwei Stimmen im Gespräch, leicht verständlich.\n\n" + regie;
+        for (var max = 8; max >= 1; max--)
+        {
+            var a = WondercraftKlang.Aussprache(r, f.Thema, max);
+            if (a.Length > 0 && kurz.Length + 1 + a.Length <= MaxText) return kurz + "\n" + a;
+        }
         return kurz.Length <= MaxText ? kurz : kurz[..MaxText];
     }
 
@@ -214,14 +223,18 @@ public static class WondercraftReihe
         Directory.CreateDirectory(ordner);
         var ziel = ZielDatei(ordner, nr, Str(f["thema"]));
         File.Copy(quelle, ziel);
-        f["datei"] = ziel; f["herkunft"] = Herkunft; f["original"] = Path.GetFileName(quelle);
+        f["datei"] = ziel; f["herkunft"] = Herkunft; f["original"] = Path.GetFileName(quelle); f.Remove("pruefung");
         Ignorieren(r, quelle);
         if (Aktiv(r) == nr) r.Remove("aktiv");
         return ziel;
     }
 
     /// <summary>Datei von der Folge lösen (die Datei selbst bleibt im Ordner).</summary>
-    public static void Loesen(JsonObject r, int nr) { var f = Eintrag(r, nr); f["datei"] = ""; f.Remove("herkunft"); f.Remove("original"); }
+    public static void Loesen(JsonObject r, int nr) { var f = Eintrag(r, nr); f["datei"] = ""; f.Remove("herkunft"); f.Remove("original"); f.Remove("pruefung"); }
+
+    /// <summary>Ergebnis der Aussprache- und Klangprüfung an der Folge (siehe <see cref="WondercraftKlang"/>).</summary>
+    public static void PruefungSetzen(JsonObject r, int nr, JsonObject ergebnis) => Eintrag(r, nr)["pruefung"] = ergebnis;
+    public static JsonObject? Pruefung(JsonObject r, int nr) => Eintrag(r, nr)["pruefung"] as JsonObject;
 
     /// <summary>Beschreibung für das Studio „Podcast aufnehmen“ – mit Herkunftsvermerk und Hinweis auf die Bedingungen.</summary>
     public static string Beschreibung(JsonObject r, int nr)

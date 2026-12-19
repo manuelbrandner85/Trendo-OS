@@ -1,6 +1,6 @@
 # KI-Podcast (Wondercraft) – Funktionsmatrix
 
-Studio: KI-Podcast (Wondercraft) (STUDIO-AIPODCAST-01) · Bereich: Kreativ & Medien · Seite: `ki-podcast-programm` · Stand: 0.9.152 (Stand e4336e4)
+Studio: KI-Podcast (Wondercraft) (STUDIO-AIPODCAST-01) · Bereich: Kreativ & Medien · Seite: `ki-podcast-programm` · Stand: 0.9.152 (Stand 983af37)
 
 Quelle: `docs/spec/kataloge/STUDIO-AIPODCAST-01_KATALOG.md`
 
@@ -9,7 +9,7 @@ Quelle: `docs/spec/kataloge/STUDIO-AIPODCAST-01_KATALOG.md`
 | WC-01 | Reihe planen: Titel (höchstens 120 Zeichen), 1 bis 30 Folgen, Thema je Folge (höchstens 300 Zeichen); Themen bleiben beim Ändern der Anzahl | Vorhanden | umgesetzt |
 | WC-02 | Eine Folge mit übernommener MP3 wird beim Verkleinern nie still entfernt | Vorhanden | umgesetzt |
 | WC-03 | Wunschlänge 1, 3, 5, 10, 15 Minuten mit ehrlichem Hinweis: Gratisseite etwa 1 bis 1,5 Minuten je Folge (Test „etwa 5 Minuten lang“ ergab 1:24) | Vorhanden | umgesetzt |
-| WC-04 | Deutscher Einfügetext je Folge: Folge n von N, Thema, Sprache, Länge, Bezug auf vorige und nächste Folge, Zusammenfassung in der letzten; höchstens 1000 Zeichen | Vorhanden | umgesetzt |
+| WC-04 | Deutscher Einfügetext je Folge: Folge n von N, Thema, Sprache, Länge, Bezug auf vorige und nächste Folge, Zusammenfassung in der letzten; höchstens 1500 Zeichen | Vorhanden | umgesetzt |
 | WC-05 | „Text kopieren“ in die Zwischenablage, „Folge starten“ kopiert, hakt Schritt 1 ab, merkt den Startzeitpunkt und öffnet die Seite | Vorhanden | umgesetzt |
 | WC-06 | Checkliste mit sieben Schritten je Folge, abhaken und zurücknehmen, gespeichert im Dokument; ganz sichtbar bei der aktuellen Folge, die übrigen zeigen „n von 7 erledigt“ | Vorhanden | umgesetzt |
 | WC-07 | Wondercraft-Seite im eingebauten Browser (WebView2, eigenes Profil wie bei Mixamo); im Fenster bleiben nur Wondercraft, Anmeldeseiten (Google, Apple, Microsoft) und Tondateien, alles andere öffnet der normale Browser | Vorhanden | umgesetzt |
@@ -26,6 +26,14 @@ Quelle: `docs/spec/kataloge/STUDIO-AIPODCAST-01_KATALOG.md`
 | WC-18 | Auftrag außerhalb des Studios: Reihe aus Themen als Textdatei mit Einfügetexten und Checkliste | Vorhanden | umgesetzt |
 | WC-19 | Echter Lauf auf der Wondercraft-Seite im eingebauten Browser | Noch zu entwickeln | offen |
 | WC-20 | Längere Folgen als etwa 1,5 Minuten | Noch zu entwickeln | offen |
+| WC-21 | Regieanweisung in jedem Einfügetext: lebendiges Gespräch, Gefühle passend zum Inhalt (ernst, freudig, begeistert, nachdenklich), kurzes Lachen und Schmunzeln, Pausen, Betonung, keine Vorlese-Stimme, einwandfreies Hochdeutsch | Vorhanden | umgesetzt |
+| WC-22 | Begriffsliste je Reihe: englische Wörter, Abkürzungen (buchstabiert oder als Wort) und Fremdwörter aus Titel, Themen und Notizen vorschlagen; Hinweis ändern, entfernen (bleibt entfernt), Namen selbst ergänzen; höchstens 40 Begriffe | Vorhanden | umgesetzt |
+| WC-23 | Aussprachezeile im Einfügetext nur für Begriffe, die in Thema oder Notizen vorkommen (ganzes Wort), mit dem Hinweis der Person | Vorhanden | umgesetzt |
+| WC-24 | Ausspracheprüfung nach der Übernahme: MP3 lokal als 16-kHz-Mono an whisper.cpp (KI-Bibliothek), Wörter mit Sicherheit gegen die Begriffsliste, nicht gehörte und unsicher erkannte Wörter mit Zeitmarke; ohne Whisper klarer Hinweis | Vorhanden | umgesetzt |
+| WC-25 | Klangprüfung: Tonhöhenschwankung je 3 s (zwei Stimmen zählen nicht als Schwankung), Lautstärke-Schwankung, Pausen je Minute, lange Pausen, Tempo; Hinweise wie „monoton“, ehrlich als Anhaltspunkt beschriftet | Vorhanden | umgesetzt |
+| WC-26 | Feintuning im Wondercraft-Studio: nur was wondercraft.ai öffentlich schreibt, mit Quelle; ehrlicher Hinweis, dass der Plan dazu nichts sagt; Bedingungen nur verlinkt | Vorhanden | umgesetzt |
+| WC-27 | Echte Ausspracheprüfung mit whisper.cpp auf einer echten deutschen Sprachaufnahme | Noch zu entwickeln | offen |
+| WC-28 | Höchstlänge des Eingabefelds auf der Gratisseite | Noch zu entwickeln | offen |
 
 ## Werkzeuge der Oberfläche
 - Seite öffnen (Wondercraft)

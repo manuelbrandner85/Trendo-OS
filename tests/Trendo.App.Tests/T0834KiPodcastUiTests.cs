@@ -219,4 +219,160 @@ public class T0834KiPodcast_Ui
         }
         finally { w.Close(); }
     }
+
+    /// <summary>Echte MP3 aus dem Repo (ffmpeg/LAME, 2 s, 440 Hz) bzw. eine echte Sprachaufnahme (Podcast aus T-0697).</summary>
+    static string RepoDatei(params string[] teile)
+    {
+        for (var d = new DirectoryInfo(AppContext.BaseDirectory); d is not null; d = d.Parent)
+            if (Path.Combine([d.FullName, .. teile]) is var p && File.Exists(p)) return p;
+        throw new FileNotFoundException(string.Join("/", teile) + " fehlt");
+    }
+
+    /// <summary>whisper.cpp-Ausgabe mit -ml 1 -ojf (ein Wort je Abschnitt, Sicherheit je Token) – wie im Kern-Test.</summary>
+    static string WhisperJson(params (string Wort, int Von, int Bis, double P)[] w) => new System.Text.Json.Nodes.JsonObject
+    {
+        ["transcription"] = new System.Text.Json.Nodes.JsonArray([.. w.Select(x => (System.Text.Json.Nodes.JsonNode)new System.Text.Json.Nodes.JsonObject
+        {
+            ["text"] = " " + x.Wort, ["offsets"] = new System.Text.Json.Nodes.JsonObject { ["from"] = x.Von, ["to"] = x.Bis },
+            ["tokens"] = new System.Text.Json.Nodes.JsonArray(new System.Text.Json.Nodes.JsonObject { ["text"] = " " + x.Wort, ["p"] = x.P }),
+        })]),
+    }.ToJsonString();
+
+    /// <summary>Folge 1 mit echter MP3 übernehmen (ohne den Weg über den Download-Ordner, den prüft <see cref="Reihe_bis_Podcast_Studio"/>).</summary>
+    static ProgramDocument MitMp3(MainWindow w, string root, string mp3)
+    {
+        var d = w.ProgramNew(K, "beispiel"); w.Show(K); Settle();
+        var quelle = Path.Combine(root, "Wondercraft Folge.mp3"); File.Copy(mp3, quelle, true);
+        d.Edit("Test", x => { WondercraftReihe.Starten(x, 1, DateTime.Now); WondercraftReihe.Uebernehmen(x, 1, quelle, Path.Combine(root, "Podcast")); });
+        w.Show(K); Settle(); return d;
+    }
+
+    [AvaloniaFact(DisplayName = "T-0834 KI-Podcast B: Begriffsliste (Vorschlag, Hinweis ändern, Ablehnung bleibt im Feld, Name ergänzen), Regie und Aussprache im Einfügetext, Feintuning mit Quelle")]
+    public async Task Begriffe_und_Regie()
+    {
+        var (w, launcher, root) = Ui.Open();
+        try
+        {
+            var d = w.ProgramNew(K, "beispiel"); w.Show(K); Settle();
+            Assert.NotNull(w.TryFind<TextBlock>("wc-begriffe-leer"));
+            Tippe(w, "wc-notizen", "Gast ist Erika Muster vom TÜV, es geht auch um Social Media und Upcycling.");
+            Assert.Equal("Gast ist Erika Muster vom TÜV, es geht auch um Social Media und Upcycling.", WondercraftKlang.Notizen(d.Data));
+            Tap(w, "wc-begriffe-vorschlagen");
+            Assert.Equal(["TÜV", "Social", "Media", "Upcycling"], WondercraftKlang.Begriffe(d.Data).Select(b => b.Wort));
+            Assert.Contains("4 Begriffe vorgeschlagen", w.ProgramMessage(K));
+            Assert.Equal("als Wort sprechen", w.Find<TextBox>("wc-begriff-hinweis-0").Text);
+            // Hinweis ändern
+            Tippe(w, "wc-begriff-hinweis-2", "englisch: Mie-di-a");
+            Assert.Equal("englisch: Mie-di-a", WondercraftKlang.Begriffe(d.Data)[2].Hinweis);
+            // zu langes Wort: abgelehnt, bleibt im Feld stehen (T-0829a2), dann berichtigt
+            var zuLang = new string('w', 61);
+            Tippe(w, "wc-begriff-neu", zuLang);
+            Assert.Contains("zu lang", w.ProgramError(K)!.Technical + " " + w.ProgramError(K)!.Sentence);
+            Assert.Equal(zuLang, w.Find<TextBox>("wc-begriff-neu").Text);
+            Assert.Equal(4, WondercraftKlang.Begriffe(d.Data).Count);
+            Tippe(w, "wc-begriff-neu", "Erika Muster");
+            Assert.Null(w.ProgramError(K));
+            Assert.Contains(WondercraftKlang.Begriffe(d.Data), b => b.Wort == "Erika Muster" && b.Art == "eigener Begriff");
+            // entfernen bleibt entfernt
+            Tap(w, "wc-begriff-weg-1");
+            Assert.DoesNotContain(WondercraftKlang.Begriffe(d.Data), b => b.Wort == "Social");
+            Tap(w, "wc-begriffe-vorschlagen");
+            Assert.DoesNotContain(WondercraftKlang.Begriffe(d.Data), b => b.Wort == "Social");
+            Assert.Contains("Keine neuen Begriffe", w.ProgramMessage(K));
+            // Einfügetext: Regie und Aussprache
+            var text = w.Find<SelectableTextBlock>("wc-text-1").Text!;
+            Assert.Contains(WondercraftKlang.Regie, text);
+            Assert.Contains("„Media“ englisch: Mie-di-a", text);
+            Assert.Contains("„TÜV“ als Wort sprechen", text);
+            Assert.True(text.Length <= WondercraftReihe.MaxText);
+            // Feintuning und Bedingungen
+            Assert.False(w.Find<Expander>("wc-feintuning-auf").IsExpanded);
+            w.Find<Expander>("wc-feintuning-auf").IsExpanded = true; Settle();
+            Assert.True(w.Find<TextBlock>("wc-fein-1").IsEffectivelyVisible);
+            Assert.Contains("Highlight a word, add emotion or a laugh", w.Find<TextBlock>("wc-fein-1").Text);
+            Assert.Contains("kostenlosen Plan", string.Join(" ", w.Find<StackPanel>("wc-feintuning").Children.OfType<TextBlock>().Select(t => t.Text)));
+            Tap(w, "wc-bedingungen-oeffnen");
+            Assert.Contains(WondercraftReihe.BedingungenUrl, launcher.Opened);
+            // bleibt nach Speichern und Laden
+            var f = Path.Combine(root, "reihe.tdoc"); d.Save(f);
+            var geladen = ProgramDocument.Load(f);
+            Assert.Equal(4, WondercraftKlang.Begriffe(geladen.Data).Count);
+            // Abmelden löscht die Anmeldung auf der Platte: Claude braucht dafür die Zustimmung der Person
+            Assert.All(MainWindow.WcPlattenKnoepfe, k => Assert.True(ClaudeActions.DiskEffect(k), k));
+            Assert.Equal("die Wondercraft-Anmeldung auf diesem PC löschen", ClaudeActions.DiskEffectText("prog-cmd-wc-abmelden"));
+            Shot(w, "kipodcast-begriffe.png", "wc-begriffe");
+            await Task.CompletedTask;
+        }
+        finally { w.Close(); }
+    }
+
+    [AvaloniaFact(DisplayName = "T-0834 KI-Podcast B: Aussprache- und Klangprüfung der übernommenen MP3 – 16-kHz-WAV an Whisper, Funde mit Zeitmarke, Klang gemessen, ohne Whisper klarer Hinweis, Ergebnis bleibt an der Folge")]
+    public async Task Pruefung_nach_Uebernahme()
+    {
+        var (w, _, root) = Ui.Open();
+        try
+        {
+            var d = MitMp3(w, root, RepoDatei("tests", "Trendo.App.Tests", "Daten", "ton-440hz-2s.mp3"));
+            d.Edit("Begriffe", x => { WondercraftKlang.BegriffSetzen(x, "NASA", "als Wort sprechen", "Abkürzung"); WondercraftKlang.BegriffSetzen(x, "Balkon", "", "eigener Begriff"); });
+            w.Show(K); Settle();
+
+            // ohne Spracherkennung (Testmodus): Klang gemessen, klarer Hinweis
+            Tap(w, "wc-pruefen-1");
+            await Until(() => WondercraftReihe.Pruefung(d.Data, 1) is not null);
+            var zeilen = string.Join("\n", WondercraftKlang.Zeilen(WondercraftReihe.Pruefung(d.Data, 1)));
+            Assert.Contains("fehlt die Spracherkennung (Whisper)", zeilen);
+            Assert.Contains("Tonhöhe:", zeilen);
+
+            // mit Spracherkennung (Ersatz): Whisper bekommt eine echte 16-kHz-Mono-WAV
+            int rate = 0, kanaele = 0;
+            w.WcWhisperOverride = wav =>
+            {
+                var a = Trendo.Core.Media.AudioFile.Read(wav); rate = a.Rate; kanaele = a.Channels;
+                return Task.FromResult<string?>(WhisperJson(("Heute", 0, 300, 0.9), ("auf", 300, 500, 0.95), ("dem", 500, 600, 0.95), ("Balkon", 600, 1100, 0.9), ("Nasse", 61000, 61500, 0.22)));
+            };
+            Tap(w, "wc-pruefen-1");
+            await Until(() => WondercraftKlang.Zeilen(WondercraftReihe.Pruefung(d.Data, 1)).Any(z => z.Contains("NASA", StringComparison.Ordinal)));
+            Assert.Equal(16000, rate); Assert.Equal(1, kanaele);
+            zeilen = string.Join("\n", WondercraftKlang.Zeilen(WondercraftReihe.Pruefung(d.Data, 1)));
+            Assert.Contains("„NASA“: nicht erkannt", zeilen);
+            Assert.Contains("1:01 · „Nasse“: unsicher erkannt (22 %)", zeilen);
+            Assert.DoesNotContain("„Balkon“", zeilen);
+            Assert.DoesNotContain("fehlt die Spracherkennung", zeilen);
+            var anzeige = string.Join("\n", w.Find<StackPanel>("wc-pruefung-1").Children.OfType<TextBlock>().Select(t => t.Text));
+            Assert.Contains("1:01 · „Nasse“", anzeige);
+            Assert.Contains("keine Garantie", anzeige);
+            Assert.Contains("geprüft", w.ProgramMessage(K));
+            Assert.Contains(w.Core.Audit.ReadAll(), a => a.Action == "kipodcast.pruefen");
+            Assert.Empty(Directory.GetFiles(Path.GetTempPath(), "trendo-kipodcast-*.wav").Where(f => File.GetLastWriteTimeUtc(f) > DateTime.UtcNow.AddMinutes(-1)));
+            Shot(w, "kipodcast-pruefung.png", "wc-pruefung-1");
+
+            // Datei fehlt: verständliche Meldung, nichts abgestürzt
+            var datei = WondercraftReihe.Folgen(d.Data)[0].Datei; File.Delete(datei);
+            Assert.False(await w.WcPruefen(d, 1));
+            Assert.Contains("keine MP3 zum Prüfen", w.ProgramMessage(K));
+            // eine neue MP3 (lösen) verwirft die alte Prüfung
+            d.Edit("lösen", x => WondercraftReihe.Loesen(x, 1));
+            Assert.Null(WondercraftReihe.Pruefung(d.Data, 1));
+        }
+        finally { w.WcWhisperOverride = null; w.Close(); }
+    }
+
+    [AvaloniaFact(DisplayName = "T-0834 KI-Podcast B (echt): whisper.cpp hört eine echte deutsche Sprachaufnahme und liefert Wörter mit Sicherheit – braucht Whisper aus der KI-Bibliothek")]
+    public async Task Echte_Spracherkennung()
+    {
+        BrauchtDenPc.Wenn("whisper.cpp mit einem Modell „Sprache zu Text“ aus der KI-Bibliothek; auf dem GitHub-Rechner nicht eingerichtet");
+        var (w, _, root) = Ui.Open();
+        try
+        {
+            if (!w.WcWhisperBereit) { Assert.Skip("Braucht den PC – auf diesem PC ist kein Whisper-Modell („Sprache zu Text“) fertig geladen. In der KI-Bibliothek laden, dann läuft dieser Test."); return; }
+            var d = MitMp3(w, root, RepoDatei("reports", "T-0697", "podcast-fertig.mp3"));
+            w.WcWhisperOverride = w.WcWhisperLauf; // derselbe Aufruf wie im Studio
+            Assert.True(await w.WcPruefen(d, 1));
+            var e = WondercraftReihe.Pruefung(d.Data, 1)!;
+            Assert.Null(e["ohne-whisper"]);
+            Assert.NotNull(e["funde"]);
+            Assert.Contains(WondercraftKlang.Zeilen(e), z => z.StartsWith("Tonhöhe:", StringComparison.Ordinal));
+        }
+        finally { w.WcWhisperOverride = null; w.Close(); }
+    }
 }
