@@ -178,11 +178,11 @@ public partial class MainWindow
     /// <summary>Rezepte aus JSON-LD oder einer gespeicherten Rezeptseite (HTML) übernehmen – die Datei bleibt unverändert.</summary>
     public int RzImportFile(ProgramDocument d, string file) => RzImportApply(d, RzImportRead(file), Path.GetExtension(file));
 
-    /// <summary>Datei lesen und auswerten – ohne Dokument und ohne Oberfläche, darum auch im Hintergrund lauffähig (Gegenprüfung T-0787: nicht im UI-Thread).</summary>
     /// <summary>T-0833b, nur für Tests: wird zu Beginn des Einlesens aufgerufen (im Faden, in dem gelesen wird). So prüft ein Test ohne Zeitrennen,
     /// dass im Hintergrund gelesen wird und die Oberfläche währenddessen frei ist. In Trendo selbst null.</summary>
     internal static Action? RzReadProbe { get; set; }
 
+    /// <summary>Datei lesen und auswerten – ohne Dokument und ohne Oberfläche, darum auch im Hintergrund lauffähig (Gegenprüfung T-0787: nicht im UI-Thread).</summary>
     static (List<Rezept> Got, List<string> Notes) RzImportRead(string file)
     {
         RzReadProbe?.Invoke();
