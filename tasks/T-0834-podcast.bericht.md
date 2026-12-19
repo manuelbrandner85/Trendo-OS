@@ -121,6 +121,13 @@ Im selben Lauf war in App-Gruppe 10 T-0830d (Teil 2) rot. Ursache war `wc-begrif
 - Im Kern waren nur die festen Zählungen von T-0815 rot (Tabelle 120 → 123, mit E2E-Test 115 → 118, ab T-0815 50 → 53), wegen der drei neuen Abmelde-Zeilen.
 - Ich habe die Zahlen mit Kommentar fortgeschrieben, wie es T-0821 bis T-0833 auch getan haben.
 
+**Vierter GitHub-Lauf 50443665651 (Stand 50c3dd3bd):**
+- Rot waren nur zwei Tests außerhalb des Studios.
+- T-0772 „Budget erschöpft … Abbruch wirkt sofort“ ist eine Zeitmessung (5004 ms). Sie war schon im Ausgangsstand e4336e4d4 (Lauf 50416145535) rot.
+- T-0820i „Kopfzeile: neun Business-Programme“ war in den Läufen 2 und 3 grün und besteht lokal. Seit Lauf 3 habe ich nur Zählwerte in T-0815 geändert.
+- T-0815 und alle Wächter (T-0808, T-0813) waren grün.
+- Die Bilder in `reports/T-0834/bilder/` stammen aus dem letzten lokalen UI-Testlauf (Begriffsliste mit „Hinzufügen“).
+
 Tests:
 - Kern: `T0834KiPodcastTests.Adressen` (jeder abgelehnte Fall), `Dateipfad_geprueft`, `Dateipfad_ohne_Verknuepfung` (echte Junction).
 - UI: `T0834KiPodcast_Ui.Sicherheit_Dateipfade`, `Sicherheit_Fenster`, `Kinderprofil_extern`.
