@@ -136,9 +136,14 @@ public class T0772VerkettenTests(ITestOutputHelper output)
             Assert.Equal(2 * pieces.Count, res.Sum(c => c.Pts.Count)); // nichts geht verloren: alle Linienenden noch da
         }
         finally { CadContours.BridgeBudget = null; }
-        using var cts = new CancellationTokenSource(); cts.CancelAfter(200);
-        var sw = Stopwatch.StartNew();
-        Assert.ThrowsAny<OperationCanceledException>(() => CadContours.Chain(K5(30000), 0.1, new List<string>(), true, cts.Token));
-        Assert.True(sw.ElapsedMilliseconds < 5000, $"{sw.ElapsedMilliseconds} ms");
+        // T-0833b: Eingabe vor der Messung bauen und die Rechenzeit des Fadens messen (wie T-0829c6) – die Wanduhr maß auf dem ausgelasteten Runner
+        // den Aufbau der 30 000 Linien und fremde Programme mit (6900 ms). Grenze unverändert 5000 ms; echtes Hängen fängt die Wanduhr nach 60 s.
+        var gross = K5(30000);
+        var ms = Fadenzeit.Miss(() =>
+        {
+            using var cts = new CancellationTokenSource(); cts.CancelAfter(200);
+            Assert.ThrowsAny<OperationCanceledException>(() => CadContours.Chain(gross, 0.1, new List<string>(), true, cts.Token));
+        }, hoechstens: 60);
+        Assert.True(ms < 5000, $"{ms:0} ms Rechenzeit bis zum Abbruch");
     }
 }

@@ -79,7 +79,9 @@ public static class AudioFile
 
     static AudioBuf ReadMp3(string path)
     {
-        using var f = new NLayer.MpegFile(path);
+        // T-0833b: Datei selbst öffnen – wirft NLayer im Konstruktor (kaputte MP3), schloss sonst niemand den Zugriff, und die Datei blieb bis zur Speicherbereinigung gesperrt
+        using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        using var f = new NLayer.MpegFile(fs);
         var ch = f.Channels; var all = new List<float>(); var buf = new float[ch * 4096]; int got;
         while ((got = f.ReadSamples(buf, 0, buf.Length)) > 0) for (var i = 0; i < got; i++) all.Add(buf[i]);
         var n = all.Count / ch; var data = Enumerable.Range(0, ch).Select(_ => new float[n]).ToArray();

@@ -258,7 +258,11 @@ public static class ExtensionSandbox
             }
             DefineDataApi(linker, dirs.DataDir, limits.DataQuota, written, entries => { quotaHit = true; quotaEntries |= entries; Interrupt(); });
 
-            var timer = new Timer(_ => { timedOut = true; Interrupt(); }, null, Left(), Timeout.InfiniteTimeSpan);
+            // T-0833b: eigener Wächter-Faden statt Zeitgeber aus dem Thread-Pool – war der Pool ausgelastet, kam dessen Rückruf erst nach Sekunden
+            // (Zeitgrenze 1 s griff nach 12 s). Der Wächter wartet auf „fertig“ oder die Restzeit; die Grenze selbst ist unverändert.
+            var fertig = new ManualResetEventSlim(false); // bewusst ohne Dispose: ein verspäteter Wächter darf nie auf ein freigegebenes Ereignis treffen
+            var timer = new Thread(() => { if (!fertig.Wait(Left())) { timedOut = true; Interrupt(); } }) { IsBackground = true, Name = "Trendo-Erweiterung Zeitgrenze" };
+            timer.Start();
             string? fail = null;
             try
             {
@@ -294,8 +298,7 @@ public static class ExtensionSandbox
             finally
             {
                 // N7: Zeitgeber anhalten und auf einen laufenden Rückruf warten, bevor die Engine freigegeben wird
-                using var done = new ManualResetEvent(false);
-                if (timer.Dispose(done)) done.WaitOne(TimeSpan.FromSeconds(5));
+                fertig.Set(); timer.Join(TimeSpan.FromSeconds(5));
             }
             if (dirs.DataDir is { } q && (quotaHit || DirSize(q) > limits.DataQuota))
             {

@@ -22,12 +22,17 @@ public class SandboxTests
         {
             var target = Path.Combine(outside, "eingriff.txt");
             // PowerShell statt cmd (cmd versteht keine \"-Maskierung): Schreiben innen, Integritätsstufe ausgeben, dann außerhalb schreiben versuchen
-            var script = "Set-Content -Path innen.txt -Value innen; Write-Output hallo; " +
+            // T-0833b (Wackler, 60 s Zeitgrenze, leere Ausgabe): Set-Content/Write-Output lösten das automatische Modulladen aus – PowerShell durchsuchte
+            // alle Modulordner (auf dem GitHub-Rechner sehr viele) mit leerem Analyse-Zwischenspeicher im Kasten; im grünen Lauf schon 29 s, unter Last über 60 s.
+            // Deshalb genau die zwei eingebauten Module aus $PSHOME laden und das automatische Laden abschalten – dieselben Befehle, dieselbe Prüfung, gleiche Zeitgrenze.
+            var script = "$PSModuleAutoLoadingPreference = 'None'; Import-Module ($PSHOME + '\\Modules\\Microsoft.PowerShell.Management'), ($PSHOME + '\\Modules\\Microsoft.PowerShell.Utility'); " +
+                "Set-Content -Path innen.txt -Value innen; Write-Output hallo; " +
                 $"try {{ Set-Content -Path '{target}' -Value boese -ErrorAction Stop; Write-Output 'AUSSEN-GESCHRIEBEN' }} catch {{ Write-Output ('verweigert: ' + $_.Exception.GetType().Name) }}";
             var r = Sandbox.Run(Ps, ["-NoProfile", "-NonInteractive", "-Command", script], box, new Sandbox.Options(TimeoutMs: 60000));
+            var wie = $"{r.Text} | nach {r.Seconds:0.0} s | Ausgabe: {r.Out.Trim()} | Fehler: {r.Err.Trim()}";
+            Assert.False(r.TimedOut, "Zeitgrenze 60 s erreicht – " + wie); // zuerst: sonst stünde nur „leere Ausgabe“ da
             // Der Ordner „draussen“ ist für den Nutzer normal beschreibbar – die Sperre kommt allein von der niedrigen Integritätsstufe
-            Assert.Contains("verweigert: UnauthorizedAccessException", r.Out);
-            Assert.False(r.TimedOut, r.Text);
+            Assert.True(r.Out.Contains("verweigert: UnauthorizedAccessException", StringComparison.Ordinal), wie);
             Assert.True(File.Exists(Path.Combine(box, "innen.txt")), r.Text + r.Err);
             Assert.Contains("hallo", r.Out);
             Assert.False(File.Exists(target), "Die Abschottung hat das Schreiben außerhalb zugelassen.");

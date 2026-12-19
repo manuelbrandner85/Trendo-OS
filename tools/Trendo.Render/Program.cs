@@ -57,6 +57,9 @@ if (Environment.GetEnvironmentVariable("TRENDO_KOPF_AUDIT") is { Length: > 0 } k
     kwin.Show();
     void KSettle() { for (var i = 0; i < 30; i++) { Dispatcher.UIThread.RunJobs(); kwin.UpdateLayout(); Thread.Sleep(20); } }
     kwin.ProgramSetLevel(Trendo.Core.Programs.UserLevel.Profi);
+    // T-0833b: geprüft wird, ob der Hinweis passt – nicht, ob er nach 4 s verschwindet. Unter Last brauchten Öffnen und Auslegen länger, der Hinweis war dann schon weg
+    // („Hinweis in der Kopfzeile fehlt“). Deshalb steht er hier, bis das Programm wieder geschlossen ist.
+    MainWindow.PassingNoteHold = TimeSpan.FromMinutes(10);
     foreach (var key in kopfKeys)
     {
         var tpl = MainWindow.Programs[key].Templates.Where(t => t.Id != "leer").OrderByDescending(t => t.Name.Length).Select(t => t.Id).FirstOrDefault() ?? "leer";

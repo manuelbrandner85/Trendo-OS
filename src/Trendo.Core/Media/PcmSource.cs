@@ -37,12 +37,20 @@ public static class PcmSource
 
     sealed class Mp3Source : IPcmSource
     {
-        readonly NLayer.MpegFile _f; readonly string _name;
+        readonly NLayer.MpegFile _f; readonly FileStream _fs; readonly string _name;
         public Mp3Source(string path)
         {
             _name = Path.GetFileName(path);
-            _f = new NLayer.MpegFile(path);
-            if (_f.SampleRate <= 0 || _f.Channels <= 0) { _f.Dispose(); throw new InvalidDataException("Die MP3-Datei hat keine lesbaren Tondaten."); }
+            // T-0833b: Datei selbst öffnen und bei jedem Fehler schließen – wirft NLayer im Konstruktor, blieb die Datei sonst bis zur Speicherbereinigung gesperrt
+            _fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+            NLayer.MpegFile? f = null;
+            try
+            {
+                f = new NLayer.MpegFile(_fs);
+                if (f.SampleRate <= 0 || f.Channels <= 0) throw new InvalidDataException("Die MP3-Datei hat keine lesbaren Tondaten.");
+            }
+            catch { f?.Dispose(); _fs.Dispose(); throw; }
+            _f = f;
         }
         public int Rate => _f.SampleRate;
         public int Channels => _f.Channels;
@@ -61,7 +69,7 @@ public static class PcmSource
         /// daraus wird eine verständliche Meldung, damit die Wiedergabe sauber endet statt Trendo zu beenden.</summary>
         static bool Damaged(Exception x) => x is IndexOutOfRangeException or ArgumentException or InvalidOperationException or NullReferenceException or OverflowException or EndOfStreamException or InvalidDataException;
         InvalidDataException Broken(Exception x) => new($"„{_name}“ ist beschädigt – Trendo kann die MP3-Datei ab hier nicht weiter dekodieren.", x); // Sammelstand 0.9.104: ohne englischen Typnamen; die Ursache bleibt als InnerException
-        public void Dispose() => _f.Dispose();
+        public void Dispose() { _f.Dispose(); _fs.Dispose(); }
     }
 
     /// <summary>Ganze Tonspur im Speicher (WAV) als Strom.</summary>

@@ -28,7 +28,7 @@ public class T0825bErweiterung_Ui
         {
             var laeufe = 0; w.ErwBrowserSuche = () => [("edge", "Edge", "msedge.exe")]; w.ErwBrowserLauf = (_, _, _, s, _) => { laeufe++; return Task.FromResult(new WebsitePreview.ErweiterungLauf([.. s.Select(_ => "ok")], [])); }; var d = T0825bHilfe.Auf(w, EW, "woerter"); void M(string b) => Menue(w, EW, "ew-" + b);
             foreach (var a in ErwPlan.Arten) { var n = P(d).Teile.Count; M("b-" + a.Id); Assert.Equal((n + 1, a.Id), (P(d).Teile.Count, P(d).Teile[^1].Art)); } M("hoch"); Assert.Equal("lesbar", P(d).Teile[^2].Art); M("weg"); Assert.DoesNotContain(P(d).Teile, t => t.Art == "lesbar"); for (var i = 0; i < 4; i++) { M("v-" + i); Assert.Equal(i, w.ErwS(d).Modus); }
-            M("fertig"); Assert.Equal(4, w.ErwS(d).Modus); M("stop"); Assert.Contains("läuft nichts", w.ProgramMessage(EW)); M("test"); M("zeigen"); Assert.Equal(2, laeufe); M("ordner"); M("ordner"); var o = Directory.GetDirectories(root, "* – Ordner*", SearchOption.AllDirectories); Assert.Equal(2, o.Length); Assert.All(o, x => Assert.Equal(["chrome", "edge", "firefox"], Directory.GetDirectories(x).Select(Path.GetFileName).Order())); Assert.DoesNotContain(":\\", w.ProgramMessage(EW));
+            M("fertig"); Assert.Equal(4, w.ErwS(d).Modus); M("stop"); Assert.Contains("läuft nichts", w.ProgramMessage(EW)); M("test"); M("zeigen"); Assert.Equal(2, laeufe); M("ordner"); var m1 = w.ProgramMessage(EW); M("ordner"); var m2 = w.ProgramMessage(EW); var o = Directory.GetDirectories(root, "* – Ordner*", SearchOption.AllDirectories); Assert.True(o.Length == 2, $"{o.Length} Ordner: {string.Join(", ", o.Select(x => Path.GetRelativePath(root, x)))} | nach dem 1.: {m1} | nach dem 2.: {m2} | läuft noch: {w.DdLaeuft(EW)}"); // T-0833b: Meldungen in die Fehlermeldung Assert.All(o, x => Assert.Equal(["chrome", "edge", "firefox"], Directory.GetDirectories(x).Select(Path.GetFileName).Order())); Assert.DoesNotContain(":\\", w.ProgramMessage(EW));
         }
         finally { w.Close(); }
     }
@@ -88,7 +88,11 @@ public class T0825bErweiterung_Ui
             ("/index.html", $"location.protocol==='http:'&&performance.now()>1500?{MainWindow.ErwLesen}:''"),
         ], ct);
         Assert.Empty(r.Fehler); Assert.Equal(MainWindow.ErwSoll(p), r.Werte[0]); Assert.Equal("Neuer Rundbrief|Newsletter", r.Werte[1]); Assert.Equal("da|<b>Titel", r.Werte[2]); Assert.Equal(MainWindow.ErwSoll(p, false), r.Werte[3]);
-        var k = ErwVorlagen.Neu("leer", "k"); k.Js = "gibtEsNicht();"; var e2 = Path.Combine(t.Path, "e2"); Ab(e2, k); r = await WebsitePreview.ErweiterungAsync(b.Pfad, e2, s, false, [("/index.html", "performance.now()>1000?'da':''")], ct); Assert.Contains("gibtEsNicht", Assert.Single(r.Fehler));
+        var k = ErwVorlagen.Neu("leer", "k"); k.Js = "document.documentElement.dataset.eigenerLief = '1'; gibtEsNicht();"; var e2 = Path.Combine(t.Path, "e2"); Ab(e2, k); r = await WebsitePreview.ErweiterungAsync(b.Pfad, e2, s, false, [("/index.html", "document.documentElement.dataset.eigenerLief==='1'&&performance.now()>1000?'da':''")], ct);
+        // T-0833b (Wackler: Fehlerliste leer): statt nur 1 s Seitenzeit abzuwarten, wartet der Schritt, bis der eigene Code der Erweiterung wirklich gelaufen ist –
+        // er setzt vor dem Fehler eine Markierung am Dokument (das teilt die Seite mit dem Inhaltsskript). Obergrenze wie bisher 8 s je Schritt; die Prüfung bleibt gleich.
+        Assert.True(r.Werte is ["da"], $"eigener Code lief nicht (Werte: {string.Join(" | ", r.Werte)}; Meldungen: {string.Join(" | ", r.Fehler)})");
+        Assert.True(r.Fehler.Count == 1 && r.Fehler[0].Contains("gibtEsNicht"), $"{r.Fehler.Count} Meldungen: {string.Join(" | ", r.Fehler)}");
     }
 
     [AvaloniaFact(DisplayName = "T-0825b Erweiterung von der Platte ist fremd: Claude startet sie nicht, die Person wird gefragt; gestartet wird nur der bestätigte Stand; Abbrechen und Schließen beenden den Browser")]
