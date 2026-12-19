@@ -1067,7 +1067,8 @@ public sealed partial class MainWindow : Window
         var api = OllamaTagsOverride;
         if (api is null && !_opt.Isolated)
             api = () => { var t = Task.Run(() => new OllamaBackend().InstalledAsync()); return t.Wait(TimeSpan.FromSeconds(3)) ? t.Result : null; };
-        return KiModel.Discover(api, KiModel.ModelRoots(_deps.ToolsRoot));
+        // Isoliert (Tests): nur Trendos eigener Werkzeugordner im Datenordner – nie OLLAMA_MODELS oder ~/.ollama dieses PCs (sonst hängt der Test davon ab, ob hier Modelle liegen)
+        return KiModel.Discover(api, _opt.Isolated ? [Path.Combine(_deps.ToolsRoot, "model")] : KiModel.ModelRoots(_deps.ToolsRoot));
     }
     /// <summary>Vorhandene Ollama-Modelle (T-0712): erst das laufende Ollama (/api/tags), sonst die Manifeste an allen bekannten Orten
     /// (<see cref="KiModel.ModelRoots"/>). 30 s zwischengespeichert; „KI prüfen“ (<see cref="RefreshKi"/>) liest im Hintergrund neu.</summary>
