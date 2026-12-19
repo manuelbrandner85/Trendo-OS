@@ -74,11 +74,21 @@ public class T0787Gegenpruefung_Ui
             while (sb.Length < 19_900_000) sb.Append("<script type=\"application/ld+json\">{\"a\":");
             File.WriteAllText(f, sb.ToString(), new UTF8Encoding(false));
             w.PickOverride = _ => Task.FromResult<string[]?>([f]);
+            // T-0833b: ohne Zeitrennen prüfen. Früher wurde nur geschaut, ob der Zähler gerade über 0 steht – auf dem schnellen Runner war das Lesen
+            // manchmal fertig, bevor der Test hinsah („lief nicht im Hintergrund“). Jetzt hält ein Tor das Lesen an, bis der Test gesehen hat:
+            // gelesen wird in einem anderen Faden als dem der Oberfläche, die Oberfläche arbeitet weiter, das Einlesen läuft.
+            var ui = Thread.CurrentThread; Thread? leser = null; var tor = new ManualResetEventSlim(false);
+            MainWindow.RzReadProbe = () => { leser = Thread.CurrentThread; tor.Wait(TimeSpan.FromSeconds(30)); };
             var sw = Stopwatch.StartNew();
-            RealClick(w, w.Find<Button>("prog-cmd-rz-import"), settle: false);
-            // T-0833b: gleich nach dem Klick prüfen, bevor der UI-Faden weitere Aufträge abarbeitet – der Klick ist zurück, das Einlesen läuft noch.
-            // Nach Settle() geprüft, war der schnelle Runner manchmal schon fertig (Wackler „lief nicht im Hintergrund“). Liefe es im UI-Faden, stünde hier schon wieder 0.
-            var sawBusy = w.RzImportBusy > 0; Settle();
+            RealClick(w, w.Find<Button>("prog-cmd-rz-import"));
+            var bis = Stopwatch.StartNew();
+            while (Volatile.Read(ref leser) is null && bis.Elapsed < TimeSpan.FromSeconds(20)) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(5); }
+            Assert.True(leser is not null, "das Einlesen hat nicht begonnen");
+            Assert.NotSame(ui, leser); // nicht im Faden der Oberfläche
+            Settle(); // die Oberfläche arbeitet weiter, während das Lesen am Tor wartet
+            var sawBusy = w.RzImportBusy > 0;
+            Assert.Contains("Lese", w.ProgramMessage(K));
+            tor.Set();
             while (sw.Elapsed < TimeSpan.FromSeconds(60) && (w.RzImportBusy > 0 || !w.ProgramMessage(K).Contains("nicht geschlossen")))
             { sawBusy |= w.RzImportBusy > 0; Dispatcher.UIThread.RunJobs(); Thread.Sleep(10); }
             sw.Stop();
@@ -87,7 +97,7 @@ public class T0787Gegenpruefung_Ui
             Assert.True(sawBusy, "das Einlesen lief nicht im Hintergrund");
             Assert.Empty(MainWindow.RzRezepte(d));
         }
-        finally { w.PickOverride = null; w.Close(); }
+        finally { w.PickOverride = null; MainWindow.RzReadProbe = null; w.Close(); }
     }
 
     [AvaloniaFact(DisplayName = "T-0787 G5: Zutat mit Heilversprechen aus der Fachaktion wird nicht übernommen; Hinweis bei mehrdeutiger Menge beim Tippen")]
