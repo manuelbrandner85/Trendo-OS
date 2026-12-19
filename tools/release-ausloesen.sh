@@ -100,12 +100,13 @@ laden() {  # laden <dateiname> <ziel>
 laden SHA256SUMS.txt "$ARBEIT/SHA256SUMS.txt"
 laden TrendoOS-Setup.exe "$ARBEIT/TrendoOS-Setup.exe"
 SOLL=$(tr -d '\r' < "$ARBEIT/SHA256SUMS.txt" | awk '$2 == "TrendoOS-Setup.exe" || $2 == "*TrendoOS-Setup.exe" {print $1}')
-IST=$(sha256sum "$ARBEIT/TrendoOS-Setup.exe" | cut -d' ' -f1)
+# Prüfsumme über stdin: bei Pfaden mit Backslash setzt sha256sum sonst "\" vor den Wert (0.9.153).
+IST=$(sha256sum < "$ARBEIT/TrendoOS-Setup.exe" | cut -d' ' -f1)
 [ -n "$SOLL" ] && [ "$SOLL" = "$IST" ] || { echo "ROT: Prüfsumme des geladenen Setups stimmt nicht – Desktop bleibt unverändert."; exit 1; }
 DESK=$(powershell -NoProfile -Command "[Environment]::GetFolderPath('Desktop')" | tr -d '\r')
 [ -n "$DESK" ] && [ -d "$DESK" ] || { echo "Desktop-Ordner nicht gefunden – Setup nicht abgelegt."; exit 1; }
 command -v cygpath >/dev/null 2>&1 && DESK=$(cygpath -u "$DESK")
 cp "$ARBEIT/TrendoOS-Setup.exe" "$DESK/Trend OS Setup.exe.neu"
-[ "$(sha256sum "$DESK/Trend OS Setup.exe.neu" | cut -d' ' -f1)" = "$SOLL" ] || { rm -f "$DESK/Trend OS Setup.exe.neu"; echo "ROT: Kopie auf dem Desktop beschädigt."; exit 1; }
+[ "$(sha256sum < "$DESK/Trend OS Setup.exe.neu" | cut -d' ' -f1)" = "$SOLL" ] || { rm -f "$DESK/Trend OS Setup.exe.neu"; echo "ROT: Kopie auf dem Desktop beschädigt."; exit 1; }
 mv -f "$DESK/Trend OS Setup.exe.neu" "$DESK/Trend OS Setup.exe"
 echo "Setup $VER liegt auf dem Desktop: „Trend OS Setup.exe“ (SHA-256 geprüft)."
