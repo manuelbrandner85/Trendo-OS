@@ -177,6 +177,12 @@ public class T0811Korrektur1_Ui
         finally { w.Close(); }
     }
 
+    [System.Runtime.InteropServices.DllImport("kernel32")] static extern IntPtr GetCurrentThread();
+    [System.Runtime.InteropServices.DllImport("kernel32")] static extern bool GetThreadTimes(IntPtr faden, out long start, out long ende, out long kern, out long nutzer);
+    /// <summary>Bisherige Rechenzeit des laufenden Fadens in ms (Windows); anderswo die Wanduhr, also höchstens strenger.</summary>
+    static double UiFadenzeit() => OperatingSystem.IsWindows() && GetThreadTimes(GetCurrentThread(), out _, out _, out var kern, out var nutzer)
+        ? (kern + nutzer) / 1e4 : System.Diagnostics.Stopwatch.GetTimestamp() * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+
     [AvaloniaFact(DisplayName = "T-0811 K1 M3: bei 800 Einträgen braucht eine Pfeiltaste (auch mit Umschalt, Strg, Strg+Leertaste) im Mittel unter 15 ms")]
     public void M3_speed_800()
     {
@@ -190,16 +196,19 @@ public class T0811Korrektur1_Ui
             for (var i = 0; i < 5; i++) Key(w, Avalonia.Input.Key.Down); // Aufwärmen
             double Mess(Key k, RawInputModifiers m, int n)
             {
-                var sw = new System.Diagnostics.Stopwatch();
+                // Rechenzeit des UI-Fadens statt Wanduhr (wie T-0829c6/T-0833b): auf dem geteilten GitHub-Rechner maß die Uhr fremde Last mit
+                // (Release 0.9.153: Pfeil 19,7 ms, dieselbe Taste mit Umschalt 2,2 ms). Grenze unverändert 15 ms; echtes Hängen fängt die Wanduhr nach 60 s.
+                var uhr = System.Diagnostics.Stopwatch.StartNew(); var rechen = 0.0;
                 for (var i = 0; i < n; i++)
                 {
-                    sw.Start();
+                    var ab = UiFadenzeit();
                     w.KeyPress(k, m, PhysicalKey.None, null); w.KeyRelease(k, m, PhysicalKey.None, null);
                     Dispatcher.UIThread.RunJobs(); w.UpdateLayout();
-                    sw.Stop();
+                    rechen += UiFadenzeit() - ab;
                     Settle();
                 }
-                return sw.Elapsed.TotalMilliseconds / n;
+                Assert.True(uhr.Elapsed < TimeSpan.FromSeconds(60), $"hängt: {n} Tasten brauchten {uhr.Elapsed.TotalSeconds:0} s");
+                return rechen / n;
             }
             var down = Mess(Avalonia.Input.Key.Down, RawInputModifiers.None, 30);
             var shift = Mess(Avalonia.Input.Key.Down, RawInputModifiers.Shift, 30);
