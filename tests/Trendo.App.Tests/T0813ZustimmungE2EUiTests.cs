@@ -22,7 +22,8 @@ public class T0813ZustimmungE2E_Ui
         return p =>
         {
             log.Add(p); var to = Path.Combine(bin, Path.GetFileName(Path.TrimEndingDirectorySeparator(p)));
-            // T-0833 (Wackler „Lied löschen“): eine eben geschriebene Datei hält der Virenscanner manchmal kurz offen – dann auf die Freigabe warten, höchstens 10 s
+            // T-0833: kurz auf die Freigabe warten, höchstens 10 s. Die Ursache des Wacklers „Lied löschen“ war ein offener Zugriff im Produkt
+            // (MP3-Leser bei kaputter Datei, T-0833b behoben, T0833bMp3SperreTests) – das Warten deckt nur noch fremde kurze Zugriffe ab.
             var bis = DateTime.UtcNow.AddSeconds(10);
             while (true)
             {
