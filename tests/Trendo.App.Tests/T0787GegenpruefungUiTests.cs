@@ -74,18 +74,30 @@ public class T0787Gegenpruefung_Ui
             while (sb.Length < 19_900_000) sb.Append("<script type=\"application/ld+json\">{\"a\":");
             File.WriteAllText(f, sb.ToString(), new UTF8Encoding(false));
             w.PickOverride = _ => Task.FromResult<string[]?>([f]);
+            using var schranke = new ManualResetEventSlim(false); // hält das Einlesen fest, bis Busy und freie Oberfläche geprüft sind
+            w.RzImportSchranke = schranke;
+            var uiFaden = Environment.CurrentManagedThreadId;
             var sw = Stopwatch.StartNew();
-            RealClick(w, w.Find<Button>("prog-cmd-rz-import")); Settle();
-            var sawBusy = false;
+            RealClick(w, w.Find<Button>("prog-cmd-rz-import"));
+            var sawBusy = w.RzImportBusy > 0;                        // direkt nach dem Klick, vor Settle()
+            Assert.True(sawBusy, "das Einlesen lief nicht im Hintergrund");
+            Settle();                                               // die Oberfläche arbeitet weiter, während im Hintergrund gelesen wird
+            Assert.True(w.RzImportBusy > 0, "das Einlesen lief nicht im Hintergrund");
+            Assert.Contains("Lese „boese.html“", w.ProgramMessage(K));
+            w.Show(K); Settle();                                    // UI frei: neu zeichnen klappt, solange das Einlesen hängt
+            Assert.Empty(MainWindow.RzRezepte(d));
+            schranke.Set();
             while (sw.Elapsed < TimeSpan.FromSeconds(60) && (w.RzImportBusy > 0 || !w.ProgramMessage(K).Contains("nicht geschlossen")))
             { sawBusy |= w.RzImportBusy > 0; Dispatcher.UIThread.RunJobs(); Thread.Sleep(10); }
             sw.Stop();
             Assert.Contains("nicht geschlossen", w.ProgramMessage(K));
             Assert.True(sw.Elapsed < TimeSpan.FromSeconds(30), $"{sw.Elapsed.TotalSeconds:0.0} s");
             Assert.True(sawBusy, "das Einlesen lief nicht im Hintergrund");
+            Assert.NotEqual(uiFaden, w.RzImportLeseFaden);          // gelesen wurde nicht auf dem UI-Faden
+            Assert.Equal(0, w.RzImportBusy);
             Assert.Empty(MainWindow.RzRezepte(d));
         }
-        finally { w.PickOverride = null; w.Close(); }
+        finally { w.RzImportSchranke = null; w.PickOverride = null; w.Close(); }
     }
 
     [AvaloniaFact(DisplayName = "T-0787 G5: Zutat mit Heilversprechen aus der Fachaktion wird nicht übernommen; Hinweis bei mehrdeutiger Menge beim Tippen")]

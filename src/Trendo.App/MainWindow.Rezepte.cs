@@ -215,6 +215,11 @@ public partial class MainWindow
     /// <summary>Läuft gerade ein Einlesen im Hintergrund? (für Tests)</summary>
     public int RzImportBusy { get; private set; }
 
+    /// <summary>Nur für Tests: hält das Einlesen im Hintergrund fest, bis der Test die Schranke öffnet – so ist der Ablauf nicht vom Tempo des Rechners abhängig.</summary>
+    internal ManualResetEventSlim? RzImportSchranke { get; set; }
+    /// <summary>Nur für Tests: Faden, auf dem die Datei zuletzt gelesen wurde (muss ein anderer als der UI-Faden sein).</summary>
+    internal int RzImportLeseFaden { get; private set; }
+
     /// <summary>„Rezept öffnen …“: die Sperre greift schon VOR dem Dateidialog (3. Prüfrunde) – ein zweiter Klick öffnet keinen zweiten Dialog.</summary>
     async Task RzPickImport(ProgramDocument d)
     {
@@ -248,7 +253,8 @@ public partial class MainWindow
         {
             try
             {
-                var read = await Task.Run(() => RzImportRead(f));
+                var schranke = RzImportSchranke;
+                var read = await Task.Run(() => { RzImportLeseFaden = Environment.CurrentManagedThreadId; schranke?.Wait(TimeSpan.FromSeconds(60)); return RzImportRead(f); });
                 if (!ProgramDocs(RzKey).Contains(d))
                 {
                     _progMsg[RzKey] = $"Das Rezeptbuch „{d.Title}“ wurde geschlossen, während „{Path.GetFileName(f)}“ gelesen wurde – nichts übernommen.";

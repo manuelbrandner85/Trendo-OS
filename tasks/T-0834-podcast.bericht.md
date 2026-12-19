@@ -139,6 +139,7 @@ Tests:
 3. Das stille `return` beim Datei-Symlink ist durch `Ueberspringen.Weil(...)` ersetzt. Junction und Datei-Symlink sind jetzt zwei Tests, damit die Junction immer läuft und zählt.
 4. Kinderprofil: Trendo verfolgt alle Anfragen nach fremden Adressen, nicht nur die letzte. Jede freigegebene Anfrage bekommt einen eigenen Knopf `wc-extern-oeffnen-{i}` und öffnet genau einmal. Abgelehnte, abgelaufene und ausgeführte Anfragen fallen weg. Test: `T0834KiPodcast_Ui.Kinderprofil_extern` (zwei Anfragen, beide freigegeben, beide einzeln geöffnet).
 5. Die englischen Quellenzitate von Wondercraft bleiben als Zitat stehen (mit Einverständnis der Abnahme).
+6. Lauf 50452098039 (Stand 4e44a5b16): Nach dem Neustart der roten Jobs blieb nur T-0787 G2 (Rezepte) rot, zweimal in Gruppe 10. Ursache war ein Wettlauf im Test: `RealClick` lässt die UI-Warteschlange laufen, und auf einem schnellen Runner war das Einlesen schon fertig, bevor der Test `RzImportBusy` sah. Auf Wunsch des Koordinators an der Ursache behoben: Eine interne Test-Schranke (`RzImportSchranke`) hält das Einlesen im Hintergrund fest. Der Test prüft Busy direkt nach dem Klick, vor `Settle()`, und dann die freie Oberfläche („Lese …“, neu zeichnen, noch nichts angelegt). Erst danach öffnet er die Schranke. Neu wird auch geprüft, dass nicht auf dem UI-Faden gelesen wurde. Die 30-Sekunden-Grenze und alle bisherigen Prüfungen bleiben. Gegenprobe: Mit Einlesen im UI-Faden wird der Test rot.
 
 ## Abweichungen mit Grund
 
