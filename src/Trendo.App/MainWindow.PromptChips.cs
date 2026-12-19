@@ -23,6 +23,7 @@ public partial class MainWindow
         ["STUDIO-SUMMARY-01"] = ["Fasse diesen Text in fünf Punkten zusammen", "Erkläre ihn in einfacher Sprache", "Welche Termine stehen drin?"],
         ["STUDIO-LOGO-01"] = ["Logo für mein Café", "Ruhigere Farben vorschlagen", "Slogan dazu finden"],
         ["STUDIO-PODCAST-01"] = ["Folge über Balkongärten planen", "Shownotes schreiben", "Interviewfragen vorschlagen"],
+        ["STUDIO-AIPODCAST-01"] = ["Plane eine Podcast-Reihe mit drei Folgen über ", "Schreib die Texte für Wondercraft zu meinen Themen", "Wie lang werden die Folgen auf der Gratisseite?"], // T-0834
         ["STUDIO-COMIC-01"] = ["Vier-Bilder-Comic über einen Kater", "Storyboard für einen Werbeclip", "Pointe für das letzte Bild"],
         ["STUDIO-BOOK-01"] = ["Gliedere einen Krimi in zwölf Kapitel", "Schreib den Anfang von Kapitel 1", "Lektorat für dieses Kapitel"],
         ["STUDIO-ANIM-01"] = ["Titel soll von links einfliegen", "Logo sanft einblenden", "Ein Ball springt dreimal"],

@@ -79,6 +79,9 @@ public static class StudioTeams
         T("STUDIO-PODCAST-01", "Podcast-Team",
             R("podc-redaktion", "Redakteurin", "plant Ablauf, Fragen und Kapitel", "klare Struktur, Zeit im Blick", true),
             R("podc-ton", "Tontechniker", "kümmert sich um Lautheit und Klang", "-16 LUFS, keine Übersteuerung")),
+        T("STUDIO-AIPODCAST-01", "Reihen-Team", // T-0834
+            R("wc-redaktion", "Redakteurin", "plant Themen und Reihenfolge der Folgen", "ein Thema je Folge, nichts erfinden", true),
+            R("wc-produktion", "Produktion", "achtet auf Checkliste, Übernahme und Herkunftsvermerk", "Wondercraft-Bedingungen nur verlinken")),
         T("STUDIO-COMIC-01", "Comic-Team",
             R("comic-autor", "Autorin", "schreibt Geschichte und Sprechblasen", "kurz, nur erfundene Figuren", true),
             R("comic-board", "Storyboarder", "plant Bildfolge und Blickwinkel", "jede Szene klar lesbar")),

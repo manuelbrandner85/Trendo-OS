@@ -70,6 +70,7 @@ public static class StudioNeeds
         ["STUDIO-FILM-01"] = N(PerfProfile.Standard, PerfProfile.Professional, "Vorschau statt Endrender, Szenen einzeln rendern", "blender"),
         ["STUDIO-CONSOLE-01"] = N(PerfProfile.Standard, PerfProfile.Standard, "Bau dauert länger"),
         ["STUDIO-PODCAST-01"] = N(PerfProfile.Basic, PerfProfile.Standard, "", "ffmpeg"),
+        ["STUDIO-AIPODCAST-01"] = N(PerfProfile.Basic, PerfProfile.Basic, "braucht Internet und ein kostenloses Wondercraft-Konto zum Herunterladen"), // T-0834
         ["CORE-02"] = N(PerfProfile.Basic, PerfProfile.Standard, "kleines KI-Modell (Qwen2.5 0.5B) statt des großen", "ollama"),
         ["CORE-03"] = N(PerfProfile.Standard, PerfProfile.Professional, "weniger KI-Rollen gleichzeitig", "ollama"),
         ["SPEC-14"] = N(PerfProfile.Basic, PerfProfile.Standard, "einfachere 3D-Vorschau"),

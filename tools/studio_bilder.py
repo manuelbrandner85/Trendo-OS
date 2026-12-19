@@ -76,6 +76,7 @@ PROMPTS = {
     'STUDIO-SUMMARY-01': 'a thick stack of printed documents next to a single neat index card with a few highlighted lines and a yellow highlighter on a dark wooden desk, warm desk lamp light',
     'STUDIO-LOGO-01': 'a designer desk with color swatches, a sketchbook with simple geometric emblem sketches, pencils and a pantone-like fan deck, soft daylight, no text, no brand names',
     'STUDIO-PODCAST-01': 'a broadcast microphone on a boom arm with a pop filter, studio headphones and a small audio mixer on a dark desk with acoustic foam panels behind, warm light',
+    'STUDIO-AIPODCAST-01': 'a laptop on a dark wooden desk showing a plain audio waveform on screen, next to a small podcast microphone on a short desk stand and closed over-ear headphones, warm desk lamp, cozy evening light, no text, no logos',
     'STUDIO-COMIC-01': 'an artist drawing table with a blank comic page layout of empty panels in pencil, ink pens, brushes and a desk lamp, dark studio, no text',
     'STUDIO-TV-01': 'a cozy dark living room with a large wall-mounted television glowing, sofa and a remote control on a side table',
     'SPEC-08': 'tailor workbench with fabric swatches, measuring tape, scissors and a dress form in a dark atelier',

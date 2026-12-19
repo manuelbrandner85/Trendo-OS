@@ -41,6 +41,7 @@ public static class StudioCatalog
         ["STUDIO-FILM-01"] = new("Filme machen", "Kurzfilme und Trailer: vom Drehbuch über Figuren und Einstellungen zum fertigen Film.", "Kreativ & Medien"),
         ["STUDIO-LOGO-01"] = new("Logos & Marken", "Logo, Farben und Schrift für deine Marke – als SVG, mit Kontrastprüfung.", "Kreativ & Medien"),
         ["STUDIO-PODCAST-01"] = new("Podcast aufnehmen", "Folgen aufnehmen, Lautheit angleichen, Kapitel, Shownotes und Feed.", "Kreativ & Medien"),
+        ["STUDIO-AIPODCAST-01"] = new("KI-Podcast (Wondercraft)", "Podcast-Reihen mit der kostenlosen Seite von Wondercraft machen und übernehmen.", "Kreativ & Medien"), // T-0834
         ["STUDIO-COMIC-01"] = new("Comics & Storyboards", "Comicseiten und Storyboards mit Bildaufteilung, Sprechblasen und Texten.", "Kreativ & Medien"),
         ["STUDIO-BOOK-01"] = new("Bücher schreiben", "Romane und Sachbücher in Kapiteln schreiben – mit Wortziel und als E-Book.", "Kreativ & Medien"),
         ["STUDIO-ANIM-01"] = new("Animation & Motion", "Formen und Titel mit Schlüsselbildern bewegen – als animiertes SVG oder Video.", "Kreativ & Medien"),
