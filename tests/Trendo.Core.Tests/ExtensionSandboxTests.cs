@@ -95,15 +95,20 @@ public class T0766_ExtensionSandbox
     public void Hostile_endless_loop()
     {
         var loop = Wasmtime.Module.ConvertText("""(module (memory (export "memory") 1) (func (export "_start") (loop $l (br $l))))""");
-        var sw = Stopwatch.StartNew();
-        var t = ExtensionSandbox.Run(loop, [], [], new(), Fast with { Time = TimeSpan.FromSeconds(1), Fuel = ulong.MaxValue });
-        Assert.False(t.Ok); Assert.Contains("Zeitgrenze", t.Error); Assert.True(sw.Elapsed < TimeSpan.FromSeconds(8), sw.Elapsed.ToString());
+        // T-0833b: Rechenzeit des Fadens statt Wanduhr (wie T-0829c6) – im Volltest maß die Uhr fremde Last mit (12 s). Liefe die Schleife ungebremst weiter,
+        // stiege die Rechenzeit ohne Ende; echtes Hängen fängt die Wanduhr nach 120 s. Grenze unverändert 8 s.
+        SandboxResult t = null!;
+        var tMs = Fadenzeit.Miss(() => t = ExtensionSandbox.Run(loop, [], [], new(), Fast with { Time = TimeSpan.FromSeconds(1), Fuel = ulong.MaxValue }), hoechstens: 120);
+        Assert.False(t.Ok); Assert.Contains("Zeitgrenze", t.Error); Assert.True(tMs < 8000, $"{tMs:0} ms Rechenzeit bis zur Zeitgrenze");
         var f = ExtensionSandbox.Run(loop, [], [], new(), Fast with { Fuel = 5_000_000 });
         Assert.False(f.Ok); Assert.Contains("Rechengrenze", f.Error);
-        using var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(400));
-        sw.Restart();
-        var s = ExtensionSandbox.Run(loop, [], [], new(), Fast with { Time = TimeSpan.FromMinutes(5), Fuel = ulong.MaxValue }, cts.Token);
-        Assert.False(s.Ok); Assert.Contains("Not-Stopp", s.Error); Assert.True(sw.Elapsed < TimeSpan.FromSeconds(8), sw.Elapsed.ToString());
+        // T-0833b: den Not-Stopp drückt wie die Person ein eigener Faden nach 400 ms – der Zeitgeber der CancellationTokenSource liefe über den
+        // Thread-Pool und käme unter Last selbst Sekunden zu spät (dann wäre der Test rot, ohne dass Trendo zu langsam stoppt)
+        using var cts = new CancellationTokenSource();
+        new Thread(() => { Thread.Sleep(400); cts.Cancel(); }) { IsBackground = true }.Start();
+        SandboxResult s = null!;
+        var sMs = Fadenzeit.Miss(() => s = ExtensionSandbox.Run(loop, [], [], new(), Fast with { Time = TimeSpan.FromMinutes(5), Fuel = ulong.MaxValue }, cts.Token), hoechstens: 120);
+        Assert.False(s.Ok); Assert.Contains("Not-Stopp", s.Error); Assert.True(sMs < 8000, $"{sMs:0} ms Rechenzeit bis zum Not-Stopp");
     }
 
     [Fact(DisplayName = "T-0766 feindlich: Speicher sprengen – zu großer Startspeicher wird nicht gestartet, Wachsen endet an der Grenze; Trendo arbeitet danach normal weiter")]

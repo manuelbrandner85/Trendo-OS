@@ -95,4 +95,16 @@ public class T0802Wackler(ITestOutputHelper log)
         Assert.Equal("Keine Bedrohung gefunden.", Trendo.Core.Sys.Web.DefenderResult(new Cli.Result(0, "", ""))); // Gegenprobe: vollständiger Lauf
         Assert.Contains("Bedrohung gefunden", Trendo.Core.Sys.Web.DefenderResult(new Cli.Result(2, "", "")));
     }
+
+    [Fact(DisplayName = "T-0833b: Zeitgrenze einer Erweiterung greift auch bei ausgelastetem Thread-Pool – Endlosschleife mit 1 s Grenze endet nach wenigen Sekunden")]
+    public void Erweiterung_zeitgrenze_unter_last()
+    {
+        var loop = Wasmtime.Module.ConvertText("""(module (memory (export "memory") 1) (func (export "_start") (loop $l (br $l))))""");
+        SandboxResult r; var sw = Stopwatch.StartNew();
+        // Pool 20 s lahm; die Grenze läuft seit T-0833b auf einem eigenen Wächter-Faden (am PC gemessen: früher 1525 ms, jetzt 1005 ms)
+        using (new T0800Wackler.Hunger(20000)) { r = ExtensionSandbox.Run(loop, [], [], new(), SandboxLimits.Default with { Time = TimeSpan.FromSeconds(1), Fuel = ulong.MaxValue }); sw.Stop(); }
+        log.WriteLine($"{sw.ElapsedMilliseconds} ms: {r.Error}");
+        Assert.False(r.Ok); Assert.Contains("Zeitgrenze", r.Error);
+        Assert.True(sw.Elapsed < TimeSpan.FromSeconds(8), $"{sw.Elapsed.TotalSeconds:0.0} s – die Zeitgrenze wartete auf den Thread-Pool");
+    }
 }

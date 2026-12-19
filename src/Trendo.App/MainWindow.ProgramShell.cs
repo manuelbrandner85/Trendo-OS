@@ -933,7 +933,7 @@ public partial class MainWindow
                 {
                     _progNoteGone[key] = gone; _progNoteTimed.Remove(key + gone);
                     foreach (var t in ActivePageRoot?.GetLogicalDescendants().OfType<SelectableTextBlock>().Where(t => t.Name == "prog-msg" && t.Text == text).ToList() ?? []) t.IsVisible = false;
-                }, PassingNoteTime);
+                }, PassingNoteHold ?? PassingNoteTime);
             }
         }
         // T-0822: ohne Knopfleiste steht der Hauptschritt des Programms hier – vor dem Speicherstand, in derselben Zeile
@@ -1083,6 +1083,9 @@ public partial class MainWindow
 
     /// <summary>V-01: so lange steht ein flüchtiger Hinweis („Vorlage … geöffnet.“) in der Kopfzeile.</summary>
     public static readonly TimeSpan PassingNoteTime = TimeSpan.FromSeconds(4);
+    /// <summary>T-0833b, nur für Prüfläufe (Kopfzeilen-Prüfung im Render-Werkzeug): Hinweis so lange stehen lassen, wie die Prüfung braucht. Die Uhr läuft ab dem Zeichnen –
+    /// unter Last dauerten Öffnen und Auslegen länger als 4 s, und der zu prüfende Hinweis war schon weg. In Trendo selbst bleibt es null (4 s).</summary>
+    public static TimeSpan? PassingNoteHold { get; set; }
     /// <summary>Flüchtiger Hinweis je Programm, der schon wieder ausgeblendet ist (Dokument + Text) – er kommt beim Neuzeichnen nicht zurück.</summary>
     private readonly Dictionary<string, string> _progNoteGone = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _progNoteTimed = [];
