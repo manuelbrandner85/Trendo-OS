@@ -90,6 +90,19 @@ public static class StudioKnowledgeBase
             ["Lautheit etwa -16 LUFS", "Musik nur mit passenden Rechten"],
             ["SPEC-15", "CORE-08"],
             true),
+        ["STUDIO-AIPODCAST-01"] = new("STUDIO-AIPODCAST-01", // T-0834
+            "KI-Podcast mit der kostenlosen Seite von Wondercraft (wondercraft.ai/tools/ai-podcast-generator). Die Person bedient die Seite selbst im eingebauten Browser oder im normalen Browser: Text einfügen, Sprache „German“, „Generate“, „Download“ (kostenloses Konto nötig). Trendo plant die Reihe, schreibt je Folge den Einfügetext, führt eine Checkliste und übernimmt die fertige MP3 nach Zustimmung aus dem Download-Ordner ins Studio „Podcast aufnehmen“. Die Gratisseite macht nach unserem Test etwa 1 bis 1,5 Minuten je Folge.",
+            [
+                T("reihe", "Reihe planen", "Einfügetext und Checkliste je Folge", "Plane eine Podcast-Reihe. Themen: ", ["wondercraft", "ki podcast", "podcast reihe", "podcast generator", "ai podcast"], "Themen"),
+            ],
+            [],
+            ["Titel der Reihe", "Thema je Folge", "Wunschlänge"],
+            ["Einfügetext je Folge", "MP3 von Wondercraft im Podcast-Ordner", "Folge im Studio „Podcast aufnehmen“"],
+            [".tdoc", ".txt", ".mp3"],
+            ["Reihe planen → Folge starten → auf der Seite einfügen, German, Generate, Download → Übernahme bestätigen → im Podcast-Studio schneiden"],
+            ["Trendo bedient die Wondercraft-Seite nicht selbst", "Herunterladen nur mit kostenlosem Wondercraft-Konto", "Gratisseite etwa 1 bis 1,5 Minuten je Folge", "Kinderprofil nur mit Freigabe eines Erwachsenen", "Für Veröffentlichung gelten die Bedingungen von Wondercraft"],
+            ["STUDIO-PODCAST-01"],
+            true),
         ["STUDIO-COMIC-01"] = new("STUDIO-COMIC-01",
             "Comicseiten und Storyboards mit Bildaufteilung, Sprechblasen und Texten.",
             [

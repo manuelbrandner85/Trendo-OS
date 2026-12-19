@@ -161,6 +161,7 @@ public partial class MainWindow
                 StackPanel { Name: "gs-work" } => "Bestenlisten mit Grenzwerten, Schutz, laufender Server mit Spielern, Lasttest und Anbindung (wie Nakama und LootLocker)", // T-0825c
                 StackPanel { Name: "cb-work" } => "Gesprächsplan mit Verbindungen, Wissenstexte, Testgespräch, Testfälle und offene Fragen (wie Voiceflow und Typebot)", // T-0825c
                 StackPanel { Name: "dk-work" } => "Seitenbaum, Markdown-Editor und Vorschau nebeneinander, dazu Prüfung, Versionen und Bilder (wie MkDocs Material und GitBook)", // T-0825c
+                StackPanel { Name: "wc-flaeche" } => "Reihe planen, Wondercraft-Seite im eingebauten Browser (die Person bedient sie selbst), Einfügetext und Checkliste je Folge, Übernahme der MP3 aus dem Download-Ordner nach Zustimmung", // T-0834
                 _ => null,
             };
 

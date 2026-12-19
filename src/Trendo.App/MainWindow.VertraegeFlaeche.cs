@@ -99,8 +99,8 @@ public partial class MainWindow
     Control ConLinks(ProgramDocument d)
     {
         var o = ConOf(d); var filter = ConFilter(d);
-        var suche = new TextBox { Name = "con-suche", Text = d.Text("suche"), PlaceholderText = "Suchen: Name, Nummer, Dokument …", FontSize = 12.5 }; AutomationProperties.SetName(suche, "Verträge durchsuchen");
-        suche.TextChanged += (_, _) => { if ((suche.Text ?? "") == d.Text("suche")) return; d.Data["suche"] = suche.Text ?? ""; if (_conDoc == d && _conListeHost is { } h) h.Child = ConListe(d); };
+        var suche = new TextBox { Name = "con-suche", Text = ConSuche(d), PlaceholderText = "Suchen: Name, Nummer, Dokument …", FontSize = 12.5 }; AutomationProperties.SetName(suche, "Verträge durchsuchen");
+        suche.TextChanged += (_, _) => { if ((suche.Text ?? "") == ConSuche(d)) return; _conSuche.AddOrUpdate(d, suche.Text ?? ""); if (_conDoc == d && _conListeHost is { } h) h.Child = ConListe(d); };
         var cats = new List<(string, string)> { ("", "Alle Kategorien") }; cats.AddRange(o.Vertraege.Select(v => v.Kategorie).Distinct().OrderBy(x => x).Select(x => (x, x)));
         var wahl = BueroCombo(ConKey, "con-filter", cats, filter, v => d.Data["filter"] = v, 100); wahl.HorizontalAlignment = HorizontalAlignment.Stretch; AutomationProperties.SetName(wahl, "Nach Kategorie filtern");
         var kopf = new StackPanel { Spacing = 6, Margin = new Thickness(0, 0, 8, 8), Children = { suche, wahl } };
@@ -109,11 +109,15 @@ public partial class MainWindow
         return ConKarte(new DockPanel { Children = { kopf, sv } }, "con-list-card").Also(b => b.Padding = new Thickness(10, 10, 2, 6));
     }
 
+    /// <summary>T-0834: Suchtext der Vertragsliste je offenem Dokument – Ansichtszustand, kein Dokumentinhalt. Früher stand er in den Daten, ohne das
+    /// Dokument zu ändern: Strg+S speicherte ihn, Autosichern nicht (Fund T-0830 (3)). Ältere Dateien mit „suche“ liefern den Anfangswert.</summary>
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ProgramDocument, string> _conSuche = new();
+    static string ConSuche(ProgramDocument d) => _conSuche.TryGetValue(d, out var s) ? s : d.Text("suche");
     /// <summary>Gewählte Kategorie; gibt es sie im Ordner nicht (mehr), gelten alle – sonst bliebe die Liste leer.</summary>
     static string ConFilter(ProgramDocument d) { var f = d.Text("filter"); if (f.Length > 0 && ConOf(d).Vertraege.All(v => v.Kategorie != f)) d.Data["filter"] = f = ""; return f; }
     static List<(Vertrag V, VertragsStand S)> ConGefiltert(ProgramDocument d)
     {
-        var f = ConFilter(d); var q = d.Text("suche");
+        var f = ConFilter(d); var q = ConSuche(d);
         return [.. ConOf(d).Vertraege.Where(v => (f.Length == 0 || v.Kategorie == f) && Vertraege.Passt(v, q)).Select(v => (V: v, S: Vertraege.Stand(v, ConNow)))
             .OrderBy(x => x.S.Ampel switch { "rot" => 0, "gelb" => 1, "gruen" => 2, _ => 3 }).ThenBy(x => x.S.KuendigenBis ?? DateTime.MaxValue)];
     }

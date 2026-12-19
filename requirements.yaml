@@ -753,6 +753,14 @@ modules:
   implementation_status: IN_PROGRESS
   test_status: NOT_RUN
   evidence: Freigabe im Chat 09.11.2026 (79 neue Studios, Etappe Kreativ & KI)
+- id: STUDIO-AIPODCAST-01
+  name: KI-Podcast (Wondercraft)
+  approved_expansion_functions: '0'
+  approval_status: APPROVED_SPEC
+  implementation_status: IMPLEMENTED
+  test_status: NOT_RUN
+  evidence: tasks/T-0834-podcast.bericht.md
+  note: "Entscheidung im Chat 19.12.2026: Podcasts ausschließlich über die kostenlose Wondercraft-Seite, die Person bedient sie selbst; Trendo plant, schreibt Einfügetexte und übernimmt die MP3"
 - id: STUDIO-COMIC-01
   name: Comics & Storyboards
   approved_expansion_functions: '0'

@@ -2,7 +2,7 @@
 
 Erzeugt aus dem Repository (angemeldete Programme, Menübänder, Quelltext, Funktionskataloge, Vorbild-Analysen, Tests). Nicht von Hand pflegen – neu erzeugen mit `TRENDO_KATALOG=. TRENDO_KATALOG_TRX=<Ordner mit .trx> dotnet run --project tools/Trendo.Render -c Release`. Der Teststand kommt aus Belegen: Register-Status nur mit gültigem Rohbeleg (SHA-256) unter `reports/`, dazu die Ergebnisse des eingelesenen Testlaufs (TRX); übersprungene Tests zählen nicht als bestanden.
 
-175 Programme in 132 Studios.
+176 Programme in 133 Studios.
 
 | Ampel | Programm | Studio | Bereich | Arbeitsfläche | Funktionen | Tests | Vorbild-Analyse | Öffnen (warm) | Trendo OS (Linux) | Modulstatus | Doku |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -46,6 +46,7 @@ Erzeugt aus dem Repository (angemeldete Programme, Menübänder, Quelltext, Funk
 | 🔴 40 | Filme machen | Filme machen (STUDIO-FILM-01) | Kreativ & Medien | keine eigene erkannt | – | 8 | – | 11 ms | ja | IN_PROGRESS / Test TESTED (Lauf: 8 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](film-programm/README.md) |
 | 🔴 30 | Fotos verwalten | Fotos verwalten (STUDIO-PHOTOS-01) | Kreativ & Medien | keine eigene erkannt | – | 4 | – | 11 ms | ja | IN_PROGRESS / Test TESTED (Lauf: 4 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](fotos-verwalten-programm/README.md) |
 | 🟢 100 | Freie Bilder & Klänge | Freie Bilder & Klänge finden (X-07) | Kreativ & Medien | Medien-Browser (Themen/Raster, Vorschau mit Lizenz) | 15 | 17 | ja | 15 ms | ja | IMPLEMENTED / Test TESTED (Lauf: 17 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](assets/README.md) |
+| 🟢 98 | KI-Podcast (Wondercraft) | KI-Podcast (Wondercraft) (STUDIO-AIPODCAST-01) | Kreativ & Medien | Reihe planen, Wondercraft-Seite im eingebauten Browser (die Person bedient sie selbst), Einfügetext und Checkliste je Folge, Übernahme der MP3 aus dem Download-Ordner nach Zustimmung | 33 | 28 | ja | 11 ms | ja | IMPLEMENTED / Test NOT_RUN (kein Testlauf eingelesen) | [Paket](ki-podcast-programm/README.md) |
 | 🟢 85 | Kleidung & Produkte | Kleidung & Produkte entwerfen (SPEC-08) | Kreativ & Medien | Figur mit Maßen, Schnittlage (Teile auf der Stoffbahn) | 18 | 50 | ja | 11 ms | ja | IMPLEMENTED / Test TESTED (Lauf: 50 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](mode-programm/README.md) |
 | 🔴 55 | Künstlerstudio | Künstlerstudio (STUDIO-ART-01) | Kreativ & Medien | keine eigene erkannt | – | 10 | ja | 13 ms | ja | IN_PROGRESS / Test TESTED (Lauf: 10 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](kuenstler-programm/README.md) |
 | 🟢 85 | Live streamen | Live streamen (SPEC-15) | Kreativ & Medien | Bildansicht, Diagramm/Zeichnung | 20 | 38 | ja | 76 ms | ja | IMPLEMENTED / Test TESTED (Lauf: 37 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf) | [Paket](sendung/README.md) |

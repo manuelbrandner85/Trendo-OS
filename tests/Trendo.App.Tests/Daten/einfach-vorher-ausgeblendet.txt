@@ -2809,3 +2809,10 @@ prog-extern: setup-vscode-prog-extern
 prog-extern: prog-run-blender
 prog-extern: prog-run-libreoffice
 prog-extern: prog-run-obs
+# T-0834 (19.12.2026, KI-Podcast Wondercraft): Stufenwahl wie bei allen Programmen unter „Mehr Werkzeuge“.
+ki-podcast-programm (Dokument): prog-level-einfach
+ki-podcast-programm (Dokument): prog-level-erweitert
+ki-podcast-programm (Dokument): prog-level-profi
+ki-podcast-programm: prog-level-einfach
+ki-podcast-programm: prog-level-erweitert
+ki-podcast-programm: prog-level-profi

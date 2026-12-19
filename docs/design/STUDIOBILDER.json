@@ -1284,5 +1284,14 @@
     "erzeugt": "2026-12-08",
     "lizenz": "eigene KI-Erzeugung für Trendo OS, keine Fremdfotos; Modell Apache-2.0 (https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), Ausgabe kommerziell frei, keine Hinweispflicht",
     "sha256": "2957c8c1041a589640e4712de63a02371916039222d1bcda0da1394de0df5c76"
+  },
+  "STUDIO-AIPODCAST-01": {
+    "datei": "src/Trendo.App/Assets/studios/STUDIO-AIPODCAST-01.jpg",
+    "seed": 20261102,
+    "prompt": "a laptop on a dark wooden desk showing a plain audio waveform on screen, next to a small podcast microphone on a short desk stand and closed over-ear headphones, warm desk lamp, cozy evening light, no text, no logos, photorealistic photograph, shot on a full-frame camera with a 35mm lens at f/2.8, natural soft light with warm golden accent light, dark charcoal and black surroundings with subtle real gold details, shallow depth of field, realistic materials and textures, cinematic but believable, high detail, no text, no letters, no logos, no watermark, no screens with readable text",
+    "modell": "FLUX.2 [klein] 4B (flux-2-klein-4b, qwen_3_4b, flux2-vae), 4 Schritte, euler, cfg 1.0, ComfyUI lokal",
+    "erzeugt": "2026-12-19",
+    "lizenz": "eigene KI-Erzeugung für Trendo OS, keine Fremdfotos; Modell Apache-2.0 (https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), Ausgabe kommerziell frei, keine Hinweispflicht",
+    "sha256": "1573d3ddf50c00eb418acc4e5037b252c50b06ef60f1bb9859f3218b4252ce5b"
   }
 }

@@ -81,6 +81,7 @@ public static class PromptActions
             new SpielserverListenAdapter(), // T-0825c
             new ChatbotSeiteAdapter(), // T-0825c
             new DokuWebseiteAdapter(), // T-0825c
+            new KiPodcastTexteAdapter(), // T-0834
             ..SystemActions.Create()
         ];
 }

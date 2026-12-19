@@ -93,6 +93,7 @@ public partial class MainWindow
         InitSpielserver(); // T-0825c: Entwickeln – Spiele-Server & Bestenlisten
         InitChatbot(); // T-0825c: Entwickeln – Chatbots bauen
         InitDoku(); // T-0825c: Entwickeln – Dokumentation schreiben
+        InitKiPodcast(); // T-0834: Kreativ & Medien – KI-Podcast mit der kostenlosen Wondercraft-Seite
     }
 
     /// <summary>Aufklappbare Gruppe, damit jedes Studio übersichtlich bleibt.</summary>

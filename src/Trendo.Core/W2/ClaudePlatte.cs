@@ -90,6 +90,9 @@ public static partial class ClaudeActions
         // Spiele
         new("fp-clean-yes", "alte Spiel-Fassungen löschen"),
         new("game-mixamo-signout", "die Mixamo-Anmeldung auf diesem PC löschen"),
+        new("wc-seite-abmelden", "die Wondercraft-Anmeldung auf diesem PC löschen"),
+        new("prog-cmd-wc-abmelden", "die Wondercraft-Anmeldung auf diesem PC löschen"),
+        new("wc-abmelden", "die Wondercraft-Anmeldung auf diesem PC löschen"), // Befehls-Id im Menüband (Knopf heißt prog-cmd-wc-abmelden)
         // Handy, TV
         new("phone-easy-remove-*", "ein Gerät mit seinen Übertragungsdaten entfernen"),
         new("tv-src-remove-*", "eine TV-Quelle mit ihren Dateien entfernen"),
