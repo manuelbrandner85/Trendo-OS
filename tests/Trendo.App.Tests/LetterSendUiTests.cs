@@ -128,8 +128,8 @@ public class LetterSendUiTests
             Assert.NotNull(w.TryFind<Rectangle>("letter-design-frame"));
             w.Find<Button>("letter-design-head-mittig").Press(); await Pump();
             Assert.Equal(Avalonia.Media.TextAlignment.Center, w.Find<TextBlock>("letter-preview-sender-name").TextAlignment);
-            w.Find<Button>("letter-pdf").Press(); await Pump();
-            Assert.True(File.Exists(w.LetterPdfFile));
+            w.Find<Button>("letter-pdf").Press(); await Pump(); for (var i = 0; i < 100 && w.LetterPdfFile is null; i++) await Pump(); // PDF entsteht im Hintergrund: auf das Ergebnis warten wie oben
+            Assert.True(File.Exists(w.LetterPdfFile), w.TryFind<TextBlock>("letter-msg")?.Text ?? "keine Meldung");
         }
         finally { w.Close(); }
     }
