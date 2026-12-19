@@ -141,6 +141,8 @@ public class T0813ZustimmungAbdeckung(ITestOutputHelper log)
         new("prog-cmd-bt-import", "Bluetooth", "Geräteliste einlesen", L, "T0821bGeraete_Ui.Claude_loest_systemknoepfe_nicht_aus"),
         new("prog-cmd-ds-bild", "Drucker & Scanner", "Bilder als Seiten übernehmen", L, "T0821bGeraete_Ui.Claude_loest_systemknoepfe_nicht_aus"),
         new("hs-plan-ja", "Heimautomation", "Gerät im Haus schalten", L, "T0823aHaus_Ui.Claude_schaltet_nicht"), // T-0823a
+        new("img-delete", "Bilder mit KI", "gezeigtes Bild in den Papierkorb", L, "T0829fKiWege_Ui.Loeschen_mit_Karte"), // T-0829f
+        new("img-key-delete", "Bilder mit KI", "gezeigtes Bild in den Papierkorb (Menü „Bild“)", L, "T0829fKiWege_Ui.Loeschen_mit_Karte"),
         // Claude-Werkzeuge der Brücke und Wege ohne eigenen Knopf
         new("speichern", "Claude-Werkzeuge (speichern, exportieren)", "anlegen – nie überschreiben (freier Name „… (2)“)", W, L13 + "Mcp_save_never_overwrites"),
         new("exportieren", "Claude-Werkzeuge (speichern, exportieren)", "anlegen – nie überschreiben (freier Name „… (2)“)", W, T8 + "Export_tool_never_overwrites"),
@@ -194,6 +196,7 @@ public class T0813ZustimmungAbdeckung(ITestOutputHelper log)
         // Kennung aus einer Variablen (Schleife über mehrere Knöpfe): dann zählen die Kennungen, die im selben Test als Text stehen
         if (Regex.IsMatch(body, @"(?:Ziel\(|(?:Klick|Nein|Ja)\(w, m, )[a-z]\w*[,)]"))
             foreach (Match x in Regex.Matches(body, @"""([a-z0-9][a-z0-9-]+)""")) ids.Add(x.Groups[1].Value);
+        ids.AddRange(ids.Where(i => i.StartsWith("menu-", StringComparison.Ordinal)).Select(i => i[5..]).ToList()); // T-0833: Menüeintrag „menu-…“ ist derselbe Knopf (wie ClaudeActions.Knopf)
         var tools = Regex.Matches(body, @"(?:Rufe\(w, m|Call\(m), ""([a-z_]+)""").Select(x => x.Groups[1].Value).ToList();
         if (z.Weg == W) return tools.Contains(z.Muster);
         if (z.Weg == H) return z.Muster == "ed-path" ? Regex.IsMatch(body, @"Feld\(w, m, ""ed-path""") : tools.Contains("klicken");

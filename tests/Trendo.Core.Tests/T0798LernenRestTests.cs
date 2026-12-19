@@ -132,8 +132,10 @@ public class T0798LernenRestTests(ITestOutputHelper log)
     [Fact(DisplayName = "T-0798 P2: Zeitgrenze greift beim Ausmultiplizieren zuverlässig (Prüfung nach Schleifendurchläufen, nicht nach Gliederzahl)")]
     public void Zeitgrenze_greift()
     {
+        // T-0833: (x+y+1)^60 rechnet auf dem GitHub-Rechner in 35 ms – knapp über den 30 ms, dann ist die Rechnung fertig, bevor die Grenze greifen kann.
+        // (v+w+x+y+1)^16 (4845 Glieder, unter der 5000-Glieder-Sperre, Hochzahl unter 64) braucht hier gut das Doppelte von ^60; Grenze und Höchstdauer bleiben gleich.
         var sw = Stopwatch.StartNew();
-        Assert.Throws<OperationCanceledException>(() => MatheKern.Rechne(new MatheAuftrag(MatheArt.Ausmultiplizieren, "(x+y+1)^60"), TimeSpan.FromMilliseconds(30)));
+        Assert.Throws<OperationCanceledException>(() => MatheKern.Rechne(new MatheAuftrag(MatheArt.Ausmultiplizieren, "(v+w+x+y+1)^16"), TimeSpan.FromMilliseconds(30)));
         Assert.True(sw.ElapsedMilliseconds < 1000, $"{sw.ElapsedMilliseconds} ms");
     }
 

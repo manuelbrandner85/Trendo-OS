@@ -89,7 +89,7 @@ public class T0830_Fremdpfad
     [InlineData(@"\a.png")] [InlineData("C:a.png")] [InlineData("a.png")] [InlineData(@"\\?\C:\a.png")] [InlineData("")] [InlineData("  ")] [InlineData(null)]
     public void Schreibweisen_abgewiesen(string? pfad)
     {
-        if (!OperatingSystem.IsWindows()) return; // unter Linux sind das gewöhnliche Dateinamen
+        if (!OperatingSystem.IsWindows()) { Ueberspringen.Weil("unter Linux sind das gewöhnliche Dateinamen"); return; }
         Assert.False(KreativSafe.LocalPath(pfad)); Assert.False(KreativSafe.LocalFile(pfad)); Assert.False(KreativSafe.LocalDir(pfad));
         Assert.NotNull(SichererPfad.Grund(pfad, null, out _)); Assert.Null(SichererPfad.LokalesBild(pfad)); Assert.NotNull(Dokumentdatei.Grund(pfad, null, out _)); Assert.Null(Dokumentdatei.VorhandenesBild(pfad));
     }
@@ -97,7 +97,7 @@ public class T0830_Fremdpfad
     [Fact(DisplayName = "T-0830 Pfadprüfung: gewöhnliche Pfade gehen überall weiter – Laufwerk, USB-Stick, Umlaute, Leerzeichen, Schrägstriche, sehr lange Pfade; KreativSafe zusätzlich mit Netzlaufwerk und „..“ wie bisher")]
     public void Schreibweisen_erlaubt()
     {
-        if (!OperatingSystem.IsWindows()) return; var dir = Directory.CreateTempSubdirectory("trendo-t0830-");
+        if (!OperatingSystem.IsWindows()) { Ueberspringen.Weil("Laufwerks- und Netzpfade gibt es nur unter Windows"); return; } var dir = Directory.CreateTempSubdirectory("trendo-t0830-");
         try
         {
             var lang = Path.Combine(dir.FullName, string.Join('\\', Enumerable.Range(0, 12).Select(i => "Ordner mit Ümlauten " + i)), "Größe ß.png"); Assert.True(lang.Length > 260);

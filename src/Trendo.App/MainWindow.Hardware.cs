@@ -17,6 +17,8 @@ public partial class MainWindow
     private string _hwMsg = "";
     public HardwareReport? LastHardware => _hw;
     public Task? HardwareScanTask { get; private set; }
+    /// <summary>Für Tests (T-0833, V10): feste Beispiel-Hardware statt des echten Rechners – Seiten, deren Text vom Gerät abhängt, lassen sich so überall gleich messen.</summary>
+    internal static Func<HardwareReport>? HardwareOverride { get; set; }
 
     private void InitHardwareCompat()
     {
@@ -33,7 +35,7 @@ public partial class MainWindow
         HardwareScanTask = Task.Run(() =>
         {
             HardwareReport? r = null;
-            try { r = HardwareScan.Read(root, b?.Width ?? 0, b?.Height ?? 0); }
+            try { r = HardwareOverride is { } fest ? fest() : HardwareScan.Read(root, b?.Width ?? 0, b?.Height ?? 0); }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException) { }
             _ui.Post(() => { _hw = r; _hwBusy = false; if (CurrentView is "hardware" or "lizenz") Show(CurrentView); });
         });

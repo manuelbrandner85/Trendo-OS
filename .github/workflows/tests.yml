@@ -126,7 +126,8 @@ jobs:
         with:
           name: bau
       - name: Bau auspacken und Pakete wiederherstellen (ohne neu zu bauen)
-        run: tar -xf bau.tar && rm bau.tar && dotnet restore "${{ matrix.projekt }}" -nologo
+        # ganze Lösung: SYS-13-P22 liest die Paketliste aller Projekte unter src/ (auch Trendo.App mit Avalonia) aus deren project.assets.json
+        run: tar -xf bau.tar && rm bau.tar && dotnet restore Trendo.sln -nologo
       - name: Tests
         run: |
           E="$RUNNER_TEMP/ergebnis"; mkdir -p "$E"  # außerhalb des Repos: Repo-Prüfungen sollen keine Testausgaben mitlesen

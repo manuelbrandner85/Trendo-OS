@@ -321,13 +321,13 @@ public partial class MainWindow
         sp.Children.Add(BueroLabeled("Anbieter", F("anbieter", "Anbieter", v.Anbieter, t => x => x.Anbieter = t, hint: "Firma")));
         sp.Children.Add(BueroLabeled("Kategorie", Wahl("con-f-kategorie", "Kategorie", (Vertraege.Kategorien.Contains(v.Kategorie) ? Vertraege.Kategorien : [v.Kategorie, .. Vertraege.Kategorien]).Select(c => (c, c)), v.Kategorie, t => Set("Kategorie", x => x.Kategorie = t))));
 
-        sp.Children.Add(H("Laufzeit und Kündigungsfrist", 13));
+        sp.Children.Add(H("Vertragsdauer und Kündigungsfrist", 13));
         sp.Children.Add(Zwei(BueroLabeled("Beginn", F("beginn", "Beginn", Vertraege.Datum(v.Beginn) is { } b0 ? Vertraege.Text(b0) : v.Beginn, t => Vertraege.Datum(t) is { } dd ? x => x.Beginn = Vertraege.Iso(dd) : null, "Bitte ein Datum wie 15.03.2025. Es gilt weiter das vorige.", hint: "z. B. 15.03.2025")),
             BueroLabeled("Mindestdauer (Monate)", Zahl("laufzeit", "Mindestdauer in Monaten", v.LaufzeitMonate, (x, n) => x.LaufzeitMonate = n))));
         sp.Children.Add(Zwei(BueroLabeled("Kündigungsfrist", Zahl("frist", "Kündigungsfrist", v.FristWert, (x, n) => x.FristWert = n)), Wahl("con-f-einheit", "Einheit der Kündigungsfrist", Vertraege.Einheiten, v.FristEinheit, t => Set("Fristeinheit", x => x.FristEinheit = t)).Also(c => c.VerticalAlignment = VerticalAlignment.Bottom)));
         sp.Children.Add(BueroLabeled("Kündigung möglich", Wahl("con-f-zum", "Kündigung möglich", Vertraege.Termine.Where(t => v.LaufzeitMonate > 0 || t.Id != "laufzeitende"), Vertraege.Termin(v), t => Set("Kündigung möglich", x => { x.KuendigungZum = t; if (t != "laufzeitende") x.ZumMonatsende = t == "monatsende"; }))));
         sp.Children.Add(BueroLabeled("Verlängert sich jeweils um (Monate)", Zahl("verl", "Verlängert sich um Monate", v.VerlaengerungMonate, (x, n) => x.VerlaengerungMonate = n)));
-        sp.Children.Add(P("Mindestdauer 0 = unbefristet. Verlängerung 0 = endet von selbst; sie zählt nur bei Kündigung zum Laufzeitende.", Muted, 11));
+        sp.Children.Add(P("Mindestdauer 0 = unbefristet. Verlängerung 0 = endet von selbst; sie zählt nur bei Kündigung zum Ende der Mindestdauer.", Muted, 11));
 
         sp.Children.Add(H("Kosten", 13));
         sp.Children.Add(Zwei(BueroLabeled("Betrag in Euro", F("kosten", "Betrag in Euro", v.Kosten.ToString("0.00", ConDe), t => Vertraege.Betrag(t) is { } c ? x => x.Kosten = c : null, "Bitte einen Betrag wie 29,99. Es gilt weiter der vorige.", hint: "0,00")),

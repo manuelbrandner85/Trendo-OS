@@ -166,9 +166,30 @@ public class T0829fKiWege_Ui
         var schritt = w.KiSchrittAusfuehren(Bilder, () => { d.Set("negative", "unscharf", "Claude"); fertig.SetResult(); Until(() => lauf.IsCompleted, "fertig im Schritt"); }); Until(() => schritt.IsCompleted, "Schritt"); Assert.Null(await schritt); Assert.Equal(5, Liste(d).Count); Assert.Equal("unscharf", d.Text("negative"));
         MainWindow.ImageAiOverride = (_, _, _, _, _) => throw new InvalidOperationException("darf nicht malen"); var gesperrt = "eine nackte Person"; Assert.NotNull(ImageAiKit.Blocked(gesperrt)); Assert.False((await l.Setze("prompt", gesperrt)).Nein); await l.Befehl("img-generate"); Assert.Equal(5, Liste(d).Count); Assert.Contains(ImageAiKit.Blocked(gesperrt)!, w.ProgramMessage(Bilder));
         l.Fragen.Clear(); w.Show(Bilder); Pump(); r = await l.Klick("img-delete"); Assert.False(r.Nein, r.Text); Assert.Contains("Papierkorb", Assert.Single(l.Fragen)); Assert.NotNull(weg); Assert.DoesNotContain(weg, Liste(d)); Assert.Equal(4, Liste(d).Count);
-        w.ClaudeConsentOverride = _ => Task.FromResult(false); await l.Nein(() => l.Klick("img-delete"), "Löschen ohne Ja"); Assert.All(Liste(d), b => Assert.True(File.Exists(b)));
+        // T-0833: derselbe Weg über das Menü „Bild > In den Papierkorb“
+        weg = null; l.Fragen.Clear(); r = await l.Klick("menu-img-key-delete"); Assert.False(r.Nein, r.Text); Assert.Contains("Papierkorb", Assert.Single(l.Fragen)); Assert.NotNull(weg); Assert.DoesNotContain(weg, Liste(d)); Assert.Equal(3, Liste(d).Count);
+        w.ClaudeConsentOverride = _ => Task.FromResult(false); await l.Nein(() => l.Klick("img-delete"), "Löschen ohne Ja"); await l.Nein(() => l.Klick("menu-img-key-delete"), "Löschen über das Menü ohne Ja"); Assert.All(Liste(d), b => Assert.True(File.Exists(b)));
         // die lokale KI malt nie aus einer Vorschau heraus
         Assert.DoesNotContain(new ProgramAssistTarget(MainWindow.Programs[Bilder], d).Actions, a => a.Id.Contains("img-generate", StringComparison.Ordinal));
+    }
+
+    [AvaloniaFact(DisplayName = "T-0833 KI-Weg Bilder: Löschen per Knopf und per Menü „Bild > In den Papierkorb“ zeigt die Zustimmungskarte; Nein lässt jede Datei byte-gleich, Ja legt genau das gezeigte Bild weg")]
+    public async Task Loeschen_mit_Karte()
+    {
+        MainWindow.ImageAiOverride = (_, seed, png, b, h) => { T0829fBilder_Ui.Png(png, seed, b / 4, h / 4); return Task.FromResult(true); };
+        var weg = new List<string>(); MainWindow.ImgRecycleOverride = p => { weg.Add(p); File.Delete(p); };
+        var (w, _, root) = Ui.Open(); w.Width = 1600; w.Height = 1600; w.ProgramBand = false;
+        try
+        {
+            w.ProgramNew(Bilder, "beispiel"); w.Show(Bilder); Pump(); var d = w.ProgramActive(Bilder)!;
+            d.Set("count", "2", "Anzahl"); var lauf = w.ImgGenerate(d); Until(() => lauf.IsCompleted, "gemalt"); Pump(); Assert.Equal(2, Liste(d).Count);
+            var ordner = Path.GetDirectoryName(Liste(d)[0])!; var m = await PlatteE2E.Bridge(w, Bilder, Path.Combine(root, "claude-img"));
+            await PlatteE2E.Nein(w, m, "img-delete", "das gezeigte Bild in den Papierkorb legen", ordner);
+            await PlatteE2E.Nein(w, m, "menu-img-key-delete", "das gezeigte Bild in den Papierkorb legen", ordner); Assert.Empty(weg); Assert.Equal(2, Liste(d).Count);
+            var vorher = Liste(d); await PlatteE2E.Ja(w, m, "img-delete", "das gezeigte Bild in den Papierkorb legen"); Pump(); Assert.Single(Liste(d)); var eins = Assert.Single(vorher.Except(Liste(d))); Assert.Contains(eins, weg); Assert.False(File.Exists(eins)); Assert.True(File.Exists(Liste(d)[0]));
+            vorher = Liste(d); await PlatteE2E.Ja(w, m, "menu-img-key-delete", "das gezeigte Bild in den Papierkorb legen"); Pump(); Assert.Empty(Liste(d)); Assert.Contains(vorher[0], weg); Assert.False(File.Exists(vorher[0]));
+        }
+        finally { PlatteE2E.End(); MainWindow.ImageAiOverride = null; MainWindow.ImgRecycleOverride = null; w.Close(); }
     }
 
     [AvaloniaFact(DisplayName = "T-0829f KI-Weg Bilder: Export der KI geht nur in den Projektordner und nur mit eigenen Bildern; der Entscheid „trotz Prozessor weiterlaufen“ gehört der Person")]
