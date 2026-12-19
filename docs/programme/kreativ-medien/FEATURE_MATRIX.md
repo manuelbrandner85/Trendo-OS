@@ -1,6 +1,6 @@
 # Medien bearbeiten – Funktionsmatrix
 
-Studio: Videos & Fotos bearbeiten (CORE-08) · Bereich: Kreativ & Medien · Seite: `kreativ-medien` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Videos & Fotos bearbeiten (CORE-08) · Bereich: Kreativ & Medien · Seite: `kreativ-medien` · Stand: 0.9.154 (Stand 8272234)
 
 Quelle: `docs/spec/kataloge/CORE-08_KATALOG.md`
 
@@ -57,6 +57,11 @@ Quelle: `docs/spec/kataloge/CORE-08_KATALOG.md`
 - Urlaubsvideo mit Musik schneiden
 - Foto aufhellen und zuschneiden
 - Untertitel erzeugen
+- Geräusche & Effekte
+- Sprache zu Text
+- Bilder verbessern
+- Musik
+- Team
 - Mehr
 - Ausblenden
 - Medien bearbeiten
@@ -64,6 +69,7 @@ Quelle: `docs/spec/kataloge/CORE-08_KATALOG.md`
 - Bildbearbeitung
 - Audio bearbeiten
 - Datei wählen …
+- Übernehmen
 - Medienordner
 - 🖼  Beispielbild.png
 - Aneinanderhängen

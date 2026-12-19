@@ -1,6 +1,6 @@
 # Newsletter gestalten – Lizenzen
 
-Studio: Newsletter gestalten (STUDIO-NEWSLETTER-01) · Bereich: Business & Geld · Seite: `newsletter-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Newsletter gestalten (STUDIO-NEWSLETTER-01) · Bereich: Business & Geld · Seite: `newsletter-programm` · Stand: 0.9.154 (Stand 8272234)
 
 Eigener Code (Trendo OS). Eingebundene Komponenten und Dienste, die der Code nennt:
 

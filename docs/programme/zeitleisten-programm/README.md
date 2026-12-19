@@ -1,8 +1,8 @@
 # Zeitleisten – Produktionspaket
 
-Studio: Zeitleisten (STUDIO-TIMELINE-01) · Bereich: Wissen & Lernen · Seite: `zeitleisten-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Zeitleisten (STUDIO-TIMELINE-01) · Bereich: Wissen & Lernen · Seite: `zeitleisten-programm` · Stand: 0.9.154 (Stand 8272234)
 
-Arbeitsfläche: keine eigene Arbeitsfläche erkannt (Seite aus Listen, Feldern und Knöpfen)  
+Arbeitsfläche: Zeitleiste zum Ziehen und Zoomen (wie Preceden)  
 Modulstatus (Register, Belege, Testlauf): IN_PROGRESS / Test TESTED (Lauf: 13 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  
 Programm-Hülle (Dokumente, Rückgängig, Autosave, Bedienstufen): ja
 

@@ -1,6 +1,6 @@
 # Webseite bauen – Einbindung in Trendo OS
 
-Studio: Webseite bauen (CORE-07) · Bereich: Entwickeln · Seite: `dev` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Webseite bauen (CORE-07) · Bereich: Entwickeln · Seite: `dev` · Stand: 0.9.154 (Stand 8272234)
 
 - Seite `dev` im Studio „Webseite bauen“ (Entwickeln) – erreichbar über Startmenü, Suche und Programmkatalog
 - Programm-Hülle: nein

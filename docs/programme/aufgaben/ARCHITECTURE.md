@@ -1,12 +1,12 @@
 # Aufgaben – Architektur
 
-Studio: E-Mails & Termine (SYS-09) · Bereich: Arbeiten & Büro · Seite: `aufgaben` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: E-Mails & Termine (SYS-09) · Bereich: Arbeiten & Büro · Seite: `aufgaben` · Stand: 0.9.154 (Stand 8272234)
 
 ## Präsentation (Trendo.App)
 – (nicht erfasst)
 
 ## Bedienelemente der Arbeitsfläche
-– (nicht erfasst)
+- Aufgabentafel
 
 ## Fach-Engine (Trendo.Core)
 – (nicht erfasst)

@@ -1,8 +1,8 @@
 # Browser-Erweiterungen – Produktionspaket
 
-Studio: Browser-Erweiterungen (STUDIO-BROWSEREXT-01) · Bereich: Entwickeln · Seite: `erweiterung-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Browser-Erweiterungen (STUDIO-BROWSEREXT-01) · Bereich: Entwickeln · Seite: `erweiterung-programm` · Stand: 0.9.154 (Stand 8272234)
 
-Arbeitsfläche: Bausteine für Webseiten, Rechte-Ampel, Testseite mit Vorher und Nachher und erzeugter Code (wie WXT und Extensionizr), Bildansicht  
+Arbeitsfläche: Bausteine für Webseiten, Rechte-Ampel, Testseite mit Vorher und Nachher und erzeugter Code (wie WXT und Extensionizr), Bildansicht, Texteditor  
 Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Beleg reports/T-0825b/logs/ergebnis.txt; Lauf: 12 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  
 Programm-Hülle (Dokumente, Rückgängig, Autosave, Bedienstufen): ja
 

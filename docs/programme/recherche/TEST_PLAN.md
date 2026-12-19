@@ -1,8 +1,8 @@
 # Recherche im Lesemodus – Testplan
 
-Studio: Sicher recherchieren (SYS-08) · Bereich: Wissen & Lernen · Seite: `recherche` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Sicher recherchieren (SYS-08) · Bereich: Wissen & Lernen · Seite: `recherche` · Stand: 0.9.154 (Stand 8272234)
 
-15 Tests sprechen dieses Programm an.
+18 Tests sprechen dieses Programm an.
 
 - Recherche: zeigt zuerst nur den Artikel, Knopf wechselt ohne neuen Abruf zur ganzen Seite und zurück; ohne Artikel ein Hinweis
 - SYS-08 (UI): Suchen zeigt Treffer mit Herkunft, Klick liest im Lesemodus; Sammlung behalten übersteht den Neustart (Netz ersetzt)
@@ -19,3 +19,6 @@ Studio: Sicher recherchieren (SYS-08) · Bereich: Wissen & Lernen · Seite: `rec
 - T-0309: Recherche – Auswahl markieren (farbig im Text), Notiz, Farbe, Zitat mit Quelle kopieren, Literaturliste einfach/APA, Bericht mit Zitaten, Sitzungsende löscht
 - T-0711 Recherche: Notizfeld – bleibt beim Neuzeichnen, Rückgängig, Notsicherung, Karte, Zurückholen
 - T-0814 E2E Recherche: „Sitzung beenden (alles löschen)“ – Nein: Sitzungsordner byte-gleich; Ja: Notizen und Quellen weg; Karte nennt den Ordner
+- T-0829f3 Andere farbige Knöpfe mit heller Schrift (Not-Stopp, Kasse, Themen im Bilder-Finder, Markierfarben) bleiben unter der Maus und gedrückt lesbar
+- T-0829f5 Graue Standardknöpfe sind auch unter der Maus und gedrückt lesbar, und gedrückt sieht anders aus als in Ruhe
+- T-0829f5 „Sicher recherchieren“: Lesetext, Überschriften, Markierungen und Links sind in jedem Stil lesbar

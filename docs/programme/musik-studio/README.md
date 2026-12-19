@@ -1,9 +1,9 @@
 # Trendo Musik – Produktionspaket
 
-Studio: Trendo Musik (STUDIO-MUSIK-01) · Bereich: Kreativ & Medien · Seite: `musik-studio` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Trendo Musik (STUDIO-MUSIK-01) · Bereich: Kreativ & Medien · Seite: `musik-studio` · Stand: 0.9.154 (Stand 8272234)
 
-Arbeitsfläche: Liederliste mit Player und Lied-Ansicht (wie Suno), Texteditor  
-Modulstatus (Register, Belege, Testlauf): IN_PROGRESS / Test PC_VERIFIED (Beleg reports/echtlauf/2026-11-16/acestep.log; Lauf: 84 bestanden · 2 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  
+Arbeitsfläche: Liederliste mit Player und Lied-Ansicht (wie Suno)  
+Modulstatus (Register, Belege, Testlauf): IN_PROGRESS / Test PC_VERIFIED (Beleg reports/echtlauf/2026-11-16/acestep.log; Lauf: 85 bestanden · 2 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  
 Programm-Hülle (Dokumente, Rückgängig, Autosave, Bedienstufen): nein – eigene Arbeitsseite
 
 ## Inhalt

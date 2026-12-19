@@ -1,11 +1,12 @@
 # Comics & Storyboards – Architektur
 
-Studio: Comics & Storyboards (STUDIO-COMIC-01) · Bereich: Kreativ & Medien · Seite: `comic-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Comics & Storyboards (STUDIO-COMIC-01) · Bereich: Kreativ & Medien · Seite: `comic-programm` · Stand: 0.9.154 (Stand 8272234)
 
 ## Präsentation (Trendo.App)
 - `src/Trendo.App/MainWindow.ComicStudio.cs`
 
 ## Bedienelemente der Arbeitsfläche
+- Comicseite mit Bildfeldern, Sprechblasen und Pinsel (wie Clip Studio Paint)
 - Menüband
 - Eigenschaften
 - Statusleiste

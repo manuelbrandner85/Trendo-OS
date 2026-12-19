@@ -1,9 +1,9 @@
 # Flyer & Visitenkarten – Produktionspaket
 
-Studio: Flyer & Visitenkarten (STUDIO-PRINT-01) · Bereich: Business & Geld · Seite: `flyer-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Flyer & Visitenkarten (STUDIO-PRINT-01) · Bereich: Business & Geld · Seite: `flyer-programm` · Stand: 0.9.154 (Stand 8272234)
 
 Arbeitsfläche: Vektor-Zeichenfläche (Formen, Raster, Hilfslinien)  
-Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Beleg reports/T-0820i/logs/gezielt-lauf2/ergebnis.txt; Lauf: 3 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  
+Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Beleg reports/T-0820i/logs/gezielt-lauf2/ergebnis.txt; Lauf: 5 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  
 Programm-Hülle (Dokumente, Rückgängig, Autosave, Bedienstufen): ja
 
 ## Inhalt

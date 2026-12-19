@@ -1,6 +1,6 @@
 # Plugins & Add-ons bauen – Produktionspaket
 
-Studio: Plugins & Add-ons bauen (STUDIO-ADDON-01) · Bereich: Entwickeln · Seite: `addon-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Plugins & Add-ons bauen (STUDIO-ADDON-01) · Bereich: Entwickeln · Seite: `addon-programm` · Stand: 0.9.154 (Stand 8272234)
 
 Arbeitsfläche: Programm und Angaben, Befehle aus Bausteinen, Einstellungen, Code und echte Probe (wie Yeoman, Blender Extensions)  
 Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Beleg reports/T-0825a/logs/ergebnis.txt; Lauf: 14 bestanden · 4 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  

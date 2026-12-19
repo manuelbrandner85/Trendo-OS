@@ -1,13 +1,12 @@
 # Trendo Musik – Architektur
 
-Studio: Trendo Musik (STUDIO-MUSIK-01) · Bereich: Kreativ & Medien · Seite: `musik-studio` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Trendo Musik (STUDIO-MUSIK-01) · Bereich: Kreativ & Medien · Seite: `musik-studio` · Stand: 0.9.154 (Stand 8272234)
 
 ## Präsentation (Trendo.App)
 – (nicht erfasst)
 
 ## Bedienelemente der Arbeitsfläche
 - Liederliste mit Player und Lied-Ansicht (wie Suno)
-- Texteditor
 
 ## Fach-Engine (Trendo.Core)
 – (nicht erfasst)

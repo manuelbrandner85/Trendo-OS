@@ -1,10 +1,10 @@
 # Bücher schreiben – Testergebnisse
 
-Studio: Bücher schreiben (STUDIO-BOOK-01) · Bereich: Kreativ & Medien · Seite: `buch-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Bücher schreiben (STUDIO-BOOK-01) · Bereich: Kreativ & Medien · Seite: `buch-programm` · Stand: 0.9.154 (Stand 8272234)
 
-Lauf: `api.trx, gruppe-1.trx, gruppe-2.trx, gruppe-3.trx, gruppe-4.trx, gruppe-5.trx, kern.trx`
+Lauf: `api.trx, kern.trx, gruppe-1.trx, gruppe-10.trx, gruppe-11.trx, gruppe-12.trx, gruppe-2.trx, gruppe-3.trx, gruppe-4.trx, gruppe-5.trx, gruppe-6.trx, gruppe-7.trx, gruppe-8.trx, gruppe-9.trx`
 
-Bestanden 15 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
+Bestanden 14 · Fehlgeschlagen 0 · Übersprungen 2 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -23,4 +23,4 @@ Bestanden 15 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 | T-0707: Programme außerhalb der Hülle (Text, Tabelle, Geld …) – einheitlich „Noch nicht im Dokument möglich“, Liste aus dem Katalog | ✓ bestanden |
 | T-0707: Rechte in der Kette – beim Not-Stopp ändert die KI nichts; Claude-Brücke prüft mit derselben Regel (Text bleibt Text) | ✓ bestanden |
 | T-0725 Bücher: leeres Buch → „Manuskript öffnen …“ übernimmt eine Word-Datei (Kapitel, fett, kursiv), Rückgängig holt den alten Stand, Ablegen einer .md; Export Word, Druck-PDF und OpenDocument enthalten die Kapitel | ✓ bestanden |
-| T-0725 Echtlauf Bücher: LibreOffice schreibt ein Word-Manuskript (Titel, Kapitel, fett, kursiv), Trendo übernimmt es per „Manuskript öffnen …“; LibreOffice öffnet das Trendo-DOCX und -ODT, qpdf prüft das Druck-PDF | ✓ bestanden |
+| T-0725 Echtlauf Bücher: LibreOffice schreibt ein Word-Manuskript (Titel, Kapitel, fett, kursiv), Trendo übernimmt es per „Manuskript öffnen …“; LibreOffice öffnet das Trendo-DOCX und -ODT, qpdf prüft das Druck-PDF | übersprungen |

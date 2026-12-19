@@ -1,12 +1,23 @@
 # Code mit KI – Lizenzen
 
-Studio: Code mit KI (STUDIO-CODEAI-01) · Bereich: KI & Automatik · Seite: `code-ki-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Code mit KI (STUDIO-CODEAI-01) · Bereich: KI & Automatik · Seite: `code-ki-programm` · Stand: 0.9.154 (Stand 8272234)
 
 Eigener Code (Trendo OS). Eingebundene Komponenten und Dienste, die der Code nennt:
 
+- Blender (optional, 3D-Fotos/Render)
+- Unreal Engine (optional)
 - Ollama – lokale KI (optional)
 - FFmpeg
+- LibreOffice (optional)
+- qpdf
+- Krita (optional)
+- Inkscape (optional)
 - Tesseract OCR
+- PDFsharp (MIT)
+- Hunspell-Wörterbücher
+- Git
+- OBS Studio (optional)
+- mpv (optional)
 - Python (optional)
 - Node.js (optional)
 

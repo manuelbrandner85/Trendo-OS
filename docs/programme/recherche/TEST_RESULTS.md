@@ -1,10 +1,10 @@
 # Recherche im Lesemodus – Testergebnisse
 
-Studio: Sicher recherchieren (SYS-08) · Bereich: Wissen & Lernen · Seite: `recherche` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Sicher recherchieren (SYS-08) · Bereich: Wissen & Lernen · Seite: `recherche` · Stand: 0.9.154 (Stand 8272234)
 
-Lauf: `api.trx, gruppe-1.trx, gruppe-2.trx, gruppe-3.trx, gruppe-4.trx, gruppe-5.trx, kern.trx`
+Lauf: `api.trx, kern.trx, gruppe-1.trx, gruppe-10.trx, gruppe-11.trx, gruppe-12.trx, gruppe-2.trx, gruppe-3.trx, gruppe-4.trx, gruppe-5.trx, gruppe-6.trx, gruppe-7.trx, gruppe-8.trx, gruppe-9.trx`
 
-Bestanden 15 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
+Bestanden 18 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -23,3 +23,6 @@ Bestanden 15 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
 | T-0309: Recherche – Auswahl markieren (farbig im Text), Notiz, Farbe, Zitat mit Quelle kopieren, Literaturliste einfach/APA, Bericht mit Zitaten, Sitzungsende löscht | ✓ bestanden |
 | T-0711 Recherche: Notizfeld – bleibt beim Neuzeichnen, Rückgängig, Notsicherung, Karte, Zurückholen | ✓ bestanden |
 | T-0814 E2E Recherche: „Sitzung beenden (alles löschen)“ – Nein: Sitzungsordner byte-gleich; Ja: Notizen und Quellen weg; Karte nennt den Ordner | ✓ bestanden |
+| T-0829f3 Andere farbige Knöpfe mit heller Schrift (Not-Stopp, Kasse, Themen im Bilder-Finder, Markierfarben) bleiben unter der Maus und gedrückt lesbar | ✓ bestanden |
+| T-0829f5 Graue Standardknöpfe sind auch unter der Maus und gedrückt lesbar, und gedrückt sieht anders aus als in Ruhe | ✓ bestanden |
+| T-0829f5 „Sicher recherchieren“: Lesetext, Überschriften, Markierungen und Links sind in jedem Stil lesbar | ✓ bestanden |

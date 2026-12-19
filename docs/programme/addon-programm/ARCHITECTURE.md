@@ -1,6 +1,6 @@
 # Plugins & Add-ons bauen – Architektur
 
-Studio: Plugins & Add-ons bauen (STUDIO-ADDON-01) · Bereich: Entwickeln · Seite: `addon-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Plugins & Add-ons bauen (STUDIO-ADDON-01) · Bereich: Entwickeln · Seite: `addon-programm` · Stand: 0.9.154 (Stand 8272234)
 
 ## Präsentation (Trendo.App)
 – (nicht erfasst)

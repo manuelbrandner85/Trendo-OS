@@ -1,6 +1,6 @@
 # Recherche im Lesemodus – Funktionsmatrix
 
-Studio: Sicher recherchieren (SYS-08) · Bereich: Wissen & Lernen · Seite: `recherche` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Sicher recherchieren (SYS-08) · Bereich: Wissen & Lernen · Seite: `recherche` · Stand: 0.9.154 (Stand 8272234)
 
 Kein freigegebener Funktionskatalog für dieses Studio.
 
@@ -12,7 +12,9 @@ Kein freigegebener Funktionskatalog für dieses Studio.
 - kie.ai
 - Recherche: Wärmepumpe Kosten 2026
 - Quellen zu gesunder Ernährung
-- Mehr
+- Übersetzen
+- Bilder verstehen
+- Team
 - Suchen
 - Lesen
 - Literaturliste kopieren

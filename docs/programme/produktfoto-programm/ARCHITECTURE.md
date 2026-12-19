@@ -1,6 +1,6 @@
 # Produktfotos für Shops – Architektur
 
-Studio: Produktfotos für Shops (STUDIO-PRODUCTPHOTO-01) · Bereich: Business & Geld · Seite: `produktfoto-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Produktfotos für Shops (STUDIO-PRODUCTPHOTO-01) · Bereich: Business & Geld · Seite: `produktfoto-programm` · Stand: 0.9.154 (Stand 8272234)
 
 ## Präsentation (Trendo.App)
 – (nicht erfasst)

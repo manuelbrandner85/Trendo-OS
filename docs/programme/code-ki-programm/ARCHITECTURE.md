@@ -1,6 +1,6 @@
 # Code mit KI – Architektur
 
-Studio: Code mit KI (STUDIO-CODEAI-01) · Bereich: KI & Automatik · Seite: `code-ki-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Code mit KI (STUDIO-CODEAI-01) · Bereich: KI & Automatik · Seite: `code-ki-programm` · Stand: 0.9.154 (Stand 8272234)
 
 ## Präsentation (Trendo.App)
 - `src/Trendo.App/MainWindow.KreativStudios4.cs`
@@ -13,7 +13,6 @@ Studio: Code mit KI (STUDIO-CODEAI-01) · Bereich: KI & Automatik · Seite: `cod
 - Dokument-Reiter
 
 ## Fach-Engine (Trendo.Core)
-- `CiteKit`
 - `CodeAiKit`
 - `DayPlanner`
 - `VisionKit`
@@ -23,6 +22,7 @@ Studio: Code mit KI (STUDIO-CODEAI-01) · Bereich: KI & Automatik · Seite: `cod
 - `FolderSnapshot`
 - `VisionTags`
 - `CodeTreeOps`
+- `RealProcessRunner`
 
 ## Dateiformate (im Code belegt)
 - .md
@@ -30,9 +30,20 @@ Studio: Code mit KI (STUDIO-CODEAI-01) · Bereich: KI & Automatik · Seite: `cod
 - .tdoc
 
 ## Externe Programme und Dienste
+- Blender (optional, 3D-Fotos/Render)
+- Unreal Engine (optional)
 - Ollama – lokale KI (optional)
 - FFmpeg
+- LibreOffice (optional)
+- qpdf
+- Krita (optional)
+- Inkscape (optional)
 - Tesseract OCR
+- PDFsharp (MIT)
+- Hunspell-Wörterbücher
+- Git
+- OBS Studio (optional)
+- mpv (optional)
 - Python (optional)
 - Node.js (optional)
 

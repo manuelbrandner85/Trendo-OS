@@ -1,12 +1,13 @@
 # Verkaufsseiten – Architektur
 
-Studio: Verkaufsseiten (STUDIO-SALESPAGE-01) · Bereich: Business & Geld · Seite: `verkaufsseite-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Verkaufsseiten (STUDIO-SALESPAGE-01) · Bereich: Business & Geld · Seite: `verkaufsseite-programm` · Stand: 0.9.154 (Stand 8272234)
 
 ## Präsentation (Trendo.App)
 – (nicht erfasst)
 
 ## Bedienelemente der Arbeitsfläche
 - Abschnitts-Baukasten mit Vorschau Desktop und Handy (wie Webflow)
+- Texteditor
 - Menüband
 - Eigenschaften
 - Statusleiste

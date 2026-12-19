@@ -1,6 +1,6 @@
 # Trendo PDF – Architektur
 
-Studio: Texte & Tabellen (SYS-10) · Bereich: Arbeiten & Büro · Seite: `pdf` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Texte & Tabellen (SYS-10) · Bereich: Arbeiten & Büro · Seite: `pdf` · Stand: 0.9.154 (Stand 8272234)
 
 ## Präsentation (Trendo.App)
 - `src/Trendo.App/MainWindow.Pdf.cs`
@@ -16,10 +16,10 @@ Studio: Texte & Tabellen (SYS-10) · Bereich: Arbeiten & Büro · Seite: `pdf` �
 - `DocVersions`
 - `PdfForm`
 - `Cursor`
+- `PdfFormular`
 - `PdfText`
 - `Speller`
 - `TaskList`
-- `Rbac`
 
 ## Dateiformate (im Code belegt)
 - .csv
@@ -36,8 +36,6 @@ Studio: Texte & Tabellen (SYS-10) · Bereich: Arbeiten & Büro · Seite: `pdf` �
 - .zip
 
 ## Externe Programme und Dienste
-- Blender (optional, 3D-Fotos/Render)
-- Unreal Engine (optional)
 - LibreOffice (optional)
 - qpdf
 - Tesseract OCR

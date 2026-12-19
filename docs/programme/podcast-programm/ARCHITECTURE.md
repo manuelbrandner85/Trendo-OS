@@ -1,11 +1,13 @@
 # Podcast aufnehmen – Architektur
 
-Studio: Podcast aufnehmen (STUDIO-PODCAST-01) · Bereich: Kreativ & Medien · Seite: `podcast-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Podcast aufnehmen (STUDIO-PODCAST-01) · Bereich: Kreativ & Medien · Seite: `podcast-programm` · Stand: 0.9.154 (Stand 8272234)
 
 ## Präsentation (Trendo.App)
 - `src/Trendo.App/MainWindow.PodcastStudio.cs`
 
 ## Bedienelemente der Arbeitsfläche
+- Mehrspur-Aufnahme mit Wellenformen, Schnitt und Kapiteln (wie Audacity und Descript)
+- Texteditor
 - Menüband
 - Eigenschaften
 - Statusleiste

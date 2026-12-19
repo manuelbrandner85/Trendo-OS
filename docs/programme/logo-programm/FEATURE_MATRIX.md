@@ -1,8 +1,24 @@
 # Logos & Marken – Funktionsmatrix
 
-Studio: Logos & Marken (STUDIO-LOGO-01) · Bereich: Kreativ & Medien · Seite: `logo-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Logos & Marken (STUDIO-LOGO-01) · Bereich: Kreativ & Medien · Seite: `logo-programm` · Stand: 0.9.154 (Stand 8272234)
 
-Kein freigegebener Funktionskatalog für dieses Studio.
+Quelle: `docs/spec/kataloge/STUDIO-LOGO-01_KATALOG.md`
+
+| Nr | Funktion | Einordnung | Stand laut Katalog |
+|---|---|---|---|
+| LO-01 | Formen zeichnen, verschieben, drehen, skalieren mit der Maus, Strg+Z | Vorhanden | umgesetzt |
+| LO-02 | Zeichenstift mit Bézier-Rundung, Punkt ziehen, Pfad schließen | Vorhanden | umgesetzt |
+| LO-03 | Duplizieren, Löschen, Rechtsklick-Menü, Raster | Vorhanden | umgesetzt |
+| LO-04 | Logo-Vorschlag aus Name, Farben, Form, Schrift als bearbeitbare Formen | Vorhanden | umgesetzt |
+| LO-05 | Fremdes SVG übernehmen und umfärben, PNG einsetzen | Vorhanden | umgesetzt |
+| LO-06 | Kontrast nach WCAG, lesbare Schriftfarbe, Vorschau hell und dunkel | Vorhanden | umgesetzt |
+| LO-07 | Export SVG, PNG in drei Größen, PDF, Favicon | Vorhanden | umgesetzt |
+| LO-08 | Logo-Paket mit hell, dunkel, einfarbig, negativ; Markenpaket | Vorhanden | umgesetzt |
+| LO-09 | Logo in Flyer und Verkaufsseite übernehmen | Vorhanden | umgesetzt |
+| LO-10 | Pfadoperationen: Verbinden, Abziehen, Schnittmenge | Noch zu entwickeln | offen |
+| LO-11 | Text in Pfade umwandeln | Noch zu entwickeln | offen |
+| LO-12 | Markenvorlagen für soziale Netze, Briefkopf, E-Mail-Signatur | Noch zu entwickeln | offen |
+| LO-13 | Export als EPS | Noch zu entwickeln | offen |
 
 ## Werkzeuge der Oberfläche
 - Vorschlag erzeugen (Vorschlag)

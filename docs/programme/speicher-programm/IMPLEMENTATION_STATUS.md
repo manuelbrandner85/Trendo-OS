@@ -1,6 +1,6 @@
 # Speicher aufräumen – Umsetzungsstand
 
-Studio: Speicher aufräumen (STUDIO-DISKCLEAN-01) · Bereich: System & Sicherheit · Seite: `speicher-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Speicher aufräumen (STUDIO-DISKCLEAN-01) · Bereich: System & Sicherheit · Seite: `speicher-programm` · Stand: 0.9.154 (Stand 8272234)
 
 Stufen: Geplant · In Arbeit · Implementiert · Getestet · Blockiert. „Getestet“ nur, wenn der zugehörige Test im letzten echten Lauf bestanden hat.
 

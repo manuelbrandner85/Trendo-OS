@@ -1,6 +1,6 @@
 # Spiele-Server & Bestenlisten – Testplan
 
-Studio: Spiele-Server & Bestenlisten (STUDIO-GAMESERVER-01) · Bereich: Entwickeln · Seite: `spielserver-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Spiele-Server & Bestenlisten (STUDIO-GAMESERVER-01) · Bereich: Entwickeln · Seite: `spielserver-programm` · Stand: 0.9.154 (Stand 8272234)
 
 24 Tests sprechen dieses Programm an.
 

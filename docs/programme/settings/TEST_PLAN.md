@@ -1,8 +1,8 @@
 # Einstellungen – Testplan
 
-Studio: Schrift & Farben anpassen (SYS-12) · Bereich: System & Sicherheit · Seite: `settings` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Schrift & Farben anpassen (SYS-12) · Bereich: System & Sicherheit · Seite: `settings` · Stand: 0.9.154 (Stand 8272234)
 
-121 Tests sprechen dieses Programm an.
+153 Tests sprechen dieses Programm an.
 
 - Absturzschutz: abgefangener Oberflächenfehler zeigt einen Hinweis „Trendo läuft weiter“ – nur einmal bei Folgefehlern, Fenster bleibt bedienbar
 - Bedienstil: in den Einstellungen wählbar; Mac setzt runde Ampel-Knöpfe links (Schließen zuerst), Linux runde Knöpfe rechts – Knöpfe funktionieren weiter
@@ -121,6 +121,38 @@ Studio: Schrift & Farben anpassen (SYS-12) · Bereich: System & Sicherheit · Se
 - T-0822b: Menüeinträge aus der Knopfleiste wirken – Tabelle „Einfügen ▸ Zeile“, Editor „Format ▸ Zeilenumbruch“, Code „Neue Datei …“ im Klappfeld, Brief „Exportieren …“; Umschalter holt die Leiste zurück; Mac/GNOME behalten sie
 - T-0825i 7: Lange Meldung im Windows-, Mac- und GNOME-Stil: neben den Menüs, in der Statusleiste oder in der Kopfleiste; nichts überdeckt sich, nichts wird höher
 - T-0825k C1: Gewählte Zeile in Listen mit zwei Zeilen hat in jedem Stil für beide Zeilen mindestens 4,5:1, auch mit Fokus
+- T-0828c Katalog: die Seite meldet ihre Arbeitsfläche selbst
+- T-0829b Training: Beispiel mit F2 bearbeiten, Esc verwirft, Entf entfernt; Kategorie löschen und mit Strg+Z zurückholen
+- T-0829b Training: Beispiel mit der Maus in eine andere Kategorie ziehen, mehrere zusammen, Esc bricht ab, Rückgängig holt zurück
+- T-0829b Training: Datei auf eine Kategorie ziehen macht Beispiele; CSV auf die freie Fläche bringt Kategorien mit; Ordner mit Unterordnern ebenso
+- T-0829b Training: Dokument aus der Zeit vor dem Umbau lädt unverändert, seine Prüfung gilt weiter; Speichern und Laden erhält leere Kategorien
+- T-0829b Training: Güte stimmt mit einer eigenen Nachrechnung überein; Fehler führen zum Beispiel; Einstellungen verlangen neues Training
+- T-0829b Training: drei Spalten nebeneinander, schmal untereinander; Arbeitsfläche gemeldet, ein Goldknopf
+- T-0829b Training: echter Fortschritt im Hintergrund, „Abbrechen“ lässt das alte Modell stehen, danach läuft es zu Ende
+- T-0829b Training: falsch erkannter Text wird mit einem Klick Beispiel der richtigen Kategorie und nach neuem Training erkannt
+- T-0829b Training: in jedem Stil und Design bedienbar – jedes Element hat einen Namen, Text mindestens 4,5 : 1 (Bilder zum Ansehen)
+- T-0829b Training: von leer bis zur Antwort – Kategorien umbenennen, Beispiele tippen und einfügen, trainieren, Balken ergeben 100 Prozent
+- T-0829b Vergleich: Abbrechen übernimmt nichts, die Frage bleibt; Rückgängig ist solange gesperrt
+- T-0829b Vergleich: Abstimmen per Knopf und Alt+Ziffer löst die Namen auf; Verlauf, Rangliste und Export zeigen die Stimme; Rückgängig nimmt sie zurück
+- T-0829b Vergleich: Antwort erscheint laufend; blind nennt während und nach dem Fragen nichts den Modellnamen – auch die KI-Anzeige nicht
+- T-0829b Vergleich: Dokument aus der Zeit vor dem Umbau lädt unverändert – Sterne, Aufdecken und Tabelle arbeiten weiter
+- T-0829b Vergleich: Modelle suchen und anhaken, Eingabetaste stellt die Frage, Umschalt+Eingabetaste macht eine Zeile, Antworten nebeneinander
+- T-0829b Vergleich: Nachfrage gibt jeder KI nur ihren eigenen Verlauf und dieselbe Anweisung mit; die Stimme löst das ganze Gespräch auf
+- T-0829b Vergleich: Offen zeigt die Namen sofort in gewählter Reihenfolge, zählt aber nicht als Blindstimme; eine fehlende Antwort verhindert die Abstimmung
+- T-0829b Vergleich: ein Bild geht nur an Bildmodelle auf diesem PC; andere sagen ehrlich, dass sie es nicht ansehen können
+- T-0829b Vergleich: in jedem Stil und Design bedienbar – jedes Element hat einen Namen, Text mindestens 4,5 : 1 (Bilder zum Ansehen)
+- T-0829b Vergleich: zwei 8-GB-Modelle auf 12 GB Grafikspeicher laufen nacheinander – das erste wird vorher entladen; Temperatur und Länge gehen je Modell mit
+- T-0829c Barrierefreiheit: jedes bedienbare Element beider Arbeitsflächen hat einen vorlesbaren Namen und ist mit der Tastatur erreichbar, in allen Ansichten
+- T-0829c Mathe: Arbeitsfläche passt in jedem Bedienstil, hell und dunkel, klein und groß, leer und mit Inhalt
+- T-0829c Natur: Färben nach allen Eigenschaften – Skala vom kleinsten bis zum größten Wert, Unbekanntes grau, Schrift immer ≥ 4,5:1 (hell und dunkel); Rückgängig; alte Befehle bleiben
+- T-0829c Natur: Periodensystem und Rechner passen in jedem Bedienstil, hell und dunkel, klein und groß, leer und mit Inhalt
+- T-0829c Öffnen: beide Programme bauen Seite und Layout zügig auf (warm, Mittelwert aus 7; Grenze großzügig wegen paralleler Last)
+- T-0829c10 Tabelle: Formelleiste, Gitter und Blattreiter überlappen nie (4 Höhen, 4 Breiten, Knopfleiste an/aus, mit und ohne CSV-Hinweis)
+- T-0829f5 Nach „Trotzdem schließen“ steht die Meldung „zu lang“ nicht mehr da
+- T-0829f6 Terminbuchung, Dauer „abc?“: Design-Wechsel fragt erst, der Text bleibt; „Text verbessern“ und „Ohne diesen Text weiter“ wirken
+- T-0829f6 Trendo schließen oder Design wechseln, zweimal kurz hintereinander: fragt nur, verwirft nichts
+- T-0829f6 Zwei zu lange Felder und ein Design-Wechsel: eine Frage nennt beide, beide Texte bleiben stehen, die Antwort gilt für beide
+- T-0829f6 Zwei zu lange Felder: Der Weg in die Einstellungen fragt einmal und nennt beide; „Ohne diesen Text weiter“ geht hin, dieselbe Wahl später noch einmal auch
 - Wie GNOME: schwarze Leiste mit Aktivitäten und Uhr in der Mitte, Übersicht mit Suche und Dash, nur Schließen-Knopf im Fenster, Dateien mit „Andere Orte“
 - Wie Windows 11: Taskleiste mit Start/Suche/Uhr, Startmenü mit Angeheftet und Suche (Trendo KI), Widgets mit allen Trendo-Karten, eckige Fensterknöpfe, Datei-Explorer mit „Dieser PC“
 - Wie im Original: eine Kopfleiste in GNOME-Dateien/Finder, Uhr öffnet Mitteilungen + Monatskalender, Schnelleinstellungen mit Kacheln, „Nicht stören“, GNOME-Suche per Lupe/Lostippen, „Andere Orte“, Explorer springt beim Tippen

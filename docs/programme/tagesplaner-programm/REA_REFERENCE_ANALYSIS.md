@@ -1,5 +1,7 @@
 # Tagesplaner – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Tagesplaner (STUDIO-DAYPLAN-01) · Bereich: KI & Automatik · Seite: `tagesplaner-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Tagesplaner (STUDIO-DAYPLAN-01) · Bereich: KI & Automatik · Seite: `tagesplaner-programm` · Stand: 0.9.154 (Stand 8272234)
 
-Für dieses Programm ist noch keine Vorbild-Analyse dokumentiert.
+Analyse: [Vorbild-Analyse Tagesplaner: Sunsama, Motion, Akiflow (Clean-Room)](../../../docs/claude/vorbilder/tagesplaner-sunsama-motion.md)
+
+Kein fremder Code und keine fremden Grafiken übernommen – nur öffentlich beschriebener Funktionsumfang.

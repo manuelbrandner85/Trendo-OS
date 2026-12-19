@@ -1,6 +1,6 @@
 # Android-Apps – Produktionspaket
 
-Studio: Android-Apps (STUDIO-ANDROID-01) · Bereich: Entwickeln · Seite: `android-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Android-Apps (STUDIO-ANDROID-01) · Bereich: Entwickeln · Seite: `android-programm` · Stand: 0.9.154 (Stand 8272234)
 
 Arbeitsfläche: Bildschirme in echten Gerätegrößen, Wenn-Dann-Regeln, Daten und bedienbare App (wie Android Studio und Kodular)  
 Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Beleg reports/T-0825b/logs/ergebnis.txt; Lauf: 15 bestanden · 3 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  

@@ -1,8 +1,8 @@
 # PDF-Werkstatt – Testplan
 
-Studio: PDF-Werkstatt (STUDIO-PDFTOOLS-01) · Bereich: Arbeiten & Büro · Seite: `pdf-werkstatt-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: PDF-Werkstatt (STUDIO-PDFTOOLS-01) · Bereich: Arbeiten & Büro · Seite: `pdf-werkstatt-programm` · Stand: 0.9.154 (Stand 8272234)
 
-34 Tests sprechen dieses Programm an.
+64 Tests sprechen dieses Programm an.
 
 - Großprojekt Ende-zu-Ende: Karte → Bücher schreiben → Druck-PDF zurück, nächste Karte → PDF-Werkstatt mit dieser PDF → Seitenzahlen-PDF zurück, mit Vorschau und Prüfsumme
 - PDF-Werkstatt: eigene Seite im Studio, Werkzeugleiste mit allen Werkzeugen, Vorlage wählt das Werkzeug
@@ -38,3 +38,33 @@ Studio: PDF-Werkstatt (STUDIO-PDFTOOLS-01) · Bereich: Arbeiten & Büro · Seite
 - T-0774 Gegenprüfung 8–10: „3 bis Ende“ → 3-z, Unbekanntes gemeldet; nach „Nein“ keine Meldung stehen; Regel-Planer setzt Modus „foto“ nicht ungefragt
 - T-0774 PDF-Werkstatt: falsche Seiten („Seite 9“ bei 5 Seiten) – Fehler schon in der Vorschau, keine Datei, Dokument unverändert (KI ersetzt)
 - T-0774 PDF-Werkstatt: „Seiten 1–3 heraus“ – Klick → KI-Plan → Vorschau ohne Datei → Ja → neue PDF mit 3 Seiten, EIN Rückgängig-Schritt, Rückgängig/Wiederholen bringen die Datei mit (KI ersetzt)
+- T-0829e PDF-Start: zuletzt geöffnete PDFs im Netz stehen mit Namen da, ohne angesprochen zu werden
+- T-0829e PDF-Werkstatt: 600 Seiten – nur der sichtbare Ausschnitt wird gebaut und gezeichnet, Rollen zeichnet nach, Ende ist erreichbar
+- T-0829e PDF-Werkstatt: Arbeit im Hintergrund – Oberfläche bleibt bedienbar, Abbrechen wirkt sofort und lässt nichts liegen
+- T-0829e PDF-Werkstatt: Barrierefreiheit und Aussehen in jedem Bedienstil, dunkel und hell, groß und klein
+- T-0829e PDF-Werkstatt: Datei auf fremdem Netzrechner aus einem gespeicherten Dokument wird nicht angesprochen – Meldung in der Liste und bei „Ausführen“, nichts verschwindet
+- T-0829e PDF-Werkstatt: Drehen, Löschen und Ziehen im Raster gelten für Zusammenfügen; Originale unverändert, neue Datei; Rückgängig und Wiederholen
+- T-0829e PDF-Werkstatt: Tastatur – Pfeile, Leertaste, Umschalt, Strg+A, Entf; Fokus bleibt im Raster
+- T-0829e PDF-Werkstatt: Teilen zeigt die Teile im Raster, „Hier trennen“ setzt den Schnitt; geteilt wird, was im Raster steht
+- T-0829e PDF-Werkstatt: Umordnen der Dateien behält Drehungen und Löschungen; Entfernen nimmt nur die Seiten dieser Datei
+- T-0829e PDF-Werkstatt: alte und beschädigte Dokumente öffnen; leere Seitenübersicht lässt sich aufbauen; unmögliche Seiten und Balken stören nicht
+- T-0829e PDF-Werkstatt: geschützt, kaputt, leer und zu groß – verständlich gemeldet, nichts friert ein, der Rest geht weiter
+- T-0829e PDF-Werkstatt: große Vorschau blättert, Doppelklick öffnet die Seite groß, zurück zur Übersicht; Zoom ändert die Kacheln
+- T-0829e PDF-Werkstatt: offenes Feld geht auf keinem Weg verloren – Strg+S, Autosichern, Ausführen, Export, Werkzeugwechsel, Dokumentwechsel, Strg+W
+- T-0829e PDF-Werkstatt: ohne Datei Startseite mit Ablagefläche und allen Werkzeugen, meldet ihre Arbeitsfläche selbst; Kachel wählt das Werkzeug
+- T-0829e PDF-Werkstatt: trifft ein Ergebnis ein, während jemand schreibt, bleiben Feld, Text und Cursor stehen
+- T-0829e PDF-Werkstatt: zwei Dokumente – Ergebnis, Meldung, Auswahl und Passwort bleiben beim richtigen; Schließen während der Arbeit meldet keinen Erfolg
+- T-0829e2 B3: was eine PDF verliert oder behält, steht vor dem Ausführen im Fenster und danach in der Meldung – passend zum Werkzeug
+- T-0829e2 B3: „Trendo PDF“ nennt nach Zusammenfügen, Auswählen und Teilen, was nicht übernommen wurde
+- T-0829e2 B4 PDF-Werkstatt: Claude trägt weder Eingabedateien noch Ergebnisse ein und gibt keinen Netzzugriff frei; Ausführen und Einstellungen gehen weiter
+- T-0829e2 B4 Verträge: Claude trägt keine Dokumentpfade ein und gibt keinen Netzzugriff frei, auch wenn die Zustimmung immer Ja sagt; andere Angaben darf es ändern
+- T-0829e2 Verträge: ein offener Briefentwurf wird nie ohne Rückfrage ersetzt; „behalten“ lässt ihn, „ersetzen“ übernimmt; Claude kann nicht selbst ersetzen
+- T-0829e2 W2: hält PDFium eine Datei fest, bleiben „Trendo PDF“ und die PDF-Werkstatt bedienbar und sagen, worauf sie warten; danach erscheint die Seite von selbst
+- T-0829e2 W5: kaputte Datei mitten in der Liste – die Meldung nennt genau sie und wird nie zum allgemeinen Programmfehler
+- T-0829e2 W6: Vertragsordner mit falsch gefülltem Wert wird nicht leer geöffnet und nicht überschrieben; mehr als 2.000 Verträge bleiben vollständig
+- T-0829e2 W8: Liste und Vertragsangaben sagen, dass die Kündigung bis zum Termin beim Anbieter sein muss
+- T-0829e2: Anmerkung auf einer ausgeblendeten Ebene kommt beim Schwärzen nicht ins Seitenbild, die sichtbare daneben schon
+- T-0829e2: in schmalen Fenstern bleiben „Speichern“ und das Hauptmenü ganz sichtbar, in jedem Bedienstil
+- T-0829e2: „Verkleinern“ und jedes andere Werkzeug melden sich ohne doppelten Punkt
+- T-0829e4 Bewerbung: ein offener Briefentwurf wird beim Übergeben nie ohne Rückfrage ersetzt; „behalten“ lässt ihn, „ersetzen“ übernimmt; Claude kann nicht selbst ersetzen
+- T-0830c KI-Leiste: „Schließen“ steht immer oben rechts im sichtbaren Teil, auch nach einem langen Plan in einem niedrigen Fenster, und schließt

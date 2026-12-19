@@ -1,6 +1,6 @@
 # 3D-Modelle ansehen – Funktionsmatrix
 
-Studio: 3D-Modelle ansehen (SPEC-04) · Bereich: 3D & Spiele · Seite: `xr` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: 3D-Modelle ansehen (SPEC-04) · Bereich: 3D & Spiele · Seite: `xr` · Stand: 0.9.154 (Stand 8272234)
 
 Quelle: `docs/w6-katalog/SPEC-04.md`
 
@@ -29,8 +29,11 @@ Quelle: `docs/w6-katalog/SPEC-04.md`
 - KI ▾
 - Claude
 - kie.ai
-- Mehr
+- 3D aus Bild
+- Geräusche & Effekte
+- Team
 - Datei wählen …
+- Öffnen
 - Beispielmodell
 - Schräg
 - Vorne

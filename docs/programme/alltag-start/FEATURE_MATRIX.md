@@ -1,6 +1,6 @@
 # Übersicht – Funktionsmatrix
 
-Studio: Kleine Helfer & Musik (SYS-02) · Bereich: Arbeiten & Büro · Seite: `alltag-start` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Kleine Helfer & Musik (SYS-02) · Bereich: Arbeiten & Büro · Seite: `alltag-start` · Stand: 0.9.154 (Stand 8272234)
 
 Quelle: `docs/spec/kataloge/SYS-02_KATALOG.md`
 
@@ -38,7 +38,8 @@ Quelle: `docs/spec/kataloge/SYS-02_KATALOG.md`
 - KI ▾
 - Claude
 - kie.ai
-- Mehr
+- Musik
+- Team
 - Übersicht
 - Dateien
 - Bilder & Medien

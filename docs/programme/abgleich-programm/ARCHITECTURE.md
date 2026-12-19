@@ -1,12 +1,13 @@
 # Dateien synchronisieren – Architektur
 
-Studio: Dateien synchronisieren (STUDIO-FILESYNC-01) · Bereich: System & Sicherheit · Seite: `abgleich-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Dateien synchronisieren (STUDIO-FILESYNC-01) · Bereich: System & Sicherheit · Seite: `abgleich-programm` · Stand: 0.9.154 (Stand 8272234)
 
 ## Präsentation (Trendo.App)
 – (nicht erfasst)
 
 ## Bedienelemente der Arbeitsfläche
 - Ordnerpaar mit Vergleichsliste links – Aktion – rechts (wie FreeFileSync)
+- Texteditor
 - Menüband
 - Eigenschaften
 - Statusleiste

@@ -1,10 +1,10 @@
 # Programmieren lernen – Testergebnisse
 
-Studio: Programmieren lernen (STUDIO-CODELEARN-01) · Bereich: Wissen & Lernen · Seite: `programmieren-lernen-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Programmieren lernen (STUDIO-CODELEARN-01) · Bereich: Wissen & Lernen · Seite: `programmieren-lernen-programm` · Stand: 0.9.154 (Stand 8272234)
 
-Lauf: `api.trx, gruppe-1.trx, gruppe-2.trx, gruppe-3.trx, gruppe-4.trx, gruppe-5.trx, kern.trx`
+Lauf: `api.trx, kern.trx, gruppe-1.trx, gruppe-10.trx, gruppe-11.trx, gruppe-12.trx, gruppe-2.trx, gruppe-3.trx, gruppe-4.trx, gruppe-5.trx, gruppe-6.trx, gruppe-7.trx, gruppe-8.trx, gruppe-9.trx`
 
-Bestanden 14 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
+Bestanden 12 · Fehlgeschlagen 0 · Übersprungen 3 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -20,6 +20,6 @@ Bestanden 14 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 | T-0782 Nachhilfe Klick bis Datei: leere Vorlage → erster Schritt → falsch → Hinweis → Lösungsweg erst nach Versuch → richtig → Fortschritt; Arbeitsblatt als ODT und DOCX | ✓ bestanden |
 | T-0782 Nachhilfe „KI fragen“: verrät die lokale KI die Lösung, wird die Antwort zurückgehalten; Links werden entfernt; Frage ohne Lösung | ✓ bestanden |
 | T-0782 Nachhilfe: CSV aus dem Explorer ablegen → Übungen im Dokument (ein Schritt); Rechtsklick „Dieses Thema üben“; Kinderprofil kann sokratisch nicht ausschalten | ✓ bestanden |
-| T-0782 Programmieren lernen ECHT: Endlosschleife → Zeitgrenze, Syntaxfehler → verständliche Meldung; .py ablegen ersetzt den Code (ein Schritt) | ✓ bestanden |
-| T-0782 Programmieren lernen ECHT: Klick → Startcode fällt durch → Code getippt → alle Tests grün (AppContainer) → nächste Aufgabe frei; Export .py läuft in fremdem Python | ✓ bestanden |
+| T-0782 Programmieren lernen ECHT: Endlosschleife → Zeitgrenze, Syntaxfehler → verständliche Meldung; .py ablegen ersetzt den Code (ein Schritt) | übersprungen |
+| T-0782 Programmieren lernen ECHT: Klick → Startcode fällt durch → Code getippt → alle Tests grün (AppContainer) → nächste Aufgabe frei; Export .py läuft in fremdem Python | übersprungen |
 | T-0782 Programmieren lernen KI-Fachaktion: hinweis.geben → Vorschau → Ja → Hinweis bei der Aufgabe, EIN Rückgängig-Schritt; fertiger Code als „Hinweis“ wird abgelehnt; die KI bewertet nicht | ✓ bestanden |

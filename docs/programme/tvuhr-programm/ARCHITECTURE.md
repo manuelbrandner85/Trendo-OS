@@ -1,6 +1,6 @@
 # TV- & Uhr-Apps – Architektur
 
-Studio: TV- & Uhr-Apps (STUDIO-TVWATCH-01) · Bereich: Entwickeln · Seite: `tvuhr-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: TV- & Uhr-Apps (STUDIO-TVWATCH-01) · Bereich: Entwickeln · Seite: `tvuhr-programm` · Stand: 0.9.154 (Stand 8272234)
 
 ## Präsentation (Trendo.App)
 – (nicht erfasst)

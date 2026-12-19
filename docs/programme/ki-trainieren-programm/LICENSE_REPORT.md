@@ -1,10 +1,9 @@
 # Eigene KI trainieren – Lizenzen
 
-Studio: Eigene KI trainieren (STUDIO-TRAIN-01) · Bereich: KI & Automatik · Seite: `ki-trainieren-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Eigene KI trainieren (STUDIO-TRAIN-01) · Bereich: KI & Automatik · Seite: `ki-trainieren-programm` · Stand: 0.9.154 (Stand 8272234)
 
 Eigener Code (Trendo OS). Eingebundene Komponenten und Dienste, die der Code nennt:
 
-- Ollama – lokale KI (optional)
 - FFmpeg
 - LibreOffice (optional)
 - Piper (Vorlesen)

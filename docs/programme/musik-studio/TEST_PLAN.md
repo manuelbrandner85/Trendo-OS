@@ -1,8 +1,8 @@
 # Trendo Musik – Testplan
 
-Studio: Trendo Musik (STUDIO-MUSIK-01) · Bereich: Kreativ & Medien · Seite: `musik-studio` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Trendo Musik (STUDIO-MUSIK-01) · Bereich: Kreativ & Medien · Seite: `musik-studio` · Stand: 0.9.154 (Stand 8272234)
 
-86 Tests sprechen dieses Programm an.
+87 Tests sprechen dieses Programm an.
 
 - Abbrechen: voller Grafikspeicher wird gemeldet, hängendes Lied zeigt „Abbrechen“, der Klick stoppt es, nichts landet in der Bibliothek, ehrlicher Hinweis
 - C1/C2/C4: Ist Claude verbunden, geht „Los“ der Studio-Zeile an Claude (Studio bleibt sichtbar, volle Rechte mit Rückfrage bei Wirkung nach außen); der zweite Auftrag läuft in derselben Sitzung; ohne Claude plant Trendo selbst
@@ -79,6 +79,7 @@ Studio: Trendo Musik (STUDIO-MUSIK-01) · Bereich: Kreativ & Medien · Seite: `m
 - T-0815 E2E Stimmen (Cover-Werkstatt): „Meine Stimme löschen“ – Karte nennt Anzahl der Aufnahmen und den Ordner; Nein: Stimmenordner byte-gleich; Ja: Aufnahmen und gelernte Stimme weg
 - T-0815 E2E Trendo Musik: „⋯“ › Löschen eines Lieds – Karte nennt Titel und Datei; Nein: Bibliothek byte-gleich; Ja: Lied weg; Rechtsklick-Menü der Liste ist für Claude nicht erreichbar
 - T-0818 Wiederherstellen-Karte in schmaler Spalte: Knöpfe und Titel bleiben in der Karte, Knopf ist anklickbar
+- T-0828e Trendo Musik: Lied auf einem Laufwerk ohne Papierkorb bleibt in der Liste, mit klarer Meldung statt Absturz
 - Trendo Musik DAW: Transportleiste zeigt Takt 1.1 und Tempo, Arrangement mit Abschnitten, Text und Gesang/Begleitung; Fortschritt bewegt Takt-Anzeige; Mischpult legt Mehrspur-Projekt mit den Spuren an
 - Trendo Musik Profi: Liedtext läuft mit (laufende Zeile gold), Zeile anklicken springt dorthin; Raster mit Tonart, Tonleiter, Takten; Fassungen A/B an gleicher Stelle
 - Trendo Musik „＋ Eigene Aufnahme“: Dialog bietet MP3, M4A, AAC, OPUS, WMA, MP4 … an; M4A und MP4 werden echt in WAV umgewandelt und landen in der Bibliothek; Datei ohne Ton wird gemeldet

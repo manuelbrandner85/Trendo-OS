@@ -1,8 +1,8 @@
 # Briefe schreiben – Testplan
 
-Studio: Briefe schreiben (STUDIO-LETTER-01) · Bereich: Arbeiten & Büro · Seite: `brief` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Briefe schreiben (STUDIO-LETTER-01) · Bereich: Arbeiten & Büro · Seite: `brief` · Stand: 0.9.154 (Stand 8272234)
 
-54 Tests sprechen dieses Programm an.
+56 Tests sprechen dieses Programm an.
 
 - Bedienstil: in den Einstellungen wählbar; Mac setzt runde Ampel-Knöpfe links (Schließen zuerst), Linux runde Knöpfe rechts – Knöpfe funktionieren weiter
 - Brief-Assistent: 1 Was? → Vorlage springt zu 2 An wen? → 3 Text & Design → Fertig speichert; „Alles leeren“ mit Rückgängig
@@ -55,6 +55,8 @@ Studio: Briefe schreiben (STUDIO-LETTER-01) · Bereich: Arbeiten & Büro · Seit
 - T-0816c D12 Mac: „Zurück“ in der Titelzeile als schlichtes Symbol ohne Fläche – auch in „Einfach“ ohne angehängtes Wort, Name „Zurück“
 - T-0816c D12 Windows: Start-Logo 24 px, Aufgabenansicht, Chevron im Infobereich, „Desktop anzeigen“ ganz rechts mit echter Funktion
 - T-0822b: Menüeinträge aus der Knopfleiste wirken – Tabelle „Einfügen ▸ Zeile“, Editor „Format ▸ Zeilenumbruch“, Code „Neue Datei …“ im Klappfeld, Brief „Exportieren …“; Umschalter holt die Leiste zurück; Mac/GNOME behalten sie
+- T-0830 (2) Briefe schreiben und Adressbuch: Foto und Unterschrift auf einem anderen Rechner werden nicht angefasst; der Brief sagt, warum das Bild fehlt, der Pfad bleibt
+- T-0830 (5) Briefe schreiben: „Als PDF“ mit arabischem Text speichert die Word-Datei, sagt, warum es kein PDF gibt, und bietet kein älteres PDF zum Senden an
 - Wie GNOME: schwarze Leiste mit Aktivitäten und Uhr in der Mitte, Übersicht mit Suche und Dash, nur Schließen-Knopf im Fenster, Dateien mit „Andere Orte“
 - Wie Windows 11: Taskleiste mit Start/Suche/Uhr, Startmenü mit Angeheftet und Suche (Trendo KI), Widgets mit allen Trendo-Karten, eckige Fensterknöpfe, Datei-Explorer mit „Dieser PC“
 - Wie macOS: Menüleiste mit Menüs und Uhr, Dock mit Launchpad und Papierkorb, Spotlight, Ampel-Knöpfe, ⌘W schließt, Finder mit Seitenleiste und Symbolansicht

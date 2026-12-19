@@ -1,27 +1,28 @@
 # Kurse erstellen – Architektur
 
-Studio: Kurse erstellen (STUDIO-COURSE-01) · Bereich: Wissen & Lernen · Seite: `kurse-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Kurse erstellen (STUDIO-COURSE-01) · Bereich: Wissen & Lernen · Seite: `kurse-programm` · Stand: 0.9.154 (Stand 8272234)
 
 ## Präsentation (Trendo.App)
 - `src/Trendo.App/MainWindow.QuizKurse.cs`
 
 ## Bedienelemente der Arbeitsfläche
+- Kurs-Editor mit Gliederung, Lektionsbausteinen und Lernansicht (wie Teachable)
 - Menüband
 - Eigenschaften
 - Statusleiste
 - Dokument-Reiter
 
 ## Fach-Engine (Trendo.Core)
-- `KursKit`
 - `QuizKit`
+- `KursKit`
+- `Quiz`
+- `QuizEingabe`
 - `QuizText`
 - `AssistParam`
-- `Quiz`
 - `QuizSpiel`
 - `AtomicFile`
-- `QuizEingabe`
+- `QuizFormen`
 - `QuizGift`
-- `AssistAction`
 
 ## Dateiformate (im Code belegt)
 - .csv

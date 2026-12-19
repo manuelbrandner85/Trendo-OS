@@ -1,6 +1,6 @@
 # Browser-Erweiterungen – Architektur
 
-Studio: Browser-Erweiterungen (STUDIO-BROWSEREXT-01) · Bereich: Entwickeln · Seite: `erweiterung-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Browser-Erweiterungen (STUDIO-BROWSEREXT-01) · Bereich: Entwickeln · Seite: `erweiterung-programm` · Stand: 0.9.154 (Stand 8272234)
 
 ## Präsentation (Trendo.App)
 – (nicht erfasst)
@@ -8,6 +8,7 @@ Studio: Browser-Erweiterungen (STUDIO-BROWSEREXT-01) · Bereich: Entwickeln · S
 ## Bedienelemente der Arbeitsfläche
 - Bausteine für Webseiten, Rechte-Ampel, Testseite mit Vorher und Nachher und erzeugter Code (wie WXT und Extensionizr)
 - Bildansicht
+- Texteditor
 - Menüband
 - Eigenschaften
 - Statusleiste

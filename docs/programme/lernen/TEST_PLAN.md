@@ -1,8 +1,8 @@
 # Lernen mit Karteikarten – Testplan
 
-Studio: Lernen mit Karteikarten (SPEC-06) · Bereich: Wissen & Lernen · Seite: `lernen` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Lernen mit Karteikarten (SPEC-06) · Bereich: Wissen & Lernen · Seite: `lernen` · Stand: 0.9.154 (Stand 8272234)
 
-18 Tests sprechen dieses Programm an.
+20 Tests sprechen dieses Programm an.
 
 - FSRS-Oberfläche: Planer umschalten → Meldung, Behaltensrate wählbar, „Leicht“ zeigt 16 Tage statt 4, zurück auf SM-2
 - Lernplan: Plan mit Prüfungstermin anlegen → Tagesplan mit Ziel, Kalender mit Prüfungstag; „Jetzt lernen“ lernt in Plan-Reihenfolge und hält das Tempo
@@ -22,3 +22,5 @@ Studio: Lernen mit Karteikarten (SPEC-06) · Bereich: Wissen & Lernen · Seite: 
 - T-0717 Lernen: neue Karteikarte – Rückgängig/Wiederholen, Notsicherung, Karte, Zurückholen; Anlegen räumt weg
 - T-0725 Karteikarten: Anki-Klartext über „Datei öffnen …“ (Kopfzeilen, HTML, Schlagwörter), Karte löschen und mit Lernstand zurückholen
 - T-0726 A7: Lernkarte löschen lässt sich rückgängig machen (Knopf und Strg+Z) – mit Lernstand und an alter Stelle; Bearbeiten nach der Tipp-Pause gespeichert
+- T-0829f5 Lernen: „Nochmal“, „Schwer“, „Gut“, „Leicht“ sind lesbar – in Ruhe, unter der Maus und gedrückt
+- T-0829f6 Lernen: Das Diagramm „Nächste 7 Tage“ passt zum Design und ist in jedem Stil lesbar

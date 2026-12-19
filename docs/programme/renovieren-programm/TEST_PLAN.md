@@ -1,6 +1,6 @@
 # Renovieren & Material – Testplan
 
-Studio: Renovieren & Material (STUDIO-RENOVATE-01) · Bereich: Technik & Fachgebiete · Seite: `renovieren-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Renovieren & Material (STUDIO-RENOVATE-01) · Bereich: Technik & Fachgebiete · Seite: `renovieren-programm` · Stand: 0.9.154 (Stand 8272234)
 
 15 Tests sprechen dieses Programm an.
 

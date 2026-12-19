@@ -1,10 +1,10 @@
 # Trendo Musik – Testergebnisse
 
-Studio: Trendo Musik (STUDIO-MUSIK-01) · Bereich: Kreativ & Medien · Seite: `musik-studio` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Trendo Musik (STUDIO-MUSIK-01) · Bereich: Kreativ & Medien · Seite: `musik-studio` · Stand: 0.9.154 (Stand 8272234)
 
-Lauf: `api.trx, gruppe-1.trx, gruppe-2.trx, gruppe-3.trx, gruppe-4.trx, gruppe-5.trx, kern.trx`
+Lauf: `api.trx, kern.trx, gruppe-1.trx, gruppe-10.trx, gruppe-11.trx, gruppe-12.trx, gruppe-2.trx, gruppe-3.trx, gruppe-4.trx, gruppe-5.trx, gruppe-6.trx, gruppe-7.trx, gruppe-8.trx, gruppe-9.trx`
 
-Bestanden 84 · Fehlgeschlagen 0 · Übersprungen 2 · nicht im Lauf 0
+Bestanden 85 · Fehlgeschlagen 0 · Übersprungen 2 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -83,6 +83,7 @@ Bestanden 84 · Fehlgeschlagen 0 · Übersprungen 2 · nicht im Lauf 0
 | T-0815 E2E Stimmen (Cover-Werkstatt): „Meine Stimme löschen“ – Karte nennt Anzahl der Aufnahmen und den Ordner; Nein: Stimmenordner byte-gleich; Ja: Aufnahmen und gelernte Stimme weg | ✓ bestanden |
 | T-0815 E2E Trendo Musik: „⋯“ › Löschen eines Lieds – Karte nennt Titel und Datei; Nein: Bibliothek byte-gleich; Ja: Lied weg; Rechtsklick-Menü der Liste ist für Claude nicht erreichbar | ✓ bestanden |
 | T-0818 Wiederherstellen-Karte in schmaler Spalte: Knöpfe und Titel bleiben in der Karte, Knopf ist anklickbar | ✓ bestanden |
+| T-0828e Trendo Musik: Lied auf einem Laufwerk ohne Papierkorb bleibt in der Liste, mit klarer Meldung statt Absturz | ✓ bestanden |
 | Trendo Musik DAW: Transportleiste zeigt Takt 1.1 und Tempo, Arrangement mit Abschnitten, Text und Gesang/Begleitung; Fortschritt bewegt Takt-Anzeige; Mischpult legt Mehrspur-Projekt mit den Spuren an | ✓ bestanden |
 | Trendo Musik Profi: Liedtext läuft mit (laufende Zeile gold), Zeile anklicken springt dorthin; Raster mit Tonart, Tonleiter, Takten; Fassungen A/B an gleicher Stelle | ✓ bestanden |
 | Trendo Musik „＋ Eigene Aufnahme“: Dialog bietet MP3, M4A, AAC, OPUS, WMA, MP4 … an; M4A und MP4 werden echt in WAV umgewandelt und landen in der Bibliothek; Datei ohne Ton wird gemeldet | ✓ bestanden |

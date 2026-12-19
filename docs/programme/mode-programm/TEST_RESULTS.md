@@ -1,10 +1,10 @@
 # Kleidung & Produkte – Testergebnisse
 
-Studio: Kleidung & Produkte entwerfen (SPEC-08) · Bereich: Kreativ & Medien · Seite: `mode-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Kleidung & Produkte entwerfen (SPEC-08) · Bereich: Kreativ & Medien · Seite: `mode-programm` · Stand: 0.9.154 (Stand 8272234)
 
-Lauf: `api.trx, gruppe-1.trx, gruppe-2.trx, gruppe-3.trx, gruppe-4.trx, gruppe-5.trx, kern.trx`
+Lauf: `api.trx, kern.trx, gruppe-1.trx, gruppe-10.trx, gruppe-11.trx, gruppe-12.trx, gruppe-2.trx, gruppe-3.trx, gruppe-4.trx, gruppe-5.trx, gruppe-6.trx, gruppe-7.trx, gruppe-8.trx, gruppe-9.trx`
 
-Bestanden 50 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
+Bestanden 51 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -57,4 +57,5 @@ Bestanden 50 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
 | T-0814 E2E Programme (Wiederherstellen): beschädigte Sicherung „Entfernen“ – Nein: Sicherungsordner byte-gleich; Ja: nur die beschädigte Datei weg; Karte nennt die Datei | ✓ bestanden |
 | T-0814 E2E Programme (Wiederherstellen): „Verwerfen“ einer ungespeicherten Fassung nach Absturz – Nein: Sicherung byte-gleich; Ja: nur die Sicherung weg; Karte nennt das Dokument | ✓ bestanden |
 | T-0815 K1 E2E Verwerfen in der Programm-Hülle nach einem Absturz („prog-discard-…“): Karte nennt Dokument und Sicherungsdatei; Nein: byte-gleich; Ja: genau diese Datei weg | ✓ bestanden |
+| T-0830d (W1) Kleidung & Produkte: Stoffbreite 7 auf dem Weg zu 75 gibt einen Hinweis, die Seite bleibt, 75 kommt an | ✓ bestanden |
 | V-08: Speicherstand nur an einer Stelle und verständlich – „Nicht gespeichert –“ mit Knopf „Speichern“ (ohne automatisches Speichern), „Wird automatisch gespeichert“, „Gespeichert um HH:MM“ | ✓ bestanden |

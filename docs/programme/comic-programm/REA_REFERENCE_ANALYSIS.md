@@ -1,5 +1,7 @@
 # Comics & Storyboards – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Comics & Storyboards (STUDIO-COMIC-01) · Bereich: Kreativ & Medien · Seite: `comic-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Comics & Storyboards (STUDIO-COMIC-01) · Bereich: Kreativ & Medien · Seite: `comic-programm` · Stand: 0.9.154 (Stand 8272234)
 
-Für dieses Programm ist noch keine Vorbild-Analyse dokumentiert.
+Analyse: [Vorbild-Analyse Comics & Storyboards: Clip Studio Paint, Storyboarder, Storyboard Pro (Clean-Room)](../../../docs/claude/vorbilder/comic-clipstudio-storyboarder.md)
+
+Kein fremder Code und keine fremden Grafiken übernommen – nur öffentlich beschriebener Funktionsumfang.

@@ -1,8 +1,8 @@
 # Preise kalkulieren – Testplan
 
-Studio: Preise kalkulieren (STUDIO-PRICING-01) · Bereich: Business & Geld · Seite: `preise-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Preise kalkulieren (STUDIO-PRICING-01) · Bereich: Business & Geld · Seite: `preise-programm` · Stand: 0.9.154 (Stand 8272234)
 
-14 Tests sprechen dieses Programm an.
+16 Tests sprechen dieses Programm an.
 
 - T-0820a ECHT: lokale KI (Ollama) in allen drei Studios – Mahntext, Beleg zuordnen, Variante anlegen; je Vorschau, „Ja, behalten“, Prüfung, Rückgängig (nur mit TRENDO_T0820A_ECHT)
 - T-0820a KiCheck: Mahnungen erlauben der KI nur den Text, Spesen nur Kategorie/Satz/Händler, Preise nur neue Varianten – Fremdänderungen werden abgelehnt
@@ -18,3 +18,5 @@ Studio: Preise kalkulieren (STUDIO-PRICING-01) · Bereich: Business & Geld · Se
 - T-0820a Spesen: mit Tesseract dieses PCs werden Betrag und Datum vom Belegfoto gelesen (ohne Tesseract übersprungen)
 - T-0820k K6: ProgramRun meldet OverflowException und JsonException als Satz statt abzustürzen
 - T-0820k W7 Katalog: Mahnungen, Belege & Spesen, Preise, Social, Produktfotos und Terminbuchung melden eine benannte Arbeitsfläche
+- T-0830d Autosicherung bei „3,“, mit Auswahl und mitten im Text: alles bleibt, wie es war
+- T-0830e Kontrast: „Erlös“ (Preise) und „kW“ (Heizung) mindestens 4,5:1 in allen vier Stilen

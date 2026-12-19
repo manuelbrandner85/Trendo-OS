@@ -1,8 +1,8 @@
 # Trendo Text – Testplan
 
-Studio: Texte & Tabellen (SYS-10) · Bereich: Arbeiten & Büro · Seite: `text` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Texte & Tabellen (SYS-10) · Bereich: Arbeiten & Büro · Seite: `text` · Stand: 0.9.154 (Stand 8272234)
 
-149 Tests sprechen dieses Programm an.
+152 Tests sprechen dieses Programm an.
 
 - 108-49: KI-Vorschlag mit Änderungen – erst „Übernehmen“ ersetzt, „Verwerfen“ lässt alles, geänderter Text wird nicht überschrieben
 - 3D: Text wird zu Flächen, OBJ/STL/GLB kommen wieder herein
@@ -144,6 +144,9 @@ Studio: Texte & Tabellen (SYS-10) · Bereich: Arbeiten & Büro · Seite: `text` 
 - T-0825b Auftrag außerhalb des Studios: Store-Checkliste mit geprüfter Kennung
 - T-0825b Bauen: neues Teil bringt seinen Wert mit, Umbenennen wirkt überall, Gebrauchtes lässt sich nicht löschen, Spalten und Zeilen bleiben stimmig
 - T-0825b KI-Knopf: genau ein Knopf mit einer Folge; unbekannte Folge, falsches Ziel und jede andere Änderung werden abgelehnt
+- T-0829a2 (2. Abnahme): Tab wird zum Leerzeichen, U+2028 zum Zeilenumbruch, übrige Steuerzeichen fallen weg – auf Seite und im PDF; gespeichert bleibt, was getippt wurde
+- T-0829a2 (2. Abnahme): zerlegte Umlaute (aus PDF oder vom Mac kopiert) stehen zusammengesetzt auf der Seite, der gespeicherte Text bleibt
+- T-0829a2 (2. Abnahme, 1) Menü „Datei“ öffnen mit ungültiger Eingabe: das Menü bleibt offen, „Speichern“ meldet den Fehler, die Eingabe steht noch da
 - Text F3: 1.-Liste, Enter und Tab rückt ein (a), Tab noch einmal (i.), Umschalt+Tab zurück; ⇤/⇥-Knöpfe; Rückgängig; Tab ohne Liste ändert nichts
 - Text F3: „Formatierung löschen“ – erst nur das Markierte, ohne Markierung der ganze Absatz (Absatzart, Ausrichtung zurück)
 - Unterlagen: nur Freigegebenes geht an Claude (als Datei im Projekt); passende Unterlagen werden vorgeschlagen – erst nach Ja

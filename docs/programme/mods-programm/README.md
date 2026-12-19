@@ -1,6 +1,6 @@
 # Mods für eigene Spiele – Produktionspaket
 
-Studio: Mods für eigene Spiele (STUDIO-MODS-01) · Bereich: 3D & Spiele · Seite: `mods-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Mods für eigene Spiele (STUDIO-MODS-01) · Bereich: 3D & Spiele · Seite: `mods-programm` · Stand: 0.9.154 (Stand 8272234)
 
 Arbeitsfläche: Mod-Liste mit Ladereihenfolge, Vergleich mit dem Original und Testspiel (wie Mod Organizer und Vortex)  
 Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Beleg reports/T-0824a/logs/endlauf.txt; Lauf: 37 bestanden · 0 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  

@@ -1,6 +1,6 @@
 # Posteingang – Funktionsmatrix
 
-Studio: E-Mails & Termine (SYS-09) · Bereich: Arbeiten & Büro · Seite: `posteingang` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: E-Mails & Termine (SYS-09) · Bereich: Arbeiten & Büro · Seite: `posteingang` · Stand: 0.9.154 (Stand 8272234)
 
 Quelle: `docs/spec/kataloge/SYS-09_KATALOG.md`
 
@@ -32,10 +32,24 @@ Quelle: `docs/spec/kataloge/SYS-09_KATALOG.md`
 - Antwort auf die letzte E-Mail entwerfen
 - Termin nächste Woche Dienstag 10 Uhr
 - Ungelesene Mails zusammenfassen
-- Mehr
+- Übersetzen
+- Team
 - Schreiben
 - Adressbuch
 - Posteingang
 - Kalender
 - Aufgaben
+- Neue E-Mail
+- Abrufen
 - Konto einrichten
+- Regeln
+- Posteingang (2)
+- Ungelesen (1)
+- Gemerkt (0)
+- Entwürfe (0)
+- Gesendet (0)
+- Als Unterhaltungen
+- Kalender →
+- Aufgaben →
+- inbox-item-0
+- inbox-item-1

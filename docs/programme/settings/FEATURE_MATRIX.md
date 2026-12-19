@@ -1,6 +1,6 @@
 # Einstellungen – Funktionsmatrix
 
-Studio: Schrift & Farben anpassen (SYS-12) · Bereich: System & Sicherheit · Seite: `settings` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Schrift & Farben anpassen (SYS-12) · Bereich: System & Sicherheit · Seite: `settings` · Stand: 0.9.154 (Stand 8272234)
 
 Quelle: `docs/spec/kataloge/SYS-12_KATALOG.md`
 
@@ -42,9 +42,32 @@ Quelle: `docs/spec/kataloge/SYS-12_KATALOG.md`
 - settings-nav-personen
 - settings-nav-bedien-sehen
 - settings-nav-updates
+- settings-nav-lizenz
+- settings-nav-modus
 - settings-nav-geraete
+- settings-nav-handy
+- settings-nav-verbund
+- settings-nav-teilen
+- settings-nav-apps
+- settings-nav-appcenter
+- settings-nav-hinzufuegen
+- settings-nav-prog-pflege
+- settings-nav-components
+- settings-nav-downloads
+- settings-nav-schutz
+- settings-nav-approvals
 - settings-nav-sicherung
-- Mehr Einstellungen (23)
+- settings-nav-heilung
+- settings-nav-netz-pruefen
+- settings-nav-forensik
+- settings-nav-system
+- settings-nav-qual-check
+- settings-nav-hardware
+- settings-nav-ressourcen
+- settings-nav-qual-leistung
+- settings-nav-systemcheck
+- settings-nav-qualitaet
+- settings-nav-fortschritt
 - settings-nav-aussehen
 - settings-nav-farbe
 - settings-nav-hintergrund
@@ -70,26 +93,3 @@ Quelle: `docs/spec/kataloge/SYS-12_KATALOG.md`
 - accent-bernstein
 - accent-grün
 - Farbe passend zum Hintergrund wählen
-- wall-graphit
-- wall-gold-orbit
-- wall-orbit
-- wall-abendrot
-- wall-bergsee-nacht
-- wall-polarlicht
-- wall-wellen
-- wall-morgen
-- Hintergrund nach Tageszeit wechseln (Morgen · Wellen · Bergsee · Polarlicht)
-- Bewegung reduzieren (keine Animationen)
-- Updates automatisch laden (Noch nicht geprüft)
-- size-100
-- Groß
-- Sehr groß
-- density-normal
-- Kompakt
-- power-auto
-- Volle Effekte
-- Sparsam (Raspberry Pi)
-- Weitermachen
-- Aktuelle Projekte
-- Welche KI hilft
-- Geräte und Messwerte

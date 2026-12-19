@@ -1,8 +1,8 @@
 # Verkaufsseiten – Produktionspaket
 
-Studio: Verkaufsseiten (STUDIO-SALESPAGE-01) · Bereich: Business & Geld · Seite: `verkaufsseite-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Verkaufsseiten (STUDIO-SALESPAGE-01) · Bereich: Business & Geld · Seite: `verkaufsseite-programm` · Stand: 0.9.154 (Stand 8272234)
 
-Arbeitsfläche: Abschnitts-Baukasten mit Vorschau Desktop und Handy (wie Webflow)  
+Arbeitsfläche: Abschnitts-Baukasten mit Vorschau Desktop und Handy (wie Webflow), Texteditor  
 Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Beleg reports/T-0820i/logs/gezielt-lauf2/ergebnis.txt; Lauf: 4 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  
 Programm-Hülle (Dokumente, Rückgängig, Autosave, Bedienstufen): ja
 

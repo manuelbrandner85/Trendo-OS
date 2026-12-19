@@ -1,5 +1,7 @@
 # KI-Modelle vergleichen – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: KI-Modelle vergleichen (STUDIO-MODELS-01) · Bereich: KI & Automatik · Seite: `modelle-vergleichen-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: KI-Modelle vergleichen (STUDIO-MODELS-01) · Bereich: KI & Automatik · Seite: `modelle-vergleichen-programm` · Stand: 0.9.154 (Stand 8272234)
 
-Für dieses Programm ist noch keine Vorbild-Analyse dokumentiert.
+Analyse: [Vorbild-Analyse KI-Modelle vergleichen: LMArena (früher Chatbot Arena), Vergleichsansichten lokaler KI-Programme (Clean-Room)](../../../docs/claude/vorbilder/modelle-vergleichen-lmarena.md)
+
+Kein fremder Code und keine fremden Grafiken übernommen – nur öffentlich beschriebener Funktionsumfang.

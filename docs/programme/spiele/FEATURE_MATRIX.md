@@ -1,6 +1,6 @@
 # Werkstatt – Funktionsmatrix
 
-Studio: Spiele bauen (CORE-06) · Bereich: 3D & Spiele · Seite: `spiele` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Spiele bauen (CORE-06) · Bereich: 3D & Spiele · Seite: `spiele` · Stand: 0.9.154 (Stand 8272234)
 
 Quelle: `docs/spec/kataloge/CORE-06_KATALOG.md`
 
@@ -52,7 +52,10 @@ Quelle: `docs/spec/kataloge/CORE-06_KATALOG.md`
 - Claude
 - kie.ai
 - Programme hinzufügen …
-- Mehr
+- 3D aus Bild
+- Geräusche & Effekte
+- Musik
+- Team
 - Spiele bauen
 - Werkstatt
 - Spielen
@@ -65,3 +68,4 @@ Quelle: `docs/spec/kataloge/CORE-06_KATALOG.md`
 - Fertig
 - Anlegen und spielen
 - Epic Launcher holen
+- Projekt öffnen

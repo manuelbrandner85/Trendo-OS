@@ -1,10 +1,10 @@
 # Heizung & Energie – Testergebnisse
 
-Studio: Heizung & Energie (STUDIO-HEATING-01) · Bereich: Technik & Fachgebiete · Seite: `heizung-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Heizung & Energie (STUDIO-HEATING-01) · Bereich: Technik & Fachgebiete · Seite: `heizung-programm` · Stand: 0.9.154 (Stand 8272234)
 
-Lauf: `api.trx, gruppe-1.trx, gruppe-2.trx, gruppe-3.trx, gruppe-4.trx, gruppe-5.trx, kern.trx`
+Lauf: `api.trx, kern.trx, gruppe-1.trx, gruppe-10.trx, gruppe-11.trx, gruppe-12.trx, gruppe-2.trx, gruppe-3.trx, gruppe-4.trx, gruppe-5.trx, gruppe-6.trx, gruppe-7.trx, gruppe-8.trx, gruppe-9.trx`
 
-Bestanden 21 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
+Bestanden 23 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -30,3 +30,5 @@ Bestanden 21 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 | T-0823i: Heimautomation, Heizung, Netzplan und Mikrocontroller sind private Seiten – ohne Zustimmung gibt die Claude-Brücke weder Adressen noch Gerätenamen heraus | ✓ bestanden |
 | T-0823i: alle sieben Technik-Studios sind Hüllen-Programme (also in T-0822 „alle Hüllen-Programme“ enthalten); ab Werk ist kein Befehl der Knopfleiste sichtbar, jeder steht im Menü | ✓ bestanden |
 | T-0824i Gradtage: Vorhandene Jahre stehen mit altem und neuem Wert da; „Behalten“ ändert nichts, „Ersetzen“ ist ein Rückgängig-Schritt; die KI darf nicht antworten | ✓ bestanden |
+| T-0830e Kontrast: „Erlös“ (Preise) und „kW“ (Heizung) mindestens 4,5:1 in allen vier Stilen | ✓ bestanden |
+| T-0830f Claude-Brücke „feld_setzen“: lehnt das Programm den Wert ab (-2.375, 12345.678), kommt die Ablehnung mit Satz zurück, nichts gilt als gesetzt | ✓ bestanden |

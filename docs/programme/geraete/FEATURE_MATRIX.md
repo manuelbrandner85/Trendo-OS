@@ -1,6 +1,6 @@
 # Geräte & Laufwerke – Funktionsmatrix
 
-Studio: Geräte erkennen (SYS-07) · Bereich: System & Sicherheit · Seite: `geraete` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Geräte erkennen (SYS-07) · Bereich: System & Sicherheit · Seite: `geraete` · Stand: 0.9.154 (Stand 8272234)
 
 Kein freigegebener Funktionskatalog für dieses Studio.
 
@@ -14,7 +14,30 @@ Kein freigegebener Funktionskatalog für dieses Studio.
 - settings-nav-personen
 - settings-nav-bedien-sehen
 - settings-nav-updates
+- settings-nav-lizenz
+- settings-nav-modus
+- settings-nav-handy
+- settings-nav-verbund
+- settings-nav-teilen
+- settings-nav-apps
+- settings-nav-appcenter
+- settings-nav-hinzufuegen
+- settings-nav-prog-pflege
+- settings-nav-components
+- settings-nav-downloads
+- settings-nav-schutz
+- settings-nav-approvals
 - settings-nav-sicherung
-- Mehr Einstellungen (23)
-- Mehr
+- settings-nav-heilung
+- settings-nav-netz-pruefen
+- settings-nav-forensik
+- settings-nav-system
+- settings-nav-qual-check
+- settings-nav-hardware
+- settings-nav-ressourcen
+- settings-nav-qual-leistung
+- settings-nav-systemcheck
+- settings-nav-qualitaet
+- settings-nav-fortschritt
+- Team
 - Geräte suchen

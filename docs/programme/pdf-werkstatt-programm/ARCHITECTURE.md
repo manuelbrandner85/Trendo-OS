@@ -1,11 +1,13 @@
 # PDF-Werkstatt – Architektur
 
-Studio: PDF-Werkstatt (STUDIO-PDFTOOLS-01) · Bereich: Arbeiten & Büro · Seite: `pdf-werkstatt-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: PDF-Werkstatt (STUDIO-PDFTOOLS-01) · Bereich: Arbeiten & Büro · Seite: `pdf-werkstatt-programm` · Stand: 0.9.154 (Stand 8272234)
 
 ## Präsentation (Trendo.App)
 – (nicht erfasst)
 
 ## Bedienelemente der Arbeitsfläche
+- Bildansicht
+- PDF-Werkstatt mit Werkzeugen, Seitenraster und Vorschau (wie PDF24)
 - Menüband
 - Eigenschaften
 - Statusleiste

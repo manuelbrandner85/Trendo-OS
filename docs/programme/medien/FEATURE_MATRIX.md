@@ -1,6 +1,6 @@
 # Medien – Funktionsmatrix
 
-Studio: Kleine Helfer & Musik (SYS-02) · Bereich: Arbeiten & Büro · Seite: `medien` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Kleine Helfer & Musik (SYS-02) · Bereich: Arbeiten & Büro · Seite: `medien` · Stand: 0.9.154 (Stand 8272234)
 
 Quelle: `docs/spec/kataloge/SYS-02_KATALOG.md`
 
@@ -48,4 +48,5 @@ Quelle: `docs/spec/kataloge/SYS-02_KATALOG.md`
 - photo-nav-dups
 - Album anlegen
 - Ordner wählen …
+- Ordner aufnehmen
 - Neu einlesen

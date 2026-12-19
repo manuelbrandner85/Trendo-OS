@@ -1,6 +1,6 @@
 # Trendo Musik – Funktionsmatrix
 
-Studio: Trendo Musik (STUDIO-MUSIK-01) · Bereich: Kreativ & Medien · Seite: `musik-studio` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Trendo Musik (STUDIO-MUSIK-01) · Bereich: Kreativ & Medien · Seite: `musik-studio` · Stand: 0.9.154 (Stand 8272234)
 
 Quelle: `docs/spec/kataloge/STUDIO-MUSIK-01_KATALOG.md`
 
@@ -40,12 +40,17 @@ Quelle: `docs/spec/kataloge/STUDIO-MUSIK-01_KATALOG.md`
 - Sommerlied über einen Roadtrip
 - Ruhige Klavierballade, instrumental
 - Rap über Montagmorgen
-- Mehr
+- Musik
+- Geräusche & Effekte
+- Team
 - ms-nav-erstellen
 - ms-nav-studio
 - ms-nav-bibliothek
 - ms-nav-stimmen
 - Erstellen
+- Lieder
+- Sounds
+- Sprache
 - Übernehmen
 - ms-idea-day-6
 - ms-idea-day-5
@@ -87,8 +92,3 @@ Quelle: `docs/spec/kataloge/STUDIO-MUSIK-01_KATALOG.md`
 - Als Gerüst in den Liedtext
 - Suchen
 - Datei wählen und untersuchen
-- Das ist meine eigene Stimme. Ich nehme sie hier selbst mit dem Mikrofon auf.
-- Aufnahme 1 von 10
-- Stimme lernen
-- Cover erzeugen
-- Karaoke aus dem Original

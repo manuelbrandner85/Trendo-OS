@@ -1,6 +1,6 @@
 # Autostart aufräumen – Produktionspaket
 
-Studio: Autostart aufräumen (STUDIO-AUTOSTART-01) · Bereich: System & Sicherheit · Seite: `autostart-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Autostart aufräumen (STUDIO-AUTOSTART-01) · Bereich: System & Sicherheit · Seite: `autostart-programm` · Stand: 0.9.154 (Stand 8272234)
 
 Arbeitsfläche: Autostart-Liste mit Bewertung, Plan und Sicherungen (wie Autoruns)  
 Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Beleg reports/T-0821a/logs/gezielt/ergebnis.txt; Lauf: 22 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  

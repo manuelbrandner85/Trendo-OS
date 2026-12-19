@@ -1,10 +1,10 @@
 # Spiele bauen – Testergebnisse
 
-Studio: Spiele bauen (CORE-06) · Bereich: 3D & Spiele · Seite: `spiele-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Spiele bauen (CORE-06) · Bereich: 3D & Spiele · Seite: `spiele-programm` · Stand: 0.9.154 (Stand 8272234)
 
-Lauf: `api.trx, gruppe-1.trx, gruppe-2.trx, gruppe-3.trx, gruppe-4.trx, gruppe-5.trx, kern.trx`
+Lauf: `api.trx, kern.trx, gruppe-1.trx, gruppe-10.trx, gruppe-11.trx, gruppe-12.trx, gruppe-2.trx, gruppe-3.trx, gruppe-4.trx, gruppe-5.trx, gruppe-6.trx, gruppe-7.trx, gruppe-8.trx, gruppe-9.trx`
 
-Bestanden 120 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
+Bestanden 118 · Fehlgeschlagen 0 · Übersprungen 2 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -14,7 +14,7 @@ Bestanden 120 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
 | Automatik: Ordner besteht schon, das Spiel wird trotzdem gebaut und der Grund genannt | ✓ bestanden |
 | Automatik: gewählte Godot-Engine beim Plattformer ergibt beim Bauen ohne weiteren Klick das Godot-Projekt | ✓ bestanden |
 | Board: Stories aus der Spielbibel, Kriterien abhaken, erst dann fertig; Blockiert braucht einen Grund | ✓ bestanden |
-| Browser ECHT (ohne Ersatz): Spiel von der Seite in Chrome – laufen, Münze, Wand, mit der Leertaste darüber springen, Ziel = gewonnen; zweites Spiel: Stacheln mit einem Leben = verloren, Leertaste startet neu; eigenes Bild wird geladen | ✓ bestanden |
+| Browser ECHT (ohne Ersatz): Spiel von der Seite in Chrome – laufen, Münze, Wand, mit der Leertaste darüber springen, Ziel = gewonnen; zweites Spiel: Stacheln mit einem Leben = verloren, Leertaste startet neu; eigenes Bild wird geladen | übersprungen |
 | Browser ECHT (ohne Ersatz): Spiel von oben über die Oberfläche bauen und in Chrome mit echten Tasten durchspielen – Menü starten, laufen, Münze sammeln, Wand hält auf, Regel zählt, Ziel = gewonnen; „Im echten Browser prüfen“ meldet ✓ | ✓ bestanden |
 | CORE-06 (UI): Spiel anlegen öffnet es im Browser; ohne Unreal ehrlicher Hinweis, mit Unreal Projekt anlegen | ✓ bestanden |
 | CORE-06 G1: Godot Asset Library – Suche mit Titel, Autor, Lizenz; Laden nur von GitHub/GitLab, ZIP sicher entpackt; fremde Download-Adresse abgelehnt | ✓ bestanden |
@@ -58,7 +58,7 @@ Bestanden 120 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
 | Export: PDF ist der erste Export (Stufe Einfach zeigt nur ihn) und schreibt eine Datei | ✓ bestanden |
 | Fahrzeug Editor: Werkzeug da; Art Ufo wählen und rückgängig; Probespiel: einsteigen, Status zeigt Ufo mit Treibstoff, E steigt aus | ✓ bestanden |
 | Gameplay: Doppelsprung einschalten und rückgängig; Aufgabe „Sammler“ anlegen; Probespiel zeigt Fortschritt; gebautes Spiel enthält Fähigkeit und Aufgabe | ✓ bestanden |
-| Godot ECHT über die Oberfläche (ohne Ersatz): Spiel von oben bauen → „Als Godot-Projekt“ → „Godot prüfen“ startet die echte Engine; Bericht nennt jede Prüfung mit ✓ und die Durchspiel-Prüfung | ✓ bestanden |
+| Godot ECHT über die Oberfläche (ohne Ersatz): Spiel von oben bauen → „Als Godot-Projekt“ → „Godot prüfen“ startet die echte Engine; Bericht nennt jede Prüfung mit ✓ und die Durchspiel-Prüfung | übersprungen |
 | Ideen: Einstellungen gehen an die KI, Ablehnung beim nächsten Lauf; ohne Bild-KI nur ein Hinweis | ✓ bestanden |
 | Ideen: Konzeptbild erscheint auf der Karte und landet im Abschnitt Idee | ✓ bestanden |
 | Ideen: geführter Weg vom leeren Studio bis zum Spiel ohne Texteingabe; ohne KI aus dem Baukasten | ✓ bestanden |

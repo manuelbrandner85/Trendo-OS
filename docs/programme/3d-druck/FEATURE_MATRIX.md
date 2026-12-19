@@ -1,6 +1,6 @@
 # Trendo 3D-Druck – Funktionsmatrix
 
-Studio: 3D-Modelle erstellen (CORE-05) · Bereich: 3D & Spiele · Seite: `3d-druck` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: 3D-Modelle erstellen (CORE-05) · Bereich: 3D & Spiele · Seite: `3d-druck` · Stand: 0.9.154 (Stand 8272234)
 
 Quelle: `docs/spec/kataloge/CORE-05_KATALOG.md`
 
@@ -55,7 +55,9 @@ Quelle: `docs/spec/kataloge/CORE-05_KATALOG.md`
 - Claude
 - kie.ai
 - Programme hinzufügen …
-- Mehr
+- 3D aus Bild
+- Bilder erzeugen
+- Team
 - Einfach
 - Profi
 - Datei wählen …

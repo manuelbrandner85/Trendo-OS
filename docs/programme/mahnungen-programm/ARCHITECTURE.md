@@ -1,12 +1,13 @@
 # Mahnungen – Architektur
 
-Studio: Mahnungen (STUDIO-DUNNING-01) · Bereich: Business & Geld · Seite: `mahnungen-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Mahnungen (STUDIO-DUNNING-01) · Bereich: Business & Geld · Seite: `mahnungen-programm` · Stand: 0.9.154 (Stand 8272234)
 
 ## Präsentation (Trendo.App)
 – (nicht erfasst)
 
 ## Bedienelemente der Arbeitsfläche
 - Mahnliste mit Mahnstufen und Brief-Vorschau (wie lexoffice)
+- Texteditor
 - Menüband
 - Eigenschaften
 - Statusleiste

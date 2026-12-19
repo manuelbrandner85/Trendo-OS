@@ -1,6 +1,6 @@
 # Werkstatt & Holzbau – Testplan
 
-Studio: Werkstatt & Holzbau (STUDIO-WOODWORK-01) · Bereich: Technik & Fachgebiete · Seite: `holzbau-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Werkstatt & Holzbau (STUDIO-WOODWORK-01) · Bereich: Technik & Fachgebiete · Seite: `holzbau-programm` · Stand: 0.9.154 (Stand 8272234)
 
 16 Tests sprechen dieses Programm an.
 

@@ -1,6 +1,6 @@
 # Ersteinrichtung – Funktionsmatrix
 
-Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `einrichtung` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `einrichtung` · Stand: 0.9.154 (Stand 8272234)
 
 Quelle: `docs/spec/kataloge/CORE-01_KATALOG.md`
 
@@ -32,6 +32,15 @@ Quelle: `docs/spec/kataloge/CORE-01_KATALOG.md`
 | DS-02 | Seite schaltet jedes Symbol hin und zurück, kein doppeltes Symbol | Vorhanden | umgesetzt |
 | DS-03 | Unbekannte oder nicht installierte Einträge erscheinen nicht | Vorhanden | umgesetzt |
 | DS-04 | Studio und Kernfunktion gleichzeitig, Reihenfolge bleibt, Klick öffnet | Vorhanden | umgesetzt |
+| DS-05 | Startbildschirm-Editor: maßstäbliche Vorschau des Trendo-Desktops im aktuellen Stil mit Hintergrund, Leisten und denselben Plätzen wie auf dem echten Desktop | Vorhanden | umgesetzt |
+| DS-06 | Programmbibliothek mit Suche und Kategorien; Programme auf den Desktop ziehen oder mit „+“ dazulegen | Vorhanden | umgesetzt |
+| DS-07 | Symbole ziehen und anordnen: automatisch (lückenlos) oder frei, mit oder ohne Raster; freie Plätze je Stil getrennt | Vorhanden | umgesetzt |
+| DS-08 | Mehrfachauswahl mit Strg, Umschalt und Auswahlrahmen | Vorhanden | umgesetzt |
+| DS-09 | Ordner: aufeinanderziehen, hineinlegen, herausnehmen, umbenennen, auflösen; auf dem Desktop klappt der Ordner auf | Vorhanden | umgesetzt |
+| DS-10 | Name auf dem Desktop, doppelte Größe, Symbolgröße gesamt, Beschriftung an/aus | Vorhanden | umgesetzt |
+| DS-11 | Studios an Taskleiste, Dock oder Dash anheften (ziehen oder schalten); angeheftete Studios stehen jetzt in allen vier Stilen in der Leiste | Vorhanden | umgesetzt |
+| DS-12 | Rückgängig und Wiederholen (100 Schritte, nur in der laufenden Sitzung), Zurück auf Werk mit Rückfrage | Vorhanden | umgesetzt |
+| DS-13 | Ganz mit der Tastatur bedienbar; Symbole mit Namen und Auswahlzustand für Screenreader | Vorhanden | umgesetzt |
 | EE-01 | Design-Wahl mit sofortiger Vorschau, Paket-Wahl in der Zusammenfassung | Vorhanden | umgesetzt |
 | EE-02 | Reparieren meldet das Ergebnis, Ordnerwahl im Assistenten | Vorhanden | umgesetzt |
 | EE-03 | Daten vom alten PC übernehmen (Umzugs-Assistent) | Noch zu entwickeln | offen |
@@ -44,7 +53,8 @@ Quelle: `docs/spec/kataloge/CORE-01_KATALOG.md`
 - KI ▾
 - Claude
 - kie.ai
-- Alle 12 Einträge zeigen
+- wiz-avatar-7
+- wiz-avatar-8
 - Eigenes Foto wählen …
 - Mit der Kamera aufnehmen
 - Weiter

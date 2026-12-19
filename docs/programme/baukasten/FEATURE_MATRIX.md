@@ -1,6 +1,6 @@
 # Baukasten – Funktionsmatrix
 
-Studio: Apps zusammenklicken (X-03) · Bereich: Entwickeln · Seite: `baukasten` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Apps zusammenklicken (X-03) · Bereich: Entwickeln · Seite: `baukasten` · Stand: 0.9.154 (Stand 8272234)
 
 Kein freigegebener Funktionskatalog für dieses Studio.
 
@@ -12,7 +12,8 @@ Kein freigegebener Funktionskatalog für dieses Studio.
 - kie.ai
 - App für Einkaufslisten
 - Vereins-App mit Terminen
-- Mehr
+- Programmieren
+- Team
 - Vorlage „Einkaufsliste“ nehmen
 - Leer anfangen
 - Zum Web-Design-Studio
@@ -40,5 +41,7 @@ Kein freigegebener Funktionskatalog für dieses Studio.
 - builder-accent-E5484D
 - builder-accent-7C4DFF
 - builder-accent-1B2333
+- builder-page-up
+- builder-page-down
 - Seite löschen
 - + Datensammlung

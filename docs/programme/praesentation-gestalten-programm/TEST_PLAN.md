@@ -1,6 +1,6 @@
 # Präsentationen gestalten – Testplan
 
-Studio: Präsentationen gestalten (STUDIO-DECKDESIGN-01) · Bereich: Arbeiten & Büro · Seite: `praesentation-gestalten-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Präsentationen gestalten (STUDIO-DECKDESIGN-01) · Bereich: Arbeiten & Büro · Seite: `praesentation-gestalten-programm` · Stand: 0.9.154 (Stand 8272234)
 
 10 Tests sprechen dieses Programm an.
 

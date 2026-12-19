@@ -1,6 +1,6 @@
 # Sauberer Nachbau – Funktionsmatrix
 
-Studio: Programme nachbauen (X-10) · Bereich: Entwickeln · Seite: `nachbau` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Programme nachbauen (X-10) · Bereich: Entwickeln · Seite: `nachbau` · Stand: 0.9.154 (Stand 8272234)
 
 Kein freigegebener Funktionskatalog für dieses Studio.
 
@@ -10,5 +10,5 @@ Kein freigegebener Funktionskatalog für dieses Studio.
 - KI ▾
 - Claude
 - kie.ai
-- Mehr
+- Team
 - ＋ Anlegen

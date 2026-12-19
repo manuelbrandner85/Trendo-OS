@@ -1,8 +1,8 @@
 # Medien – Testplan
 
-Studio: Kleine Helfer & Musik (SYS-02) · Bereich: Arbeiten & Büro · Seite: `medien` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Kleine Helfer & Musik (SYS-02) · Bereich: Arbeiten & Büro · Seite: `medien` · Stand: 0.9.154 (Stand 8272234)
 
-35 Tests sprechen dieses Programm an.
+39 Tests sprechen dieses Programm an.
 
 - CORE-08 Videoschnitt Profi: Look Schwarzweiß, Ton 50 %, Übergang Wischen, Titel oben – als ein Schritt rückgängig; Logo auf die zweite Bildspur, Ecke unten links, entfernen
 - G7: Ergebnis-Karte mit Kopieren und Verlauf früherer Ergebnisse; G12: Benachrichtigung erscheint
@@ -39,3 +39,7 @@ Studio: Kleine Helfer & Musik (SYS-02) · Bereich: Arbeiten & Büro · Seite: `m
 - T-0814 Korrektur 1 (L2) Wächter: jeder als Vorfrage markierte Knopf auf allen Seiten – über die Brücke geklickt – zeigt keine Plattenkarte und ändert nichts im Testordner; nur Namen aus der festen Liste
 - T-0815 E2E Fotoalbum: doppelte Fotos „Ja, verschieben“ – Karte nennt Anzahl und Pfad der Kopie; Nein: Fotos byte-gleich, nichts im Papierkorb; Ja: nur die Kopie
 - T-0815 Erster Klick ohne eigene Karte (Fotoalbum): „… Kopien in den Papierkorb …“ öffnet nur die Rückfrage der Seite – keine Karte, nichts geändert; die Karte kommt erst bei „Ja, verschieben“
+- T-0828e Doppelte im Fotoalbum: scheitert eine Kopie, gehen die übrigen trotzdem, und Liste und Meldung stimmen
+- T-0828e Papierkorb und Kinderprofil: außerhalb der Freigabe bleibt jede Datei (Doppelte, einzelnes Foto, Speicherkarte); Erwachsene wie bisher
+- T-0828e Verknüpfter Ordner im Fotoordner: Fotobibliothek und Medien lassen ihn aus und sagen, wie man ihn dazunimmt
+- T-0830 (6) Medien: ein Foto und doppelte Fotos gehen mit ihrer .xmp in den Papierkorb; die .xmp, die eine RAW-Datei braucht, bleibt; eine gesperrte .xmp wird gemeldet

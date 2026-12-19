@@ -1,6 +1,6 @@
 # Vorhaben – Funktionsmatrix
 
-Studio: Neues Projekt starten (X-11) · Bereich: Arbeiten & Büro · Seite: `vorhaben` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Neues Projekt starten (X-11) · Bereich: Arbeiten & Büro · Seite: `vorhaben` · Stand: 0.9.154 (Stand 8272234)
 
 Kein freigegebener Funktionskatalog für dieses Studio.
 
@@ -10,6 +10,7 @@ Kein freigegebener Funktionskatalog für dieses Studio.
 - KI ▾
 - Claude
 - kie.ai
+- Team
 - Mehr
 - ＋ Neues Projekt
 - suite-open-0
@@ -20,11 +21,19 @@ Kein freigegebener Funktionskatalog für dieses Studio.
 - Ordner öffnen
 - Schritte als Tabelle (.csv)
 - Zeitplan als Kalenderdatei (.ics)
+- suite-rename
 - Übersicht
 - Liste
 - Tafel
 - Zeitplan
 - Dateien
+- suite-right-5
+- suite-right-6
+- suite-right-7
+- suite-right-8
+- suite-right-9
+- suite-right-10
+- suite-right-11
 - In den Kalender
 - Zeitplan öffnen
 - Alle

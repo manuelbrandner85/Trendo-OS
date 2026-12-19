@@ -1,6 +1,6 @@
 # Freie Bilder & Klänge – Funktionsmatrix
 
-Studio: Freie Bilder & Klänge finden (X-07) · Bereich: Kreativ & Medien · Seite: `assets` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Freie Bilder & Klänge finden (X-07) · Bereich: Kreativ & Medien · Seite: `assets` · Stand: 0.9.154 (Stand 8272234)
 
 Quelle: `docs/spec/kataloge/X-07_KATALOG.md`
 
@@ -28,7 +28,10 @@ Quelle: `docs/spec/kataloge/X-07_KATALOG.md`
 - KI ▾
 - Claude
 - kie.ai
-- Mehr
+- Geräusche & Effekte
+- Bilder erzeugen
+- Musik
+- Team
 - Bilder
 - Klänge
 - Schriften

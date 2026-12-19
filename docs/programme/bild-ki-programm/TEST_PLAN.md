@@ -1,8 +1,8 @@
 # Bilder mit KI – Testplan
 
-Studio: Bilder mit KI (STUDIO-IMAGEAI-01) · Bereich: KI & Automatik · Seite: `bild-ki-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Bilder mit KI (STUDIO-IMAGEAI-01) · Bereich: KI & Automatik · Seite: `bild-ki-programm` · Stand: 0.9.154 (Stand 8272234)
 
-20 Tests sprechen dieses Programm an.
+66 Tests sprechen dieses Programm an.
 
 - Bilder mit KI: ohne Bild-KI klarer Hinweis, gesperrte Beschreibung, Varianten mit Herkunftsnachweis, Galerie und ZIP
 - T-0738 Belege: Benutzerordner (auch URL-kodiert), bloßer Benutzername, Rechnername und ANSI-Steuerfolgen werden entfernt
@@ -24,3 +24,49 @@ Studio: Bilder mit KI (STUDIO-IMAGEAI-01) · Bereich: KI & Automatik · Seite: `
 - T-0790 N6: nur die gekennzeichneten T-0790-Hinweise bleiben in „Einfach“ ungekürzt – ältere „…-license“-Elemente wie auf main
 - T-0813 K2 M-a Bildstudio „Neuestes Bild (.png)“: schreibt auch „….png.json“ – liegt nur diese Begleitdatei schon da, bleibt sie byte-gleich und Bild und Nachweis bekommen gemeinsam „(2)“ (T-0825d)
 - T-0822: ohne Knopfleiste – Hauptschritt in der Kopfzeile löst denselben Befehl aus wie der Menüeintrag, „Jetzt einrichten“ steht als Hinweiszeile und im Menü, Verlauf und Projektdaten öffnen aus dem Menü, Claude darf die Befehle weiter bedienen
+- T-0829f Bilder: Dokument schließen bricht den Lauf ab, schreibt nichts mehr hinein und meldet keinen Erfolg; ein anderes Dokument kann danach malen
+- T-0829f Bilder: Getipptes zählt sofort beim Klick, jedes Bild behält alle Einstellungen; Auswahl im Verlauf, gleicher Startwert, Varianten, Einstellungen übernehmen
+- T-0829f Bilder: Löschen legt Bild und Nachweis in den Papierkorb; geht das nicht, bleibt alles da und Trendo sagt es
+- T-0829f Bilder: Verlauf, großes Bild und Einstellungen nebeneinander, schmal untereinander; Arbeitsfläche gemeldet; ohne Knopfleiste ist „Bilder malen“ der eine goldene Knopf
+- T-0829f Bilder: Weiterarbeiten gibt sd-cli das Ausgangsbild mit, Original und Beschreibung bleiben; mit SDXL Turbo sagt Trendo, dass es nicht geht
+- T-0829f Bilder: Zeitüberschreitung heißt auch so (kein zweiter Versuch, kein „Abgebrochen“), ein Fehler zeigt kein Platzhalterbild
+- T-0829f Bilder: der Fortschritt kommt aus den Zeilen von sd-cli, weitertippen stört nicht, „Abbrechen“ lässt fertige Bilder liegen
+- T-0829f Bilder: ein Lauf gehört zu seinem Dokument – im anderen steht nur ein Hinweis, das fertige Bild landet im richtigen
+- T-0829f Bilder: ein altes Dokument lädt unverändert – fester Startwert bleibt, die Galerie ist da, Ansehen ändert nichts
+- T-0829f Bilder: eine offene Beschreibung geht auf keinem Weg verloren (Speichern, Menü-Stand, Rückgängig, Schließen, Fenster zu, anderes Dokument)
+- T-0829f Bilder: fremde Pfade, fehlende, kaputte und riesige Bilder frieren nichts ein und werden benannt; der Pfad im Netz wird nie angefasst
+- T-0829f Bilder: in jedem Stil und Design bedienbar – jedes Element hat einen Namen, Text mindestens 4,5 : 1 (Bilder zum Ansehen)
+- T-0829f Bilder: ohne eingerichtete Bild-KI steht da, was fehlt und was zu tun ist; der Knopf führt in die KI-Bibliothek
+- T-0829f KI-Weg Bilder: Export der KI geht nur in den Projektordner und nur mit eigenen Bildern; der Entscheid „trotz Prozessor weiterlaufen“ gehört der Person
+- T-0829f KI-Weg Bilder: Malen ist frei und das Ergebnis bleibt im Verlauf; die Schutzregeln für Inhalte gelten auch für die KI; Löschen nur mit Zustimmung, dann ist auch der Eintrag weg
+- T-0829f KI-Weg Bilder: Verlauf, Ausgangsbild und Bildordner ändert die KI nicht; Modell, Startwert und Herkunft jedes Bildes bleiben, wie sie beim Malen aufgeschrieben wurden
+- T-0829f KI-Weg Quellen: Anhang öffnen, Datei einlesen, Datei anhängen, Adresse öffnen, DOI abrufen und „geprüft“ startet nur die Person – als Knopf, Befehl und direkt, auch mit Zustimmung
+- T-0829f KI-Weg Quellen: Entwürfe (drafts) ändert die KI auf keinem Weg – Feld, Teilstück, Schlüssel umbenannt, gelöscht, Textfeld, ganzes Dokument
+- T-0829f KI-Weg Quellen: Herkunft, Notizen und Anhänge – nichts Erfundenes ohne Kennzeichen, keine fremde Notiz überschrieben, kein Dateipfad von der KI; gekennzeichnete Angaben gehen
+- T-0829f KI-Weg Quellen: frei bleibt, was nur das Dokument ordnet oder in den Projektordner schreibt – Stil, Aus der Recherche, Export unter freiem Namen
+- T-0829f2 Anhang: eine Verknüpfung oder Junction irgendwo im Pfad wird weder angehängt noch geöffnet
+- T-0829f2 Bilder: lange Beschreibung und „Nicht im Bild“ stehen ganz im Nachweis; über der Grenze wird nicht gemalt und der Text bleibt
+- T-0829f2 Bilder: viele große Bilder nacheinander belegen höchstens 100 MB Vorschau-Speicher; das gezeigte Bild bleibt, ein altes kommt wieder
+- T-0829f2 Doppelte: Unterschiede werden gezeigt, die Person wählt; nichts geht verloren; „Getrennt lassen“ ändert nichts; Strg+Z stellt alles her
+- T-0829f2 Doppelte: zwei Editorials verschiedener Zeitschriften werden nie als doppelt angeboten
+- T-0829f2 Einlesen läuft im Hintergrund: die Oberfläche bleibt frei, das Ergebnis landet im richtigen Dokument, Schließen beendet es
+- T-0829f2 KI-Weg: Zitate und Notizen der Person ändert oder löscht die KI nicht; andere Schreibweisen, Listen und doppelte Kennungen fallen auf; ein KI-Zitat mit Kennwort geht
+- T-0829f2 KI-Weg: ein eingelesener Stand ohne Kennzeichen kommt nicht über die Berichtigung der Person zurück
+- T-0829f2 Kinderprofil: „Bilder mit KI“ verhält sich wie die anderen Bildprogramme – malen geht, gesperrte Inhalte nicht
+- T-0829f2 Kopfzeile: mit zwei und drei offenen Dokumenten ist jeder Knopf ganz zu sehen, in jedem Stil bei 1600, 1180 und 900 Punkten (Bilder zum Ansehen)
+- T-0829f2 Schließen: Malen und DOI-Abruf enden beide mit ihrem Dokument (nach dem Zusammenführen mit main)
+- T-0829f2 fremde Datei mit doppelten und fehlenden Kennungen: jede Ansicht geht auf, alles ist da, Trendo sagt, was es gerichtet hat
+- T-0829f2 lange Texte: Notiz, Feld und Zitat werden ganz gespeichert; über der Grenze bleibt der Text im Feld und Trendo sagt es; eingelesene lange Notizen bleiben beim Tippen ganz
+- T-0829f3 Andere farbige Knöpfe mit heller Schrift (Not-Stopp, Kasse, Themen im Bilder-Finder, Markierfarben) bleiben unter der Maus und gedrückt lesbar
+- T-0829f3 Befehl mit zu langem Text: „Neue Quelle“ hält beim ersten Mal an, danach fragt der Wechsel; der Text landet nie bei einer anderen Quelle
+- T-0829f3 Bilder mit KI: ein langer Auftrag geht beim Wechseln und Schließen nicht verloren; erst das Malen lehnt ihn ab
+- T-0829f3 Claude verwirft keinen Text der Person: er wechselt nicht, auch nicht beim zweiten Mal
+- T-0829f3 Quiz: jede Antwort bleibt unter der Maus und gedrückt lesbar (mindestens 4,5:1), im Spiel und im Editor
+- T-0829f3 Rückfrage beim Wechseln: Text und Knöpfe sind in jedem Stil lesbar, auch unter der Maus und gedrückt
+- T-0829f3 Zu langer Text: Sortieren, andere Ansicht und Startseite zeichnen neu, der Text bleibt im Feld
+- T-0829f3 Zu langer Text: Trendo schließen fragt einmal nach, auch wenn ein anderes Fenster vorn ist; Windows hält es nie auf
+- T-0829f3 Zu langer Text: der Knopf „Ohne diesen Text weiter“ wechselt; ein danach geänderter Text wird neu erfragt
+- T-0829f3 Zu langer Text: der Wechsel fragt nach, der Text bleibt, dieselbe Wahl noch einmal wechselt
+- T-0829f3 Zu langer Text: „Text verbessern“, kürzen, dann geht der Wechsel ohne Rückfrage und der Text steht im Dokument
+- T-0829f3 Zusammenführen: Claude ändert die Auswahl der Person nicht
+- T-0833 KI-Weg Bilder: Löschen per Knopf und per Menü „Bild > In den Papierkorb“ zeigt die Zustimmungskarte; Nein lässt jede Datei byte-gleich, Ja legt genau das gezeigte Bild weg

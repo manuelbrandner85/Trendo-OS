@@ -1,8 +1,8 @@
 # Dateien synchronisieren – Produktionspaket
 
-Studio: Dateien synchronisieren (STUDIO-FILESYNC-01) · Bereich: System & Sicherheit · Seite: `abgleich-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Dateien synchronisieren (STUDIO-FILESYNC-01) · Bereich: System & Sicherheit · Seite: `abgleich-programm` · Stand: 0.9.154 (Stand 8272234)
 
-Arbeitsfläche: Ordnerpaar mit Vergleichsliste links – Aktion – rechts (wie FreeFileSync)  
+Arbeitsfläche: Ordnerpaar mit Vergleichsliste links – Aktion – rechts (wie FreeFileSync), Texteditor  
 Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Beleg reports/T-0821i/logs/nachtrag/endlauf/ergebnis.txt; Lauf: 17 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  
 Programm-Hülle (Dokumente, Rückgängig, Autosave, Bedienstufen): ja
 

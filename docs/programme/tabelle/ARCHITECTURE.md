@@ -1,6 +1,6 @@
 # Trendo Tabelle – Architektur
 
-Studio: Texte & Tabellen (SYS-10) · Bereich: Arbeiten & Büro · Seite: `tabelle` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Texte & Tabellen (SYS-10) · Bereich: Arbeiten & Büro · Seite: `tabelle` · Stand: 0.9.154 (Stand 8272234)
 
 ## Präsentation (Trendo.App)
 - `src/Trendo.App/MainWindow.Sys10.cs`
@@ -11,15 +11,15 @@ Studio: Texte & Tabellen (SYS-10) · Bereich: Arbeiten & Büro · Seite: `tabell
 
 ## Fach-Engine (Trendo.Core)
 - `Addr`
-- `SheetExtras`
 - `NumFmt`
+- `SheetExtras`
 - `CondOp`
 - `Ooxml`
 - `CondKind`
 - `ChartKind`
+- `SheetFormat`
 - `Writing`
-- `DocVersions`
-- `SheetFiles`
+- `CsvSpalten`
 
 ## Dateiformate (im Code belegt)
 - .csv
@@ -40,7 +40,6 @@ Studio: Texte & Tabellen (SYS-10) · Bereich: Arbeiten & Büro · Seite: `tabell
 - LibreOffice (optional)
 - qpdf
 - Tesseract OCR
-- PDFsharp (MIT)
 - Hunspell-Wörterbücher
 
 ## Bausteine (Masterprompt 131 / 5)

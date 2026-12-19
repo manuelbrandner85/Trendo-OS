@@ -1,8 +1,8 @@
 # Freie Bilder & Klänge – Testplan
 
-Studio: Freie Bilder & Klänge finden (X-07) · Bereich: Kreativ & Medien · Seite: `assets` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Freie Bilder & Klänge finden (X-07) · Bereich: Kreativ & Medien · Seite: `assets` · Stand: 0.9.154 (Stand 8272234)
 
-17 Tests sprechen dieses Programm an.
+18 Tests sprechen dieses Programm an.
 
 - Freie Bilder & Klänge Profi: ähnliche Bilder, Merken in neue Liste, Merklisten-Reiter mit Namensnennungen, Schriftvorschau mit eigenem Text; Claude sucht, prüft Lizenzen, merkt und schreibt die Namensnennung
 - Medienbrowser (T-0731 Gegenprüfung): Vorhören eines OGG ohne mpv meldet ehrlich BLOCKIERT mit „Player einrichten“ (echter AutoAudio, kein Ersatz-Player)
@@ -10,6 +10,7 @@ Studio: Freie Bilder & Klänge finden (X-07) · Bereich: Kreativ & Medien · Sei
 - Medienbrowser: Bilder suchen, Raster mit Vorschaubild, Vorschau mit Lizenz und Urheber, nur freie Lizenzen, Laden mit Herkunft, Namensnennung kopieren; Klänge vorhören; Bibliothek
 - Medienbrowser: Testmodus ohne nachgebildetes Netz sucht nicht im Internet
 - Symbole-Reiter: Sätze laden (nur freie sichtbar), suchen, Klick speichert SVG; CC BY mit Namensnennung in Lizenzen.txt; versteckte Symbole fehlen
+- T-0829f3 Andere farbige Knöpfe mit heller Schrift (Not-Stopp, Kasse, Themen im Bilder-Finder, Markierfarben) bleiben unter der Maus und gedrückt lesbar
 - X-07 (UI): Suche und Laden mit Lizenzdatei (Netz simuliert)
 - X-07 echt: KI-Auftrag „Quelle holen“ lädt nach Freigabe ein HDRI von Poly Haven mit Beleg je Datei (übersprungen nur ohne Internet)
 - X-07: Echter Download eines HDRI von Poly Haven mit Prüfsumme (übersprungen ohne Internet)

@@ -1,6 +1,6 @@
 # Abläufe (Automatisch erledigen) – Funktionsmatrix
 
-Studio: Aufgaben automatisieren (SYS-05) · Bereich: KI & Automatik · Seite: `ablaeufe` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Aufgaben automatisieren (SYS-05) · Bereich: KI & Automatik · Seite: `ablaeufe` · Stand: 0.9.154 (Stand 8272234)
 
 Quelle: `docs/spec/kataloge/SYS-05_KATALOG.md`
 
@@ -34,7 +34,7 @@ Quelle: `docs/spec/kataloge/SYS-05_KATALOG.md`
 - ki-nav-produktion
 - ki-nav-verbindungen
 - ki-nav-keys
-- Mehr
+- Team
 - Abläufe
 - Trendo-Abläufe
 - n8n und Node-RED

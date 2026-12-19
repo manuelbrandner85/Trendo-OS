@@ -1,8 +1,8 @@
 # Trendo Tabelle – Testplan
 
-Studio: Texte & Tabellen (SYS-10) · Bereich: Arbeiten & Büro · Seite: `tabelle` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Texte & Tabellen (SYS-10) · Bereich: Arbeiten & Büro · Seite: `tabelle` · Stand: 0.9.154 (Stand 8272234)
 
-46 Tests sprechen dieses Programm an.
+58 Tests sprechen dieses Programm an.
 
 - Befehlsleiste Strg+K und Projekt-Fortsetzung überall: Claude fragen, weitermachen – auch aus einem anderen Studio
 - Claude auch in der Studio-Übersicht, in der Suche und im Fokusmodus
@@ -48,5 +48,17 @@ Studio: Texte & Tabellen (SYS-10) · Bereich: Arbeiten & Büro · Seite: `tabell
 - T-0776 echt: Texte (SYS-10) – Trendo schreibt DOCX und ODT, LibreOffice 26 öffnet beide und liefert Überschrift, Absätze, Liste und Tabelle als Text zurück
 - T-0815 E2E Programme (Wiederherstellen): „Verwerfen“ der Tabellen-Sicherung nach Neustart – Karte nennt Dokument, Zeit und Datei; Nein: Sicherung byte-gleich; Ja: nur diese Sicherung weg
 - T-0822b: Menüeinträge aus der Knopfleiste wirken – Tabelle „Einfügen ▸ Zeile“, Editor „Format ▸ Zeilenumbruch“, Code „Neue Datei …“ im Klappfeld, Brief „Exportieren …“; Umschalter holt die Leiste zurück; Mac/GNOME behalten sie
+- T-0829c10 Tabelle: Formelleiste, Gitter und Blattreiter überlappen nie (4 Höhen, 4 Breiten, Knopfleiste an/aus, mit und ohne CSV-Hinweis)
+- T-0829c9 Eine Spalte: Hinweis steht da, „Als Zahl“ rechnet sie mit, Strg+Z und Wiederholen stimmen
+- T-0829c9 Mehrere Spalten in einer Meldung, einzeln oder alle als Zahl; Ausblenden lässt sie Text; ohne Kennziffern kein Hinweis
+- T-0830 (3) Tabelle: eine Zelle, in der noch der Cursor steht, ist mit Strg+S in der Datei und nach dem Schließen des Fensters in der Mappe
+- T-0830c (2) Alle Programme der Hülle: drei Autosicherungen während einer Eingabe ergeben höchstens einen Rückgängig-Schritt, und Escape wirkt danach wie ohne Autosicherung
+- T-0830c (2) Escape verwirft das Getippte auch nach einer oder mehreren Autosicherungen, im Dokument und in der Datei; es bleibt kein Rückgängig-Schritt zurück
+- T-0830c (2) Fünf Autosicherungen während einer Eingabe sind ein Rückgängig-Schritt, ob mit Enter oder mit einem Klick daneben beendet; danach beginnt ein neuer
+- T-0830c (2) Nach einer Autosicherung wieder den alten Wert getippt und verlassen: der alte Wert gilt
+- T-0830c (3) Baukasten: wird ein anderer Baustein eingefügt, solange ein Text offen ist, schreibt das Feld weiter in seinen eigenen Baustein
+- T-0830c (3) Folie: ein geleerter Bild-Platzhalter verschwindet erst beim Verlassen; weder Autosichern noch Weitertippen trifft das nächste Objekt
+- T-0830c (3) Folie: wird die Reihenfolge der Objekte geändert, solange ein Textfeld offen ist (Claude, Handy), schreibt es weiter in sein eigenes Objekt; ist das Objekt weg, in keins
+- T-0830c (3) Tabelle: kommt eine Zeile dazu oder wechselt das Blatt, solange die Zelle offen ist, landet der Text in der richtigen Zelle
 - Tabelle F3: Autofilter – Knopf unter „Daten“, rechts je Spalte Werte mit Anzahl, Haken weg blendet Zeilen aus, „Alle“ und „Autofilter aus“
 - Tabelle F3: Pivot – „⊞ Pivot“ öffnet den Bauer rechts mit Vorschlag (Kategorie/Betrag), erstellt ein neues Blatt mit Formeln, das mitrechnet

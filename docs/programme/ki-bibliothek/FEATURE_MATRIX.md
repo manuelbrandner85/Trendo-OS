@@ -1,6 +1,6 @@
 # KI-Bibliothek – Funktionsmatrix
 
-Studio: Kostenlose KI finden (X-05) · Bereich: KI & Automatik · Seite: `ki-bibliothek` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Kostenlose KI finden (X-05) · Bereich: KI & Automatik · Seite: `ki-bibliothek` · Stand: 0.9.154 (Stand 8272234)
 
 Kein freigegebener Funktionskatalog für dieses Studio.
 
@@ -10,7 +10,7 @@ Kein freigegebener Funktionskatalog für dieses Studio.
 - KI ▾
 - Claude
 - kie.ai
-- Mehr
+- Team
 - ki-nav-ki-fragen
 - ki-nav-ki
 - ki-nav-claude-verbinden
@@ -35,7 +35,12 @@ Kein freigegebener Funktionskatalog für dieses Studio.
 - Wissen & Suche (2)
 - Bilder erzeugen (3)
 - Bilder verbessern (1)
-- Alle 14 Einträge zeigen
+- Videos erzeugen (4)
+- Sprache zu Text (3)
+- Vorlesen (2)
+- Musik (6)
+- 3D aus Bild (1)
+- Geräusche & Effekte (1)
 - Ollama jetzt starten
 - Programme einrichten …
 - Laden

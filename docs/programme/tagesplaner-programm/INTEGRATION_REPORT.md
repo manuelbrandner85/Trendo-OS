@@ -1,6 +1,6 @@
 # Tagesplaner – Einbindung in Trendo OS
 
-Studio: Tagesplaner (STUDIO-DAYPLAN-01) · Bereich: KI & Automatik · Seite: `tagesplaner-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Tagesplaner (STUDIO-DAYPLAN-01) · Bereich: KI & Automatik · Seite: `tagesplaner-programm` · Stand: 0.9.154 (Stand 8272234)
 
 - Seite `tagesplaner-programm` im Studio „Tagesplaner“ (KI & Automatik) – erreichbar über Startmenü, Suche und Programmkatalog
 - Programm-Hülle: ja (Dokumente .tdoc, Zuletzt, Wiederherstellen, Bedienstufen)

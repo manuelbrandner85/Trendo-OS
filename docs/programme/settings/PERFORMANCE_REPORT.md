@@ -1,6 +1,6 @@
 # Einstellungen – Leistung
 
-Studio: Schrift & Farben anpassen (SYS-12) · Bereich: System & Sicherheit · Seite: `settings` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Schrift & Farben anpassen (SYS-12) · Bereich: System & Sicherheit · Seite: `settings` · Stand: 0.9.154 (Stand 8272234)
 
 Kein eigener Leistungsmesslauf für dieses Programm. Zielhardware und Budgets sind noch nicht festgelegt – Messung offen.
 
@@ -12,3 +12,4 @@ Tests mit Leistungsbezug:
 - T-0816c D3: Umschalter „Symbole: Schlicht | Foto“ unter Aussehen wirkt sofort ohne Neustart, wird gespeichert und gilt nach dem Neustart
 - T-0816c2 M1: in Windows, Mac und GNOME ist der Symbole-Umschalter sichtbar gesperrt – mit Grund im Namen für Bildschirmleser und ehrlichem Hinweistext; im Trendo-Stil wählbar
 - T-0822b: Menüeinträge aus der Knopfleiste wirken – Tabelle „Einfügen ▸ Zeile“, Editor „Format ▸ Zeilenumbruch“, Code „Neue Datei …“ im Klappfeld, Brief „Exportieren …“; Umschalter holt die Leiste zurück; Mac/GNOME behalten sie
+- T-0829b Vergleich: Modelle suchen und anhaken, Eingabetaste stellt die Frage, Umschalt+Eingabetaste macht eine Zeile, Antworten nebeneinander

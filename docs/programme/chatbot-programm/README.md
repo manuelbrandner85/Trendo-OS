@@ -1,6 +1,6 @@
 # Chatbots bauen – Produktionspaket
 
-Studio: Chatbots bauen (STUDIO-CHATBOT-01) · Bereich: Entwickeln · Seite: `chatbot-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Chatbots bauen (STUDIO-CHATBOT-01) · Bereich: Entwickeln · Seite: `chatbot-programm` · Stand: 0.9.154 (Stand 8272234)
 
 Arbeitsfläche: Gesprächsplan mit Verbindungen, Wissenstexte, Testgespräch, Testfälle und offene Fragen (wie Voiceflow und Typebot)  
 Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Beleg reports/T-0825c/logs/ergebnis.txt; Lauf: 10 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  

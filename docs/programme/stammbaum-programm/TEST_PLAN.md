@@ -1,8 +1,8 @@
 # Stammbaum – Testplan
 
-Studio: Stammbaum (STUDIO-FAMILY-01) · Bereich: Wissen & Lernen · Seite: `stammbaum-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Stammbaum (STUDIO-FAMILY-01) · Bereich: Wissen & Lernen · Seite: `stammbaum-programm` · Stand: 0.9.154 (Stand 8272234)
 
-26 Tests sprechen dieses Programm an.
+28 Tests sprechen dieses Programm an.
 
 - T-0788 Claude-Schutz: Brücke dokument_lesen/dokument_setzen mit Lebenden und Schutz an abgelehnt; ohne Lebende oder mit Schutz aus erlaubt
 - T-0788 Claude-Schutz: Chat mit Studio-.tdoc – Schutz an + Lebende: kein Claude-Aufruf, keine .tdoc, ehrliche Meldung; Schutz aus: Claude bekommt die .tdoc
@@ -30,3 +30,5 @@ Studio: Stammbaum (STUDIO-FAMILY-01) · Bereich: Wissen & Lernen · Seite: `stam
 - T-0788 Stammbaum (UI): Stufe Einfach zeigt Personenzeile, Baum und genau eine goldene Hauptaktion („Person“)
 - T-0788 Stammbaum (UI): leere Vorlage → erste Person → Vater (Menüband) → Mutter (Klick auf „+ Mutter“ im Baum) → Prüfung zeigt Widerspruch → alle acht Ausgaben als echte Dateien, Lebende ausgeblendet
 - T-0788 Stammbaum KI: „Personen aus Text“ – Vorschau ändert nichts, „Ja, behalten“ fügt Personen und Eltern als EIN Rückgängig-Schritt ein; unlesbare Daten und Änderung von Quellen werden abgelehnt (KI ersetzt)
+- T-0829a2 (2. Abnahme, 2) Felder, die nur beim Verlassen übernehmen: auch dort nehmen Strg+S und Strg+W das Getippte mit
+- T-0830d Programmfenster mit nicht lesbarem Datum: Doppelklick auf Schließen stellt nur die Frage; erst ein eigener Klick schließt

@@ -1,6 +1,6 @@
 # Systemprotokolle – Produktionspaket
 
-Studio: Systemprotokolle (STUDIO-EVENTLOG-01) · Bereich: System & Sicherheit · Seite: `ereignisse-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Systemprotokolle (STUDIO-EVENTLOG-01) · Bereich: System & Sicherheit · Seite: `ereignisse-programm` · Stand: 0.9.154 (Stand 8272234)
 
 Arbeitsfläche: Ereignisse nach Art gruppiert mit Filter und Detail (wie die Ereignisanzeige)  
 Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Beleg reports/T-0821a/logs/gezielt/ergebnis.txt; Lauf: 17 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  

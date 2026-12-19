@@ -1,8 +1,8 @@
 # Eigene KI trainieren – Testplan
 
-Studio: Eigene KI trainieren (STUDIO-TRAIN-01) · Bereich: KI & Automatik · Seite: `ki-trainieren-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Eigene KI trainieren (STUDIO-TRAIN-01) · Bereich: KI & Automatik · Seite: `ki-trainieren-programm` · Stand: 0.9.154 (Stand 8272234)
 
-13 Tests sprechen dieses Programm an.
+60 Tests sprechen dieses Programm an.
 
 - Eigene KI trainieren: Beispiel trainieren, Genauigkeit und Verwechslungstabelle, Ausprobieren mit Sicherheit, Änderung verlangt neues Training, Modell und CSV laden, Exporte
 - T-0740 Eigene KI ohne Modell: Einordnen sagt, was fehlt, statt etwas zu raten
@@ -17,3 +17,50 @@ Studio: Eigene KI trainieren (STUDIO-TRAIN-01) · Bereich: KI & Automatik · Sei
 - T-0740 Gegenprüfung: über 50 000 Zeilen – Meldung und Vorschau sagen „nur die ersten 50.000 von …“
 - T-0740 KI-Anweisungen: Texteditor – Tippen, Rückgängig im Feld (Knopf und Rechtsklick), „Lücke einfügen“ als ein Schritt, Lücken hervorgehoben, Speichern
 - T-0740 KI-Anweisungen: Vorlage als .md speichern, ändern, einlesen → Rückfrage → Ersetzen (neue Version) und Als Kopie; Alle als .json; Ablegen
+- T-0829b Training: Beispiel mit F2 bearbeiten, Esc verwirft, Entf entfernt; Kategorie löschen und mit Strg+Z zurückholen
+- T-0829b Training: Beispiel mit der Maus in eine andere Kategorie ziehen, mehrere zusammen, Esc bricht ab, Rückgängig holt zurück
+- T-0829b Training: Datei auf eine Kategorie ziehen macht Beispiele; CSV auf die freie Fläche bringt Kategorien mit; Ordner mit Unterordnern ebenso
+- T-0829b Training: Dokument aus der Zeit vor dem Umbau lädt unverändert, seine Prüfung gilt weiter; Speichern und Laden erhält leere Kategorien
+- T-0829b Training: Güte stimmt mit einer eigenen Nachrechnung überein; Fehler führen zum Beispiel; Einstellungen verlangen neues Training
+- T-0829b Training: drei Spalten nebeneinander, schmal untereinander; Arbeitsfläche gemeldet, ein Goldknopf
+- T-0829b Training: echter Fortschritt im Hintergrund, „Abbrechen“ lässt das alte Modell stehen, danach läuft es zu Ende
+- T-0829b Training: falsch erkannter Text wird mit einem Klick Beispiel der richtigen Kategorie und nach neuem Training erkannt
+- T-0829b Training: in jedem Stil und Design bedienbar – jedes Element hat einen Namen, Text mindestens 4,5 : 1 (Bilder zum Ansehen)
+- T-0829b Training: von leer bis zur Antwort – Kategorien umbenennen, Beispiele tippen und einfügen, trainieren, Balken ergeben 100 Prozent
+- T-0829b Vergleich: Abbrechen übernimmt nichts, die Frage bleibt; Rückgängig ist solange gesperrt
+- T-0829b Vergleich: Abstimmen per Knopf und Alt+Ziffer löst die Namen auf; Verlauf, Rangliste und Export zeigen die Stimme; Rückgängig nimmt sie zurück
+- T-0829b Vergleich: Antwort erscheint laufend; blind nennt während und nach dem Fragen nichts den Modellnamen – auch die KI-Anzeige nicht
+- T-0829b Vergleich: Dokument aus der Zeit vor dem Umbau lädt unverändert – Sterne, Aufdecken und Tabelle arbeiten weiter
+- T-0829b Vergleich: Modelle suchen und anhaken, Eingabetaste stellt die Frage, Umschalt+Eingabetaste macht eine Zeile, Antworten nebeneinander
+- T-0829b Vergleich: Nachfrage gibt jeder KI nur ihren eigenen Verlauf und dieselbe Anweisung mit; die Stimme löst das ganze Gespräch auf
+- T-0829b Vergleich: Offen zeigt die Namen sofort in gewählter Reihenfolge, zählt aber nicht als Blindstimme; eine fehlende Antwort verhindert die Abstimmung
+- T-0829b Vergleich: ein Bild geht nur an Bildmodelle auf diesem PC; andere sagen ehrlich, dass sie es nicht ansehen können
+- T-0829b Vergleich: in jedem Stil und Design bedienbar – jedes Element hat einen Namen, Text mindestens 4,5 : 1 (Bilder zum Ansehen)
+- T-0829b Vergleich: zwei 8-GB-Modelle auf 12 GB Grafikspeicher laufen nacheinander – das erste wird vorher entladen; Temperatur und Länge gehen je Modell mit
+- T-0829b2 Blind: gleiche Startwerte ergeben keine gleiche Reihenfolge – jede Frage wird neu ausgelost, die Ziehung steht in der Runde
+- T-0829b2 Gespräch: die Nachfrage zu einem älteren Gespräch bleibt dort; die Stimme deckt nur dieses auf
+- T-0829b2 Schließen während der Antwort: weitere Modelle werden nicht gefragt, nichts übernommen, ehrliche Meldung
+- T-0829b2 Schließen während der Fragenreihe: die Meldung sagt „gespeichert“ nur, wenn es stimmt
+- T-0829b2 Sicherheit: antwortet unter demselben Namen jetzt ein Dienst im Internet, bekommt er die Runden der KI auf diesem PC nicht
+- T-0829b2 Sicherheit: auch Einzelfrage und Fragenreihe fragen keine Online-KI, die nur im Dokument steht
+- T-0829b2 Sicherheit: ein ausgelasteter Online-Dienst weicht nicht auf ein Modell aus, das niemand angehakt hat
+- T-0829b2 Sicherheit: eine Kopie des Dokuments fragt keine Online-KI ohne neuen Haken; Anhaken und Abhaken dort ändert am Original nichts
+- T-0829b2 Sicherheit: eine Nachfrage geht nie an eine Online-KI, die nicht ausgewählt ist oder nur im fremden Dokument steht
+- T-0829b2 Sicherheit: erstes Speichern, Umbenennen, Verschieben und Wiederherstellen in Trendo nehmen die Freigabe mit
+- T-0829b2 Sicherheit: wieder angehakt fragt die Nachfrage auch die Online-KI; die Freigabe gilt nach dem Öffnen auf diesem PC weiter und endet mit dem Abhaken
+- T-0829b2 Sicherheit: zwei Quellen mit gleicher Anzeige werden nicht verwechselt – die Nachfrage fragt keine von beiden
+- T-0829b2 Training: 20 ähnliche Texte überstehen Export und Einlesen vollständig, in ein leeres wie in dasselbe Dokument
+- T-0829b2 Training: Beispiel-Export entschärft Formeln; beim Einlesen kommen genau dieselben Texte zurück
+- T-0829b2 Training: Getipptes ohne Eingabetaste bleibt auf jedem Weg erhalten
+- T-0829b2 Training: Schließen während des Trainings hält es an; nichts wird als fertig gemeldet
+- T-0829b2 Training: beim Einlesen fallen Doppelte weg und werden gezählt; derselbe Text in zwei Kategorien wird gemeldet
+- T-0829b2 Training: das Bearbeiten hängt am Beispiel, nicht an der Zeilennummer – auch wenn sich die Liste darunter ändert oder ein anderes Dokument vorn ist
+- T-0829b2 Training: der gesperrte Knopf „Trainieren“ sieht gesperrt aus, der freie golden
+- T-0829b2 Training: ein doppelter oder leerer Kategoriename verschmilzt nichts; er bleibt als Entwurf stehen, der Hinweis sagt warum
+- T-0829b2 Training: ein getippter Entwurf steht nach dem Öffnen wieder im Feld, wandert beim Umbenennen mit, zählt im Beispiel-Export und wird mit der Eingabetaste ein Beispiel
+- T-0829b2 Training: eine Feldsitzung ist ein Rückgängig-Schritt; Rückgängig und Wiederholen zeigen danach den richtigen Text
+- T-0829b2 Training: mit 50.000 Beispielen bleibt die Oberfläche bei Änderung und Start bedienbar; das Ergebnis stimmt
+- T-0829b2 Training: zu große, gesperrte, fehlende und binäre Dateien werden übersprungen und mit Anzahl und Grund genannt; Verknüpfungen nicht verfolgt
+- T-0829b2 Vergleich: Getipptes in Frage, Anweisung, Fragenreihe, Temperatur und Länge bleibt auf jedem Weg erhalten
+- T-0829b2 Zeitüberschreitung einer KI ist kein Abbruch: die fertige Antwort bleibt, die andere nennt den Grund
+- T-0829b2 Zwei Dokumente: die laufende Antwort erscheint nur in ihrem Dokument; im anderen bleiben Eingabe und Anzeige in Ruhe

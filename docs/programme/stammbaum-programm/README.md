@@ -1,9 +1,9 @@
 # Stammbaum – Produktionspaket
 
-Studio: Stammbaum (STUDIO-FAMILY-01) · Bereich: Wissen & Lernen · Seite: `stammbaum-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Stammbaum (STUDIO-FAMILY-01) · Bereich: Wissen & Lernen · Seite: `stammbaum-programm` · Stand: 0.9.154 (Stand 8272234)
 
-Arbeitsfläche: keine eigene Arbeitsfläche erkannt (Seite aus Listen, Feldern und Knöpfen)  
-Modulstatus (Register, Belege, Testlauf): IN_PROGRESS / Test TESTED (Lauf: 25 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  
+Arbeitsfläche: Stammbaum-Zeichenfläche (Vorfahren, Nachkommen, Zoom – wie Ahnenblatt)  
+Modulstatus (Register, Belege, Testlauf): IN_PROGRESS / Test TESTED (Lauf: 27 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  
 Programm-Hülle (Dokumente, Rückgängig, Autosave, Bedienstufen): ja
 
 ## Inhalt

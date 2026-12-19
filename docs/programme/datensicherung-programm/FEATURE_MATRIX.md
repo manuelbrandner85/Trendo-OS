@@ -1,6 +1,6 @@
 # Sicherung & Wiederherstellen – Funktionsmatrix
 
-Studio: Sicherung & Wiederherstellen (STUDIO-BACKUP-01) · Bereich: System & Sicherheit · Seite: `datensicherung-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Sicherung & Wiederherstellen (STUDIO-BACKUP-01) · Bereich: System & Sicherheit · Seite: `datensicherung-programm` · Stand: 0.9.154 (Stand 8272234)
 
 Quelle: `docs/spec/kataloge/STUDIO-BACKUP-01_KATALOG.md`
 

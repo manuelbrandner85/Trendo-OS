@@ -1,10 +1,9 @@
 # KI-Agenten bauen – Lizenzen
 
-Studio: KI-Agenten bauen (STUDIO-AGENTS-01) · Bereich: KI & Automatik · Seite: `agenten-bauen-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: KI-Agenten bauen (STUDIO-AGENTS-01) · Bereich: KI & Automatik · Seite: `agenten-bauen-programm` · Stand: 0.9.154 (Stand 8272234)
 
 Eigener Code (Trendo OS). Eingebundene Komponenten und Dienste, die der Code nennt:
 
-- Ollama – lokale KI (optional)
 - FFmpeg
 - LibreOffice (optional)
 - Piper (Vorlesen)

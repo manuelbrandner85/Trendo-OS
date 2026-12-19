@@ -1,6 +1,6 @@
 # Webseite bauen – Funktionsmatrix
 
-Studio: Webseite bauen (CORE-07) · Bereich: Entwickeln · Seite: `dev` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Webseite bauen (CORE-07) · Bereich: Entwickeln · Seite: `dev` · Stand: 0.9.154 (Stand 8272234)
 
 Kein freigegebener Funktionskatalog für dieses Studio.
 
@@ -9,20 +9,14 @@ Kein freigegebener Funktionskatalog für dieses Studio.
 - Claude
 - kie.ai
 - Auftragszeile zeigen
+- Bilder erzeugen
+- Programmieren
+- 3D aus Bild
+- Team
 - Mehr
 - Ausblenden
 - Webseite bauen
 - Code-Editor
-- Klar
-- Verspielt
-- Luxuriös
-- Technik
-- Farben übernehmen
-- Vite-Dateien dazu (optional)
-- Seite bauen
-- ✓ Desktop
-- Handy
-- Im Browser öffnen
 - Editor öffnen
 - Als fertige Website exportieren
 - Export im Browser öffnen
@@ -58,10 +52,16 @@ Kein freigegebener Funktionskatalog für dieses Studio.
 - Prüfen
 - Verbinden
 - Prüfen und Dateiliste zeigen
+- Klar
+- Verspielt
+- Luxuriös
+- Technik
+- Farben übernehmen
+- Vite-Dateien dazu (optional)
+- Seite bauen
+- ✓ Desktop
+- Handy
+- Im Browser öffnen
 - Beispielwürfel, wenn keine Datei da ist
 - Pixel Streaming nur dokumentieren
 - Qualität prüfen
-- Jetzt beheben
-- Änderung ansehen
-- Paket vorbereiten
-- Genaue Barrierefreiheitsprüfung einrichten (axe-core, kostenlos)

@@ -1,8 +1,8 @@
 # CNC-Werkstatt – Testplan
 
-Studio: Fräsen & Fertigen (SPEC-14) · Bereich: Technik & Fachgebiete · Seite: `cnc` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Fräsen & Fertigen (SPEC-14) · Bereich: Technik & Fachgebiete · Seite: `cnc` · Stand: 0.9.154 (Stand 8272234)
 
-26 Tests sprechen dieses Programm an.
+27 Tests sprechen dieses Programm an.
 
 - Claude-Zugang: Seite lesen, Feld füllen, auswählen, Knopf drücken über Name oder Beschriftung, Geheimnisse bleiben draußen
 - Fräsen UI: Werkstück in 3D zeigt den Abtrag mit Volumen, das Foto entsteht und erscheint, Zurück zur Bahnansicht geht
@@ -30,3 +30,4 @@ Studio: Fräsen & Fertigen (SPEC-14) · Bereich: Technik & Fachgebiete · Seite:
 - T-0747-fix4 N4: zweite Datei während eines laufenden Einlesens wird gemerkt und danach eingelesen
 - T-0747-fix4 P2a: Fräsart in A gemerkt, dann A geschlossen – B bekommt nichts, keine Ausnahme
 - T-0747-fix4 P2b: Fräsart in A gemerkt, dann Reiter B gewählt – die Änderung landet in A, B bleibt unverändert
+- T-0830e Claude-Brücke „feld_setzen“: JSON-Zahl 1.250 kommt als 1,25 an, nicht als 1250

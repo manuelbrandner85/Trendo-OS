@@ -1,18 +1,18 @@
 # E-Mail & Kontakte – Testergebnisse
 
-Studio: E-Mails & Termine (SYS-09) · Bereich: Arbeiten & Büro · Seite: `post` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: E-Mails & Termine (SYS-09) · Bereich: Arbeiten & Büro · Seite: `post` · Stand: 0.9.154 (Stand 8272234)
 
-Lauf: `api.trx, gruppe-1.trx, gruppe-2.trx, gruppe-3.trx, gruppe-4.trx, gruppe-5.trx, kern.trx`
+Lauf: `api.trx, kern.trx, gruppe-1.trx, gruppe-10.trx, gruppe-11.trx, gruppe-12.trx, gruppe-2.trx, gruppe-3.trx, gruppe-4.trx, gruppe-5.trx, gruppe-6.trx, gruppe-7.trx, gruppe-8.trx, gruppe-9.trx`
 
-Bestanden 26 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
+Bestanden 24 · Fehlgeschlagen 0 · Übersprungen 2 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
 | LETTER-005: Tonwechsel ändert nur den Rahmen; Faktenwächter erkennt veränderte Zahlen, Daten, Aktenzeichen | ✓ bestanden |
 | LETTER-011/020: Rückfragen statt erfundener Werte; Korrekturlesen zeigt Hinweise ohne still zu ändern | ✓ bestanden |
-| LETTER-012: Echte Tesseract-Texterkennung eines gerenderten Briefs (deu), unsichere Wörter markiert, Sprachpaket per Hash geprüft | ✓ bestanden |
+| LETTER-012: Echte Tesseract-Texterkennung eines gerenderten Briefs (deu), unsichere Wörter markiert, Sprachpaket per Hash geprüft | übersprungen |
 | LTR-QA-001 / LETTER-001/002: Brief aus strukturierten Fakten, Kategorie bestimmt Rückfragen und Warnungen | ✓ bestanden |
-| LTR-QA-002/004 / LETTER-003/016: DOCX real mit LibreOffice zu PDF und ODT; A4, 1 Seite, Hash im Protokoll | ✓ bestanden |
+| LTR-QA-002/004 / LETTER-003/016: DOCX real mit LibreOffice zu PDF und ODT; A4, 1 Seite, Hash im Protokoll | übersprungen |
 | LTR-QA-003 / LETTER-004: Jede Vorlage ist versioniert; leere Platzhalter blockieren den Export | ✓ bestanden |
 | LTR-QA-005 / LETTER-012: OCR-Unsicherheit wird markiert statt geraten | ✓ bestanden |
 | LTR-QA-006 / LETTER-013/018: Chronik sortiert, Anlagen nummeriert, Verweise und Hashes stimmen | ✓ bestanden |

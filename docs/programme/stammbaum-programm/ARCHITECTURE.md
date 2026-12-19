@@ -1,11 +1,12 @@
 # Stammbaum – Architektur
 
-Studio: Stammbaum (STUDIO-FAMILY-01) · Bereich: Wissen & Lernen · Seite: `stammbaum-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Stammbaum (STUDIO-FAMILY-01) · Bereich: Wissen & Lernen · Seite: `stammbaum-programm` · Stand: 0.9.154 (Stand 8272234)
 
 ## Präsentation (Trendo.App)
 – (nicht erfasst)
 
 ## Bedienelemente der Arbeitsfläche
+- Stammbaum-Zeichenfläche (Vorfahren, Nachkommen, Zoom – wie Ahnenblatt)
 - Menüband
 - Eigenschaften
 - Statusleiste

@@ -1,6 +1,6 @@
 # Skills – Funktionsmatrix
 
-Studio: KI-Anweisungen schreiben (CORE-12) · Bereich: KI & Automatik · Seite: `ki-skills` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: KI-Anweisungen schreiben (CORE-12) · Bereich: KI & Automatik · Seite: `ki-skills` · Stand: 0.9.154 (Stand 8272234)
 
 Kein freigegebener Funktionskatalog für dieses Studio.
 
@@ -10,7 +10,7 @@ Kein freigegebener Funktionskatalog für dieses Studio.
 - KI ▾
 - Claude
 - kie.ai
-- Mehr
+- Team
 - ki-nav-ki-fragen
 - ki-nav-ki
 - ki-nav-claude-verbinden
@@ -27,6 +27,6 @@ Kein freigegebener Funktionskatalog für dieses Studio.
 - Skills
 - ＋ Eigener Skill
 - Datei wählen …
+- Aus Datei laden
 - Ansehen
-- Mitgeliefert: alle 16 zeigen
 - Liste holen

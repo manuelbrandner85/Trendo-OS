@@ -1,6 +1,6 @@
 # Heimautomation – Funktionsmatrix
 
-Studio: Heimautomation (STUDIO-SMARTHOME-01) · Bereich: Technik & Fachgebiete · Seite: `heimautomation-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Heimautomation (STUDIO-SMARTHOME-01) · Bereich: Technik & Fachgebiete · Seite: `heimautomation-programm` · Stand: 0.9.154 (Stand 8272234)
 
 Quelle: `docs/spec/kataloge/STUDIO-SMARTHOME-01_KATALOG.md`
 

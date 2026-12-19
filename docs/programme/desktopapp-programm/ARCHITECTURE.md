@@ -1,12 +1,13 @@
 # Desktop-Programme – Architektur
 
-Studio: Desktop-Programme (STUDIO-DESKTOPAPP-01) · Bereich: Entwickeln · Seite: `desktopapp-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Desktop-Programme (STUDIO-DESKTOPAPP-01) · Bereich: Entwickeln · Seite: `desktopapp-programm` · Stand: 0.9.154 (Stand 8272234)
 
 ## Präsentation (Trendo.App)
 – (nicht erfasst)
 
 ## Bedienelemente der Arbeitsfläche
 - Fenster-Designer mit Elementen, Eigenschaften und Hilfslinien, Verhalten als Wenn und Dann, Vorschau, Code und Prüfung (wie Visual Studio, Qt Designer, Lazarus)
+- Texteditor
 - Menüband
 - Eigenschaften
 - Statusleiste

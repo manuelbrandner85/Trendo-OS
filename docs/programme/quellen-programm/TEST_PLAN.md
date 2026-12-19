@@ -1,8 +1,8 @@
 # Recherche mit Quellen – Testplan
 
-Studio: Recherche mit Quellen (STUDIO-CITE-01) · Bereich: KI & Automatik · Seite: `quellen-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Recherche mit Quellen (STUDIO-CITE-01) · Bereich: KI & Automatik · Seite: `quellen-programm` · Stand: 0.9.154 (Stand 8272234)
 
-9 Tests sprechen dieses Programm an.
+80 Tests sprechen dieses Programm an.
 
 - Recherche mit Quellen: Beispiel, Stil wechseln, Quelle anlegen und ausfüllen, Doppelte, Zitat mit Seite, BibTeX hin und zurück, aus der Recherche übernehmen
 - STUDIO-CITE-01 (UI): DOI eintippen füllt die Quelle mit Herkunft, Rückgängig nimmt sie weg; RIS und CSL-JSON aus, RIS wieder ein (Netz ersetzt)
@@ -12,4 +12,75 @@ Studio: Recherche mit Quellen (STUDIO-CITE-01) · Bereich: KI & Automatik · Sei
 - SYS-08: Sammlung behalten ausschalten fragt vorher; Fehler beim Verschieben zeigt eine Meldung ohne halben Zustand
 - SYS-08: ohne Sammlung behalten beginnt jede Sitzung leer (wie bisher)
 - T-0780 Referate (UI): Quellen aus „Recherche mit Quellen“ übernehmen (offenes Dokument) und RIS aus Zotero einlesen – Kennungen bleiben, Doppelte nicht doppelt
+- T-0829f KI-Weg Bilder: Export der KI geht nur in den Projektordner und nur mit eigenen Bildern; der Entscheid „trotz Prozessor weiterlaufen“ gehört der Person
+- T-0829f KI-Weg Bilder: Malen ist frei und das Ergebnis bleibt im Verlauf; die Schutzregeln für Inhalte gelten auch für die KI; Löschen nur mit Zustimmung, dann ist auch der Eintrag weg
+- T-0829f KI-Weg Bilder: Verlauf, Ausgangsbild und Bildordner ändert die KI nicht; Modell, Startwert und Herkunft jedes Bildes bleiben, wie sie beim Malen aufgeschrieben wurden
+- T-0829f KI-Weg Quellen: Anhang öffnen, Datei einlesen, Datei anhängen, Adresse öffnen, DOI abrufen und „geprüft“ startet nur die Person – als Knopf, Befehl und direkt, auch mit Zustimmung
+- T-0829f KI-Weg Quellen: Entwürfe (drafts) ändert die KI auf keinem Weg – Feld, Teilstück, Schlüssel umbenannt, gelöscht, Textfeld, ganzes Dokument
+- T-0829f KI-Weg Quellen: Herkunft, Notizen und Anhänge – nichts Erfundenes ohne Kennzeichen, keine fremde Notiz überschrieben, kein Dateipfad von der KI; gekennzeichnete Angaben gehen
+- T-0829f KI-Weg Quellen: frei bleibt, was nur das Dokument ordnet oder in den Projektordner schreibt – Stil, Aus der Recherche, Export unter freiem Namen
+- T-0829f Quellen: 3000 Quellen – die Seite steht in unter 2 Sekunden, gebaut werden nur die sichtbaren Zeilen
+- T-0829f Quellen: Angaben der KI bleiben als ungeprüft sichtbar, bis die Person sie bestätigt; erfundene Herkunft lehnt Trendo ab
+- T-0829f Quellen: Anhänge – anhängen, fehlende benennen, Netzpfade und Programme nie öffnen, Entfernen lässt die Datei liegen
+- T-0829f Quellen: Doppelte finden und zusammenführen – Zitate, Notizen und angefangene Zitate ziehen mit, Strg+Z stellt alles her
+- T-0829f Quellen: Sammlung anlegen, zuordnen, umbenennen, auflösen; Schlagwörter filtern gemeinsam; keine Quelle geht dabei verloren
+- T-0829f Quellen: Sammlungen, Liste und Angaben nebeneinander, schmal untereinander; Arbeitsfläche gemeldet, „Neue Quelle“ ist der eine goldene Knopf
+- T-0829f Quellen: Suche beim Tippen, Sortieren am Spaltenkopf, Pfeiltasten wählen, Entf entfernt und Strg+Z holt zurück
+- T-0829f Quellen: Tippen im Feld zieht Liste und Vorschau nach, ohne das Feld neu zu bauen; ein Feld ist ein Rückgängig-Schritt; der Stil gilt für alle
+- T-0829f Quellen: der DOI-Abruf gehört zu seinem Dokument – abbrechen ändert nichts, Schließen beendet ihn, beim Reiterwechsel landet er im richtigen
+- T-0829f Quellen: ein altes Dokument lädt unverändert und bleibt beim Ansehen, wie es ist; alle fünf Ausgaben gehen; kaputte Werte machen nichts kaputt
+- T-0829f Quellen: in jedem Stil und Design bedienbar – jedes Element hat einen Namen, Text mindestens 4,5 : 1 (Bilder zum Ansehen)
+- T-0829f Quellen: offene Felder und angefangene Zitate gehen auf keinem Weg verloren
+- T-0829f2 Anhang: eine Verknüpfung oder Junction irgendwo im Pfad wird weder angehängt noch geöffnet
+- T-0829f2 Bilder: lange Beschreibung und „Nicht im Bild“ stehen ganz im Nachweis; über der Grenze wird nicht gemalt und der Text bleibt
+- T-0829f2 Bilder: viele große Bilder nacheinander belegen höchstens 100 MB Vorschau-Speicher; das gezeigte Bild bleibt, ein altes kommt wieder
+- T-0829f2 Doppelte: Unterschiede werden gezeigt, die Person wählt; nichts geht verloren; „Getrennt lassen“ ändert nichts; Strg+Z stellt alles her
+- T-0829f2 Doppelte: zwei Editorials verschiedener Zeitschriften werden nie als doppelt angeboten
+- T-0829f2 Einlesen läuft im Hintergrund: die Oberfläche bleibt frei, das Ergebnis landet im richtigen Dokument, Schließen beendet es
+- T-0829f2 KI-Weg: Zitate und Notizen der Person ändert oder löscht die KI nicht; andere Schreibweisen, Listen und doppelte Kennungen fallen auf; ein KI-Zitat mit Kennwort geht
+- T-0829f2 KI-Weg: ein eingelesener Stand ohne Kennzeichen kommt nicht über die Berichtigung der Person zurück
+- T-0829f2 Kinderprofil: „Bilder mit KI“ verhält sich wie die anderen Bildprogramme – malen geht, gesperrte Inhalte nicht
+- T-0829f2 Kopfzeile: mit zwei und drei offenen Dokumenten ist jeder Knopf ganz zu sehen, in jedem Stil bei 1600, 1180 und 900 Punkten (Bilder zum Ansehen)
+- T-0829f2 Schließen: Malen und DOI-Abruf enden beide mit ihrem Dokument (nach dem Zusammenführen mit main)
+- T-0829f2 fremde Datei mit doppelten und fehlenden Kennungen: jede Ansicht geht auf, alles ist da, Trendo sagt, was es gerichtet hat
+- T-0829f2 lange Texte: Notiz, Feld und Zitat werden ganz gespeichert; über der Grenze bleibt der Text im Feld und Trendo sagt es; eingelesene lange Notizen bleiben beim Tippen ganz
+- T-0829f3 Andere farbige Knöpfe mit heller Schrift (Not-Stopp, Kasse, Themen im Bilder-Finder, Markierfarben) bleiben unter der Maus und gedrückt lesbar
+- T-0829f3 Befehl mit zu langem Text: „Neue Quelle“ hält beim ersten Mal an, danach fragt der Wechsel; der Text landet nie bei einer anderen Quelle
+- T-0829f3 Bilder mit KI: ein langer Auftrag geht beim Wechseln und Schließen nicht verloren; erst das Malen lehnt ihn ab
+- T-0829f3 Claude verwirft keinen Text der Person: er wechselt nicht, auch nicht beim zweiten Mal
+- T-0829f3 Quiz: jede Antwort bleibt unter der Maus und gedrückt lesbar (mindestens 4,5:1), im Spiel und im Editor
+- T-0829f3 Rückfrage beim Wechseln: Text und Knöpfe sind in jedem Stil lesbar, auch unter der Maus und gedrückt
+- T-0829f3 Zu langer Text: Sortieren, andere Ansicht und Startseite zeichnen neu, der Text bleibt im Feld
+- T-0829f3 Zu langer Text: Trendo schließen fragt einmal nach, auch wenn ein anderes Fenster vorn ist; Windows hält es nie auf
+- T-0829f3 Zu langer Text: der Knopf „Ohne diesen Text weiter“ wechselt; ein danach geänderter Text wird neu erfragt
+- T-0829f3 Zu langer Text: der Wechsel fragt nach, der Text bleibt, dieselbe Wahl noch einmal wechselt
+- T-0829f3 Zu langer Text: „Text verbessern“, kürzen, dann geht der Wechsel ohne Rückfrage und der Text steht im Dokument
+- T-0829f3 Zusammenführen: Claude ändert die Auswahl der Person nicht
+- T-0829f5 Design wechseln: dieselbe Wahl noch einmal geht ohne den Text weiter; ein kurzer Text braucht keine Frage und ist danach gesichert
+- T-0829f5 Graue Standardknöpfe sind auch unter der Maus und gedrückt lesbar, und gedrückt sieht anders aus als in Ruhe
+- T-0829f5 KI: sie darf Sammlungen und Schlagwörter ergänzen, aber keine entfernen oder umbenennen – auch nicht in der Liste des Dokuments
+- T-0829f5 Lernen: „Nochmal“, „Schwer“, „Gut“, „Leicht“ sind lesbar – in Ruhe, unter der Maus und gedrückt
+- T-0829f5 Nach „Trotzdem schließen“ steht die Meldung „zu lang“ nicht mehr da
+- T-0829f5 Projektdaten mit Tippfehler: Meldung auf Deutsch mit Zeile und Stelle, der eingefügte Text bleibt im Feld
+- T-0829f5 Rückgängig nähme die neue Quelle samt zu langer Notiz weg: auch beim zweiten Klick fragt Trendo erst
+- T-0829f5 Windows stellt von selbst auf hell um: Trendo wartet mit dem Umbau, solange ein Text nicht passt, und holt ihn danach nach
+- T-0829f5 Zu langer Text in einem Fenster dahinter: Design, Stil, Farbe und „Neu aufbauen“ fragen erst nach; nichts ist umgestellt, der Text steht noch da
+- T-0829f5 Zu langer Text: die Antwort auf einen Befehl geht auch nur mit der Tastatur; Claude darf sie nicht geben
+- T-0829f5 Zu langer Text: „Neues Dokument“, „Quelle löschen“ und „Neue Quelle“ fragen nach; der Knopf „Ohne diesen Text weiter“ führt den Befehl aus
+- T-0829f5 Zu langer Text: „Quelle entfernen“ per Maus fragt beim ersten Klick; „Text verbessern“ lässt alles stehen
+- T-0829f5 „Sicher recherchieren“: Lesetext, Überschriften, Markierungen und Links sind in jedem Stil lesbar
+- T-0829f6 Claude, zweistufig über die Brücke: Herkunft auf KI umschreiben oder Angaben leeren und dann entfernen geht nicht; auch „Rückgängig“ nimmt keine Quelle und kein Schlagwort der Person weg
+- T-0829f6 Doppelklick bei zu langem Text: Der erste Klick stellt die Frage, der zweite beantwortet sie nicht – Text, Dokumente und Frage bleiben
+- T-0829f6 Lernen: Das Diagramm „Nächste 7 Tage“ passt zum Design und ist in jedem Stil lesbar
+- T-0829f6 Startseite: Name, Datum, Uhrzeit und die Marken „Einrichten“, „Optional“, „Bereit“ sind in jedem Stil lesbar
+- T-0829f6 Strg+W gehalten oder schnell doppelt getippt bei zu langem Text: Das Dokument bleibt offen, der Text steht noch da
+- T-0829f6 Terminbuchung, Dauer „abc?“: Design-Wechsel fragt erst, der Text bleibt; „Text verbessern“ und „Ohne diesen Text weiter“ wirken
+- T-0829f6 Trendo schließen oder Design wechseln, zweimal kurz hintereinander: fragt nur, verwirft nichts
+- T-0829f6 Windows hat hell/dunkel gewechselt und Trendo wartet: Wird dieselbe Seite neu gezeichnet, bleibt der Text, und der Umbau wartet weiter
+- T-0829f6 Zwei zu lange Felder und ein Befehl: Die Frage nennt alles, was verworfen würde
+- T-0829f6 Zwei zu lange Felder und ein Design-Wechsel: eine Frage nennt beide, beide Texte bleiben stehen, die Antwort gilt für beide
+- T-0829f6 Zwei zu lange Felder: Der Weg in die Einstellungen fragt einmal und nennt beide; „Ohne diesen Text weiter“ geht hin, dieselbe Wahl später noch einmal auch
+- T-0829f6 Zweiter schneller Klick oder Enter trifft „Ohne diesen Text weiter“ oder „Trotzdem schließen“: zählt nicht
+- T-0830d Quellen: Sammlung umbenennen, Autosicherung, Escape – die Sammlung heißt wieder wie vorher und bleibt gewählt
+- T-0833 KI-Weg Bilder: Löschen per Knopf und per Menü „Bild > In den Papierkorb“ zeigt die Zustimmungskarte; Nein lässt jede Datei byte-gleich, Ja legt genau das gezeigte Bild weg
 - X-07 echt: KI-Auftrag „Quelle holen“ lädt nach Freigabe ein HDRI von Poly Haven mit Beleg je Datei (übersprungen nur ohne Internet)

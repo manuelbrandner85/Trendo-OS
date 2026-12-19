@@ -1,6 +1,6 @@
 # Werkzeuge: Notizen, Rechner, Wecker – Funktionsmatrix
 
-Studio: Kleine Helfer & Musik (SYS-02) · Bereich: Arbeiten & Büro · Seite: `werkzeuge` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Kleine Helfer & Musik (SYS-02) · Bereich: Arbeiten & Büro · Seite: `werkzeuge` · Stand: 0.9.154 (Stand 8272234)
 
 Quelle: `docs/spec/kataloge/SYS-02_KATALOG.md`
 
@@ -43,6 +43,7 @@ Quelle: `docs/spec/kataloge/SYS-02_KATALOG.md`
 - Medien
 - ＋ Notiz
 - Zum Notizbuch →
+- calc-k-back
 - 1 Min.
 - 5 Min.
 - 10 Min.

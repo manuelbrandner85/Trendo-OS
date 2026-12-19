@@ -1,12 +1,13 @@
 # Sicherung & Wiederherstellen – Architektur
 
-Studio: Sicherung & Wiederherstellen (STUDIO-BACKUP-01) · Bereich: System & Sicherheit · Seite: `datensicherung-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Sicherung & Wiederherstellen (STUDIO-BACKUP-01) · Bereich: System & Sicherheit · Seite: `datensicherung-programm` · Stand: 0.9.154 (Stand 8272234)
 
 ## Präsentation (Trendo.App)
 – (nicht erfasst)
 
 ## Bedienelemente der Arbeitsfläche
 - Sicherungsaufträge mit Ständen, Prüfen und Zurückspielen (wie Duplicati)
+- Texteditor
 - Menüband
 - Eigenschaften
 - Statusleiste

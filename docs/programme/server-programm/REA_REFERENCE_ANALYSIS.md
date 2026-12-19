@@ -1,6 +1,6 @@
 # Server & Container – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Server & Container (STUDIO-SERVER-01) · Bereich: Entwickeln · Seite: `server-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Server & Container (STUDIO-SERVER-01) · Bereich: Entwickeln · Seite: `server-programm` · Stand: 0.9.154 (Stand 8272234)
 
 Analyse: [Vorbild-Analyse Server & Container: Portainer, Dockge, Docker Desktop (Clean-Room)](../../../docs/claude/vorbilder/server-portainer-dockge.md)
 

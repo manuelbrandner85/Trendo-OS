@@ -1,6 +1,6 @@
 # Produktion – Funktionsmatrix
 
-Studio: Großprojekte umsetzen (X-01) · Bereich: KI & Automatik · Seite: `produktion` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Großprojekte umsetzen (X-01) · Bereich: KI & Automatik · Seite: `produktion` · Stand: 0.9.154 (Stand 8272234)
 
 Kein freigegebener Funktionskatalog für dieses Studio.
 
@@ -22,7 +22,7 @@ Kein freigegebener Funktionskatalog für dieses Studio.
 - ki-nav-ablaeufe
 - ki-nav-verbindungen
 - ki-nav-keys
-- Mehr
+- Team
 - Ausblenden
 - Abläufe über mehrere Studios
 - ＋ Neues Großprojekt

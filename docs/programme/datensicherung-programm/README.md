@@ -1,8 +1,8 @@
 # Sicherung & Wiederherstellen – Produktionspaket
 
-Studio: Sicherung & Wiederherstellen (STUDIO-BACKUP-01) · Bereich: System & Sicherheit · Seite: `datensicherung-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Sicherung & Wiederherstellen (STUDIO-BACKUP-01) · Bereich: System & Sicherheit · Seite: `datensicherung-programm` · Stand: 0.9.154 (Stand 8272234)
 
-Arbeitsfläche: Sicherungsaufträge mit Ständen, Prüfen und Zurückspielen (wie Duplicati)  
+Arbeitsfläche: Sicherungsaufträge mit Ständen, Prüfen und Zurückspielen (wie Duplicati), Texteditor  
 Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Beleg reports/T-0821i/logs/nachtrag/endlauf/ergebnis.txt; Lauf: 15 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  
 Programm-Hülle (Dokumente, Rückgängig, Autosave, Bedienstufen): ja
 

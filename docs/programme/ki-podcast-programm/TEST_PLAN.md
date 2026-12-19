@@ -1,6 +1,6 @@
 # KI-Podcast (Wondercraft) – Testplan
 
-Studio: KI-Podcast (Wondercraft) (STUDIO-AIPODCAST-01) · Bereich: Kreativ & Medien · Seite: `ki-podcast-programm` · Stand: 0.9.152 (Stand b8450d8)
+Studio: KI-Podcast (Wondercraft) (STUDIO-AIPODCAST-01) · Bereich: Kreativ & Medien · Seite: `ki-podcast-programm` · Stand: 0.9.154 (Stand 8272234)
 
 28 Tests sprechen dieses Programm an.
 

@@ -1,6 +1,6 @@
 # Werkstatt & Holzbau – Produktionspaket
 
-Studio: Werkstatt & Holzbau (STUDIO-WOODWORK-01) · Bereich: Technik & Fachgebiete · Seite: `holzbau-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Werkstatt & Holzbau (STUDIO-WOODWORK-01) · Bereich: Technik & Fachgebiete · Seite: `holzbau-programm` · Stand: 0.9.154 (Stand 8272234)
 
 Arbeitsfläche: 3D-Ansicht, 3D-Möbel mit Stückliste, Zuschnittplan und Bohrmaßen (wie CutList Optimizer)  
 Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Beleg reports/T-0823b/logs/endlauf.txt; Lauf: 15 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  

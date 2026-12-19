@@ -1,6 +1,6 @@
 # Desktop-Symbole – Funktionsmatrix
 
-Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `desktop-symbole` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `desktop-symbole` · Stand: 0.9.154 (Stand 8272234)
 
 Quelle: `docs/spec/kataloge/CORE-01_KATALOG.md`
 
@@ -32,6 +32,15 @@ Quelle: `docs/spec/kataloge/CORE-01_KATALOG.md`
 | DS-02 | Seite schaltet jedes Symbol hin und zurück, kein doppeltes Symbol | Vorhanden | umgesetzt |
 | DS-03 | Unbekannte oder nicht installierte Einträge erscheinen nicht | Vorhanden | umgesetzt |
 | DS-04 | Studio und Kernfunktion gleichzeitig, Reihenfolge bleibt, Klick öffnet | Vorhanden | umgesetzt |
+| DS-05 | Startbildschirm-Editor: maßstäbliche Vorschau des Trendo-Desktops im aktuellen Stil mit Hintergrund, Leisten und denselben Plätzen wie auf dem echten Desktop | Vorhanden | umgesetzt |
+| DS-06 | Programmbibliothek mit Suche und Kategorien; Programme auf den Desktop ziehen oder mit „+“ dazulegen | Vorhanden | umgesetzt |
+| DS-07 | Symbole ziehen und anordnen: automatisch (lückenlos) oder frei, mit oder ohne Raster; freie Plätze je Stil getrennt | Vorhanden | umgesetzt |
+| DS-08 | Mehrfachauswahl mit Strg, Umschalt und Auswahlrahmen | Vorhanden | umgesetzt |
+| DS-09 | Ordner: aufeinanderziehen, hineinlegen, herausnehmen, umbenennen, auflösen; auf dem Desktop klappt der Ordner auf | Vorhanden | umgesetzt |
+| DS-10 | Name auf dem Desktop, doppelte Größe, Symbolgröße gesamt, Beschriftung an/aus | Vorhanden | umgesetzt |
+| DS-11 | Studios an Taskleiste, Dock oder Dash anheften (ziehen oder schalten); angeheftete Studios stehen jetzt in allen vier Stilen in der Leiste | Vorhanden | umgesetzt |
+| DS-12 | Rückgängig und Wiederholen (100 Schritte, nur in der laufenden Sitzung), Zurück auf Werk mit Rückfrage | Vorhanden | umgesetzt |
+| DS-13 | Ganz mit der Tastatur bedienbar; Symbole mit Namen und Auswahlzustand für Screenreader | Vorhanden | umgesetzt |
 | EE-01 | Design-Wahl mit sofortiger Vorschau, Paket-Wahl in der Zusammenfassung | Vorhanden | umgesetzt |
 | EE-02 | Reparieren meldet das Ergebnis, Ordnerwahl im Assistenten | Vorhanden | umgesetzt |
 | EE-03 | Daten vom alten PC übernehmen (Umzugs-Assistent) | Noch zu entwickeln | offen |
@@ -62,15 +71,10 @@ Quelle: `docs/spec/kataloge/CORE-01_KATALOG.md`
 - desk-toggle-STUDIO-DECKDESIGN-01
 - desk-toggle-STUDIO-DOCSCAN-01
 - desk-toggle-STUDIO-CV-01
-- Alle 12 Einträge zeigen
-- desk-toggle-STUDIO-DAYPLAN-01
-- desk-toggle-STUDIO-SUMMARY-01
-- desk-toggle-STUDIO-IMAGEAI-01
-- desk-toggle-STUDIO-VIDEOAI-01
-- desk-toggle-STUDIO-AGENTS-01
-- desk-toggle-STUDIO-MODELS-01
-- desk-toggle-STUDIO-TRAIN-01
-- desk-toggle-STUDIO-CITE-01
+- desk-toggle-STUDIO-CARDS-01
+- desk-toggle-STUDIO-CONTRACTS-01
+- desk-toggle-STUDIO-PDFTOOLS-01
+- desk-toggle-STUDIO-FORMS-01
 - desk-toggle-STUDIO-ONLINE-BUSINESS-01
 - desk-toggle-STUDIO-POD-01
 - desk-toggle-SPEC-11
@@ -79,6 +83,10 @@ Quelle: `docs/spec/kataloge/CORE-01_KATALOG.md`
 - desk-toggle-STUDIO-PRICING-01
 - desk-toggle-STUDIO-PRINT-01
 - desk-toggle-STUDIO-SALESPAGE-01
+- desk-toggle-STUDIO-NEWSLETTER-01
+- desk-toggle-STUDIO-SOCIAL-01
+- desk-toggle-STUDIO-PRODUCTPHOTO-01
+- desk-toggle-STUDIO-BOOKING-01
 - desk-toggle-CORE-08
 - desk-toggle-SPEC-15
 - desk-toggle-STUDIO-MUSIK-01
@@ -86,8 +94,13 @@ Quelle: `docs/spec/kataloge/CORE-01_KATALOG.md`
 - desk-toggle-STUDIO-FILM-01
 - desk-toggle-STUDIO-LOGO-01
 - desk-toggle-STUDIO-PODCAST-01
+- desk-toggle-STUDIO-AIPODCAST-01
 - desk-toggle-STUDIO-COMIC-01
-- Alle 13 Einträge zeigen
+- desk-toggle-STUDIO-BOOK-01
+- desk-toggle-STUDIO-ANIM-01
+- desk-toggle-STUDIO-ART-01
+- desk-toggle-STUDIO-PHOTOS-01
+- desk-toggle-SPEC-08
 - desk-toggle-CORE-05
 - desk-toggle-STUDIO-CONSOLE-01
 - desk-toggle-CORE-06
@@ -95,7 +108,3 @@ Quelle: `docs/spec/kataloge/CORE-01_KATALOG.md`
 - desk-toggle-STUDIO-PIXELGAME-01
 - desk-toggle-STUDIO-MODS-01
 - desk-toggle-STUDIO-MATERIAL-01
-- desk-toggle-STUDIO-CHARACTER-01
-- desk-toggle-STUDIO-ARCHTOUR-01
-- desk-toggle-STUDIO-GAMEAUDIO-01
-- desk-toggle-STUDIO-BOARDGAME-01

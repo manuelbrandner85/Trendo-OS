@@ -1,10 +1,10 @@
 # Stammbaum – Testergebnisse
 
-Studio: Stammbaum (STUDIO-FAMILY-01) · Bereich: Wissen & Lernen · Seite: `stammbaum-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Stammbaum (STUDIO-FAMILY-01) · Bereich: Wissen & Lernen · Seite: `stammbaum-programm` · Stand: 0.9.154 (Stand 8272234)
 
-Lauf: `api.trx, gruppe-1.trx, gruppe-2.trx, gruppe-3.trx, gruppe-4.trx, gruppe-5.trx, kern.trx`
+Lauf: `api.trx, kern.trx, gruppe-1.trx, gruppe-10.trx, gruppe-11.trx, gruppe-12.trx, gruppe-2.trx, gruppe-3.trx, gruppe-4.trx, gruppe-5.trx, gruppe-6.trx, gruppe-7.trx, gruppe-8.trx, gruppe-9.trx`
 
-Bestanden 25 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
+Bestanden 27 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -34,3 +34,5 @@ Bestanden 25 · Fehlgeschlagen 0 · Übersprungen 1 · nicht im Lauf 0
 | T-0788 Stammbaum (UI): Stufe Einfach zeigt Personenzeile, Baum und genau eine goldene Hauptaktion („Person“) | ✓ bestanden |
 | T-0788 Stammbaum (UI): leere Vorlage → erste Person → Vater (Menüband) → Mutter (Klick auf „+ Mutter“ im Baum) → Prüfung zeigt Widerspruch → alle acht Ausgaben als echte Dateien, Lebende ausgeblendet | ✓ bestanden |
 | T-0788 Stammbaum KI: „Personen aus Text“ – Vorschau ändert nichts, „Ja, behalten“ fügt Personen und Eltern als EIN Rückgängig-Schritt ein; unlesbare Daten und Änderung von Quellen werden abgelehnt (KI ersetzt) | ✓ bestanden |
+| T-0829a2 (2. Abnahme, 2) Felder, die nur beim Verlassen übernehmen: auch dort nehmen Strg+S und Strg+W das Getippte mit | ✓ bestanden |
+| T-0830d Programmfenster mit nicht lesbarem Datum: Doppelklick auf Schließen stellt nur die Frage; erst ein eigener Klick schließt | ✓ bestanden |

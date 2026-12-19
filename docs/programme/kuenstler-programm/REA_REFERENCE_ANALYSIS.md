@@ -1,6 +1,6 @@
 # Künstlerstudio – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: Künstlerstudio (STUDIO-ART-01) · Bereich: Kreativ & Medien · Seite: `kuenstler-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Künstlerstudio (STUDIO-ART-01) · Bereich: Kreativ & Medien · Seite: `kuenstler-programm` · Stand: 0.9.154 (Stand 8272234)
 
 Analyse: [Vorbild-Analyse Malen: Krita, Procreate, Clip Studio Paint, Rebelle (Clean-Room)](../../../docs/claude/vorbilder/kunst-krita-procreate.md)
 

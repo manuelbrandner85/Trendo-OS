@@ -1,6 +1,6 @@
 # KI-Podcast (Wondercraft) – Funktionsmatrix
 
-Studio: KI-Podcast (Wondercraft) (STUDIO-AIPODCAST-01) · Bereich: Kreativ & Medien · Seite: `ki-podcast-programm` · Stand: 0.9.152 (Stand b8450d8)
+Studio: KI-Podcast (Wondercraft) (STUDIO-AIPODCAST-01) · Bereich: Kreativ & Medien · Seite: `ki-podcast-programm` · Stand: 0.9.154 (Stand 8272234)
 
 Quelle: `docs/spec/kataloge/STUDIO-AIPODCAST-01_KATALOG.md`
 

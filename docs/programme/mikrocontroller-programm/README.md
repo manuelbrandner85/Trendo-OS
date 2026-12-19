@@ -1,6 +1,6 @@
 # Mikrocontroller – Produktionspaket
 
-Studio: Mikrocontroller (STUDIO-MCU-01) · Bereich: Technik & Fachgebiete · Seite: `mikrocontroller-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Mikrocontroller (STUDIO-MCU-01) · Bereich: Technik & Fachgebiete · Seite: `mikrocontroller-programm` · Stand: 0.9.154 (Stand 8272234)
 
 Arbeitsfläche: Board-Zeichnung mit Pinplan, Sketch-Editor und Monitor (wie Arduino IDE)  
 Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Beleg reports/T-0823b/logs/endlauf.txt; Lauf: 24 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  

@@ -1,11 +1,12 @@
 # Naturwissenschaft – Architektur
 
-Studio: Naturwissenschaft (STUDIO-SCIENCE-01) · Bereich: Wissen & Lernen · Seite: `naturwissenschaft-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Naturwissenschaft (STUDIO-SCIENCE-01) · Bereich: Wissen & Lernen · Seite: `naturwissenschaft-programm` · Stand: 0.9.154 (Stand 8272234)
 
 ## Präsentation (Trendo.App)
 – (nicht erfasst)
 
 ## Bedienelemente der Arbeitsfläche
+- Interaktives Periodensystem mit Steckbrief und Laborheft (wie Ptable)
 - Menüband
 - Eigenschaften
 - Statusleiste

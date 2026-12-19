@@ -1,11 +1,12 @@
 # Nachhilfe mit KI – Architektur
 
-Studio: Nachhilfe mit KI (STUDIO-TUTOR-01) · Bereich: Wissen & Lernen · Seite: `nachhilfe-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Nachhilfe mit KI (STUDIO-TUTOR-01) · Bereich: Wissen & Lernen · Seite: `nachhilfe-programm` · Stand: 0.9.154 (Stand 8272234)
 
 ## Präsentation (Trendo.App)
 – (nicht erfasst)
 
 ## Bedienelemente der Arbeitsfläche
+- Übungsfläche mit Lernpfad (wie in einem Lernprogramm)
 - Menüband
 - Eigenschaften
 - Statusleiste
@@ -18,6 +19,7 @@ Studio: Nachhilfe mit KI (STUDIO-TUTOR-01) · Bereich: Wissen & Lernen · Seite:
 - .csv
 - .docx
 - .odt
+- .pdf
 - .tdoc
 
 ## Externe Programme und Dienste

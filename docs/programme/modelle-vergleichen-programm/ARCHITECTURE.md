@@ -1,11 +1,12 @@
 # KI-Modelle vergleichen – Architektur
 
-Studio: KI-Modelle vergleichen (STUDIO-MODELS-01) · Bereich: KI & Automatik · Seite: `modelle-vergleichen-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: KI-Modelle vergleichen (STUDIO-MODELS-01) · Bereich: KI & Automatik · Seite: `modelle-vergleichen-programm` · Stand: 0.9.154 (Stand 8272234)
 
 ## Präsentation (Trendo.App)
 - `src/Trendo.App/MainWindow.KreativStudios3.cs`
 
 ## Bedienelemente der Arbeitsfläche
+- Antworten mehrerer KIs nebeneinander mit Abstimmung, Verlauf und Rangliste (wie Chatbot Arena)
 - Menüband
 - Eigenschaften
 - Statusleiste
@@ -14,14 +15,14 @@ Studio: KI-Modelle vergleichen (STUDIO-MODELS-01) · Bereich: KI & Automatik · 
 ## Fach-Engine (Trendo.Core)
 - `VideoAiKit`
 - `KreativSafe`
+- `ImageAiKit`
 - `ModelCompare`
 - `TextClassifier`
-- `ImageAiKit`
 - `AgentBlueprint`
 - `AgentRunState`
+- `ModelArena`
 - `AgentCenter`
 - `AgentTools`
-- `IntelligenceCore`
 
 ## Dateiformate (im Code belegt)
 - .csv
@@ -29,7 +30,6 @@ Studio: KI-Modelle vergleichen (STUDIO-MODELS-01) · Bereich: KI & Automatik · 
 - .tdoc
 
 ## Externe Programme und Dienste
-- Ollama – lokale KI (optional)
 - FFmpeg
 - LibreOffice (optional)
 - Piper (Vorlesen)

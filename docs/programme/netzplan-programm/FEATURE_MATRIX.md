@@ -1,6 +1,6 @@
 # Netzwerk planen – Funktionsmatrix
 
-Studio: Netzwerk planen (STUDIO-NETPLAN-01) · Bereich: Technik & Fachgebiete · Seite: `netzplan-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Netzwerk planen (STUDIO-NETPLAN-01) · Bereich: Technik & Fachgebiete · Seite: `netzplan-programm` · Stand: 0.9.154 (Stand 8272234)
 
 Quelle: `docs/spec/kataloge/STUDIO-NETPLAN-01_KATALOG.md`
 

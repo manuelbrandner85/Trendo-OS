@@ -1,6 +1,6 @@
 # Mathe-Helfer – Lizenzen
 
-Studio: Mathe-Helfer (STUDIO-MATH-01) · Bereich: Wissen & Lernen · Seite: `mathe-helfer-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Mathe-Helfer (STUDIO-MATH-01) · Bereich: Wissen & Lernen · Seite: `mathe-helfer-programm` · Stand: 0.9.154 (Stand 8272234)
 
 Eigener Code (Trendo OS). Eingebundene Komponenten und Dienste, die der Code nennt:
 

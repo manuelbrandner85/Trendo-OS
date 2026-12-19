@@ -1,6 +1,6 @@
 # Spiel-Sound & Musik – Produktionspaket
 
-Studio: Spiel-Sound & Musik (STUDIO-GAMEAUDIO-01) · Bereich: 3D & Spiele · Seite: `spielklang-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Spiel-Sound & Musik (STUDIO-GAMEAUDIO-01) · Bereich: 3D & Spiele · Seite: `spielklang-programm` · Stand: 0.9.154 (Stand 8272234)
 
 Arbeitsfläche: Klang-Erzeuger, Ereignisse, Musikraster nach Spiellage und Mischpult (wie FMOD Studio)  
 Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Beleg reports/T-0824c/logs/ergebnis.txt; Lauf: 39 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  

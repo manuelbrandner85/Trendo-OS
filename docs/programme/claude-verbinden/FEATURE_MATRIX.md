@@ -1,6 +1,6 @@
 # Mit Claude verbinden – Funktionsmatrix
 
-Studio: KI fragen (CORE-02) · Bereich: KI & Automatik · Seite: `claude-verbinden` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: KI fragen (CORE-02) · Bereich: KI & Automatik · Seite: `claude-verbinden` · Stand: 0.9.154 (Stand 8272234)
 
 Kein freigegebener Funktionskatalog für dieses Studio.
 
@@ -11,6 +11,9 @@ Kein freigegebener Funktionskatalog für dieses Studio.
 - Claude
 - kie.ai
 - Programme hinzufügen …
+- Chat & Schreiben
+- Nachdenken & Rechnen
+- Team
 - Mehr
 - Erkläre mir Zinseszins
 - Plane meine Woche

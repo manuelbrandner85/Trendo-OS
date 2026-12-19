@@ -1,26 +1,27 @@
 # Fotos verwalten – Architektur
 
-Studio: Fotos verwalten (STUDIO-PHOTOS-01) · Bereich: Kreativ & Medien · Seite: `fotos-verwalten-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Fotos verwalten (STUDIO-PHOTOS-01) · Bereich: Kreativ & Medien · Seite: `fotos-verwalten-programm` · Stand: 0.9.154 (Stand 8272234)
 
 ## Präsentation (Trendo.App)
 - `src/Trendo.App/MainWindow.KreativStudios2.cs`
 
 ## Bedienelemente der Arbeitsfläche
+- Fotobibliothek mit Ordnerbaum, Zeitachse, Vorschau-Raster, Lupe und Bewertung (wie digiKam, Lightroom)
 - Menüband
 - Eigenschaften
 - Statusleiste
 - Dokument-Reiter
 
 ## Fach-Engine (Trendo.Core)
-- `AnimKit`
 - `MotionKit`
-- `ImageAiKit`
+- `AnimKit`
 - `BookKit`
-- `KreativSafe`
 - `VectorKit`
+- `KreativSafe`
 - `PhotoOrganizer`
 - `LogoKit`
 - `KiLibrary`
+- `ImageAiKit`
 - `KiKind`
 
 ## Dateiformate (im Code belegt)

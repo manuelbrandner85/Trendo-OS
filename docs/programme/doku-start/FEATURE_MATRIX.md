@@ -1,6 +1,6 @@
 # Start – Funktionsmatrix
 
-Studio: Texte & Tabellen (SYS-10) · Bereich: Arbeiten & Büro · Seite: `doku-start` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Texte & Tabellen (SYS-10) · Bereich: Arbeiten & Büro · Seite: `doku-start` · Stand: 0.9.154 (Stand 8272234)
 
 Quelle: `docs/spec/kataloge/SYS-10_KATALOG.md`
 
@@ -42,7 +42,10 @@ Quelle: `docs/spec/kataloge/SYS-10_KATALOG.md`
 - Haushaltsplan als Tabelle
 - Präsentation über unser Projekt, 8 Folien
 - Lebenslauf modern gestalten
-- Mehr
+- Vorlesen
+- Sprache zu Text
+- Übersetzen
+- Team
 - Start
 - PDF
 - Schreiben
@@ -71,4 +74,6 @@ Quelle: `docs/spec/kataloge/SYS-10_KATALOG.md`
 - 7 Tage
 - 30 Tage
 - doku-file-0
+- doku-file-pin-0
 - doku-file-1
+- doku-file-pin-1

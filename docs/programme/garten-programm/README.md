@@ -1,6 +1,6 @@
 # Garten planen – Produktionspaket
 
-Studio: Garten planen (STUDIO-GARDEN-01) · Bereich: Technik & Fachgebiete · Seite: `garten-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Garten planen (STUDIO-GARDEN-01) · Bereich: Technik & Fachgebiete · Seite: `garten-programm` · Stand: 0.9.154 (Stand 8272234)
 
 Arbeitsfläche: Maßstäblicher Gartenplan zum Ziehen mit Pflanzenliste, Fruchtfolge und Aufgaben (wie GrowVeg)  
 Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test TESTED (Beleg reports/T-0823c/logs/ergebnis.txt; Lauf: 17 bestanden · 1 übersprungen · 0 fehlgeschlagen · 0 nicht im Lauf)  

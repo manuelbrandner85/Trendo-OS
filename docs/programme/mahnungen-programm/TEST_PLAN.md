@@ -1,8 +1,8 @@
 # Mahnungen – Testplan
 
-Studio: Mahnungen (STUDIO-DUNNING-01) · Bereich: Business & Geld · Seite: `mahnungen-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Mahnungen (STUDIO-DUNNING-01) · Bereich: Business & Geld · Seite: `mahnungen-programm` · Stand: 0.9.154 (Stand 8272234)
 
-13 Tests sprechen dieses Programm an.
+15 Tests sprechen dieses Programm an.
 
 - T-0820a ECHT: lokale KI (Ollama) in allen drei Studios – Mahntext, Beleg zuordnen, Variante anlegen; je Vorschau, „Ja, behalten“, Prüfung, Rückgängig (nur mit TRENDO_T0820A_ECHT)
 - T-0820a KiCheck: Mahnungen erlauben der KI nur den Text, Spesen nur Kategorie/Satz/Händler, Preise nur neue Varianten – Fremdänderungen werden abgelehnt
@@ -17,3 +17,5 @@ Studio: Mahnungen (STUDIO-DUNNING-01) · Bereich: Business & Geld · Seite: `mah
 - T-0820a Spesen: Belegfoto ohne Texterkennung → Beleg mit Datei und ehrlicher Hinweis; falscher Dateityp wird abgewiesen
 - T-0820a Spesen: mit Tesseract dieses PCs werden Betrag und Datum vom Belegfoto gelesen (ohne Tesseract übersprungen)
 - T-0820k W7 Katalog: Mahnungen, Belege & Spesen, Preise, Social, Produktfotos und Terminbuchung melden eine benannte Arbeitsfläche
+- T-0830 (1) Mahnungen: Text in „Kunde“, dann sofort minimieren, wechseln oder schließen – kein Absturz, der Text steht im Dokument, das Fenster ist wirklich weg
+- T-0830 (2) Hinweis „anderer Rechner“: nennt den Ort; „Nicht öffnen“ räumt ihn weg, „Diesem Ort vertrauen“ gibt genau diesen Ort frei; selbst Getipptes ist erlaubt

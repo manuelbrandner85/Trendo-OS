@@ -1,8 +1,8 @@
 # Startbildschirm – Testplan
 
-Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `start` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `start` · Stand: 0.9.154 (Stand 8272234)
 
-82 Tests sprechen dieses Programm an.
+95 Tests sprechen dieses Programm an.
 
 - Apps: WhatsApp installieren → Desktop und Startmenü, öffnet als App-Fenster mit eigenem Speicher, Entfernen löscht die Anmeldung
 - CORE-01: Dateisuche begrenzt Tiefe und Anzahl
@@ -83,6 +83,19 @@ Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `
 - T-0825n: Nach dem Autospeichern einer Änderung ohne Anzeige bleibt die Kennung
 - T-0825n: Ohne Anzeige geändert, gespeichert und wieder geöffnet: die Kennung bleibt
 - T-0825n: Ohne Anzeige geändert, gespeichert, dann verschoben: die Kennung bleibt
+- T-0828c Desktop: alles bleibt nach einem Neustart – Ordner, Namen, freie Plätze, Größe, Anheften
+- T-0828c Desktop: ein Symbol auf ein anderes ziehen legt einen Ordner an; hineinlegen, umbenennen, herausnehmen, auflösen; der echte Ordner öffnet die Programme
+- T-0828c Desktop: in jedem Bedienstil zeigt die Vorschau genau die Plätze des echten Desktops, Leiste und Verschieben stimmen
+- T-0829f3 Bilder mit KI: ein langer Auftrag geht beim Wechseln und Schließen nicht verloren; erst das Malen lehnt ihn ab
+- T-0829f3 Zu langer Text: Sortieren, andere Ansicht und Startseite zeichnen neu, der Text bleibt im Feld
+- T-0829f3 Zu langer Text: Trendo schließen fragt einmal nach, auch wenn ein anderes Fenster vorn ist; Windows hält es nie auf
+- T-0829f5 Nach „Trotzdem schließen“ steht die Meldung „zu lang“ nicht mehr da
+- T-0829f5 Windows stellt von selbst auf hell um: Trendo wartet mit dem Umbau, solange ein Text nicht passt, und holt ihn danach nach
+- T-0829f6 Startseite: Name, Datum, Uhrzeit und die Marken „Einrichten“, „Optional“, „Bereit“ sind in jedem Stil lesbar
+- T-0829f6 Terminbuchung, Dauer „abc?“: Design-Wechsel fragt erst, der Text bleibt; „Text verbessern“ und „Ohne diesen Text weiter“ wirken
+- T-0829f6 Trendo schließen oder Design wechseln, zweimal kurz hintereinander: fragt nur, verwirft nichts
+- T-0829f6 Windows hat hell/dunkel gewechselt und Trendo wartet: Wird dieselbe Seite neu gezeichnet, bleibt der Text, und der Umbau wartet weiter
+- T-0829f6 Zwei zu lange Felder und ein Design-Wechsel: eine Frage nennt beide, beide Texte bleiben stehen, die Antwort gilt für beide
 - V-19: jedes Symbol der Leiste am unteren Rand trägt ein Wort
 - Viele Studiofenster: das erste bleibt, Hinweis statt stillem Schließen
 - W0B-02/03 (UI): Rechtsklick-Menü öffnet Einstellungen; Hintergrund wählen, Farbe passend zum Hintergrund

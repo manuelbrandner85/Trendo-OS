@@ -1,10 +1,10 @@
 # CNC-Werkstatt – Testergebnisse
 
-Studio: Fräsen & Fertigen (SPEC-14) · Bereich: Technik & Fachgebiete · Seite: `cnc` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Fräsen & Fertigen (SPEC-14) · Bereich: Technik & Fachgebiete · Seite: `cnc` · Stand: 0.9.154 (Stand 8272234)
 
-Lauf: `api.trx, gruppe-1.trx, gruppe-2.trx, gruppe-3.trx, gruppe-4.trx, gruppe-5.trx, kern.trx`
+Lauf: `api.trx, kern.trx, gruppe-1.trx, gruppe-10.trx, gruppe-11.trx, gruppe-12.trx, gruppe-2.trx, gruppe-3.trx, gruppe-4.trx, gruppe-5.trx, gruppe-6.trx, gruppe-7.trx, gruppe-8.trx, gruppe-9.trx`
 
-Bestanden 26 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
+Bestanden 27 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -34,3 +34,4 @@ Bestanden 26 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
 | T-0747-fix4 N4: zweite Datei während eines laufenden Einlesens wird gemerkt und danach eingelesen | ✓ bestanden |
 | T-0747-fix4 P2a: Fräsart in A gemerkt, dann A geschlossen – B bekommt nichts, keine Ausnahme | ✓ bestanden |
 | T-0747-fix4 P2b: Fräsart in A gemerkt, dann Reiter B gewählt – die Änderung landet in A, B bleibt unverändert | ✓ bestanden |
+| T-0830e Claude-Brücke „feld_setzen“: JSON-Zahl 1.250 kommt als 1,25 an, nicht als 1250 | ✓ bestanden |

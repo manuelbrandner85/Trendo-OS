@@ -1,6 +1,6 @@
 # Fortschritt – Funktionsmatrix
 
-Studio: Qualität prüfen (SYS-13) · Bereich: System & Sicherheit · Seite: `fortschritt` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Qualität prüfen (SYS-13) · Bereich: System & Sicherheit · Seite: `fortschritt` · Stand: 0.9.154 (Stand 8272234)
 
 Quelle: `docs/spec/kataloge/SYS-13_KATALOG.md`
 
@@ -42,7 +42,29 @@ Quelle: `docs/spec/kataloge/SYS-13_KATALOG.md`
 - settings-nav-personen
 - settings-nav-bedien-sehen
 - settings-nav-updates
+- settings-nav-lizenz
+- settings-nav-modus
 - settings-nav-geraete
+- settings-nav-handy
+- settings-nav-verbund
+- settings-nav-teilen
+- settings-nav-apps
+- settings-nav-appcenter
+- settings-nav-hinzufuegen
+- settings-nav-prog-pflege
+- settings-nav-components
+- settings-nav-downloads
+- settings-nav-schutz
+- settings-nav-approvals
 - settings-nav-sicherung
-- Mehr Einstellungen (23)
+- settings-nav-heilung
+- settings-nav-netz-pruefen
+- settings-nav-forensik
+- settings-nav-system
+- settings-nav-qual-check
+- settings-nav-hardware
+- settings-nav-ressourcen
+- settings-nav-qual-leistung
+- settings-nav-systemcheck
+- settings-nav-qualitaet
 - Ausblenden

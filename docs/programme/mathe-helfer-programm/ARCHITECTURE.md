@@ -1,11 +1,13 @@
 # Mathe-Helfer – Architektur
 
-Studio: Mathe-Helfer (STUDIO-MATH-01) · Bereich: Wissen & Lernen · Seite: `mathe-helfer-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Mathe-Helfer (STUDIO-MATH-01) · Bereich: Wissen & Lernen · Seite: `mathe-helfer-programm` · Stand: 0.9.154 (Stand 8272234)
 
 ## Präsentation (Trendo.App)
 – (nicht erfasst)
 
 ## Bedienelemente der Arbeitsfläche
+- Graphfläche mit Funktionen und Punkten
+- Graphrechner mit Algebra-Liste, Zeichenfläche und Rechenweg (wie GeoGebra)
 - Menüband
 - Eigenschaften
 - Statusleiste

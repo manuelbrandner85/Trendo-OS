@@ -1,12 +1,13 @@
 # Kommandozeilen-Programme – Architektur
 
-Studio: Kommandozeilen-Programme (STUDIO-CLI-01) · Bereich: Entwickeln · Seite: `kommandozeile-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Kommandozeilen-Programme (STUDIO-CLI-01) · Bereich: Entwickeln · Seite: `kommandozeile-programm` · Stand: 0.9.154 (Stand 8272234)
 
 ## Präsentation (Trendo.App)
 – (nicht erfasst)
 
 ## Bedienelemente der Arbeitsfläche
 - Befehlsbaum, Angaben, Bausteine, Probelauf mit Exitcode, Testfälle und Code in drei Sprachen (wie Click, Typer, clap)
+- Texteditor
 - Menüband
 - Eigenschaften
 - Statusleiste

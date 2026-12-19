@@ -1,6 +1,6 @@
 # KI-Agenten bauen – Architektur
 
-Studio: KI-Agenten bauen (STUDIO-AGENTS-01) · Bereich: KI & Automatik · Seite: `agenten-bauen-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: KI-Agenten bauen (STUDIO-AGENTS-01) · Bereich: KI & Automatik · Seite: `agenten-bauen-programm` · Stand: 0.9.154 (Stand 8272234)
 
 ## Präsentation (Trendo.App)
 - `src/Trendo.App/MainWindow.KreativStudios3.cs`
@@ -15,14 +15,14 @@ Studio: KI-Agenten bauen (STUDIO-AGENTS-01) · Bereich: KI & Automatik · Seite:
 ## Fach-Engine (Trendo.Core)
 - `VideoAiKit`
 - `KreativSafe`
+- `ImageAiKit`
 - `ModelCompare`
 - `TextClassifier`
-- `ImageAiKit`
 - `AgentBlueprint`
 - `AgentRunState`
+- `ModelArena`
 - `AgentCenter`
 - `AgentTools`
-- `IntelligenceCore`
 
 ## Dateiformate (im Code belegt)
 - .json
@@ -30,7 +30,6 @@ Studio: KI-Agenten bauen (STUDIO-AGENTS-01) · Bereich: KI & Automatik · Seite:
 - .tdoc
 
 ## Externe Programme und Dienste
-- Ollama – lokale KI (optional)
 - FFmpeg
 - LibreOffice (optional)
 - Piper (Vorlesen)

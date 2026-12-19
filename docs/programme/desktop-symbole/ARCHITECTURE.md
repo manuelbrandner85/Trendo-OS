@@ -1,12 +1,12 @@
 # Desktop-Symbole – Architektur
 
-Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `desktop-symbole` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `desktop-symbole` · Stand: 0.9.154 (Stand 8272234)
 
 ## Präsentation (Trendo.App)
 – (nicht erfasst)
 
 ## Bedienelemente der Arbeitsfläche
-– (nicht erfasst)
+- Startbildschirm-Editor mit maßstäblicher Vorschau des Trendo-Desktops, Programmbibliothek und Eigenschaften
 
 ## Fach-Engine (Trendo.Core)
 – (nicht erfasst)

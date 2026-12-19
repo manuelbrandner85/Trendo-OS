@@ -1,11 +1,12 @@
 # CNC-Werkstatt – Architektur
 
-Studio: Fräsen & Fertigen (SPEC-14) · Bereich: Technik & Fachgebiete · Seite: `cnc` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Fräsen & Fertigen (SPEC-14) · Bereich: Technik & Fachgebiete · Seite: `cnc` · Stand: 0.9.154 (Stand 8272234)
 
 ## Präsentation (Trendo.App)
 - `src/Trendo.App/MainWindow.Spec14.cs`
 
 ## Bedienelemente der Arbeitsfläche
+- Texteditor
 - Werkzeugbahn-Ansicht
 - Menüband
 - Eigenschaften

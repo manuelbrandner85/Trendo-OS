@@ -1,27 +1,28 @@
 # Quiz erstellen – Architektur
 
-Studio: Quiz erstellen (STUDIO-QUIZ-01) · Bereich: Wissen & Lernen · Seite: `quiz-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Quiz erstellen (STUDIO-QUIZ-01) · Bereich: Wissen & Lernen · Seite: `quiz-programm` · Stand: 0.9.154 (Stand 8272234)
 
 ## Präsentation (Trendo.App)
 - `src/Trendo.App/MainWindow.QuizKurse.cs`
 
 ## Bedienelemente der Arbeitsfläche
+- Quiz-Bühne mit Fragenleiste (wie in einem Quiz-Editor)
 - Menüband
 - Eigenschaften
 - Statusleiste
 - Dokument-Reiter
 
 ## Fach-Engine (Trendo.Core)
-- `KursKit`
 - `QuizKit`
+- `KursKit`
+- `Quiz`
+- `QuizEingabe`
 - `QuizText`
 - `AssistParam`
-- `Quiz`
 - `QuizSpiel`
 - `AtomicFile`
-- `QuizEingabe`
+- `QuizFormen`
 - `QuizGift`
-- `AssistAction`
 
 ## Dateiformate (im Code belegt)
 - .html

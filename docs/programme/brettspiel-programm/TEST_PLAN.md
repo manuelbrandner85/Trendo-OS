@@ -1,6 +1,6 @@
 # Brettspiele entwerfen – Testplan
 
-Studio: Brettspiele entwerfen (STUDIO-BOARDGAME-01) · Bereich: 3D & Spiele · Seite: `brettspiel-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Brettspiele entwerfen (STUDIO-BOARDGAME-01) · Bereich: 3D & Spiele · Seite: `brettspiel-programm` · Stand: 0.9.154 (Stand 8272234)
 
 40 Tests sprechen dieses Programm an.
 

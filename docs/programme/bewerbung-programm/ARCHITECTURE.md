@@ -1,32 +1,34 @@
 # Bewerbung & Lebenslauf – Architektur
 
-Studio: Bewerbung & Lebenslauf (STUDIO-CV-01) · Bereich: Arbeiten & Büro · Seite: `bewerbung-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Bewerbung & Lebenslauf (STUDIO-CV-01) · Bereich: Arbeiten & Büro · Seite: `bewerbung-programm` · Stand: 0.9.154 (Stand 8272234)
 
 ## Präsentation (Trendo.App)
 - `src/Trendo.App/MainWindow.Bewerbung.cs`
 
 ## Bedienelemente der Arbeitsfläche
+- Lebenslauf-Seite zum Bearbeiten (wie Reactive Resume)
 - Menüband
 - Eigenschaften
 - Statusleiste
 - Dokument-Reiter
 
 ## Fach-Engine (Trendo.Core)
-- `CvCheck`
 - `BewerbungsListe`
+- `CvCheck`
 - `Anschreiben`
-- `CvPdf`
-- `CvDate`
-- `CvText`
-- `Mappe`
+- `CvFinding`
 - `BewerbungsAkte`
+- `CvPdf`
+- `CvText`
 - `LetterPdf`
+- `Mappe`
 - `CvBeispiel`
 
 ## Dateiformate (im Code belegt)
 - .csv
 - .docx
 - .jpg
+- .json
 - .pdf
 - .png
 - .tdoc

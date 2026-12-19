@@ -1,6 +1,6 @@
 # Apps – Testplan
 
-Studio: Programme starten (SYS-11) · Bereich: System & Sicherheit · Seite: `apps` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Programme starten (SYS-11) · Bereich: System & Sicherheit · Seite: `apps` · Stand: 0.9.154 (Stand 8272234)
 
 20 Tests sprechen dieses Programm an.
 

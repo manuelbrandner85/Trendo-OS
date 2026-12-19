@@ -1,6 +1,6 @@
 # Speicher aufräumen – Funktionsmatrix
 
-Studio: Speicher aufräumen (STUDIO-DISKCLEAN-01) · Bereich: System & Sicherheit · Seite: `speicher-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Speicher aufräumen (STUDIO-DISKCLEAN-01) · Bereich: System & Sicherheit · Seite: `speicher-programm` · Stand: 0.9.154 (Stand 8272234)
 
 Quelle: `docs/spec/kataloge/STUDIO-DISKCLEAN-01_KATALOG.md`
 

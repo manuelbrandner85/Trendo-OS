@@ -1,6 +1,6 @@
 # Live streamen – Funktionsmatrix
 
-Studio: Live streamen (SPEC-15) · Bereich: Kreativ & Medien · Seite: `sendung` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Live streamen (SPEC-15) · Bereich: Kreativ & Medien · Seite: `sendung` · Stand: 0.9.154 (Stand 8272234)
 
 Quelle: `docs/w6-katalog/SPEC-15.md`
 
@@ -35,7 +35,9 @@ Quelle: `docs/w6-katalog/SPEC-15.md`
 - kie.ai
 - Stream-Szene mit Kamera und Bildschirm
 - Ablauf für eine 30-Minuten-Sendung
-- Mehr
+- Geräusche & Effekte
+- Sprache zu Text
+- Team
 - Ablauf
 - On-Air-Uhr
 - Studio

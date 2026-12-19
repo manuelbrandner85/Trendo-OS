@@ -1,6 +1,6 @@
 # KI-Podcast (Wondercraft) – Umsetzungsstand
 
-Studio: KI-Podcast (Wondercraft) (STUDIO-AIPODCAST-01) · Bereich: Kreativ & Medien · Seite: `ki-podcast-programm` · Stand: 0.9.152 (Stand b8450d8)
+Studio: KI-Podcast (Wondercraft) (STUDIO-AIPODCAST-01) · Bereich: Kreativ & Medien · Seite: `ki-podcast-programm` · Stand: 0.9.154 (Stand 8272234)
 
 Stufen: Geplant · In Arbeit · Implementiert · Getestet · Blockiert. „Getestet“ nur, wenn der zugehörige Test im letzten echten Lauf bestanden hat.
 
@@ -40,4 +40,4 @@ Stufen: Geplant · In Arbeit · Implementiert · Getestet · Blockiert. „Getes
 | WC-32 | Kinderprofil: fremde Adressen aus der Seite und der Bedingungen-Link öffnen sich erst nach Freigabe eines Erwachsenen, genau einmal; mehrere Anfragen werden alle verfolgt, jede freigegebene bekommt einen eigenen Knopf | Implementiert | `T0834KiPodcast_Ui.Kinderprofil_extern` |
 | WC-33 | Downloads über das Download-Ereignis der Webansicht (Quelle prüfen) | Geplant | `–` |
 
-0 von 33 Funktionen getestet (noch kein Testlauf eingelesen).
+0 von 33 Funktionen getestet.

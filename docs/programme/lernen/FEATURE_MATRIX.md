@@ -1,6 +1,6 @@
 # Lernen mit Karteikarten – Funktionsmatrix
 
-Studio: Lernen mit Karteikarten (SPEC-06) · Bereich: Wissen & Lernen · Seite: `lernen` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Lernen mit Karteikarten (SPEC-06) · Bereich: Wissen & Lernen · Seite: `lernen` · Stand: 0.9.154 (Stand 8272234)
 
 Quelle: `docs/w6-katalog/SPEC-06.md`
 
@@ -31,7 +31,9 @@ Quelle: `docs/w6-katalog/SPEC-06.md`
 - kie.ai
 - Vokabeln Englisch Kapitel 3
 - Prüfungsfragen zur Ersten Hilfe
-- Mehr
+- Vorlesen
+- Bilder verstehen
+- Team
 - Lernen
 - Lernplan
 - Eintippen

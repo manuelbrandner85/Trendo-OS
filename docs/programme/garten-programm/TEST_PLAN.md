@@ -1,6 +1,6 @@
 # Garten planen – Testplan
 
-Studio: Garten planen (STUDIO-GARDEN-01) · Bereich: Technik & Fachgebiete · Seite: `garten-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Garten planen (STUDIO-GARDEN-01) · Bereich: Technik & Fachgebiete · Seite: `garten-programm` · Stand: 0.9.154 (Stand 8272234)
 
 18 Tests sprechen dieses Programm an.
 

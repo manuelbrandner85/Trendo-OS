@@ -1,8 +1,23 @@
 # Videos mit KI – Funktionsmatrix
 
-Studio: Videos mit KI (STUDIO-VIDEOAI-01) · Bereich: KI & Automatik · Seite: `video-ki-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Videos mit KI (STUDIO-VIDEOAI-01) · Bereich: KI & Automatik · Seite: `video-ki-programm` · Stand: 0.9.154 (Stand 8272234)
 
-Kein freigegebener Funktionskatalog für dieses Studio.
+Quelle: `docs/spec/kataloge/STUDIO-VIDEOAI-01_KATALOG.md`
+
+| Nr | Funktion | Einordnung | Stand laut Katalog |
+|---|---|---|---|
+| VK-01 | Szenenplan aus Text mit Dauer, Bewegung, Einblendung, Sprecher; Prüfung bis 60 s | Vorhanden | umgesetzt |
+| VK-02 | Schlüsselbilder mit lokaler Bild-KI, Herkunftsnachweis, eigenes Bild je Szene | Vorhanden | umgesetzt |
+| VK-03 | Kamerafahrt je Szene mit Vorschau, Überblendungen, Einblendungen | Vorhanden | umgesetzt |
+| VK-04 | Sprecher je Szene, Musik darunter, Untertitel (SRT) | Vorhanden | umgesetzt |
+| VK-05 | Bewegter KI-Clip je Szene (lokal), auf Szenenlänge gebracht | Vorhanden | umgesetzt |
+| VK-06 | MP4 bauen, nie überschreiben | Vorhanden | umgesetzt |
+| VK-07 | Ohne Grafikkarte Warnung mit Dauer, Abbrechen | Vorhanden | umgesetzt |
+| VK-08 | Cloud-Clips (Kling) über das eigene kie.ai-Konto | Teilweise vorhanden | teilweise |
+| VK-09 | Lippensynchroner Sprecher | Noch zu entwickeln | offen |
+| VK-10 | Gleiche Figur über mehrere Szenen (Figurenreferenz) | Noch zu entwickeln | offen |
+| VK-11 | Clip verlängern | Noch zu entwickeln | offen |
+| VK-12 | Kamerabewegung mit Richtung und Stärke frei steuern | Noch zu entwickeln | offen |
 
 ## Werkzeuge der Oberfläche
 - Szenen planen (Video)

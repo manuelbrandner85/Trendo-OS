@@ -1,6 +1,6 @@
 # Geräte überwachen – Funktionsmatrix
 
-Studio: Geräte überwachen (SPEC-10) · Bereich: Technik & Fachgebiete · Seite: `zwilling` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Geräte überwachen (SPEC-10) · Bereich: Technik & Fachgebiete · Seite: `zwilling` · Stand: 0.9.154 (Stand 8272234)
 
 Quelle: `docs/w6-katalog/SPEC-10.md`
 
@@ -33,7 +33,7 @@ Quelle: `docs/w6-katalog/SPEC-10.md`
 - KI ▾
 - Claude
 - kie.ai
-- Mehr
+- Team
 - Diesen PC jetzt messen
 - Live (alle 5 s)
 - 24 h
@@ -47,10 +47,13 @@ Quelle: `docs/w6-katalog/SPEC-10.md`
 - twin-node-Kühlraum-Temperatur
 - ＋ Anlegen
 - Datei wählen …
+- Einlesen
 - MQTT verbinden
+- Datei hinzufügen
 - Ich erlaube Trendo, diese Adresse regelmäßig zu lesen.
 - Adresse hinzufügen
 - Regel anlegen
+- Regeln einlesen
 - Regeln speichern
 - Anlegen
 - Umbenennen

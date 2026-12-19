@@ -1,6 +1,6 @@
 # 3D – Funktionsmatrix
 
-Studio: 3D-Modelle erstellen (CORE-05) · Bereich: 3D & Spiele · Seite: `3d` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: 3D-Modelle erstellen (CORE-05) · Bereich: 3D & Spiele · Seite: `3d` · Stand: 0.9.154 (Stand 8272234)
 
 Quelle: `docs/spec/kataloge/CORE-05_KATALOG.md`
 
@@ -49,20 +49,18 @@ Quelle: `docs/spec/kataloge/CORE-05_KATALOG.md`
 | D3-16 | Rundlauf-Prüfung: Export wieder einlesen und vergleichen (Teile, Dreiecke, Materialien, UV, Knochen, Animationen, Formschlüssel, Maße); Verlust = Fehler, gewollte Änderung = Hinweis; Bericht neben der Datei | Vorhanden | umgesetzt |
 
 ## Werkzeuge der Oberfläche
-- Mehr
-- Ausblenden
-- Speichern
-- Los
-- KI ▾
 - Claude
-- kie.ai
-- Programme hinzufügen …
-- Rückgängig
-- Wiederholen
-- Exportieren
+- 3D aus Bild
+- Bilder erzeugen
+- Team
+- Ausblenden
 - Blender einrichten
 - In Blender öffnen
 - Ordner zeigen
+- Speichern
+- Rückgängig
+- Wiederholen
+- Exportieren
 - Datei öffnen …
 - Als OBJ
 - Als STL
@@ -74,7 +72,6 @@ Quelle: `docs/spec/kataloge/CORE-05_KATALOG.md`
 - Drucken mit Bambu Studio
 - Drucker steuern
 - Freie 3D-Modelle suchen
-- Mehr Werkzeuge anzeigen
 - Unity
 - Unreal Engine
 - Godot
@@ -91,9 +88,16 @@ Quelle: `docs/spec/kataloge/CORE-05_KATALOG.md`
 - Verdoppeln
 - Auf den Boden
 - Löschen
-- Ansicht: Schräg ▾
+- Schräg
+- Vorne
+- Oben
+- Rechts
+- Hinten
+- Links
 - Objekt
 - Bearbeiten
+- 3d-gizmo-rotate
+- 3d-gizmo-scale
 - 1 Modellieren
 - 2 UV
 - 3 Material
@@ -105,7 +109,3 @@ Quelle: `docs/spec/kataloge/CORE-05_KATALOG.md`
 - Kanten abrunden
 - Loch bohren
 - Glätten
-- Spiegeln
-- Aushöhlen
-- Teile vorschlagen
-- Jetzt einrichten

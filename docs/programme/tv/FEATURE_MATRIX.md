@@ -1,6 +1,6 @@
 # TV & Live – Funktionsmatrix
 
-Studio: TV & Live (STUDIO-TV-01) · Bereich: Kreativ & Medien · Seite: `tv` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: TV & Live (STUDIO-TV-01) · Bereich: Kreativ & Medien · Seite: `tv` · Stand: 0.9.154 (Stand 8272234)
 
 Kein freigegebener Funktionskatalog für dieses Studio.
 
@@ -10,7 +10,7 @@ Kein freigegebener Funktionskatalog für dieses Studio.
 - KI ▾
 - Claude
 - kie.ai
-- Mehr
+- Team
 - Kinder-Profil
 - Mediatheken & Streaming
 - Video-Plattformen

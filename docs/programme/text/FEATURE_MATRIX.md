@@ -1,6 +1,6 @@
 # Trendo Text – Funktionsmatrix
 
-Studio: Texte & Tabellen (SYS-10) · Bereich: Arbeiten & Büro · Seite: `text` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Texte & Tabellen (SYS-10) · Bereich: Arbeiten & Büro · Seite: `text` · Stand: 0.9.154 (Stand 8272234)
 
 Quelle: `docs/spec/kataloge/SYS-10_KATALOG.md`
 
@@ -43,22 +43,37 @@ Quelle: `docs/spec/kataloge/SYS-10_KATALOG.md`
 - Haushaltsplan als Tabelle
 - Präsentation über unser Projekt, 8 Folien
 - Lebenslauf modern gestalten
-- Mehr
+- Vorlesen
+- Sprache zu Text
+- Übersetzen
+- Team
 - Start
 - Einfügen
+- Entwurf
+- Layout
+- Referenzen
+- Sendungen
+- Überprüfen
 - Ansicht
-- Mehr ▾
+- KI
 - Speichern
 - text-color
+- text-highlight
+- text-linespacing
+- text-paraspace
 - • Liste
 - 1. Liste
 - text-align-left
 - text-align-center
 - text-align-right
-- text-highlight
-- text-linespacing
-- text-paraspace
 - text-align-justify
+- Text
+- Titel
+- Untertitel
+- Überschrift 1
+- Überschrift 2
+- Überschrift 3
+- Zitat
 - text-painter
 - Speichern unter …
 - Ausschneiden

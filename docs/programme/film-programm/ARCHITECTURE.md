@@ -1,11 +1,13 @@
 # Filme machen – Architektur
 
-Studio: Filme machen (STUDIO-FILM-01) · Bereich: Kreativ & Medien · Seite: `film-programm` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Filme machen (STUDIO-FILM-01) · Bereich: Kreativ & Medien · Seite: `film-programm` · Stand: 0.9.154 (Stand 8272234)
 
 ## Präsentation (Trendo.App)
 - `src/Trendo.App/MainWindow.FilmStudio.cs`
 
 ## Bedienelemente der Arbeitsfläche
+- Drehbuch-Editor mit Seitenvorschau im Fountain-Format (wie Highland)
+- Texteditor
 - Menüband
 - Eigenschaften
 - Statusleiste

@@ -1,6 +1,6 @@
 # Aus Fotos – Funktionsmatrix
 
-Studio: Gegenstände einscannen (SPEC-09) · Bereich: 3D & Spiele · Seite: `scan3d` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Gegenstände einscannen (SPEC-09) · Bereich: 3D & Spiele · Seite: `scan3d` · Stand: 0.9.154 (Stand 8272234)
 
 Quelle: `docs/w6-katalog/SPEC-09.md`
 
@@ -33,10 +33,12 @@ Quelle: `docs/w6-katalog/SPEC-09.md`
 - KI ▾
 - Claude
 - kie.ai
-- Mehr
+- 3D aus Bild
+- Team
 - Gegenstände einscannen
 - Aus Fotos
 - Ordner wählen …
+- Einlesen und prüfen
 - Datei wählen …
 - COLMAP
 - Meshroom

@@ -1,10 +1,10 @@
 # Startbildschirm – Testergebnisse
 
-Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `start` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: Desktop einrichten (CORE-01) · Bereich: System & Sicherheit · Seite: `start` · Stand: 0.9.154 (Stand 8272234)
 
-Lauf: `api.trx, gruppe-1.trx, gruppe-2.trx, gruppe-3.trx, gruppe-4.trx, gruppe-5.trx, kern.trx`
+Lauf: `api.trx, kern.trx, gruppe-1.trx, gruppe-10.trx, gruppe-11.trx, gruppe-12.trx, gruppe-2.trx, gruppe-3.trx, gruppe-4.trx, gruppe-5.trx, gruppe-6.trx, gruppe-7.trx, gruppe-8.trx, gruppe-9.trx`
 
-Bestanden 82 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
+Bestanden 95 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
 
 | Test | Ergebnis |
 |---|---|
@@ -87,6 +87,19 @@ Bestanden 82 · Fehlgeschlagen 0 · Übersprungen 0 · nicht im Lauf 0
 | T-0825n: Nach dem Autospeichern einer Änderung ohne Anzeige bleibt die Kennung | ✓ bestanden |
 | T-0825n: Ohne Anzeige geändert, gespeichert und wieder geöffnet: die Kennung bleibt | ✓ bestanden |
 | T-0825n: Ohne Anzeige geändert, gespeichert, dann verschoben: die Kennung bleibt | ✓ bestanden |
+| T-0828c Desktop: alles bleibt nach einem Neustart – Ordner, Namen, freie Plätze, Größe, Anheften | ✓ bestanden |
+| T-0828c Desktop: ein Symbol auf ein anderes ziehen legt einen Ordner an; hineinlegen, umbenennen, herausnehmen, auflösen; der echte Ordner öffnet die Programme | ✓ bestanden |
+| T-0828c Desktop: in jedem Bedienstil zeigt die Vorschau genau die Plätze des echten Desktops, Leiste und Verschieben stimmen | ✓ bestanden |
+| T-0829f3 Bilder mit KI: ein langer Auftrag geht beim Wechseln und Schließen nicht verloren; erst das Malen lehnt ihn ab | ✓ bestanden |
+| T-0829f3 Zu langer Text: Sortieren, andere Ansicht und Startseite zeichnen neu, der Text bleibt im Feld | ✓ bestanden |
+| T-0829f3 Zu langer Text: Trendo schließen fragt einmal nach, auch wenn ein anderes Fenster vorn ist; Windows hält es nie auf | ✓ bestanden |
+| T-0829f5 Nach „Trotzdem schließen“ steht die Meldung „zu lang“ nicht mehr da | ✓ bestanden |
+| T-0829f5 Windows stellt von selbst auf hell um: Trendo wartet mit dem Umbau, solange ein Text nicht passt, und holt ihn danach nach | ✓ bestanden |
+| T-0829f6 Startseite: Name, Datum, Uhrzeit und die Marken „Einrichten“, „Optional“, „Bereit“ sind in jedem Stil lesbar | ✓ bestanden |
+| T-0829f6 Terminbuchung, Dauer „abc?“: Design-Wechsel fragt erst, der Text bleibt; „Text verbessern“ und „Ohne diesen Text weiter“ wirken | ✓ bestanden |
+| T-0829f6 Trendo schließen oder Design wechseln, zweimal kurz hintereinander: fragt nur, verwirft nichts | ✓ bestanden |
+| T-0829f6 Windows hat hell/dunkel gewechselt und Trendo wartet: Wird dieselbe Seite neu gezeichnet, bleibt der Text, und der Umbau wartet weiter | ✓ bestanden |
+| T-0829f6 Zwei zu lange Felder und ein Design-Wechsel: eine Frage nennt beide, beide Texte bleiben stehen, die Antwort gilt für beide | ✓ bestanden |
 | V-19: jedes Symbol der Leiste am unteren Rand trägt ein Wort | ✓ bestanden |
 | Viele Studiofenster: das erste bleibt, Hinweis statt stillem Schließen | ✓ bestanden |
 | W0B-02/03 (UI): Rechtsklick-Menü öffnet Einstellungen; Hintergrund wählen, Farbe passend zum Hintergrund | ✓ bestanden |

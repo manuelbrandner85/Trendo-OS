@@ -1,6 +1,6 @@
 # Adressbuch – Funktionsmatrix
 
-Studio: E-Mails & Termine (SYS-09) · Bereich: Arbeiten & Büro · Seite: `kontakte` · Stand: 0.9.142 (Stand 51ca3f0)
+Studio: E-Mails & Termine (SYS-09) · Bereich: Arbeiten & Büro · Seite: `kontakte` · Stand: 0.9.154 (Stand 8272234)
 
 Quelle: `docs/spec/kataloge/SYS-09_KATALOG.md`
 
@@ -32,7 +32,8 @@ Quelle: `docs/spec/kataloge/SYS-09_KATALOG.md`
 - Antwort auf die letzte E-Mail entwerfen
 - Termin nächste Woche Dienstag 10 Uhr
 - Ungelesene Mails zusammenfassen
-- Mehr
+- Übersetzen
+- Team
 - Schreiben
 - Adressbuch
 - Posteingang
@@ -40,6 +41,7 @@ Quelle: `docs/spec/kataloge/SYS-09_KATALOG.md`
 - Aufgaben
 - + Neuer Kontakt
 - Datei wählen …
+- Einlesen
 - ab-g-alle
 - ab-g-fav
 - ab-g-bday
