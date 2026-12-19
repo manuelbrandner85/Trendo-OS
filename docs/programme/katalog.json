@@ -6193,7 +6193,7 @@
       },
       {
         "Nr": "WC-07",
-        "Name": "Wondercraft-Seite im eingebauten Browser (WebView2, eigenes Profil wie bei Mixamo); im Fenster bleiben nur Wondercraft, Anmeldeseiten (Google, Apple, Microsoft) und Tondateien, alles andere öffnet der normale Browser",
+        "Name": "Wondercraft-Seite im eingebauten Browser (WebView2, eigenes Profil wie bei Mixamo); im Fenster bleiben nur Wondercraft und Anmeldeseiten (Google, Apple, Microsoft), alles andere öffnet der normale Browser (Sicherheitsprüfung: keine Tondateien fremder Rechner, kein „data:“, „about:“ nur blank, „blob:“ nur mit Wondercraft-Ursprung)",
         "State": "umgesetzt",
         "Test": "T0834KiPodcastTests.Adressen, T0834KiPodcast_Ui"
       },
@@ -6207,7 +6207,7 @@
         "Nr": "WC-09",
         "Name": "„Bei Wondercraft abmelden (Sitzung löschen)“ verwirft das Browserprofil",
         "State": "umgesetzt",
-        "Test": "T0834KiPodcast_Ui.Browser_und_Abmelden"
+        "Test": "T0834KiPodcast_Ui.Browser_und_Abmelden, T0834KiPodcast_Ui.Abmelden_mit_Zustimmung (Claude nur mit Zustimmung, Nein byte-gleich)"
       },
       {
         "Nr": "WC-10",
@@ -6322,6 +6322,36 @@
         "Name": "Höchstlänge des Eingabefelds auf der Gratisseite",
         "State": "offen",
         "Test": "–"
+      },
+      {
+        "Nr": "WC-29",
+        "Name": "Sicherheit: MP3-Pfad aus dem Dokument vor jedem Zugriff geprüft – nur .mp3 im Podcast-Ordner von Trendo, kein Netz- oder Gerätepfad (\\\\server, \\\\?\\, \\\\.\\), kein „..“, kein Datenstrom, keine Verknüpfung (Junction, Symlink); sonst verständliche Meldung",
+        "State": "umgesetzt",
+        "Test": "T0834KiPodcastTests.Dateipfad_geprueft, T0834KiPodcastTests.Dateipfad_ohne_Verknuepfung, T0834KiPodcast_Ui.Sicherheit_Dateipfade"
+      },
+      {
+        "Nr": "WC-30",
+        "Name": "„Abspielen“ im Trendo-Player (Medien), nie über die Windows-Dateizuordnung",
+        "State": "umgesetzt",
+        "Test": "T0834KiPodcast_Ui.Sicherheit_Dateipfade"
+      },
+      {
+        "Nr": "WC-31",
+        "Name": "Neue Fenster einer Seite nie als eigenes Popup: erlaubte Adressen lädt die gefilterte Ansicht, alles andere der normale Browser (höchstens einmal je 3 s)",
+        "State": "umgesetzt",
+        "Test": "T0834KiPodcast_Ui.Sicherheit_Fenster"
+      },
+      {
+        "Nr": "WC-32",
+        "Name": "Kinderprofil: fremde Adressen aus der Seite und der Bedingungen-Link öffnen sich erst nach Freigabe eines Erwachsenen, genau einmal",
+        "State": "umgesetzt",
+        "Test": "T0834KiPodcast_Ui.Kinderprofil_extern"
+      },
+      {
+        "Nr": "WC-33",
+        "Name": "Downloads über das Download-Ereignis der Webansicht (Quelle prüfen)",
+        "State": "offen",
+        "Test": "–"
       }
     ],
     "FunctionCatalog": "docs/spec/kataloge/STUDIO-AIPODCAST-01_KATALOG.md",
@@ -6352,6 +6382,7 @@
       "KI-Podcast (Wondercraft)"
     ],
     "Tests": [
+      "T-0834 E2E KI-Podcast: „Bei Wondercraft abmelden“ über Seite, Menüband und Befehl – Nein: Anmeldeordner byte-gleich; Ja: Anmeldung weg",
       "T-0834 KI-Podcast (Wondercraft) – Adapter: Reihe aus Themen, Einfügetexte und Checkliste als Datei, Seite bedient nur die Person",
       "T-0834 KI-Podcast (Wondercraft) – Aussprache: Whisper-Wörter mit Sicherheit lesen, Begriffe abgleichen (auch über zwei Wörter), Funde mit Zeitmarke",
       "T-0834 KI-Podcast (Wondercraft) – Begriffe erkennen: Abkürzungen, englische Wörter, Fremdwörter; deutsche Wörter auf -ing und Umlaute bleiben unberührt",
@@ -6369,13 +6400,18 @@
       "T-0834 KI-Podcast B (echt): whisper.cpp hört eine echte deutsche Sprachaufnahme und liefert Wörter mit Sicherheit – braucht Whisper aus der KI-Bibliothek",
       "T-0834 KI-Podcast B: Aussprache- und Klangprüfung der übernommenen MP3 – 16-kHz-WAV an Whisper, Funde mit Zeitmarke, Klang gemessen, ohne Whisper klarer Hinweis, Ergebnis bleibt an der Folge",
       "T-0834 KI-Podcast B: Begriffsliste (Vorschlag, Hinweis ändern, Ablehnung bleibt im Feld, Name ergänzen), Regie und Aussprache im Einfügetext, Feintuning mit Quelle",
+      "T-0834 KI-Podcast Sicherheit: Abspielen im Trendo-Player; fremde, Netz- und Programmpfade aus dem Dokument werden nie geöffnet, geprüft oder angelegt",
+      "T-0834 KI-Podcast Sicherheit: MP3-Pfad aus dem Dokument nur als .mp3 im Podcast-Ordner, kein Netz-, Geräte- oder Umweg-Pfad",
+      "T-0834 KI-Podcast Sicherheit: Seitenaufrufe und neue Fenster nur gefiltert in der eigenen Ansicht, nie als eigenes Popup",
+      "T-0834 KI-Podcast Sicherheit: Verknüpfungen (Junction, Symlink) im Podcast-Ordner werden abgelehnt",
       "T-0834 KI-Podcast im Kinderprofil: Seite erst nach Freigabe eines Erwachsenen, genau einmal",
+      "T-0834 KI-Podcast im Kinderprofil: fremde Adressen öffnen sich erst nach Freigabe eines Erwachsenen, genau einmal",
       "T-0834 KI-Podcast: Reihe planen, ehrliche Länge, Folge starten (Text kopiert, Seite geöffnet, nie abgerufen), MP3 nach Zustimmung übernehmen, ins Podcast-Studio",
       "T-0834 KI-Podcast: „Im Browser öffnen“ startet den normalen Browser mit der Seite; Abmelden löscht die Sitzung"
     ],
     "SourceFiles": [],
     "Status": "IMPLEMENTED / Test NOT_RUN (kein Testlauf eingelesen)",
-    "Version": "0.9.152 (Stand 983af37)",
+    "Version": "0.9.152 (Stand 54624bf)",
     "Shell": true,
     "WarmMs": 12,
     "WindowsOnly": []

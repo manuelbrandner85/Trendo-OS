@@ -13,6 +13,69 @@ public class T0834KiPodcastTests
 
     static string Tmp() => Directory.CreateTempSubdirectory("trendo-kipodcast-test-").FullName;
 
+    [Fact(DisplayName = "T-0834 KI-Podcast Sicherheit: MP3-Pfad aus dem Dokument nur als .mp3 im Podcast-Ordner, kein Netz-, Geräte- oder Umweg-Pfad")]
+    public void Dateipfad_geprueft()
+    {
+        var tmp = Tmp();
+        try
+        {
+            var wurzel = Path.Combine(tmp, "Podcast", "Wondercraft"); var reihe = Path.Combine(wurzel, "Garten"); Directory.CreateDirectory(reihe);
+            var gut = Path.Combine(reihe, "Folge 01 – Grünes Glück.mp3"); File.WriteAllBytes(gut, [1, 2, 3]);
+            Assert.Null(WondercraftReihe.DateiGrund(gut, wurzel, out var voll)); Assert.Equal(gut, voll);
+            Assert.Null(WondercraftReihe.DateiGrund(Path.Combine(reihe, "FOLGE.MP3"), wurzel, out _)); // muss nicht existieren, Endung ohne Groß/klein
+            var lang = Path.Combine(reihe, new string('ä', 120), new string('ö', 120) + ".mp3");             // lange Pfade und Umlaute bleiben erlaubt
+            Assert.Null(WondercraftReihe.DateiGrund(lang, wurzel, out _));
+
+            void Nein(string pfad, string teil)
+            {
+                var g = WondercraftReihe.DateiGrund(pfad, wurzel, out var v);
+                Assert.True(g is not null, pfad); Assert.Contains(teil, g); Assert.Equal("", v);
+            }
+            Nein(@"\\server\freigabe\Folge.mp3", "Netzwerk");          // UNC: gäbe Windows-Anmeldedaten preis
+            Nein("//server/freigabe/Folge.mp3", "Netzwerk");
+            Nein(@"\\?\C:\Folge.mp3", "Netzwerk");                     // Gerätepfade
+            Nein(@"\\.\C:\Folge.mp3", "Netzwerk");
+            Nein(@"\??\UNC\server\x.mp3", "Netzwerk");
+            Nein(Path.Combine(reihe, "start.exe"), "keine MP3");       // Programme startet Trendo nie
+            Nein(Path.Combine(reihe, "Folge.mp3.lnk"), "keine MP3");
+            Nein(Path.Combine(tmp, "anderswo.mp3"), "nicht im Podcast-Ordner");
+            Nein(wurzel + "Fremd" + Path.DirectorySeparatorChar + "a.mp3", "nicht im Podcast-Ordner"); // „…\WondercraftFremd\“ ist nicht „…\Wondercraft\“
+            Nein(reihe + @"\..\..\..\..\x.mp3", "..");
+            Nein("Folge.mp3", "unvollständig");
+            Nein(gut + ":strom.mp3", "Doppelpunkt");
+            Nein("", "kein Pfad");
+        }
+        finally { Directory.Delete(tmp, true); }
+    }
+
+    [Fact(DisplayName = "T-0834 KI-Podcast Sicherheit: Verknüpfungen (Junction, Symlink) im Podcast-Ordner werden abgelehnt")]
+    public void Dateipfad_ohne_Verknuepfung()
+    {
+        var tmp = Tmp();
+        try
+        {
+            var wurzel = Path.Combine(tmp, "Wondercraft"); Directory.CreateDirectory(wurzel);
+            var draussen = Path.Combine(tmp, "draussen"); Directory.CreateDirectory(draussen); File.WriteAllBytes(Path.Combine(draussen, "x.mp3"), [1]);
+            var link = Path.Combine(wurzel, "Reihe");
+            if (OperatingSystem.IsWindows())
+            {
+                // Junction braucht unter Windows keine Sonderrechte (anders als ein Symlink)
+                using var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe") { ArgumentList = { "/c", "mklink", "/J", link, draussen }, UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true })!;
+                p.WaitForExit(10000); Assert.Equal(0, p.ExitCode);
+            }
+            else Directory.CreateSymbolicLink(link, draussen);
+            Assert.True(Directory.Exists(Path.Combine(link)));
+            var g = WondercraftReihe.DateiGrund(Path.Combine(link, "x.mp3"), wurzel, out var v);
+            Assert.NotNull(g); Assert.Contains("Verknüpfung", g); Assert.Equal("", v);
+
+            var datei = Path.Combine(wurzel, "y.mp3");
+            try { File.CreateSymbolicLink(datei, Path.Combine(draussen, "x.mp3")); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return; } // Datei-Symlink braucht unter Windows Entwicklermodus oder Adminrechte
+            Assert.Contains("Verknüpfung", WondercraftReihe.DateiGrund(datei, wurzel, out _));
+        }
+        finally { foreach (var l in new[] { Path.Combine(tmp, "Wondercraft", "Reihe") }) if (Directory.Exists(l)) Directory.Delete(l); Directory.Delete(tmp, true); }
+    }
+
     [Fact(DisplayName = "T-0834 KI-Podcast (Wondercraft) – Browser: Wondercraft und Anmeldeseiten bleiben im Fenster, Downloads auch, alles andere geht in den normalen Browser")]
     public void Adressen()
     {
@@ -20,7 +83,19 @@ public class T0834KiPodcastTests
         Assert.True(WondercraftReihe.Erlaubt(new Uri("https://app.wondercraft.ai/podcast/123")));
         Assert.True(WondercraftReihe.Erlaubt(new Uri("https://accounts.google.com/o/oauth2/auth")));
         Assert.True(WondercraftReihe.Erlaubt(new Uri("blob:https://www.wondercraft.ai/abc")));
-        Assert.True(WondercraftReihe.Erlaubt(new Uri("https://cdn.example.net/folge.mp3")));
+        Assert.True(WondercraftReihe.Erlaubt(new Uri("about:blank")));
+        // Sicherheitsprüfung T-0834: nichts davon darf als Seitenaufruf die Erlaubnisliste oder die Kinderprofil-Sperre umgehen
+        Assert.False(WondercraftReihe.Erlaubt(new Uri("https://cdn.example.net/folge.mp3")));      // Tondatei auf fremdem Rechner
+        Assert.False(WondercraftReihe.Erlaubt(new Uri("https://cdn.example.net/folge.wav?x=1")));
+        Assert.False(WondercraftReihe.Erlaubt(new Uri("https://cdn.example.net/folge.m4a")));
+        Assert.False(WondercraftReihe.Erlaubt(new Uri("data:text/html,<h1>fremd</h1>")));            // data: nie
+        Assert.False(WondercraftReihe.Erlaubt(new Uri("data:audio/mpeg;base64,SUQz")));
+        Assert.False(WondercraftReihe.Erlaubt(new Uri("about:srcdoc")));                             // about: nur blank
+        Assert.False(WondercraftReihe.Erlaubt(new Uri("about:config")));
+        Assert.False(WondercraftReihe.Erlaubt(new Uri("blob:https://www.example.com/abc")));         // blob: nur mit erlaubtem Ursprung
+        Assert.False(WondercraftReihe.Erlaubt(new Uri("blob:https://wondercraft.ai.example.com/abc")));
+        Assert.False(WondercraftReihe.Erlaubt(new Uri("blob:http://www.wondercraft.ai/abc")));
+        Assert.False(WondercraftReihe.Erlaubt(new Uri("blob:null/abc")));
         Assert.False(WondercraftReihe.Erlaubt(new Uri("http://www.wondercraft.ai/")));          // nur https
         Assert.False(WondercraftReihe.Erlaubt(new Uri("https://wondercraft.ai.example.com/"))); // nur echte Unteradressen
         Assert.False(WondercraftReihe.Erlaubt(new Uri("https://evilwondercraft.ai/")));

@@ -1,6 +1,6 @@
 # KI-Podcast (Wondercraft) – Funktionsmatrix
 
-Studio: KI-Podcast (Wondercraft) (STUDIO-AIPODCAST-01) · Bereich: Kreativ & Medien · Seite: `ki-podcast-programm` · Stand: 0.9.152 (Stand 983af37)
+Studio: KI-Podcast (Wondercraft) (STUDIO-AIPODCAST-01) · Bereich: Kreativ & Medien · Seite: `ki-podcast-programm` · Stand: 0.9.152 (Stand 54624bf)
 
 Quelle: `docs/spec/kataloge/STUDIO-AIPODCAST-01_KATALOG.md`
 
@@ -12,7 +12,7 @@ Quelle: `docs/spec/kataloge/STUDIO-AIPODCAST-01_KATALOG.md`
 | WC-04 | Deutscher Einfügetext je Folge: Folge n von N, Thema, Sprache, Länge, Bezug auf vorige und nächste Folge, Zusammenfassung in der letzten; höchstens 1500 Zeichen | Vorhanden | umgesetzt |
 | WC-05 | „Text kopieren“ in die Zwischenablage, „Folge starten“ kopiert, hakt Schritt 1 ab, merkt den Startzeitpunkt und öffnet die Seite | Vorhanden | umgesetzt |
 | WC-06 | Checkliste mit sieben Schritten je Folge, abhaken und zurücknehmen, gespeichert im Dokument; ganz sichtbar bei der aktuellen Folge, die übrigen zeigen „n von 7 erledigt“ | Vorhanden | umgesetzt |
-| WC-07 | Wondercraft-Seite im eingebauten Browser (WebView2, eigenes Profil wie bei Mixamo); im Fenster bleiben nur Wondercraft, Anmeldeseiten (Google, Apple, Microsoft) und Tondateien, alles andere öffnet der normale Browser | Vorhanden | umgesetzt |
+| WC-07 | Wondercraft-Seite im eingebauten Browser (WebView2, eigenes Profil wie bei Mixamo); im Fenster bleiben nur Wondercraft und Anmeldeseiten (Google, Apple, Microsoft), alles andere öffnet der normale Browser (Sicherheitsprüfung: keine Tondateien fremder Rechner, kein „data:“, „about:“ nur blank, „blob:“ nur mit Wondercraft-Ursprung) | Vorhanden | umgesetzt |
 | WC-08 | „Im Browser öffnen“ als Ausweg, falls die Anmeldung im Fenster nicht klappt | Vorhanden | umgesetzt |
 | WC-09 | „Bei Wondercraft abmelden (Sitzung löschen)“ verwirft das Browserprofil | Vorhanden | umgesetzt |
 | WC-10 | Hinweise: kostenloses Konto zum Herunterladen legt die Person selbst an; für Veröffentlichung gelten die Bedingungen von Wondercraft (nur Verweis, nichts erfunden) | Vorhanden | umgesetzt |
@@ -34,6 +34,11 @@ Quelle: `docs/spec/kataloge/STUDIO-AIPODCAST-01_KATALOG.md`
 | WC-26 | Feintuning im Wondercraft-Studio: nur was wondercraft.ai öffentlich schreibt, mit Quelle; ehrlicher Hinweis, dass der Plan dazu nichts sagt; Bedingungen nur verlinkt | Vorhanden | umgesetzt |
 | WC-27 | Echte Ausspracheprüfung mit whisper.cpp auf einer echten deutschen Sprachaufnahme | Noch zu entwickeln | offen |
 | WC-28 | Höchstlänge des Eingabefelds auf der Gratisseite | Noch zu entwickeln | offen |
+| WC-29 | Sicherheit: MP3-Pfad aus dem Dokument vor jedem Zugriff geprüft – nur .mp3 im Podcast-Ordner von Trendo, kein Netz- oder Gerätepfad (\\server, \\?\, \\.\), kein „..“, kein Datenstrom, keine Verknüpfung (Junction, Symlink); sonst verständliche Meldung | Vorhanden | umgesetzt |
+| WC-30 | „Abspielen“ im Trendo-Player (Medien), nie über die Windows-Dateizuordnung | Vorhanden | umgesetzt |
+| WC-31 | Neue Fenster einer Seite nie als eigenes Popup: erlaubte Adressen lädt die gefilterte Ansicht, alles andere der normale Browser (höchstens einmal je 3 s) | Vorhanden | umgesetzt |
+| WC-32 | Kinderprofil: fremde Adressen aus der Seite und der Bedingungen-Link öffnen sich erst nach Freigabe eines Erwachsenen, genau einmal | Vorhanden | umgesetzt |
+| WC-33 | Downloads über das Download-Ereignis der Webansicht (Quelle prüfen) | Noch zu entwickeln | offen |
 
 ## Werkzeuge der Oberfläche
 - Seite öffnen (Wondercraft)

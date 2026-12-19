@@ -11,7 +11,8 @@ Neues Studio „KI-Podcast (Wondercraft)“ unter Kreativ & Medien.
 - Die Begriffsliste der Reihe findet englische Wörter, Abkürzungen und Fremdwörter und schreibt die Aussprache in den Text. Namen trägst du selbst ein; jeden Hinweis kannst du ändern.
 - „Aussprache und Klang prüfen“ hört die fertige MP3 auf deinem PC ab (Whisper aus der KI-Bibliothek). Trendo zeigt nicht erkannte Begriffe und unsichere Wörter mit Zeitmarke und meldet, ob die Stimmen monoton klingen, ob die Betonung fehlt oder ob es kaum Pausen gibt.
 - Unter „Feintuning“ steht, was Wondercraft in seinem Studio anbietet: Gefühl oder Lachen für einzelne Zeilen, andere Stimmen.
-- Im Kinderprofil öffnet sich die Seite erst, wenn ein Erwachsener es unter „Freigaben“ erlaubt.
+- „Abspielen“ spielt die Folge im Trendo-Player. Trendo nutzt nur MP3-Dateien aus seinem eigenen Podcast-Ordner.
+- Im Kinderprofil öffnet sich die Seite erst, wenn ein Erwachsener es unter „Freigaben“ erlaubt. Das gilt auch für fremde Links, die die Seite öffnen will.
 
 **Ehrlich**
 - Die Gratisseite macht nach unserem Test etwa 1 bis 1,5 Minuten je Folge. Längere Folgen gibt sie nicht her, auch wenn du mehr Minuten wählst.

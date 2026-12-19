@@ -1,6 +1,6 @@
 # KI-Podcast (Wondercraft) – Vorbild-Analyse (REA, Clean-Room)
 
-Studio: KI-Podcast (Wondercraft) (STUDIO-AIPODCAST-01) · Bereich: Kreativ & Medien · Seite: `ki-podcast-programm` · Stand: 0.9.152 (Stand 983af37)
+Studio: KI-Podcast (Wondercraft) (STUDIO-AIPODCAST-01) · Bereich: Kreativ & Medien · Seite: `ki-podcast-programm` · Stand: 0.9.152 (Stand 54624bf)
 
 Analyse: [Vorbild-Analyse KI-Podcast: Wondercraft, kostenloser Podcast-Generator (Clean-Room)](../../../docs/claude/vorbilder/ki-podcast-wondercraft.md)
 

@@ -42,13 +42,49 @@ public static class WondercraftReihe
     public static bool Innen(Uri u) => u.Scheme == "https" && (Host(u, "wondercraft.ai") || u.Host is "accounts.google.com" or "appleid.apple.com"
         or "login.microsoftonline.com" or "login.live.com");
 
-    /// <summary>Darf eine Navigation im eingebauten Browser weiterlaufen? Innen-Seiten und Downloads (Speicheradressen, Tondateien).</summary>
+    /// <summary>Darf ein Seitenaufruf im eingebauten Browser weiterlaufen (Hauptseite und neue Fenster)? Nur Innen-Seiten (https), „about:blank“ und
+    /// Speicheradressen („blob:“), deren Ursprung selbst eine Innen-Seite ist. Abgelehnt: „data:“, jedes andere „about:“, „blob:“ fremder Herkunft und
+    /// Tondateien auf fremden Rechnern – sonst ließen sich Erlaubnisliste und Kinderprofil-Sperre umgehen (Sicherheitsprüfung T-0834). Eine Folge von
+    /// einem fremden Speicherort lädt die Person im normalen Browser herunter; Trendo findet sie im Download-Ordner.</summary>
     public static bool Erlaubt(Uri u)
     {
-        if (u.Scheme is "blob" or "data" or "about") return true;
-        if (u.Scheme != "https") return false;
-        if (Innen(u)) return true;
-        return Path.GetExtension(u.AbsolutePath).ToLowerInvariant() is ".mp3" or ".wav" or ".m4a";
+        if (u.Scheme == "about") return u.AbsoluteUri.Equals("about:blank", StringComparison.OrdinalIgnoreCase);
+        if (u.Scheme == "blob") return BlobUrsprung(u) is { } o && Innen(o);
+        return Innen(u);
+    }
+
+    /// <summary>Ursprung einer Speicheradresse: „blob:https://www.wondercraft.ai/1234“ → https://www.wondercraft.ai/1234; sonst null (z. B. „blob:null/…“).</summary>
+    static Uri? BlobUrsprung(Uri u)
+    {
+        var s = u.OriginalString;
+        if (!s.StartsWith("blob:", StringComparison.OrdinalIgnoreCase)) return null;
+        return Uri.TryCreate(s[5..], UriKind.Absolute, out var o) && o.Scheme == "https" ? o : null;
+    }
+
+    /// <summary>Prüft den MP3-Pfad einer Folge, bevor Trendo ihn anfasst (auch nur „gibt es die Datei?“). Der Pfad steht im Dokument und ist damit nicht
+    /// vertrauenswürdig. Erlaubt ist nur eine .mp3 innerhalb des Podcast-Ordners von Trendo (<paramref name="wurzel"/>), als lokaler Pfad mit Laufwerk
+    /// (<see cref="SichererPfad.Grund"/>: kein Netz- oder Gerätepfad, kein „..“, kein Datenstrom), ohne Verknüpfung (Symlink, Junction) auf dem Weg ab
+    /// der Wurzel. Liefert den Grund der Ablehnung oder null und dann den vollständigen Pfad. Die Datei muss nicht existieren.</summary>
+    public static string? DateiGrund(string? datei, string wurzel, out string voll)
+    {
+        voll = "";
+        if (Trendo.Core.Business.SichererPfad.Grund(datei, null, out var v) is { } grund) return grund;
+        var name = Path.GetFileName(v);
+        if (!Path.GetExtension(v).Equals(".mp3", StringComparison.OrdinalIgnoreCase)) return $"„{name}“ ist keine MP3 – Trendo spielt, prüft und übernimmt hier nur MP3-Dateien.";
+        string w;
+        try { w = Path.TrimEndingDirectorySeparator(Path.GetFullPath(wurzel)); }
+        catch (Exception e) when (e is ArgumentException or NotSupportedException or PathTooLongException) { return "Der Podcast-Ordner ist ungültig."; }
+        if (!v.StartsWith(w + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) return $"„{name}“ liegt nicht im Podcast-Ordner von Trendo.";
+        try
+        {
+            for (var p = v; p.Length > w.Length; p = Path.GetDirectoryName(p) ?? "")
+            {
+                FileSystemInfo fi = p == v ? new FileInfo(p) : new DirectoryInfo(p);
+                if (fi.LinkTarget is not null) return $"„{Path.GetFileName(p)}“ ist eine Verknüpfung auf einen anderen Ort – die öffnet Trendo hier nicht.";
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return $"„{name}“ lässt sich nicht prüfen ({e.Message})."; }
+        voll = v; return null;
     }
 
     // ───────────── Reihe ─────────────
@@ -217,7 +253,8 @@ public static class WondercraftReihe
     public static string Uebernehmen(JsonObject r, int nr, string quelle, string ordner)
     {
         var f = Eintrag(r, nr);
-        if (Str(f["datei"]).Length > 0 && File.Exists(Str(f["datei"]))) throw new InvalidOperationException($"Folge {nr} hat schon eine MP3. Entferne sie dort zuerst.");
+        // alter Pfad stammt aus dem Dokument: erst prüfen, dann nachsehen (ein Netzpfad würde schon beim Nachsehen eine Verbindung aufbauen)
+        if (Str(f["datei"]) is { Length: > 0 } alt && (DateiGrund(alt, Path.GetDirectoryName(Path.GetFullPath(ordner)) ?? ordner, out var altVoll) is not null || File.Exists(altVoll))) throw new InvalidOperationException($"Folge {nr} hat schon eine MP3. Entferne sie dort zuerst.");
         if (!File.Exists(quelle)) throw new FileNotFoundException("Die Datei im Download-Ordner ist nicht mehr da.", quelle);
         if (!Path.GetExtension(quelle).Equals(".mp3", StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("Übernommen werden nur MP3-Dateien.");
         Directory.CreateDirectory(ordner);

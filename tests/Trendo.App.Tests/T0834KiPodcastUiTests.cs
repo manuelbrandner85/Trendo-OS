@@ -243,8 +243,167 @@ public class T0834KiPodcast_Ui
     {
         var d = w.ProgramNew(K, "beispiel"); w.Show(K); Settle();
         var quelle = Path.Combine(root, "Wondercraft Folge.mp3"); File.Copy(mp3, quelle, true);
-        d.Edit("Test", x => { WondercraftReihe.Starten(x, 1, DateTime.Now); WondercraftReihe.Uebernehmen(x, 1, quelle, Path.Combine(root, "Podcast")); });
+        d.Edit("Test", x => { WondercraftReihe.Starten(x, 1, DateTime.Now); WondercraftReihe.Uebernehmen(x, 1, quelle, w.WcOrdner(d)); });
         w.Show(K); Settle(); return d;
+    }
+
+    [AvaloniaFact(DisplayName = "T-0834 E2E KI-Podcast: „Bei Wondercraft abmelden“ über Seite, Menüband und Befehl – Nein: Anmeldeordner byte-gleich; Ja: Anmeldung weg")]
+    public async Task Abmelden_mit_Zustimmung()
+    {
+        const string Wirkung = "die Wondercraft-Anmeldung auf diesem PC löschen";
+        var (w, _, root) = Ui.Open(); w.Width = 1600; w.Height = 1000;
+        try
+        {
+            var profil = Path.Combine(root, "web-wondercraft");
+            void Anmelden() { Directory.CreateDirectory(Path.Combine(profil, "Default")); File.WriteAllText(Path.Combine(profil, "Default", "Cookies"), "sitzung=geheim-nur-test"); }
+            Anmelden();
+            w.ProgramNew(K, "beispiel"); w.Show(K); Settle();
+            var m = await PlatteE2E.Bridge(w, K, Path.Combine(root, "bruecke"));
+            w.Show(K); Settle();
+
+            var nein = await PlatteE2E.Nein(w, m, "wc-seite-abmelden", Wirkung, profil);
+            Assert.Contains(profil, nein.Karte);                     // die Karte nennt den Ordner
+            w.Show(K); Settle();
+            await PlatteE2E.Ja(w, m, "wc-seite-abmelden", "web-wondercraft");
+            Assert.False(Directory.Exists(profil));
+
+            Anmelden(); w.Show(K); Settle();
+            await PlatteE2E.Nein(w, m, "prog-cmd-wc-abmelden", Wirkung, profil);
+            w.Show(K); Settle();
+            await PlatteE2E.Ja(w, m, "prog-cmd-wc-abmelden", Wirkung);
+            Assert.False(Directory.Exists(profil));
+
+            Anmelden(); w.Show(K); Settle();
+            var vorher = PlatteE2E.Snap(profil);
+            var b = await PlatteE2E.Rufe(w, m, "befehl", new() { ["name"] = "wc-abmelden" }, false);
+            Assert.True(b.Failed, b.Text); Assert.Contains("Nicht bestätigt", b.Text);
+            Assert.Equal(vorher, PlatteE2E.Snap(profil));
+            w.Show(K); Settle();
+            b = await PlatteE2E.Rufe(w, m, "befehl", new() { ["name"] = "wc-abmelden" }, true);
+            Assert.False(b.Failed, b.Text);
+            Assert.False(Directory.Exists(profil));
+        }
+        finally { PlatteE2E.End(); w.Close(); }
+    }
+
+    sealed class StilleWiedergabe : IAudioOut
+    {
+        public readonly List<string> Geladen = [];
+        public event Action<double, double>? Progress { add { } remove { } }
+        public event Action? Ended { add { } remove { } }
+        public void Load(string file) => Geladen.Add(file);
+        public void SetPause(bool pause) { } public void Seek(double seconds) { } public void SetVolume(int percent) { } public void Stop() { } public void Dispose() { }
+    }
+
+    [AvaloniaFact(DisplayName = "T-0834 KI-Podcast Sicherheit: Abspielen im Trendo-Player; fremde, Netz- und Programmpfade aus dem Dokument werden nie geöffnet, geprüft oder angelegt")]
+    public async Task Sicherheit_Dateipfade()
+    {
+        var (w, launcher, root) = Ui.Open();
+        try
+        {
+            var still = new StilleWiedergabe(); w.AudioOverride = () => still; // nichts laut
+            var d = MitMp3(w, root, RepoDatei("tests", "Trendo.App.Tests", "Daten", "ton-440hz-2s.mp3"));
+            var echt = WondercraftReihe.Folgen(d.Data)[0].Datei;
+            Assert.StartsWith(w.WcWurzel, echt);
+            Tap(w, "wc-abspielen-1");
+            Assert.Equal([echt], still.Geladen);                     // im Trendo-Player …
+            Assert.DoesNotContain(launcher.Opened, o => o.Contains(".mp3", StringComparison.OrdinalIgnoreCase)); // … nie über die Windows-Dateizuordnung
+            Assert.Contains(w.Core.Audit.ReadAll(), a => a.Action == "kipodcast.abspielen");
+            Assert.DoesNotContain("Launch(f.Datei)", File.ReadAllText(RepoDatei("src", "Trendo.App", "MainWindow.KiPodcast.cs")));
+
+            // Netz- und Gerätepfade: die Dokumentschicht entschärft sie schon beim Speichern („gesperrt: …“, T-0829e); WcDatei weist sie auch selbst ab
+            foreach (var p in new[] { @"\\server\freigabe\Folge.mp3", "//server/freigabe/Folge.mp3", @"\\?\C:\Folge.mp3", @"\\.\C:\Folge.mp3" })
+            {
+                Assert.Null(w.WcDatei(new WondercraftReihe.Folge(1, "", 1, null, p, [false]), out var g));
+                Assert.Contains("Netzwerk", g);
+            }
+            var draussen = Path.Combine(root, "draussen.mp3"); File.Copy(echt, draussen);
+            var programm = Path.Combine(Path.GetDirectoryName(echt)!, "start.exe"); File.Copy(echt, programm);
+            foreach (var (pfad, grund) in new[] { (@"\\server\freigabe\Folge.mp3", ""), (@"\\?\C:\Folge.mp3", ""), (@"\\.\C:\Folge.mp3", ""), (draussen, "nicht im Podcast-Ordner"), (programm, "keine MP3") })
+            {
+                d.Edit("fremder Pfad", x => ((System.Text.Json.Nodes.JsonObject)((System.Text.Json.Nodes.JsonArray)x["folgen"]!)[0]!)["datei"] = pfad);
+                w.Show(K); Settle();
+                Assert.Contains("nutzt Trendo nicht", w.Find<TextBlock>("wc-datei-1").Text);
+                Assert.Contains(grund, w.Find<TextBlock>("wc-datei-1").Text);
+                Assert.False(w.Find<Button>("wc-abspielen-1").IsEnabled); Assert.False(w.Find<Button>("wc-anlegen-1").IsEnabled); Assert.False(w.Find<Button>("wc-pruefen-1").IsEnabled);
+                w.WcAbspielen(d, 1);                                  // auch am Befehl gesperrt, nicht nur am Knopf
+                Assert.Contains("nutzt Trendo nicht", w.ProgramMessage(K)); Assert.Contains(grund, w.ProgramMessage(K));
+                Assert.False(await w.WcPruefen(d, 1));
+                Assert.Null(await w.WcImPodcastStudio(d, 1));
+                Assert.Single(still.Geladen);
+                Assert.DoesNotContain(launcher.Opened, o => o.Contains(pfad, StringComparison.OrdinalIgnoreCase));
+            }
+            // ein fremder Pfad sperrt keine neue Übernahme durch Nachsehen im Netz: Trendo verlangt erst „lösen“
+            Assert.Throws<InvalidOperationException>(() => d.Edit("x", x => WondercraftReihe.Uebernehmen(x, 1, draussen, w.WcOrdner(d))));
+        }
+        finally { w.Close(); }
+    }
+
+    [AvaloniaFact(DisplayName = "T-0834 KI-Podcast Sicherheit: Seitenaufrufe und neue Fenster nur gefiltert in der eigenen Ansicht, nie als eigenes Popup")]
+    public void Sicherheit_Fenster()
+    {
+        var (w, launcher, _) = Ui.Open();
+        try
+        {
+            var quelle = File.ReadAllText(RepoDatei("src", "Trendo.App", "MainWindow.KiPodcast.cs"));
+            Assert.DoesNotContain("Handled = false", quelle);       // nie ein eigenes Popup (dafür gälte der Filter nicht)
+            Assert.Contains("e.Handled = true;", quelle);
+            var anmelden = new Uri("https://www.wondercraft.ai/login");
+            Assert.Equal(anmelden, w.WcNeuesFenster(anmelden));      // erlaubt: in der vorhandenen, gefilterten Ansicht
+            Assert.Empty(launcher.Opened);
+            foreach (var u in new[] { "data:text/html,<b>x</b>", "about:srcdoc", "blob:https://www.example.com/1", "file:///C:/Windows/win.ini", "http://www.wondercraft.ai/" })
+            {
+                Assert.Null(w.WcNeuesFenster(new Uri(u))); Assert.False(w.WcSeitenaufruf(new Uri(u)));
+                Assert.Empty(launcher.Opened);                       // keine https-Adresse: auch nicht im normalen Browser
+            }
+            Assert.True(w.WcSeitenaufruf(new Uri("blob:https://app.wondercraft.ai/abc")));
+            Assert.True(w.WcSeitenaufruf(new Uri("about:blank")));
+            var fremd = new Uri("https://cdn.example.net/folge.mp3");
+            Assert.Null(w.WcNeuesFenster(fremd));                    // fremd: nur im normalen Browser (dort lädt die Person die Folge herunter)
+            Assert.Equal([fremd.AbsoluteUri], launcher.Opened);
+            Assert.False(w.WcSeitenaufruf(new Uri("https://www.example.com/werbung")));
+            Assert.Single(launcher.Opened);                          // höchstens einmal je 3 Sekunden – keine Fensterflut
+        }
+        finally { w.Close(); }
+    }
+
+    [AvaloniaFact(DisplayName = "T-0834 KI-Podcast im Kinderprofil: fremde Adressen öffnen sich erst nach Freigabe eines Erwachsenen, genau einmal")]
+    public void Kinderprofil_extern()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "trendo-ui-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(root);
+        new UserSettings { Child = true, Name = "Kind" }.Save(root);
+        var launcher = new FakeLauncher();
+        var core = new TrendoCore(root, new InMemorySecretStore(), launcher, offline: false);
+        var w = new MainWindow(core, new AppOptions(root, null, 0, false, Isolated: true), new Probe("browser"));
+        w.Show(); Settle();
+        try
+        {
+            Open(w, K, "beispiel");
+            var fremd = new Uri("https://www.example.com/spiel");
+            Assert.Null(w.WcNeuesFenster(fremd));                    // Popup einer Seite
+            Assert.False(w.WcSeitenaufruf(fremd));                   // Link in der Seite: noch offen, keine zweite Anfrage
+            Assert.Empty(launcher.Opened);
+            var anfrage = Assert.Single(w.Core.Approvals.Pending(), a => a.Action == "kipodcast.extern");
+            Assert.Equal(fremd.AbsoluteUri, anfrage.Target);
+            Assert.Contains("www.example.com", w.ProgramMessage(K)); Assert.Contains("Freigaben", w.ProgramMessage(K));
+            Assert.Throws<UnauthorizedAccessException>(() => w.Core.Approvals.Approve(anfrage.Id, Principal.ChildProfile));
+            w.Show(K); Settle();
+            Assert.Null(w.TryFind<Button>("wc-extern-oeffnen"));     // erst nach der Freigabe
+
+            w.Core.Approvals.Approve(anfrage.Id, Principal.LocalOwner); // ein Erwachsener erlaubt es unter „Freigaben“
+            w.Show(K); Settle();
+            Tap(w, "wc-extern-oeffnen");
+            Assert.Equal([fremd.AbsoluteUri], launcher.Opened);
+            Assert.Contains(w.Core.Audit.ReadAll(), a => a.Action == "execution.done" && a.Detail.Contains(anfrage.Id));
+            w.Show(K); Settle();
+            Assert.Null(w.TryFind<Button>("wc-extern-oeffnen"));     // genau einmal
+            w.WcExternOeffnen(); Assert.Single(launcher.Opened);
+
+            Tap(w, "wc-bedingungen-oeffnen");                        // auch der Bedingungen-Link fragt im Kinderprofil erst
+            Assert.Single(launcher.Opened);
+            Assert.Single(w.Core.Approvals.Pending(), a => a.Action == "kipodcast.extern" && a.Target == WondercraftReihe.BedingungenUrl);
+        }
+        finally { w.Close(); }
     }
 
     [AvaloniaFact(DisplayName = "T-0834 KI-Podcast B: Begriffsliste (Vorschlag, Hinweis ändern, Ablehnung bleibt im Feld, Name ergänzen), Regie und Aussprache im Einfügetext, Feintuning mit Quelle")]
@@ -266,11 +425,14 @@ public class T0834KiPodcast_Ui
             Assert.Equal("englisch: Mie-di-a", WondercraftKlang.Begriffe(d.Data)[2].Hinweis);
             // zu langes Wort: abgelehnt, bleibt im Feld stehen (T-0829a2), dann berichtigt
             var zuLang = new string('w', 61);
-            Tippe(w, "wc-begriff-neu", zuLang);
+            w.Find<TextBox>("wc-begriff-neu").Text = zuLang; Tap(w, "wc-begriff-hinzu");
             Assert.Contains("zu lang", w.ProgramError(K)!.Technical + " " + w.ProgramError(K)!.Sentence);
             Assert.Equal(zuLang, w.Find<TextBox>("wc-begriff-neu").Text);
             Assert.Equal(4, WondercraftKlang.Begriffe(d.Data).Count);
-            Tippe(w, "wc-begriff-neu", "Erika Muster");
+            Tippe(w, "wc-begriff-neu", "Erika M");                    // Verlassen des Feldes fügt nichts hinzu (T-0830d)
+            Assert.Equal(4, WondercraftKlang.Begriffe(d.Data).Count); Assert.Equal("Erika M", w.Find<TextBox>("wc-begriff-neu").Text);
+            w.Find<TextBox>("wc-begriff-neu").Text = "Erika Muster"; Tap(w, "wc-begriff-hinzu");
+            Assert.Equal("", w.Find<TextBox>("wc-begriff-neu").Text);
             Assert.Null(w.ProgramError(K));
             Assert.Contains(WondercraftKlang.Begriffe(d.Data), b => b.Wort == "Erika Muster" && b.Art == "eigener Begriff");
             // entfernen bleibt entfernt

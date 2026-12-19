@@ -91,6 +91,10 @@ public class T0813ZustimmungAbdeckung(ITestOutputHelper log)
         new("wiz-img-finish", "Setup-Abbild", "löschen (Abbild) und Trendo vom PC entfernen", L, T14 + "SetupAbbild_write_and_finish"),
         new("fp-clean-yes", "Spiele", "löschen", L, T15 + "Spiele_fp_clean"),
         new("game-mixamo-signout", "Spiele", "löschen", L, T14 + "Spiele_mixamo_signout"),
+        // T-0834: Wondercraft-Anmeldung löschen – Knopf auf der Seite, Knopf im Menüband und derselbe Befehl über das Werkzeug „befehl“
+        new("wc-seite-abmelden", "KI-Podcast (Wondercraft)", "löschen", L, "T0834KiPodcast_Ui.Abmelden_mit_Zustimmung"),
+        new("prog-cmd-wc-abmelden", "KI-Podcast (Wondercraft)", "löschen", L, "T0834KiPodcast_Ui.Abmelden_mit_Zustimmung"),
+        new("wc-abmelden", "KI-Podcast (Wondercraft)", "löschen", L, "T0834KiPodcast_Ui.Abmelden_mit_Zustimmung"),
         new("phone-easy-remove-*", "Handy", "löschen", L, T14 + "Handy_remove_device"),
         new("tv-src-remove-*", "TV", "löschen", L, T14 + "Tv_source_remove"),
         new("web-seite-loeschen-*", "Webdesign", "löschen", L, T14 + "Webdesign_page_delete"),
@@ -193,6 +197,7 @@ public class T0813ZustimmungAbdeckung(ITestOutputHelper log)
         foreach (Match x in Regex.Matches(body, @"(?:Klick|Nein|Ja)\(w2?, m, ""([^""]+-)"" \+ ")) ids.Add(x.Groups[1].Value + "x"); // T-0814: „vb-del-“ + Id
         foreach (Match x in Regex.Matches(body, @"\[""ziel""\] = ""([^""]+)""")) ids.Add(x.Groups[1].Value);
         foreach (Match x in Regex.Matches(body, @"trendo:klick \| ([a-z0-9-]+)")) ids.Add(x.Groups[1].Value);
+        foreach (Match x in Regex.Matches(body, @"Rufe\(w2?, m, ""befehl"", new(?:\(\)| JsonObject) \{ \[""name""\] = ""([^""]+)""")) ids.Add(x.Groups[1].Value); // T-0834: Menübandbefehl über das Werkzeug „befehl“
         // Kennung aus einer Variablen (Schleife über mehrere Knöpfe): dann zählen die Kennungen, die im selben Test als Text stehen
         if (Regex.IsMatch(body, @"(?:Ziel\(|(?:Klick|Nein|Ja)\(w, m, )[a-z]\w*[,)]"))
             foreach (Match x in Regex.Matches(body, @"""([a-z0-9][a-z0-9-]+)""")) ids.Add(x.Groups[1].Value);

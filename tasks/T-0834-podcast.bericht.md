@@ -81,6 +81,45 @@ Trendo kann die Stimmen bei Wondercraft nicht selbst verändern. Umgesetzt ist d
 - Durch das neue Programm verschob sich die Aufteilung von T-0830 (3). Dabei fiel auf, dass die Suche im Studio „Verträge“ (`con-suche`) ohne Änderungsmarke in den Dokumentdaten stand: Strg+S speicherte sie, Autosichern nicht.
 - Die Suche ist jetzt Ansichtszustand je offenem Dokument. Ältere Dateien liefern den Anfangswert.
 
+## Sicherheitsprüfung (19.12.2026): drei Befunde, behoben
+
+1. **HOCH – MP3-Pfad aus dem Dokument ungeprüft (Abspielen, Anlegen, Prüfen, Anzeige, Übernahme):**
+   - `Launch(f.Datei)`, `PodcAddFiles`, `AudioFile.Read` und `File.Exists` liefen ungeprüft auf den Pfad aus dem Dokument.
+   - Jetzt prüft `WondercraftReihe.DateiGrund` vor jedem Zugriff, auch vor dem bloßen Nachsehen. Grundlage ist die vorhandene Prüfung `SichererPfad.Grund` (kein Netz- oder Gerätepfad, kein „..“, kein Datenstrom, kein Netzlaufwerk). Dazu kommen:
+     - nur .mp3;
+     - nur innerhalb des Podcast-Ordners von Trendo;
+     - keine Verknüpfung (Junction oder Symlink) auf dem Weg ab diesem Ordner.
+   - Bei Ablehnung sind Knopf und Befehl gesperrt, mit verständlicher Meldung.
+   - Auch `Uebernehmen` sieht beim alten Pfad erst nach der Prüfung nach.
+   - „Abspielen“ spielt im Trendo-Player (`MusicPlay`), nie mehr über die Windows-Dateizuordnung.
+   - Abweichung: Erlaubt ist der Podcast-Ordner aller Reihen (`…\Podcast\Wondercraft`), nicht nur der Unterordner der Reihe. Grund: Nach einer Umbenennung des Reihentitels liegt eine schon übernommene Folge im alten Unterordner und bliebe sonst unbrauchbar. Ein Pfad aus diesem Bereich stammt immer von Trendos eigener Kopie.
+   - Den Grundsatz „Ordner, Endung, Link“ prüft `DateiGrund` selbst. `PfadErlauben` (Freigabe durch die Person) wird hier bewusst nicht genutzt, denn eine Freigabe würde den Ordnerzwang aufheben.
+2. **MITTEL – Navigationserlaubnis zu weit:**
+   - `blob:`, `data:` und `about:` sowie jede Adresse mit .mp3/.wav/.m4a gingen als Seitenaufruf durch.
+   - Jetzt gilt:
+     - Innen-Seiten nur per https;
+     - `about:` nur als `about:blank`;
+     - `data:` nie;
+     - `blob:` nur, wenn der Ursprung selbst eine Wondercraft-Seite ist;
+     - Tondateien fremder Rechner öffnet der normale Browser, dort lädt die Person herunter und Trendo findet die MP3 im Download-Ordner.
+   - Abweichung (WC-33, offen): Das Download-Ereignis kann ich nicht nutzen. Avalonia 12.1.1 bietet keins; das habe ich per Reflection über die eingebundene Bibliothek geprüft.
+   - Ein Zugriff auf `CoreWebView2.DownloadStarting` bräuchte das Paket Microsoft.Web.WebView2. Das wäre ein Download und eine neue Abhängigkeit und braucht Zustimmung.
+   - Selbst geschriebene COM-Aufrufe wären auf GitHub nicht prüfbar und könnten das Programm zum Absturz bringen.
+   - Downloads, die die Wondercraft-Seite selbst auslöst (gleicher Ursprung), speichert WebView2 wie bisher in den Download-Ordner.
+3. **HOCH – Popups am Filter vorbei:**
+   - `NewWindowRequested` setzte für erlaubte Adressen `Handled = false`, und WebView2 öffnete eigene Fenster ohne den Filter.
+   - Jetzt ist `Handled` immer true. Erlaubte Adressen lädt die vorhandene, gefilterte Ansicht, alles andere geht geprüft an den normalen Browser.
+   - Im Kinderprofil öffnet `WcExtern` (auch der Bedingungen-Link) erst nach Freigabe eines Erwachsenen unter „Freigaben“, genau einmal über „Freigegebene Adresse öffnen“.
+   - Einschränkung: Eine Anmeldung per Popup (z. B. Google), die auf `window.opener` angewiesen ist, kann in der Hauptansicht scheitern. Dann hilft „Im Browser öffnen“. Prüfbar ist das nur am PC mit Konto (WC-19).
+
+**Zweiter GitHub-Lauf 50435330617 (Stand 54624bf4f):** Rot war nur T-0813 „jede Aktion der zentralen Liste steht in der E2E-Tabelle“, ausgelöst durch die drei neuen Abmelde-Einträge. Behoben mit dem echten Ende-zu-Ende-Test `T0834KiPodcast_Ui.Abmelden_mit_Zustimmung`. Er prüft Seite, Menüband und das Werkzeug „befehl“, jeweils Nein (byte-gleich) und Ja (Anmeldung weg). Der Wächter `T0813ZustimmungAbdeckung.Bedient` erkennt dafür jetzt auch `Rufe(w, m, "befehl", new() { ["name"] = "…" })`. Das ist eine Erweiterung, keine Lockerung. Alle übrigen 7883 Kern-Tests waren grün, die früher wackelnden T-0825a und T-0755 ebenfalls.
+
+Im selben Lauf war in App-Gruppe 10 T-0830d (Teil 2) rot. Ursache war `wc-begriff-neu`: Das Feld übernahm beim Verlassen und beim Autosichern, deshalb wurde halb Getipptes („7“) zum Begriff. Jetzt ist es ein einfaches Feld mit „Hinzufügen“ und Eingabetaste, wie in Garten und Mahnungen. Der getippte Text bleibt als Ansichtszustand je Dokument stehen, auch nach einer Ablehnung (T-0829a2). Lokal ist T-0830d Teil 2 danach grün.
+
+Tests:
+- Kern: `T0834KiPodcastTests.Adressen` (jeder abgelehnte Fall), `Dateipfad_geprueft`, `Dateipfad_ohne_Verknuepfung` (echte Junction).
+- UI: `T0834KiPodcast_Ui.Sicherheit_Dateipfade`, `Sicherheit_Fenster`, `Kinderprofil_extern`.
+
 ## Abweichungen mit Grund
 
 - **Eingebauter Browser:** Trendo hatte schon WebView2 über Mixamo und den 3D-Druck. Deshalb ist die Seite eingebaut statt im Standardbrowser. „Im Browser öffnen“ bleibt für den Fall, dass eine Anmeldung im Fenster nicht klappt.

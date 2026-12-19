@@ -1,6 +1,6 @@
 # KI-Podcast (Wondercraft) – Umsetzungsstand
 
-Studio: KI-Podcast (Wondercraft) (STUDIO-AIPODCAST-01) · Bereich: Kreativ & Medien · Seite: `ki-podcast-programm` · Stand: 0.9.152 (Stand 983af37)
+Studio: KI-Podcast (Wondercraft) (STUDIO-AIPODCAST-01) · Bereich: Kreativ & Medien · Seite: `ki-podcast-programm` · Stand: 0.9.152 (Stand 54624bf)
 
 Stufen: Geplant · In Arbeit · Implementiert · Getestet · Blockiert. „Getestet“ nur, wenn der zugehörige Test im letzten echten Lauf bestanden hat.
 
@@ -12,9 +12,9 @@ Stufen: Geplant · In Arbeit · Implementiert · Getestet · Blockiert. „Getes
 | WC-04 | Deutscher Einfügetext je Folge: Folge n von N, Thema, Sprache, Länge, Bezug auf vorige und nächste Folge, Zusammenfassung in der letzten; höchstens 1500 Zeichen | Implementiert | `T0834KiPodcastTests.Einfuegetext` |
 | WC-05 | „Text kopieren“ in die Zwischenablage, „Folge starten“ kopiert, hakt Schritt 1 ab, merkt den Startzeitpunkt und öffnet die Seite | Implementiert | `T0834KiPodcast_Ui` |
 | WC-06 | Checkliste mit sieben Schritten je Folge, abhaken und zurücknehmen, gespeichert im Dokument; ganz sichtbar bei der aktuellen Folge, die übrigen zeigen „n von 7 erledigt“ | Implementiert | `T0834KiPodcastTests.Checkliste, T0834KiPodcast_Ui` |
-| WC-07 | Wondercraft-Seite im eingebauten Browser (WebView2, eigenes Profil wie bei Mixamo); im Fenster bleiben nur Wondercraft, Anmeldeseiten (Google, Apple, Microsoft) und Tondateien, alles andere öffnet der normale Browser | Implementiert | `T0834KiPodcastTests.Adressen, T0834KiPodcast_Ui` |
+| WC-07 | Wondercraft-Seite im eingebauten Browser (WebView2, eigenes Profil wie bei Mixamo); im Fenster bleiben nur Wondercraft und Anmeldeseiten (Google, Apple, Microsoft), alles andere öffnet der normale Browser (Sicherheitsprüfung: keine Tondateien fremder Rechner, kein „data:“, „about:“ nur blank, „blob:“ nur mit Wondercraft-Ursprung) | Implementiert | `T0834KiPodcastTests.Adressen, T0834KiPodcast_Ui` |
 | WC-08 | „Im Browser öffnen“ als Ausweg, falls die Anmeldung im Fenster nicht klappt | Implementiert | `T0834KiPodcast_Ui.Browser_und_Abmelden` |
-| WC-09 | „Bei Wondercraft abmelden (Sitzung löschen)“ verwirft das Browserprofil | Implementiert | `T0834KiPodcast_Ui.Browser_und_Abmelden` |
+| WC-09 | „Bei Wondercraft abmelden (Sitzung löschen)“ verwirft das Browserprofil | Implementiert | `T0834KiPodcast_Ui.Browser_und_Abmelden, T0834KiPodcast_Ui.Abmelden_mit_Zustimmung (Claude nur mit Zustimmung, Nein byte-gleich)` |
 | WC-10 | Hinweise: kostenloses Konto zum Herunterladen legt die Person selbst an; für Veröffentlichung gelten die Bedingungen von Wondercraft (nur Verweis, nichts erfunden) | Implementiert | `T0834KiPodcast_Ui, T0834KiPodcastTests.Uebernahme` |
 | WC-11 | Download-Ordner nur nach Zustimmung beobachten, jederzeit beenden; ohne Zustimmung sieht Trendo nicht nach | Implementiert | `T0834KiPodcast_Ui` |
 | WC-12 | Nur MP3, die nach dem Start einer Folge entstanden; keine halben Downloads, keine leeren Dateien, abgelehnte nicht wieder | Implementiert | `T0834KiPodcastTests.Kandidaten, T0834KiPodcast_Ui` |
@@ -34,5 +34,10 @@ Stufen: Geplant · In Arbeit · Implementiert · Getestet · Blockiert. „Getes
 | WC-26 | Feintuning im Wondercraft-Studio: nur was wondercraft.ai öffentlich schreibt, mit Quelle; ehrlicher Hinweis, dass der Plan dazu nichts sagt; Bedingungen nur verlinkt | Implementiert | `T0834KiPodcastTests.Feintuning_belegt, T0834KiPodcast_Ui.Begriffe_und_Regie` |
 | WC-27 | Echte Ausspracheprüfung mit whisper.cpp auf einer echten deutschen Sprachaufnahme | Geplant | `T0834KiPodcast_Ui.Echte_Spracherkennung` |
 | WC-28 | Höchstlänge des Eingabefelds auf der Gratisseite | Geplant | `–` |
+| WC-29 | Sicherheit: MP3-Pfad aus dem Dokument vor jedem Zugriff geprüft – nur .mp3 im Podcast-Ordner von Trendo, kein Netz- oder Gerätepfad (\\server, \\?\, \\.\), kein „..“, kein Datenstrom, keine Verknüpfung (Junction, Symlink); sonst verständliche Meldung | Implementiert | `T0834KiPodcastTests.Dateipfad_geprueft, T0834KiPodcastTests.Dateipfad_ohne_Verknuepfung, T0834KiPodcast_Ui.Sicherheit_Dateipfade` |
+| WC-30 | „Abspielen“ im Trendo-Player (Medien), nie über die Windows-Dateizuordnung | Implementiert | `T0834KiPodcast_Ui.Sicherheit_Dateipfade` |
+| WC-31 | Neue Fenster einer Seite nie als eigenes Popup: erlaubte Adressen lädt die gefilterte Ansicht, alles andere der normale Browser (höchstens einmal je 3 s) | Implementiert | `T0834KiPodcast_Ui.Sicherheit_Fenster` |
+| WC-32 | Kinderprofil: fremde Adressen aus der Seite und der Bedingungen-Link öffnen sich erst nach Freigabe eines Erwachsenen, genau einmal | Implementiert | `T0834KiPodcast_Ui.Kinderprofil_extern` |
+| WC-33 | Downloads über das Download-Ereignis der Webansicht (Quelle prüfen) | Geplant | `–` |
 
-0 von 28 Funktionen getestet (noch kein Testlauf eingelesen).
+0 von 33 Funktionen getestet (noch kein Testlauf eingelesen).

@@ -1,6 +1,6 @@
 # KI-Podcast (Wondercraft) – Produktionspaket
 
-Studio: KI-Podcast (Wondercraft) (STUDIO-AIPODCAST-01) · Bereich: Kreativ & Medien · Seite: `ki-podcast-programm` · Stand: 0.9.152 (Stand 983af37)
+Studio: KI-Podcast (Wondercraft) (STUDIO-AIPODCAST-01) · Bereich: Kreativ & Medien · Seite: `ki-podcast-programm` · Stand: 0.9.152 (Stand 54624bf)
 
 Arbeitsfläche: Reihe planen, Wondercraft-Seite im eingebauten Browser (die Person bedient sie selbst), Einfügetext und Checkliste je Folge, Übernahme der MP3 aus dem Download-Ordner nach Zustimmung  
 Modulstatus (Register, Belege, Testlauf): IMPLEMENTED / Test NOT_RUN (kein Testlauf eingelesen)  

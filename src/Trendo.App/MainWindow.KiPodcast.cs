@@ -38,6 +38,7 @@ public partial class MainWindow
     public Func<string, Task<string?>>? WcWhisperOverride { get; set; }
 
     bool _wcWebOpen; NativeWebView? _wcWeb; FileSystemWatcher? _wcWatch; Avalonia.Threading.DispatcherTimer? _wcTimer; string? _wcDoc; bool _wcSucht;
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ProgramDocument, string> _wcBegriffNeu = new();
     bool _wcFeinAuf; ApprovalRequest? _wcFreigabe; DateTime _wcLetzterStart = DateTime.MinValue;
 
     Uri WcSeite => WcSeiteOverride ?? new Uri(WondercraftReihe.Url);
@@ -68,7 +69,7 @@ public partial class MainWindow
             ]),
             ("Übernehmen", [
                 new ProgramCmd("wc-nachsehen", "Nach neuer MP3 sehen", d => _ = WcNachsehen(d), Tip: "Im Download-Ordner nach einer neuen MP3 sehen (nur nach deiner Zustimmung).") { NurPerson = true },
-                new ProgramCmd("wc-ordner", "Podcast-Ordner öffnen", d => Launch(WcOrdner(d)), Tip: "Ordner mit den übernommenen MP3 dieser Reihe öffnen"),
+                new ProgramCmd("wc-ordner", "Podcast-Ordner öffnen", d => Launch(WcOrdner(d)), Tip: "Ordner mit den übernommenen MP3 dieser Reihe öffnen"), // Ordner baut Trendo selbst (SafeName), kein Pfad aus dem Dokument
             ]),
         ],
         Exports =
@@ -87,11 +88,45 @@ public partial class MainWindow
             + "eine Folge zum Schneiden, mit Kapiteln, Intro und Outro. " + WondercraftReihe.LaengeEhrlich,
     }, "wondercraft", "ki podcast", "ki-podcast", "ai podcast", "podcast generator", "podcast reihe", "podcast-reihe", "podcast erstellen lassen");
 
-    string WcOrdner(ProgramDocument d)
+    internal string WcOrdner(ProgramDocument d)
     {
         var titel = WondercraftReihe.Titel(d.Data);
-        var dir = Path.Combine(WorkFolder("Podcast"), "Wondercraft", DevStudio.SafeName(titel.Length > 0 ? titel : "Reihe"));
+        var dir = Path.Combine(WcWurzel, DevStudio.SafeName(titel.Length > 0 ? titel : "Reihe"));
         Directory.CreateDirectory(dir); return dir;
+    }
+
+    /// <summary>Podcast-Ordner aller Reihen. Übernommene MP3 liegen darunter; ein umbenannter Reihentitel lässt ältere Folgen im alten Unterordner gültig.</summary>
+    internal string WcWurzel => Path.Combine(WorkFolder("Podcast"), "Wondercraft");
+
+    /// <summary>Geprüfter MP3-Pfad einer Folge (<see cref="WondercraftReihe.DateiGrund"/>) – null ohne Datei oder bei Ablehnung (dann mit Grund).
+    /// Vor jedem File.Exists, Abspielen, Prüfen und Anlegen.</summary>
+    internal string? WcDatei(WondercraftReihe.Folge f, out string? grund)
+    {
+        grund = null;
+        if (f.Datei.Length == 0) return null;
+        grund = WondercraftReihe.DateiGrund(f.Datei, WcWurzel, out var voll);
+        return grund is null ? voll : null;
+    }
+
+    /// <summary>Vorhandene, geprüfte MP3 einer Folge für einen Befehl – sonst null mit verständlicher Meldung.</summary>
+    string? WcMp3(ProgramDocument d, int nr, string ohneDatei)
+    {
+        var f = WondercraftReihe.Folgen(d.Data).ElementAtOrDefault(nr - 1);
+        string? meldung = null, pfad = null;
+        if (f is null || f.Datei.Length == 0) meldung = ohneDatei;
+        else if (WcDatei(f, out var grund) is not { } p) meldung = $"Die MP3 von Folge {nr} nutzt Trendo nicht: {grund} Übernimm die Folge neu aus dem Download-Ordner.";
+        else if (!File.Exists(p)) meldung = ohneDatei;
+        else pfad = p;
+        if (meldung is not null) { _progMsg[WcKey] = meldung; Show(WcKey); }
+        return pfad;
+    }
+
+    /// <summary>„Abspielen“: im Trendo-Player (Medien), nie über die Windows-Dateizuordnung.</summary>
+    public void WcAbspielen(ProgramDocument d, int nr)
+    {
+        if (WcMp3(d, nr, $"Folge {nr} hat noch keine MP3 – erst herunterladen und übernehmen.") is not { } pfad) return;
+        _core.Audit.Append(CurrentPrincipal.Name, "kipodcast.abspielen", $"Folge {nr}");
+        MusicPlay([pfad], 0, WcKey);
     }
 
     static string WcAlleTexte(ProgramDocument d)
@@ -122,11 +157,50 @@ public partial class MainWindow
         }
     }
 
-    /// <summary>Fremde Adresse im normalen Browser – höchstens einmal je 3 Sekunden, damit eine Seite keine Fensterflut auslöst.</summary>
-    void WcExtern(Uri u)
+    /// <summary>Fremde Adresse im normalen Browser – höchstens einmal je 3 Sekunden, damit eine Seite keine Fensterflut auslöst.
+    /// Im Kinderprofil nur nach Freigabe eines Erwachsenen: erst eine Anfrage unter „Freigaben“, nach der Freigabe öffnet „Freigegebene Adresse öffnen“
+    /// sie genau einmal. Öffentlich für Tests.</summary>
+    public void WcExtern(Uri u)
     {
-        if (u.Scheme != "https" || DateTime.UtcNow - _wcLetzterStart < TimeSpan.FromSeconds(3)) return;
+        if (u.Scheme != "https" || _core.Offline) return;
+        if (!CanApprove)
+        {
+            if (_wcExternFreigabe is { State: ApprovalState.Pending } offen && offen.Target == u.AbsoluteUri) return;
+            try { _wcExternFreigabe = _core.Approvals.Request(CurrentPrincipal, WcExternAktion, "Adresse aus dem KI-Podcast im Browser öffnen: " + u.Host, u.AbsoluteUri, TimeSpan.FromMinutes(30)); }
+            catch (UnauthorizedAccessException) { _progMsg[WcKey] = NurErwachsene; return; }
+            _progMsg[WcKey] = $"„{u.Host}“ öffnet sich erst, wenn ein Erwachsener es unter „Freigaben“ erlaubt."; Show(WcKey);
+            return;
+        }
+        if (DateTime.UtcNow - _wcLetzterStart < TimeSpan.FromSeconds(3)) return;
         _wcLetzterStart = DateTime.UtcNow; LaunchWeb(u.AbsoluteUri);
+    }
+
+    const string WcExternAktion = "kipodcast.extern";
+    ApprovalRequest? _wcExternFreigabe;
+
+    /// <summary>Kinderprofil: die von einem Erwachsenen freigegebene Adresse genau einmal öffnen.</summary>
+    public void WcExternOeffnen()
+    {
+        if (_wcExternFreigabe is not { State: ApprovalState.Approved } f) return;
+        _wcExternFreigabe = null;
+        try { _core.Approvals.Execute(f.Id, WcExternAktion, f.Target, () => true); }
+        catch (ApprovalException e) { _progMsg[WcKey] = "Die Freigabe gilt nicht mehr (" + e.Message + ")."; Show(WcKey); return; }
+        LaunchWeb(f.Target); _progMsg[WcKey] = ""; Show(WcKey);
+    }
+
+    /// <summary>Darf dieser Seitenaufruf in der eingebauten Ansicht laufen? (Ersatzseite der Tests nur mit Rechner und Anschluss.)</summary>
+    internal bool WcInnen(Uri u) => WondercraftReihe.Erlaubt(u) || WcSeiteOverride is { } o && u.Scheme == o.Scheme && u.Host == o.Host && u.Port == o.Port;
+
+    /// <summary>Seitenaufruf der Hauptansicht: erlaubt → weiter; sonst abbrechen und (geprüft) im normalen Browser. Öffentlich für Tests.</summary>
+    public bool WcSeitenaufruf(Uri u) { if (WcInnen(u)) return true; WcExtern(u); return false; }
+
+    /// <summary>Neues Fenster einer Seite: nie ein eigenes Popup (dafür gälte der Filter nicht). Erlaubte Adressen lädt die vorhandene, gefilterte
+    /// Ansicht; alles andere geht geprüft an den normalen Browser. Liefert die Adresse, die die Ansicht laden soll, sonst null. Öffentlich für Tests.</summary>
+    public Uri? WcNeuesFenster(Uri? u)
+    {
+        if (u is null) return null;
+        if (WcInnen(u)) return u;
+        WcExtern(u); return null;
     }
 
     NativeWebView WcWeb()
@@ -136,15 +210,11 @@ public partial class MainWindow
         var web = new NativeWebView { Name = "wc-web", Height = 640 };
         // eigenes Profil: die Anmeldung bleibt in Trendo, Trendo liest keine Anmeldedaten; „Abmelden“ verwirft es
         web.EnvironmentRequested += (_, e) => { if (e is WindowsWebView2EnvironmentRequestedEventArgs w) { Directory.CreateDirectory(profil); w.UserDataFolder = profil; } };
-        web.NavigationStarted += (_, e) =>
-        {
-            if (e.Request is { } u && !(WondercraftReihe.Erlaubt(u) || (WcSeiteOverride is { } o && u.Host == o.Host && u.Port == o.Port))) { e.Cancel = true; WcExtern(u); }
-        };
+        web.NavigationStarted += (_, e) => { if (e.Request is { } u && !WcSeitenaufruf(u)) e.Cancel = true; };
         web.NewWindowRequested += (_, e) =>
         {
-            if (e.Request is { } u && WondercraftReihe.Erlaubt(u)) { e.Handled = false; return; } // Anmelde- oder Downloadfenster in Trendo lassen
-            if (e.Request is { } l) WcExtern(l);
-            e.Handled = true;
+            e.Handled = true; // immer: ein eigenes Popup-Fenster liefe am Filter vorbei (Sicherheitsprüfung T-0834)
+            if (WcNeuesFenster(e.Request) is { } ziel) web.Navigate(ziel);
         };
         return _wcWeb = web;
     }
@@ -305,8 +375,8 @@ public partial class MainWindow
     /// <summary>Übernommene Folge als neues Dokument im Studio „Podcast aufnehmen“ anlegen (Titel, Beschreibung mit Herkunft, erstes Kapitel, Spur).</summary>
     public async Task<ProgramDocument?> WcImPodcastStudio(ProgramDocument d, int nr)
     {
-        var f = WondercraftReihe.Folgen(d.Data).ElementAtOrDefault(nr - 1);
-        if (f is null || f.Datei.Length == 0 || !File.Exists(f.Datei)) { _progMsg[WcKey] = $"Folge {nr} hat noch keine MP3 – erst herunterladen und übernehmen."; Show(WcKey); return null; }
+        if (WcMp3(d, nr, $"Folge {nr} hat noch keine MP3 – erst herunterladen und übernehmen.") is not { } mp3) return null;
+        var f = WondercraftReihe.Folgen(d.Data)[nr - 1];
         var titel = WondercraftReihe.Titel(d.Data);
         var p = ProgramNew(PodcKey, "leer");
         p.Edit("Aus KI-Podcast (Wondercraft)", x =>
@@ -316,7 +386,7 @@ public partial class MainWindow
             x["chapters"] = "00:00 " + f.Thema + "\n";
             x["herkunft"] = WondercraftReihe.Herkunft;
         });
-        await PodcAddFiles(p, [f.Datei]);
+        await PodcAddFiles(p, [mp3]);
         _core.Audit.Append(CurrentPrincipal.Name, "kipodcast.podcaststudio", $"Folge {nr}");
         return p;
     }
@@ -364,13 +434,12 @@ public partial class MainWindow
     /// die Spracherkennung eingerichtet ist. Nichts verlässt den PC. Das Ergebnis steht an der Folge.</summary>
     public async Task<bool> WcPruefen(ProgramDocument d, int nr)
     {
-        var f = WondercraftReihe.Folgen(d.Data).ElementAtOrDefault(nr - 1);
-        if (f is null || f.Datei.Length == 0 || !File.Exists(f.Datei)) { _progMsg[WcKey] = $"Folge {nr} hat keine MP3 zum Prüfen – erst herunterladen und übernehmen."; Show(WcKey); return false; }
+        if (WcMp3(d, nr, $"Folge {nr} hat keine MP3 zum Prüfen – erst herunterladen und übernehmen.") is not { } mp3) return false;
         _progMsg[WcKey] = $"Folge {nr} wird geprüft …"; Show(WcKey);
         string? wav = null;
         try
         {
-            var buf = await Task.Run(() => AudioFile.Read(f.Datei));
+            var buf = await Task.Run(() => AudioFile.Read(mp3));
             string? json = null; string? ohne = null;
             if (WcWhisperOverride is not null || (WcWhisperBereit && !_opt.Isolated))
             {
@@ -467,7 +536,20 @@ public partial class MainWindow
             bg.Children.Add(zeile);
         }
         if (begriffe.Count == 0) bg.Children.Add(new TextBlock { Name = "wc-begriffe-leer", Text = "Noch keine Begriffe. „Begriffe vorschlagen“ sucht in Titel, Themen und Notizen.", Foreground = Muted, FontSize = Schrift.Text, TextWrapping = TextWrapping.Wrap });
-        bg.Children.Add(GeldBeschriftet("Eigenen Begriff hinzufügen (z. B. einen Namen)", GeldFeld(WcKey, "wc-begriff-neu", "", "Wort oder Name", v => { if (v.Trim().Length > 0) d.Edit("Begriff hinzugefügt", x => WondercraftKlang.BegriffSetzen(x, v, "Aussprache prüfen")); }, 360)));
+        // T-0830d: ein Feld zum Hinzufügen übernimmt nicht beim Verlassen oder Autosichern (sonst würde halb Getipptes ein Begriff) – erst „Hinzufügen“ oder Eingabetaste.
+        // Der Text ist Ansichtszustand je Dokument: eine abgelehnte Eingabe bleibt nach dem Neuzeichnen stehen (T-0829a2).
+        var neu = new TextBox { Name = "wc-begriff-neu", Width = 360, MaxLength = 200, PlaceholderText = "Wort oder Name", Text = _wcBegriffNeu.TryGetValue(d, out var getippt) ? getippt : "" };
+        AutomationProperties.SetName(neu, "Eigenen Begriff hinzufügen");
+        neu.TextChanged += (_, _) => _wcBegriffNeu.AddOrUpdate(d, neu.Text ?? "");
+        void Hinzu() => ProgramRun(WcKey, () =>
+        {
+            var v = (neu.Text ?? "").Trim();
+            if (v.Length == 0) throw new ArgumentException("Schreib erst das Wort oder den Namen ins Feld.");
+            d.Edit("Begriff hinzugefügt", x => WondercraftKlang.BegriffSetzen(x, v, "Aussprache prüfen")); // zu lang oder zu viele: Ausnahme, Text bleibt
+            _wcBegriffNeu.AddOrUpdate(d, ""); Show(WcKey);
+        });
+        neu.KeyDown += (_, e) => { if (e.Key == Avalonia.Input.Key.Enter) { e.Handled = true; Hinzu(); } };
+        bg.Children.Add(new WrapPanel { Children = { GeldBeschriftet("Eigenen Begriff hinzufügen (z. B. einen Namen)", neu), GeldBeschriftet(" ", WcKnopf("wc-begriff-hinzu", "Hinzufügen", Hinzu)) } });
         bg.Children.Add(new WrapPanel { Children = { WcKnopf("wc-begriffe-vorschlagen", "Begriffe vorschlagen", () => ProgramRun(WcKey, () =>
         {
             var neu = 0; d.Edit("Begriffe vorgeschlagen", x => neu = WondercraftKlang.Vorschlagen(x));
@@ -482,6 +564,7 @@ public partial class MainWindow
         seite.Children.Add(new TextBlock { Name = "wc-konto", Text = WondercraftReihe.KontoHinweis, Foreground = Muted, FontSize = Schrift.Text, TextWrapping = TextWrapping.Wrap });
         seite.Children.Add(new TextBlock { Name = "wc-bedingungen", Text = WondercraftReihe.BedingungenHinweis, Foreground = Muted, FontSize = Schrift.Text, TextWrapping = TextWrapping.Wrap });
         if (!CanApprove) seite.Children.Add(new TextBlock { Name = "wc-kind", Text = "Im Kinderprofil öffnet sich die Seite erst, wenn ein Erwachsener es erlaubt.", Foreground = TextWarn, FontSize = Schrift.Text, TextWrapping = TextWrapping.Wrap });
+        if (!CanApprove && _wcExternFreigabe is { State: ApprovalState.Approved } ef) seite.Children.Add(WcKnopf("wc-extern-oeffnen", "Freigegebene Adresse öffnen: " + (Uri.TryCreate(ef.Target, UriKind.Absolute, out var eu) ? eu.Host : ""), WcExternOeffnen, true, "Ein Erwachsener hat diese Adresse erlaubt – sie öffnet sich einmal im normalen Browser"));
         seite.Children.Add(new WrapPanel { Children = {
             WcKnopf("wc-seite-oeffnen", _wcWebOpen ? "Seite schließen" : "Seite in Trendo öffnen", () => { if (_wcWebOpen) { _wcWebOpen = false; Show(WcKey); } else _ = WcOeffnen(d, false); }, true),
             WcKnopf("wc-seite-browser", "Im Browser öffnen", () => _ = WcOeffnen(d, true), tip: "Falls die Anmeldung im Trendo-Fenster nicht klappt: dieselbe Seite im normalen Browser."),
@@ -494,7 +577,7 @@ public partial class MainWindow
             seite.Children.Add(new TextBlock { Text = "Anmeldung klappt hier nicht? „Im Browser öffnen“ – Trendo übernimmt die MP3 genauso aus dem Download-Ordner.", Foreground = Muted, FontSize = Schrift.Hilfe, TextWrapping = TextWrapping.Wrap });
         }
         if (_wcWebOpen || Directory.Exists(WcProfil)) seite.Children.Add(PlatteZiel(WcKnopf("wc-seite-abmelden", "Bei Wondercraft abmelden (Sitzung löschen)", WcAbmelden), $"die gespeicherte Wondercraft-Anmeldung im Ordner „{WcProfil}“"));
-        seite.Children.Add(new WrapPanel { Children = { WcKnopf("wc-bedingungen-oeffnen", "Bedingungen von Wondercraft lesen", () => LaunchWeb(WondercraftReihe.BedingungenUrl), tip: "Öffnet die Nutzungsbedingungen auf der Seite von Wondercraft im Browser") } });
+        seite.Children.Add(new WrapPanel { Children = { WcKnopf("wc-bedingungen-oeffnen", "Bedingungen von Wondercraft lesen", () => WcExtern(new Uri(WondercraftReihe.BedingungenUrl)), tip: "Öffnet die Nutzungsbedingungen auf der Seite von Wondercraft im Browser") } });
         var fein = new StackPanel { Name = "wc-feintuning", Spacing = 4 };
         for (var i = 0; i < WondercraftKlang.Feintuning.Length; i++)
         {
@@ -600,11 +683,14 @@ public partial class MainWindow
 
         if (f.Datei.Length > 0)
         {
-            var da = File.Exists(f.Datei);
-            sp.Children.Add(new TextBlock { Name = $"wc-datei-{nr}", Text = (da ? "MP3: " : "Die MP3 fehlt im Ordner: ") + Path.GetFileName(f.Datei) + $" ({WondercraftReihe.Herkunft})", Foreground = da ? Text : TextWarn, FontSize = Schrift.Text, TextWrapping = TextWrapping.Wrap });
+            var pfad = WcDatei(f, out var abgelehnt); // geprüft, bevor Trendo die Datei auch nur sucht
+            var da = pfad is not null && File.Exists(pfad);
+            var anzeige = abgelehnt is not null ? "Diese MP3 nutzt Trendo nicht: " + abgelehnt + " Übernimm die Folge neu aus dem Download-Ordner."
+                : (da ? "MP3: " : "Die MP3 fehlt im Ordner: ") + Path.GetFileName(pfad) + $" ({WondercraftReihe.Herkunft})";
+            sp.Children.Add(new TextBlock { Name = $"wc-datei-{nr}", Text = anzeige, Foreground = da ? Text : TextWarn, FontSize = Schrift.Text, TextWrapping = TextWrapping.Wrap });
             sp.Children.Add(new WrapPanel { Children = {
                 WcKnopf($"wc-anlegen-{nr}", "Im Studio „Podcast aufnehmen“ anlegen", () => _ = WcImPodcastStudio(d, nr), true, "Folge zum Schneiden, mit Kapiteln, Intro und Outro, MP3 und Feed", da),
-                WcKnopf($"wc-abspielen-{nr}", "Abspielen", () => Launch(f.Datei), an: da),
+                WcKnopf($"wc-abspielen-{nr}", "Abspielen", () => WcAbspielen(d, nr), tip: "Im Trendo-Player anhören", an: da),
                 WcKnopf($"wc-loesen-{nr}", "MP3 von der Folge lösen", () => ProgramRun(WcKey, () => d.Edit($"Folge {nr}: MP3 gelöst", x => WondercraftReihe.Loesen(x, nr))), tip: "Die Datei bleibt im Ordner, die Folge kann eine neue MP3 bekommen."),
                 WcKnopf($"wc-pruefen-{nr}", "Aussprache und Klang prüfen", () => _ = WcPruefen(d, nr), tip: "Lokal: Begriffe mit Whisper abgleichen, Tonhöhe, Lautstärke und Pausen messen", an: da),
             } });
