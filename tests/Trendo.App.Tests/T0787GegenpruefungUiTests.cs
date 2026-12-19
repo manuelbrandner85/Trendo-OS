@@ -75,8 +75,10 @@ public class T0787Gegenpruefung_Ui
             File.WriteAllText(f, sb.ToString(), new UTF8Encoding(false));
             w.PickOverride = _ => Task.FromResult<string[]?>([f]);
             var sw = Stopwatch.StartNew();
-            RealClick(w, w.Find<Button>("prog-cmd-rz-import")); Settle();
-            var sawBusy = false;
+            RealClick(w, w.Find<Button>("prog-cmd-rz-import"), settle: false);
+            // T-0833b: gleich nach dem Klick prüfen, bevor der UI-Faden weitere Aufträge abarbeitet – der Klick ist zurück, das Einlesen läuft noch.
+            // Nach Settle() geprüft, war der schnelle Runner manchmal schon fertig (Wackler „lief nicht im Hintergrund“). Liefe es im UI-Faden, stünde hier schon wieder 0.
+            var sawBusy = w.RzImportBusy > 0; Settle();
             while (sw.Elapsed < TimeSpan.FromSeconds(60) && (w.RzImportBusy > 0 || !w.ProgramMessage(K).Contains("nicht geschlossen")))
             { sawBusy |= w.RzImportBusy > 0; Dispatcher.UIThread.RunJobs(); Thread.Sleep(10); }
             sw.Stop();
