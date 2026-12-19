@@ -165,8 +165,9 @@ public partial class MainWindow
         if (u.Scheme != "https" || _core.Offline) return;
         if (!CanApprove)
         {
-            if (_wcExternFreigabe is { State: ApprovalState.Pending } offen && offen.Target == u.AbsoluteUri) return;
-            try { _wcExternFreigabe = _core.Approvals.Request(CurrentPrincipal, WcExternAktion, "Adresse aus dem KI-Podcast im Browser öffnen: " + u.Host, u.AbsoluteUri, TimeSpan.FromMinutes(30)); }
+            WcExternAufraeumen();
+            if (_wcExternFreigaben.Any(f => f.State is ApprovalState.Pending or ApprovalState.Approved && f.Target == u.AbsoluteUri)) return; // schon gefragt oder schon erlaubt
+            try { _wcExternFreigaben.Add(_core.Approvals.Request(CurrentPrincipal, WcExternAktion, "Adresse aus dem KI-Podcast im Browser öffnen: " + u.Host, u.AbsoluteUri, TimeSpan.FromMinutes(30))); }
             catch (UnauthorizedAccessException) { _progMsg[WcKey] = NurErwachsene; return; }
             _progMsg[WcKey] = $"„{u.Host}“ öffnet sich erst, wenn ein Erwachsener es unter „Freigaben“ erlaubt."; Show(WcKey);
             return;
@@ -176,13 +177,18 @@ public partial class MainWindow
     }
 
     const string WcExternAktion = "kipodcast.extern";
-    ApprovalRequest? _wcExternFreigabe;
+    /// <summary>Alle Anfragen des Kindes nach fremden Adressen (nicht nur die letzte): jede freigegebene bekommt einen eigenen Knopf.</summary>
+    readonly List<ApprovalRequest> _wcExternFreigaben = [];
+    /// <summary>Abgelehnte, abgelaufene und schon ausgeführte Anfragen fallen weg.</summary>
+    void WcExternAufraeumen() => _wcExternFreigaben.RemoveAll(f => f.State is not (ApprovalState.Pending or ApprovalState.Approved));
+    /// <summary>Freigegebene, noch nicht geöffnete Adressen des Kindes (für Knöpfe und Tests).</summary>
+    public IReadOnlyList<ApprovalRequest> WcExternFreigegeben { get { WcExternAufraeumen(); return [.. _wcExternFreigaben.Where(f => f.State == ApprovalState.Approved)]; } }
 
-    /// <summary>Kinderprofil: die von einem Erwachsenen freigegebene Adresse genau einmal öffnen.</summary>
-    public void WcExternOeffnen()
+    /// <summary>Kinderprofil: eine von einem Erwachsenen freigegebene Adresse genau einmal öffnen.</summary>
+    public void WcExternOeffnen(string id)
     {
-        if (_wcExternFreigabe is not { State: ApprovalState.Approved } f) return;
-        _wcExternFreigabe = null;
+        if (_wcExternFreigaben.FirstOrDefault(x => x.Id == id) is not { State: ApprovalState.Approved } f) return;
+        _wcExternFreigaben.Remove(f);
         try { _core.Approvals.Execute(f.Id, WcExternAktion, f.Target, () => true); }
         catch (ApprovalException e) { _progMsg[WcKey] = "Die Freigabe gilt nicht mehr (" + e.Message + ")."; Show(WcKey); return; }
         LaunchWeb(f.Target); _progMsg[WcKey] = ""; Show(WcKey);
@@ -254,6 +260,8 @@ public partial class MainWindow
         WcBeobachten(d);
         Show(WcKey);
     }
+
+    public const string WcStartenGesperrt = "„Folge starten“ ist gesperrt: Diese Folge hat schon eine MP3. Für eine neue Fassung erst „MP3 von der Folge lösen“.";
 
     public const string WcKindWartet = "Diese Seite öffnet sich erst, wenn ein Erwachsener es erlaubt: im Erwachsenen-Profil unter „Freigaben“. Danach tippst du noch einmal auf „Seite öffnen“.";
 
@@ -391,9 +399,10 @@ public partial class MainWindow
         return p;
     }
 
-    async Task WcStarten(ProgramDocument d, int nr)
+    internal async Task WcStarten(ProgramDocument d, int nr)
     {
         if (NurPersonSperre(WcKey, "Folge starten")) { Show(WcKey); return; }
+        if (WondercraftReihe.Folgen(d.Data).ElementAtOrDefault(nr - 1) is { Datei.Length: > 0 }) { _progMsg[WcKey] = WcStartenGesperrt; Show(WcKey); return; } // auch am Befehl, nicht nur am Knopf
         string text;
         try { text = WondercraftReihe.Text(d.Data, nr); d.Edit($"Folge {nr} gestartet", x => { WondercraftReihe.Starten(x, nr, DateTime.Now); WondercraftReihe.Abhaken(x, nr, 0, true); }); }
         catch (InvalidOperationException e) { _progMsg[WcKey] = e.Message; Show(WcKey); return; }
@@ -564,7 +573,13 @@ public partial class MainWindow
         seite.Children.Add(new TextBlock { Name = "wc-konto", Text = WondercraftReihe.KontoHinweis, Foreground = Muted, FontSize = Schrift.Text, TextWrapping = TextWrapping.Wrap });
         seite.Children.Add(new TextBlock { Name = "wc-bedingungen", Text = WondercraftReihe.BedingungenHinweis, Foreground = Muted, FontSize = Schrift.Text, TextWrapping = TextWrapping.Wrap });
         if (!CanApprove) seite.Children.Add(new TextBlock { Name = "wc-kind", Text = "Im Kinderprofil öffnet sich die Seite erst, wenn ein Erwachsener es erlaubt.", Foreground = TextWarn, FontSize = Schrift.Text, TextWrapping = TextWrapping.Wrap });
-        if (!CanApprove && _wcExternFreigabe is { State: ApprovalState.Approved } ef) seite.Children.Add(WcKnopf("wc-extern-oeffnen", "Freigegebene Adresse öffnen: " + (Uri.TryCreate(ef.Target, UriKind.Absolute, out var eu) ? eu.Host : ""), WcExternOeffnen, true, "Ein Erwachsener hat diese Adresse erlaubt – sie öffnet sich einmal im normalen Browser"));
+        if (!CanApprove)
+            foreach (var (ef, i) in WcExternFreigegeben.Select((x, i) => (x, i)))
+            {
+                var id = ef.Id;
+                seite.Children.Add(WcKnopf($"wc-extern-oeffnen-{i}", "Freigegebene Adresse öffnen: " + (Uri.TryCreate(ef.Target, UriKind.Absolute, out var eu) ? eu.Host : ""), () => WcExternOeffnen(id), primaer: true,
+                    tip: "Ein Erwachsener hat diese Adresse erlaubt – sie öffnet sich einmal im normalen Browser: " + ef.Target));
+            }
         seite.Children.Add(new WrapPanel { Children = {
             WcKnopf("wc-seite-oeffnen", _wcWebOpen ? "Seite schließen" : "Seite in Trendo öffnen", () => { if (_wcWebOpen) { _wcWebOpen = false; Show(WcKey); } else _ = WcOeffnen(d, false); }, true),
             WcKnopf("wc-seite-browser", "Im Browser öffnen", () => _ = WcOeffnen(d, true), tip: "Falls die Anmeldung im Trendo-Fenster nicht klappt: dieselbe Seite im normalen Browser."),
@@ -656,9 +671,11 @@ public partial class MainWindow
             sp.Children.Add(new Border { Padding = new Thickness(Raster.A12, Raster.A8), CornerRadius = new CornerRadius(8), BorderBrush = Edge, BorderThickness = new Thickness(1),
                 Child = new SelectableTextBlock { Name = $"wc-text-{nr}", Text = text, Foreground = Text, FontSize = Schrift.Text, TextWrapping = TextWrapping.Wrap } });
             sp.Children.Add(new WrapPanel { Children = {
-                WcKnopf($"wc-starten-{nr}", "Folge starten", () => _ = WcStarten(d, nr), f.Datei.Length == 0, "Text kopieren, Seite öffnen und ab jetzt nach der MP3 dieser Folge sehen"),
+                WcKnopf($"wc-starten-{nr}", "Folge starten", () => _ = WcStarten(d, nr), primaer: f.Datei.Length == 0,
+                    tip: f.Datei.Length == 0 ? "Text kopieren, Seite öffnen und ab jetzt nach der MP3 dieser Folge sehen" : WcStartenGesperrt, an: f.Datei.Length == 0),
                 WcKnopf($"wc-kopieren-{nr}", "Text kopieren", () => _ = WcKopieren(text, $"Text für Folge {nr}").ContinueWith(_ => _ui.Post(() => Show(WcKey)), TaskScheduler.Default)),
             } });
+            if (f.Datei.Length > 0) sp.Children.Add(new TextBlock { Name = $"wc-starten-hinweis-{nr}", Text = WcStartenGesperrt, Foreground = Muted, FontSize = Schrift.Text, TextWrapping = TextWrapping.Wrap });
         }
         else sp.Children.Add(new TextBlock { Text = "Gib ein Thema ein, dann schreibt Trendo den Text zum Einfügen.", Foreground = Muted, FontSize = Schrift.Text });
 

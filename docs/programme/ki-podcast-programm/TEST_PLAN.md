@@ -1,15 +1,15 @@
 # KI-Podcast (Wondercraft) – Testplan
 
-Studio: KI-Podcast (Wondercraft) (STUDIO-AIPODCAST-01) · Bereich: Kreativ & Medien · Seite: `ki-podcast-programm` · Stand: 0.9.152 (Stand 54624bf)
+Studio: KI-Podcast (Wondercraft) (STUDIO-AIPODCAST-01) · Bereich: Kreativ & Medien · Seite: `ki-podcast-programm` · Stand: 0.9.152 (Stand b8450d8)
 
-26 Tests sprechen dieses Programm an.
+28 Tests sprechen dieses Programm an.
 
 - T-0834 E2E KI-Podcast: „Bei Wondercraft abmelden“ über Seite, Menüband und Befehl – Nein: Anmeldeordner byte-gleich; Ja: Anmeldung weg
 - T-0834 KI-Podcast (Wondercraft) – Adapter: Reihe aus Themen, Einfügetexte und Checkliste als Datei, Seite bedient nur die Person
 - T-0834 KI-Podcast (Wondercraft) – Aussprache: Whisper-Wörter mit Sicherheit lesen, Begriffe abgleichen (auch über zwei Wörter), Funde mit Zeitmarke
 - T-0834 KI-Podcast (Wondercraft) – Begriffe erkennen: Abkürzungen, englische Wörter, Fremdwörter; deutsche Wörter auf -ing und Umlaute bleiben unberührt
 - T-0834 KI-Podcast (Wondercraft) – Begriffsliste: Vorschlag, Hinweis ändern bleibt, Entfernen bleibt entfernt, Notizen zählen, Grenzen mit verständlicher Ablehnung
-- T-0834 KI-Podcast (Wondercraft) – Browser: Wondercraft und Anmeldeseiten bleiben im Fenster, Downloads auch, alles andere geht in den normalen Browser
+- T-0834 KI-Podcast (Wondercraft) – Browser: Wondercraft und Anmeldeseiten bleiben im Fenster; fremde Tondateien, data:, about: (außer blank) und fremde blob: nicht
 - T-0834 KI-Podcast (Wondercraft) – Checkliste: abhaken und zurücknehmen, ungültiger Schritt abgelehnt
 - T-0834 KI-Podcast (Wondercraft) – Download-Ordner: nur MP3 nach dem Start einer Folge, keine halben Downloads, Abgelehnte nicht wieder
 - T-0834 KI-Podcast (Wondercraft) – Einfügetext: Deutsch, Folge n von N, Länge, Bezug auf vorige und nächste Folge, höchstens 1500 Zeichen
@@ -26,7 +26,9 @@ Studio: KI-Podcast (Wondercraft) (STUDIO-AIPODCAST-01) · Bereich: Kreativ & Med
 - T-0834 KI-Podcast Sicherheit: MP3-Pfad aus dem Dokument nur als .mp3 im Podcast-Ordner, kein Netz-, Geräte- oder Umweg-Pfad
 - T-0834 KI-Podcast Sicherheit: Seitenaufrufe und neue Fenster nur gefiltert in der eigenen Ansicht, nie als eigenes Popup
 - T-0834 KI-Podcast Sicherheit: Verknüpfungen (Junction, Symlink) im Podcast-Ordner werden abgelehnt
+- T-0834 KI-Podcast Sicherheit: eine MP3 als Datei-Symlink im Podcast-Ordner wird abgelehnt
 - T-0834 KI-Podcast im Kinderprofil: Seite erst nach Freigabe eines Erwachsenen, genau einmal
 - T-0834 KI-Podcast im Kinderprofil: fremde Adressen öffnen sich erst nach Freigabe eines Erwachsenen, genau einmal
 - T-0834 KI-Podcast: Reihe planen, ehrliche Länge, Folge starten (Text kopiert, Seite geöffnet, nie abgerufen), MP3 nach Zustimmung übernehmen, ins Podcast-Studio
+- T-0834 KI-Podcast: „Folge starten“ ist bei einer Folge mit übernommener MP3 gesperrt – Knopf, Hinweis und Befehl
 - T-0834 KI-Podcast: „Im Browser öffnen“ startet den normalen Browser mit der Seite; Abmelden löscht die Sitzung

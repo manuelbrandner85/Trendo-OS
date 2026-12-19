@@ -22,12 +22,12 @@ Der alte Stand liegt nur lokal als Patch vor und nicht im Repository.
 
 ## Umgesetzt (Funktion für Funktion)
 
-Die Liste mit Prüfung je Zeile steht in `docs/spec/kataloge/STUDIO-AIPODCAST-01_KATALOG.md` (WC-01 bis WC-20).
+Die Liste mit Prüfung je Zeile steht in `docs/spec/kataloge/STUDIO-AIPODCAST-01_KATALOG.md` (WC-01 bis WC-33).
 
 **Neue Dateien**
 - `src/Trendo.Core/Kreativ/WondercraftReihe.cs` enthält die Logik:
   - welche Adressen im eingebauten Browser bleiben;
-  - Reihe und Folgen, Einfügetext (höchstens 1000 Zeichen), Checkliste, ehrlicher Längenhinweis;
+  - Reihe und Folgen, Einfügetext (höchstens 1500 Zeichen, mit Regie- und Aussprachezeile), Checkliste, ehrlicher Längenhinweis;
   - Download-Erkennung und Übernahme.
 - `src/Trendo.App/MainWindow.KiPodcast.cs` enthält das Studio:
   - Reihe planen;
@@ -132,32 +132,41 @@ Tests:
 - Kern: `T0834KiPodcastTests.Adressen` (jeder abgelehnte Fall), `Dateipfad_geprueft`, `Dateipfad_ohne_Verknuepfung` (echte Junction).
 - UI: `T0834KiPodcast_Ui.Sicherheit_Dateipfade`, `Sicherheit_Fenster`, `Kinderprofil_extern`.
 
+## Nachzüge nach der Abnahme (FREIGABE, 19.12.2026)
+
+1. Bericht an den Code angeglichen (Adressregeln, 1500 Zeichen, WC-01 bis WC-33, Testzahlen, Läufe). Der Anzeigename von `T0834KiPodcastTests.Adressen` nennt jetzt die Ablehnungen statt „Downloads auch“.
+2. „Folge starten“: `WcKnopf` bekam den Sperrwert bisher als `primaer` statt als `an`. Jetzt mit benannten Argumenten: Bei einer Folge mit übernommener MP3 ist der Knopf gesperrt, mit Hinweis darunter und als Tooltip. Auch der Befehl selbst lehnt ab. Test: `T0834KiPodcast_Ui.Starten_gesperrt_mit_mp3`.
+3. Das stille `return` beim Datei-Symlink ist durch `Ueberspringen.Weil(...)` ersetzt. Junction und Datei-Symlink sind jetzt zwei Tests, damit die Junction immer läuft und zählt.
+4. Kinderprofil: Trendo verfolgt alle Anfragen nach fremden Adressen, nicht nur die letzte. Jede freigegebene Anfrage bekommt einen eigenen Knopf `wc-extern-oeffnen-{i}` und öffnet genau einmal. Abgelehnte, abgelaufene und ausgeführte Anfragen fallen weg. Test: `T0834KiPodcast_Ui.Kinderprofil_extern` (zwei Anfragen, beide freigegeben, beide einzeln geöffnet).
+5. Die englischen Quellenzitate von Wondercraft bleiben als Zitat stehen (mit Einverständnis der Abnahme).
+
 ## Abweichungen mit Grund
 
 - **Eingebauter Browser:** Trendo hatte schon WebView2 über Mixamo und den 3D-Druck. Deshalb ist die Seite eingebaut statt im Standardbrowser. „Im Browser öffnen“ bleibt für den Fall, dass eine Anmeldung im Fenster nicht klappt.
-- **Erlaubte Seiten im Fenster:** Im Fenster bleiben:
-  - wondercraft.ai;
+- **Erlaubte Seiten im Fenster:** Im Fenster bleiben nur:
+  - wondercraft.ai (https);
   - die Anmeldeseiten von Google, Apple und Microsoft;
-  - Tondateien.
+  - `about:blank` und `blob:`-Adressen mit Wondercraft-Ursprung.
 
-  Andere Adressen öffnet der normale Browser. Welche Anmeldung Wondercraft genau nutzt, ist nicht geprüft, weil kein echter Aufruf erlaubt war.
+  Tondateien fremder Rechner, `data:`, jedes andere `about:` und `blob:` fremder Herkunft werden als Seitenaufruf abgelehnt (Sicherheitsprüfung). https-Adressen davon öffnet der normale Browser, im Kinderprofil erst nach Freigabe; andere Schemata öffnet Trendo gar nicht. Neue Fenster öffnet die Seite nie als eigenes Popup. Welche Anmeldung Wondercraft genau nutzt, ist nicht geprüft, weil kein echter Aufruf erlaubt war.
 - **Kinderprofil:** Das Kind fragt an. Ein Erwachsener erlaubt die Anfrage unter „Freigaben“. Der nächste Klick öffnet die Seite genau einmal.
 - **Länge:** Die Wunschlänge geht in den Einfügetext. Ab 2 Minuten sagt Trendo ehrlich, dass die Gratisseite etwa 1 bis 1,5 Minuten macht (Test 1:24).
 - **Bedingungen:** Trendo verweist nur auf wondercraft.ai und nennt keine Einzelheiten der Bedingungen.
 
 ## Belege
 
-- Kern: `tests/Trendo.Core.Tests/T0834KiPodcastTests.cs`, 14 Tests (8 aus Teil A, 6 aus Teil B: Regie und Aussprache, Begriffe erkennen, Begriffsliste, Abgleich mit Whisper, Klang messen, Feintuning mit Quelle):
+- Kern: `tests/Trendo.Core.Tests/T0834KiPodcastTests.cs`, 17 Tests: 8 aus Teil A; 6 aus Teil B (Regie und Aussprache, Begriffe erkennen, Begriffsliste, Abgleich mit Whisper, Klang messen, Feintuning mit Quelle); 3 aus der Sicherheitsprüfung (Dateipfad, Junction, Datei-Symlink). Lokal 16 bestanden, 1 übersprungen: Der Datei-Symlink braucht Entwicklermodus oder Adminrechte (`Ueberspringen.Weil`), auf GitHub läuft er.
   - Adressen, Reihe und Anzahl, Einfügetext, Länge, Download-Kandidaten, Übernahme, Checkliste, Adapter;
   - lokal grün, zusammen mit PromptActionTests und QA-15: 96 von 96.
-- UI: `tests/Trendo.App.Tests/T0834KiPodcastUiTests.cs`, 6 Tests (3 aus Teil A; aus Teil B Begriffe und Regie, Prüfung nach der Übernahme mit echter MP3 und Whisper-Ersatz, echter Whisper-Lauf „Braucht den PC“):
+- UI: `tests/Trendo.App.Tests/T0834KiPodcastUiTests.cs`, 11 Tests: 3 aus Teil A; 3 aus Teil B (Begriffe und Regie, Prüfung nach der Übernahme mit echter MP3 und Whisper-Ersatz, echter Whisper-Lauf „Braucht den PC“); dazu Sicherheit_Dateipfade, Sicherheit_Fenster, Kinderprofil_extern, Abmelden_mit_Zustimmung und Starten_gesperrt_mit_mp3. Lokal 10 bestanden, 1 übersprungen (echter Whisper-Lauf).
   - der ganze Weg bis zum Podcast-Studio, Browser und Abmelden, Kinderprofil;
   - lokal grün, zusammen mit UebersichtEinfach, PromptBar, StudioFolds, StudioImages, ProgramCatalog und FreigabenKern: 23 von 23;
   - die Ersatzseite auf 127.0.0.1 wird geöffnet, aber nie von Trendo abgerufen (0 Abrufe).
 - Bilder aus dem UI-Test: `reports/T-0834/bilder/kipodcast-reihe.png`, `kipodcast-fund.png`, `kipodcast-folge.png`, `kipodcast-begriffe.png`, `kipodcast-pruefung.png`.
 - Stufe „Einfach“: Dokumentansicht 30 Knöpfe und 389 Wörter (Grenzen 40 und 400); Feintuning zugeklappt.
 - Erster GitHub-Lauf 50426668845 (Stand 983af37f6): rot durch T-0808 (Abmelden-Knöpfe nicht in der Platten-Liste), den Versionstest (eigene Datei 0.9.153.md) und T-0830 (3) Verträge-Suche. Alle drei sind behoben. Die PowerShell-Tests T-0825a und T-0755 waren im Ausgangsstand nicht rot; sie berühren dieses Studio nicht und werden im zweiten Lauf beobachtet.
-- GitHub-Volltest: siehe unten.
+- **Fünfter GitHub-Lauf 50446813455 (Stand b8450d80f): komplett grün** (Kern, alle 12 App-Gruppen, Paket, api, Bau, Abschluss).
+- Nachzüge nach der Abnahme (siehe unten), GitHub-Lauf dazu: siehe Rückmeldung an den Koordinator.
 
 ## Offen
 

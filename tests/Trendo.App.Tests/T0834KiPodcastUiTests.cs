@@ -286,6 +286,32 @@ public class T0834KiPodcast_Ui
         finally { PlatteE2E.End(); w.Close(); }
     }
 
+    [AvaloniaFact(DisplayName = "T-0834 KI-Podcast: „Folge starten“ ist bei einer Folge mit übernommener MP3 gesperrt – Knopf, Hinweis und Befehl")]
+    public async Task Starten_gesperrt_mit_mp3()
+    {
+        var (w, launcher, root) = Ui.Open();
+        try
+        {
+            var d = MitMp3(w, root, RepoDatei("tests", "Trendo.App.Tests", "Daten", "ton-440hz-2s.mp3"));
+            var vorher = d.Data.ToJsonString();
+            var knopf = w.Find<Button>("wc-starten-1");
+            Assert.False(knopf.IsEnabled);
+            Assert.Equal(MainWindow.WcStartenGesperrt, ToolTip.GetTip(knopf));
+            Assert.Equal(MainWindow.WcStartenGesperrt, w.Find<TextBlock>("wc-starten-hinweis-1").Text);
+            Assert.True(w.Find<Button>("wc-starten-2").IsEnabled);    // Folge ohne MP3: weiter startbar
+            Assert.Null(w.TryFind<TextBlock>("wc-starten-hinweis-2"));
+            await w.WcStarten(d, 1);                          // auch am Befehl gesperrt, nicht nur am Knopf
+            Assert.Equal(MainWindow.WcStartenGesperrt, w.ProgramMessage(K));
+            Assert.Equal(vorher, d.Data.ToJsonString());              // nichts gestartet, nichts abgehakt
+            Assert.Empty(launcher.Opened);
+            // nach dem Lösen ist die Folge wieder startbar
+            Tap(w, "wc-loesen-1");
+            Assert.True(w.Find<Button>("wc-starten-1").IsEnabled);
+            Assert.Null(w.TryFind<TextBlock>("wc-starten-hinweis-1"));
+        }
+        finally { w.Close(); }
+    }
+
     sealed class StilleWiedergabe : IAudioOut
     {
         public readonly List<string> Geladen = [];
@@ -388,19 +414,37 @@ public class T0834KiPodcast_Ui
             Assert.Contains("www.example.com", w.ProgramMessage(K)); Assert.Contains("Freigaben", w.ProgramMessage(K));
             Assert.Throws<UnauthorizedAccessException>(() => w.Core.Approvals.Approve(anfrage.Id, Principal.ChildProfile));
             w.Show(K); Settle();
-            Assert.Null(w.TryFind<Button>("wc-extern-oeffnen"));     // erst nach der Freigabe
+            Assert.Null(w.TryFind<Button>("wc-extern-oeffnen-0"));   // erst nach der Freigabe
 
-            w.Core.Approvals.Approve(anfrage.Id, Principal.LocalOwner); // ein Erwachsener erlaubt es unter „Freigaben“
+            // eine zweite Adresse, bevor der Erwachsene die erste erlaubt: beide Anfragen bleiben, jede bekommt ihren Knopf
+            var zweite = new Uri("https://www.example.org/lied");
+            w.WcExtern(zweite);
+            var anfrage2 = Assert.Single(w.Core.Approvals.Pending(), a => a.Action == "kipodcast.extern" && a.Target == zweite.AbsoluteUri);
+            Assert.Equal(2, w.Core.Approvals.Pending().Count(a => a.Action == "kipodcast.extern"));
+
+            w.Core.Approvals.Approve(anfrage.Id, Principal.LocalOwner); // ein Erwachsener erlaubt beide unter „Freigaben“
+            w.Core.Approvals.Approve(anfrage2.Id, Principal.LocalOwner);
             w.Show(K); Settle();
-            Tap(w, "wc-extern-oeffnen");
+            Assert.Equal(2, w.WcExternFreigegeben.Count);
+            Assert.Contains("www.example.com", w.Find<Button>("wc-extern-oeffnen-0").Content?.ToString());
+            Assert.Contains("www.example.org", w.Find<Button>("wc-extern-oeffnen-1").Content?.ToString());
+            Tap(w, "wc-extern-oeffnen-0");
             Assert.Equal([fremd.AbsoluteUri], launcher.Opened);
             Assert.Contains(w.Core.Audit.ReadAll(), a => a.Action == "execution.done" && a.Detail.Contains(anfrage.Id));
             w.Show(K); Settle();
-            Assert.Null(w.TryFind<Button>("wc-extern-oeffnen"));     // genau einmal
-            w.WcExternOeffnen(); Assert.Single(launcher.Opened);
+            Assert.Contains("www.example.org", w.Find<Button>("wc-extern-oeffnen-0").Content?.ToString()); // die zweite bleibt
+            Assert.Null(w.TryFind<Button>("wc-extern-oeffnen-1"));
+            Tap(w, "wc-extern-oeffnen-0");
+            Assert.Equal([fremd.AbsoluteUri, zweite.AbsoluteUri], launcher.Opened);
+            w.Show(K); Settle();
+            Assert.Null(w.TryFind<Button>("wc-extern-oeffnen-0"));   // jede genau einmal
+            w.WcExternOeffnen(anfrage.Id); w.WcExternOeffnen(anfrage2.Id); Assert.Equal(2, launcher.Opened.Count);
+            w.WcExtern(fremd);                                       // schon ausgeführt: neu fragen, nicht still öffnen
+            Assert.Single(w.Core.Approvals.Pending(), a => a.Action == "kipodcast.extern" && a.Target == fremd.AbsoluteUri);
+            Assert.Equal(2, launcher.Opened.Count);
 
             Tap(w, "wc-bedingungen-oeffnen");                        // auch der Bedingungen-Link fragt im Kinderprofil erst
-            Assert.Single(launcher.Opened);
+            Assert.Equal(2, launcher.Opened.Count);
             Assert.Single(w.Core.Approvals.Pending(), a => a.Action == "kipodcast.extern" && a.Target == WondercraftReihe.BedingungenUrl);
         }
         finally { w.Close(); }

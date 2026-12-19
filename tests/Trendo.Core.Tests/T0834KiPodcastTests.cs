@@ -67,16 +67,28 @@ public class T0834KiPodcastTests
             Assert.True(Directory.Exists(Path.Combine(link)));
             var g = WondercraftReihe.DateiGrund(Path.Combine(link, "x.mp3"), wurzel, out var v);
             Assert.NotNull(g); Assert.Contains("Verknüpfung", g); Assert.Equal("", v);
-
-            var datei = Path.Combine(wurzel, "y.mp3");
-            try { File.CreateSymbolicLink(datei, Path.Combine(draussen, "x.mp3")); }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return; } // Datei-Symlink braucht unter Windows Entwicklermodus oder Adminrechte
-            Assert.Contains("Verknüpfung", WondercraftReihe.DateiGrund(datei, wurzel, out _));
         }
         finally { foreach (var l in new[] { Path.Combine(tmp, "Wondercraft", "Reihe") }) if (Directory.Exists(l)) Directory.Delete(l); Directory.Delete(tmp, true); }
     }
 
-    [Fact(DisplayName = "T-0834 KI-Podcast (Wondercraft) – Browser: Wondercraft und Anmeldeseiten bleiben im Fenster, Downloads auch, alles andere geht in den normalen Browser")]
+    [Fact(DisplayName = "T-0834 KI-Podcast Sicherheit: eine MP3 als Datei-Symlink im Podcast-Ordner wird abgelehnt")]
+    public void Dateipfad_ohne_Datei_Symlink()
+    {
+        var tmp = Tmp();
+        try
+        {
+            var wurzel = Path.Combine(tmp, "Wondercraft"); Directory.CreateDirectory(wurzel);
+            var draussen = Path.Combine(tmp, "draussen"); Directory.CreateDirectory(draussen); File.WriteAllBytes(Path.Combine(draussen, "x.mp3"), [1]);
+            var datei = Path.Combine(wurzel, "y.mp3");
+            try { File.CreateSymbolicLink(datei, Path.Combine(draussen, "x.mp3")); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Ueberspringen.Weil("Datei-Symlink braucht Entwicklermodus oder Adminrechte"); }
+            var g = WondercraftReihe.DateiGrund(datei, wurzel, out var v);
+            Assert.NotNull(g); Assert.Contains("Verknüpfung", g); Assert.Equal("", v);
+        }
+        finally { Directory.Delete(tmp, true); }
+    }
+
+    [Fact(DisplayName = "T-0834 KI-Podcast (Wondercraft) – Browser: Wondercraft und Anmeldeseiten bleiben im Fenster; fremde Tondateien, data:, about: (außer blank) und fremde blob: nicht")]
     public void Adressen()
     {
         Assert.True(WondercraftReihe.Erlaubt(new Uri(WondercraftReihe.Url)));
