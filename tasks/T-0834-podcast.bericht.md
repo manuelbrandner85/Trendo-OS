@@ -116,6 +116,11 @@ Trendo kann die Stimmen bei Wondercraft nicht selbst verändern. Umgesetzt ist d
 
 Im selben Lauf war in App-Gruppe 10 T-0830d (Teil 2) rot. Ursache war `wc-begriff-neu`: Das Feld übernahm beim Verlassen und beim Autosichern, deshalb wurde halb Getipptes („7“) zum Begriff. Jetzt ist es ein einfaches Feld mit „Hinzufügen“ und Eingabetaste, wie in Garten und Mahnungen. Der getippte Text bleibt als Ansichtszustand je Dokument stehen, auch nach einer Ablehnung (T-0829a2). Lokal ist T-0830d Teil 2 danach grün.
 
+**Dritter GitHub-Lauf 50440484698 (Stand 58192b7cd):**
+- Alle zwölf App-Gruppen, Paket-, api- und Bau-Tests waren grün.
+- Im Kern waren nur die festen Zählungen von T-0815 rot (Tabelle 120 → 123, mit E2E-Test 115 → 118, ab T-0815 50 → 53), wegen der drei neuen Abmelde-Zeilen.
+- Ich habe die Zahlen mit Kommentar fortgeschrieben, wie es T-0821 bis T-0833 auch getan haben.
+
 Tests:
 - Kern: `T0834KiPodcastTests.Adressen` (jeder abgelehnte Fall), `Dateipfad_geprueft`, `Dateipfad_ohne_Verknuepfung` (echte Junction).
 - UI: `T0834KiPodcast_Ui.Sicherheit_Dateipfade`, `Sicherheit_Fenster`, `Kinderprofil_extern`.
