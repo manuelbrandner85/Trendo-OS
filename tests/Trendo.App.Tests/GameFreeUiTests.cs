@@ -149,6 +149,16 @@ public class GameFree_Ui
         finally { MainWindow.GamePromptOverride = null; }
     }
 
+    /// <summary>Gibt die Schritte unverändert weiter und merkt sich, wann jeder begonnen hat.</summary>
+    sealed class Ablauf(IReadOnlyList<WebsitePreview.PlayStep> schritte) : IReadOnlyList<WebsitePreview.PlayStep>
+    {
+        readonly System.Diagnostics.Stopwatch _uhr = System.Diagnostics.Stopwatch.StartNew(); readonly List<string> _zeiten = [];
+        public int Count => schritte.Count; public WebsitePreview.PlayStep this[int i] => schritte[i];
+        public IEnumerator<WebsitePreview.PlayStep> GetEnumerator() { foreach (var s in schritte) { _zeiten.Add($"{_uhr.Elapsed.TotalSeconds:0.0} s {s.Kind} {s.Arg}"); yield return s; } }
+        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
+        public override string ToString() => _zeiten.Count == 0 ? $"keiner nach {_uhr.Elapsed.TotalSeconds:0} s" : string.Join(" | ", _zeiten);
+    }
+
     [AvaloniaFact(DisplayName = "Browser ECHT (ohne Ersatz): Spiel von oben über die Oberfläche bauen und in Chrome mit echten Tasten durchspielen – Menü starten, laufen, Münze sammeln, Wand hält auf, Regel zählt, Ziel = gewonnen; „Im echten Browser prüfen“ meldet ✓")]
     public async Task Browser_top_down_win()
     {
@@ -170,7 +180,10 @@ public class GameFree_Ui
         if (beleg is { Length: > 0 }) steps.Add(S("shot", Path.Combine(beleg, "browser-von-oben-mitte.png")));
         steps.AddRange([S("down", "ArrowLeft"), S("until", "over", 6000), S("up", "ArrowLeft", 200), S("eval", "over+'|'+lives+'|'+p+'|'+cg+'|'+document.getElementById('s').textContent")]);
         if (beleg is { Length: > 0 }) steps.Add(S("shot", Path.Combine(beleg, "browser-von-oben-gewonnen.png")));
-        var r = await WebsitePreview.PlayAsync(built, steps, errors: errors);
+        // Hing auf GitHub einmal über 90 s, sonst 12 bis 18 s (Lauf 51461096694): dann sagen, bei welchem Schritt
+        var ablauf = new Ablauf(steps); (bool Ok, string Note, List<string> Values) r;
+        try { r = await WebsitePreview.PlayAsync(built, ablauf, errors: errors); }
+        catch (Exception e) when (e is OperationCanceledException or TimeoutException) { Assert.Fail($"Chrome antwortete nicht rechtzeitig ({e.GetType().Name}). Begonnene Schritte: {ablauf}. Fehler der Seite: {string.Join("; ", errors)}"); return; }
         Assert.True(r.Ok, r.Note); Assert.Empty(errors);
         var v = r.Values;
         Assert.Equal("true", v[0]); Assert.Equal("menu|true|36,32", v[1]); Assert.Equal("36,32", v[2]);
