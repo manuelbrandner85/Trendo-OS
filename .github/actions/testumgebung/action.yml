@@ -5,6 +5,8 @@
 #   „Gyan.FFmpeg“, gleiche Version 9.0.2 wie auf dem PC), qpdf (Trendos eigener Katalogeintrag) und Bambu Studio (wie „Programme von GitHub“) – feste Version, Prüfsumme von GitHub, kein Admin nötig
 # - Windows PowerShell einmal vorwärmen: der erste Befehlskatalog auf einem frischen Runner (viele vorinstallierte Module) dauert
 #   über eine Minute; auf dem PC liegt dieser Zwischenspeicher längst vor
+# - Node, Python, Chrome und Edge einmal starten: der allererste Start auf einem frischen Runner stand bis zu 90 s still, ohne zu
+#   rechnen (Läufe 50496449724 und 51440543990). Das traf bisher zufällig den ersten Test, der eines davon braucht
 # Nur der GitHub-Rechner wird eingestellt – nichts davon betrifft den PC des Nutzers.
 name: Testumgebung
 description: .NET, Python, NuGet-Zwischenspeicher, deutsche Ländereinstellungen, freie Prüfprogramme
@@ -43,6 +45,20 @@ runs:
         $sw = [Diagnostics.Stopwatch]::StartNew()
         powershell -NoProfile -Command '$z = "Get-Chi"; ([System.Management.Automation.CommandCompletion]::CompleteInput($z, $z.Length, $null)).CompletionMatches.Count | Out-Null'
         "Vorgewärmt in $([int]$sw.Elapsed.TotalSeconds) s"
+    - name: Node, Python und Browser vorwärmen (erster Start)
+      shell: bash
+      run: |
+        warm() { # warm <name> <programm> [angaben …] – misst den ersten Start; rot, wenn er scheitert oder über 5 min dauert
+          local n=$1 t=$SECONDS; shift
+          timeout 300 "$@" > "$RUNNER_TEMP/warm.txt" 2>&1 || { echo "ROT: $n startet nicht (nach $((SECONDS - t)) s)"; tail -n 5 "$RUNNER_TEMP/warm.txt"; exit 1; }
+          echo "$n: $((SECONDS - t)) s"
+        }
+        warm Node node -e "console.log('bereit')"
+        warm Python python -c "print('bereit')"
+        for b in "/c/Program Files/Google/Chrome/Application/chrome.exe" "/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"; do
+          [ -f "$b" ] || continue
+          warm "$(basename "$b" .exe)" "$b" --headless=new --disable-gpu --no-first-run --user-data-dir="$(cygpath -w "$RUNNER_TEMP/warm-$(basename "$b" .exe)")" --dump-dom about:blank
+        done
     - name: Zwischenspeicher der Prüfprogramme
       if: inputs.programme == 'true'
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

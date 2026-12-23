@@ -378,7 +378,8 @@ public class FreePortTests(ITestOutputHelper output)
         var script = Path.Combine(r, "tick.py");
         File.WriteAllText(script, "import time,sys\nwhile True:\n    print('[run:tick] pc=0x0010000C', flush=True)\n    time.sleep(0.2)\n");
         // Probelauf ruft „Programm ELF“ auf – hier Python mit dem Skript an Stelle der ELF-Datei.
-        var t = await FreePort.TrialAsync(py!, script, r, FreePort.RealRunner, 3, CancellationToken.None);
+        // 10 s Laufzeit statt 3: auf dem ausgelasteten Prüfrechner brauchte allein der Start von Python länger als 3 s (Lauf 51440543990)
+        var t = await FreePort.TrialAsync(py!, script, r, FreePort.RealRunner, 10, CancellationToken.None);
         Assert.Equal("hängt", t.Status);
         Assert.True(t.Ticks >= 3, t.Ticks.ToString());
         Assert.Contains("== hängt", File.ReadAllText(t.LogPath));
