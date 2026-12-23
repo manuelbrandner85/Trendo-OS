@@ -5,6 +5,7 @@ import { createServer } from "node:http";
 import { mkdtempSync, readFileSync, existsSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, extname, normalize } from "node:path";
+import { chromeSeite } from "./chrome-seite.mjs";
 
 const [chrome, bundle] = process.argv.slice(2);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -18,8 +19,7 @@ const server = createServer((req, res) => {
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const url = `http://127.0.0.1:${server.address().port}/index.html?ohneRahmen`;
 const profile = mkdtempSync(join(tmpdir(), "trendo-chrome-skizze-"));
-const port = 20000 + Math.floor(Math.random() * 30000);
-const browser = spawn(chrome, ["--headless=new", "--no-sandbox", "--no-first-run", "--disable-extensions", "--remote-allow-origins=*", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--window-size=1280,900", "about:blank"], { stdio: "ignore" });
+const browser = spawn(chrome, ["--headless=new", "--no-sandbox", "--no-first-run", "--disable-extensions", "--remote-allow-origins=*", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--window-size=1280,900", "about:blank"], { stdio: "ignore" });
 const page = { root: { props: { title: "Skizze" } }, content: [
   { type: "Ueberschrift", props: { id: "h", text: "Willkommen", level: "h2" } },
   { type: "Html", props: { id: "x", knoten: [{ tag: "table", attrs: {}, kinder: [{ tag: "tbody", attrs: {}, kinder: [{ tag: "tr", attrs: {}, kinder: [{ tag: "td", attrs: { colspan: "2", onclick: "alert(1)" }, kinder: [{ text: "Zelle" }] }] }] }] },
@@ -28,8 +28,7 @@ const page = { root: { props: { title: "Skizze" } }, content: [
 const results = {}; const problems = []; let ws;
 const check = (name, ok, detail) => { results[name] = ok; if (!ok) problems.push(name + (detail === undefined ? "" : ": " + JSON.stringify(detail))); };
 try {
-  let target;
-  for (let i = 0; i < 200 && !target; i++) { try { target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === "page"); } catch { } if (!target) await sleep(150); }
+  const target = await chromeSeite(browser, profile);
   ws = new WebSocket(target.webSocketDebuggerUrl); await new Promise((r, e) => { ws.onopen = r; ws.onerror = e; });
   let id = 0; const waiting = new Map(); const exceptions = [];
   ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id && waiting.has(d.id)) { waiting.get(d.id)(d); waiting.delete(d.id); } else if (d.method === "Runtime.exceptionThrown") exceptions.push(d.params.exceptionDetails.exception?.description ?? d.params.exceptionDetails.text); };
