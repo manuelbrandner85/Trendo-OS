@@ -8,7 +8,7 @@ namespace Trendo.Core;
 /// <summary>T-0675: Position der E-Rechnung mit Einheit und Steuersatz (Netto-Einzelpreis vor Rabatt, Netto-Gesamt nach Rabatt und gerundet, Rabatt in Prozent als Positionsnachlass EN 16931 BG-27).</summary>
 public sealed record ERechnungZeile(string Text, decimal Menge, string Einheit, decimal NettoEinzel, decimal NettoGesamt, decimal Ust, decimal Rabatt = 0);
 
-public sealed record ERechnungPartei(string Name, string Street, string Zip, string City, string Country = "DE", string VatId = "", string TaxNumber = "", string Email = "");
+public sealed record ERechnungPartei(string Name, string Street, string Zip, string City, string Country = "DE", string VatId = "", string TaxNumber = "", string Email = "", string Phone = "");
 
 /// <summary>Alle Studios, Runde 6 – SPEC-11 „Geld &amp; Rechnungen“: E-Rechnung als XRechnung (CII, Version 2.3) mit ZUGFeRD-csharp 18 (Apache-2.0).
 /// In Deutschland müssen Firmen E-Rechnungen seit 2025 empfangen und ab 2027/28 versenden. Trendo prüft die Pflichtangaben vor dem Schreiben
@@ -18,9 +18,13 @@ public static partial class ERechnung
     [GeneratedRegex(@"^\s*(?:D-)?(\d{5})\s+(.+?)\s*$")] private static partial Regex ZipCity();
     [GeneratedRegex(@"^[A-Z]{2}[A-Z0-9]{2,30}$")] private static partial Regex IbanRx();
     [GeneratedRegex(@"^[^@\s]+@[^@\s]+\.[^@\s]+$")] private static partial Regex MailRx();
+    /// <summary>Kennung des Geschäftsprozesses (BT-23) „Rechnung“ nach Peppol BIS Billing 3.0. Das Prüfwerkzeug der KoSIT lehnt XRechnungen ohne sie ab (PEPPOL-EN16931-R001).</summary>
+    public const string Geschaeftsprozess = "urn:fdc:peppol.eu:2017:poacc:billing:01:1.0";
+    /// <summary>XRechnung verlangt eine Telefonnummer des Verkäufers (BR-DE-6) mit mindestens drei Ziffern (BR-DE-27).</summary>
+    public static bool PhoneValid(string phone) => (phone ?? "").Count(char.IsAsciiDigit) >= 3;
 
     /// <summary>Mehrzeilige Anschrift wie in Trendo („Name\nStraße\nPLZ Ort“) in Felder zerlegen. Ohne erkennbare PLZ/Ort bleiben die Felder leer (Prüfung meldet es).</summary>
-    public static ERechnungPartei Parse(string block, string vatId = "", string taxNumber = "", string email = "")
+    public static ERechnungPartei Parse(string block, string vatId = "", string taxNumber = "", string email = "", string phone = "")
     {
         var lines = (block ?? "").Replace("\r", "").Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0).ToList();
         string name = lines.FirstOrDefault() ?? "", street = "", zip = "", city = "";
@@ -30,7 +34,7 @@ public static partial class ERechnung
             if (m.Success && zip.Length == 0) { zip = m.Groups[1].Value; city = m.Groups[2].Value; }
             else if (street.Length == 0 && zip.Length == 0) street = l;
         }
-        return new ERechnungPartei(name, street, zip, city, "DE", vatId.Trim(), taxNumber.Trim(), email.Trim());
+        return new ERechnungPartei(name, street, zip, city, "DE", vatId.Trim(), taxNumber.Trim(), email.Trim(), phone.Trim());
     }
 
     /// <summary>Pflichtangaben prüfen (vereinfachte XRechnung-Regeln) – leere Liste = in Ordnung.</summary>
@@ -47,8 +51,11 @@ public static partial class ERechnung
             if (!MailRx().IsMatch(p.Email)) e.Add($"{who}: E-Mail-Adresse fehlt oder ist ungültig (für XRechnung Pflicht).");
         }
         if (seller.VatId.Length == 0 && seller.TaxNumber.Length == 0) e.Add("Verkäufer: USt-IdNr. oder Steuernummer fehlt.");
+        if (!PhoneValid(seller.Phone)) e.Add("Verkäufer: Telefonnummer fehlt (für XRechnung Pflicht).");
         if (!IbanValid(iban)) e.Add("IBAN fehlt oder ist ungültig.");
         if (string.IsNullOrWhiteSpace(buyerReference)) e.Add("Käuferreferenz fehlt (bei Behörden die Leitweg-ID, sonst z. B. Bestellnummer oder Kundennummer).");
+        if (!inv.SmallBusiness && inv.VatRate == 0) e.Add("Bei 0 % fehlt der Befreiungsgrund.");
+        e.AddRange(ZuGenau(inv.Lines.Select(l => new ERechnungZeile(l.Text, l.Qty, "Stück", l.UnitNet, Geld.Runden(l.Qty * l.UnitNet), inv.VatRate))));
         return e;
     }
 
@@ -79,29 +86,8 @@ public static partial class ERechnung
     public static byte[] Write(Invoice inv, ERechnungPartei seller, ERechnungPartei buyer, string iban, string buyerReference, int paymentDays = 14)
     {
         if (Check(inv, seller, buyer, iban, buyerReference) is { Count: > 0 } errors) throw new ArgumentException(string.Join(" ", errors));
-        var d = InvoiceDescriptor.CreateInvoice(inv.Number, inv.Date.ToDateTime(TimeOnly.MinValue), CurrencyCodes.EUR);
-        d.ReferenceOrderNo = buyerReference.Trim();
-        d.SetSeller(seller.Name, seller.Zip, seller.City, seller.Street, Country(seller.Country));
-        d.SetSellerContact(name: seller.Name, emailAddress: seller.Email);
-        d.SetSellerElectronicAddress(seller.Email, ElectronicAddressSchemeIdentifiers.ElectronicMailSmtp);
-        if (seller.VatId.Length > 0) d.AddSellerTaxRegistration(seller.VatId, TaxRegistrationSchemeID.VA);
-        if (seller.TaxNumber.Length > 0) d.AddSellerTaxRegistration(seller.TaxNumber, TaxRegistrationSchemeID.FC);
-        d.SetBuyer(buyer.Name, buyer.Zip, buyer.City, buyer.Street, Country(buyer.Country));
-        d.SetBuyerElectronicAddress(buyer.Email, ElectronicAddressSchemeIdentifiers.ElectronicMailSmtp);
-        var cat = inv.SmallBusiness ? TaxCategoryCodes.E : TaxCategoryCodes.S; var rate = inv.SmallBusiness ? 0m : inv.VatRate;
-        foreach (var l in inv.Lines)
-            d.AddTradeLineItem(name: l.Text, netUnitPrice: l.UnitNet, unitCode: QuantityCodes.H87, billedQuantity: l.Qty, lineTotalAmount: Geld.Runden(l.Qty * l.UnitNet),
-                taxType: TaxTypes.VAT, categoryCode: cat, taxPercent: rate);
-        var t = Sum(inv);
-        if (inv.SmallBusiness) d.AddApplicableTradeTax(t.Net, 0m, 0m, TaxTypes.VAT, TaxCategoryCodes.E, exemptionReason: "Kein Ausweis von Umsatzsteuer, da Kleinunternehmer gemäß § 19 UStG");
-        else d.AddApplicableTradeTax(t.Net, rate, t.Vat, TaxTypes.VAT, TaxCategoryCodes.S);
-        d.SetPaymentMeans(PaymentMeansTypeCodes.SEPACreditTransfer, "Überweisung");
-        d.AddCreditorFinancialAccount(new string(iban.Where(char.IsLetterOrDigit).ToArray()).ToUpperInvariant(), null, name: seller.Name);
-        d.AddTradePaymentTerms($"Zahlbar innerhalb von {paymentDays} Tagen ohne Abzug.", inv.Date.ToDateTime(TimeOnly.MinValue).AddDays(paymentDays));
-        d.SetTotals(t.Net, 0m, 0m, t.Net, t.Vat, t.Gross, 0m, t.Gross);
-        using var ms = new MemoryStream();
-        d.Save(ms, ZUGFeRDVersion.Version23, Profile.XRechnung, ZUGFeRDFormats.CII);
-        return ms.ToArray();
+        return WriteDetailed(inv.Number, inv.Date, null, seller, buyer, iban, buyerReference,
+            [.. inv.Lines.Select(l => new ERechnungZeile(l.Text, l.Qty, "Stück", l.UnitNet, Geld.Runden(l.Qty * l.UnitNet), inv.SmallBusiness ? 0m : inv.VatRate))], inv.SmallBusiness, paymentDays);
     }
 
     /// <summary>T-0675 (Rechnungen &amp; Angebote): Einheit als UN/ECE-Code (Rec. 20) – Stück H87, Stunde HUR, Tag DAY, Pauschale LS, Monat MON, km KMT, kg KGM, m MTR, m² MTK, Liter LTR.</summary>
@@ -128,6 +114,7 @@ public static partial class ERechnung
             if (xrechnung && !MailRx().IsMatch(p.Email)) e.Add($"{who}: E-Mail-Adresse fehlt oder ist ungültig (für XRechnung Pflicht).");
         }
         if (seller.VatId.Length == 0 && seller.TaxNumber.Length == 0) e.Add("Meine Firma: USt-IdNr. oder Steuernummer fehlt.");
+        if (xrechnung && !PhoneValid(seller.Phone)) e.Add("Meine Firma: Telefonnummer fehlt (für XRechnung Pflicht).");
         if (xrechnung ? !IbanValid(iban) : iban.Trim().Length > 0 && !IbanValid(iban)) e.Add("IBAN fehlt oder ist ungültig.");
         if (xrechnung && string.IsNullOrWhiteSpace(buyerReference)) e.Add("Käuferreferenz fehlt (bei Behörden die Leitweg-ID, sonst z. B. Bestellnummer oder Kundennummer).");
         if (!smallBusiness && lines.Any(l => l.Ust == 0) && string.IsNullOrWhiteSpace(exemptionReason)) e.Add("Bei 0 % fehlt der Befreiungsgrund.");
@@ -162,21 +149,22 @@ public static partial class ERechnung
         if (errors.Count > 0) throw new ArgumentException(string.Join(" ", errors));
         var d = InvoiceDescriptor.CreateInvoice(number, date.ToDateTime(TimeOnly.MinValue), CurrencyCodes.EUR);
         if (buyerReference.Trim().Length > 0) d.ReferenceOrderNo = buyerReference.Trim();
+        if (xrechnung) d.BusinessProcess = Geschaeftsprozess;
         d.ActualDeliveryDate = (delivery ?? date).ToDateTime(TimeOnly.MinValue);
-        d.SetSeller(seller.Name, seller.Zip, seller.City, seller.Street, Country(seller.Country));
-        if (seller.Email.Length > 0)
-        {
-            d.SetSellerContact(name: seller.Name, emailAddress: seller.Email);
-            d.SetSellerElectronicAddress(seller.Email, ElectronicAddressSchemeIdentifiers.ElectronicMailSmtp);
-        }
+        // BR-CO-26: ohne USt-IdNr. braucht der Verkäufer eine andere Kennung (BT-29) – dafür steht die Steuernummer
+        d.SetSeller(seller.Name, seller.Zip, seller.City, seller.Street, Country(seller.Country), id: seller.VatId.Length > 0 ? "" : seller.TaxNumber);
+        if (seller.Email.Length > 0 || seller.Phone.Length > 0) d.SetSellerContact(name: seller.Name, emailAddress: seller.Email, phoneno: seller.Phone);
+        if (seller.Email.Length > 0) d.SetSellerElectronicAddress(seller.Email, ElectronicAddressSchemeIdentifiers.ElectronicMailSmtp);
         if (seller.VatId.Length > 0) d.AddSellerTaxRegistration(seller.VatId, TaxRegistrationSchemeID.VA);
         if (seller.TaxNumber.Length > 0) d.AddSellerTaxRegistration(seller.TaxNumber, TaxRegistrationSchemeID.FC);
         d.SetBuyer(buyer.Name, buyer.Zip, buyer.City, buyer.Street, Country(buyer.Country));
         if (buyer.Email.Length > 0) d.SetBuyerElectronicAddress(buyer.Email, ElectronicAddressSchemeIdentifiers.ElectronicMailSmtp);
         if (buyer.VatId.Length > 0) d.AddBuyerTaxRegistration(buyer.VatId, TaxRegistrationSchemeID.VA);
         TaxCategoryCodes Cat(decimal rate) => smallBusiness || rate == 0 ? TaxCategoryCodes.E : TaxCategoryCodes.S;
-        foreach (var l in lines)
+        foreach (var roh in lines)
         {
+            // BR-27: der Einzelpreis darf nicht negativ sein. „1 × −20 €“ steht darum als „−1 × 20 €“ in der Datei, die Zeilensumme bleibt gleich
+            var l = roh.NettoEinzel < 0 ? roh with { Menge = -roh.Menge, NettoEinzel = -roh.NettoEinzel } : roh;
             var item = d.AddTradeLineItem(name: l.Text, netUnitPrice: l.NettoEinzel, unitCode: Unit(l.Einheit), billedQuantity: l.Menge, lineTotalAmount: l.NettoGesamt,
                 taxType: TaxTypes.VAT, categoryCode: Cat(l.Ust), taxPercent: smallBusiness ? 0 : l.Ust);
             // T-0829c7: Rabatt als Positionsnachlass statt im gerundeten Einzelpreis – Menge × Preis − Nachlass = Zeilensumme. Bei negativer Menge mindert er die Gutschrift, also Zuschlag

@@ -60,7 +60,9 @@ public class GeldProgramm_Ui
             Click(w, "geld-zugferd");
             var zf = Path.Combine(w.BusinessFolder, "Rechnungen", nr + "-zugferd.pdf"); Assert.True(File.Exists(zf)); Assert.StartsWith("✓ E-Rechnung (ZUGFeRD)", w.GeldMeldung);
             var back = ERechnung.ReadDetailed(ZugferdPdf.Extract(zf)!); Assert.Equal((nr, 1256.08m, 231.93m, 1488.01m, 2), (back.Number, back.Net, back.Vat, back.Gross, back.Lines.Count));
-            Click(w, "geld-xrechnung");
+            // T-0836: XRechnung verlangt eine Telefonnummer – erst der Hinweis und keine Datei, nach dem Eintragen klappt es
+            Click(w, "geld-xrechnung"); Assert.Contains("Telefonnummer", w.GeldMeldung); Assert.False(File.Exists(Path.Combine(w.BusinessFolder, "Rechnungen", ERechnung.FileName(nr))));
+            Type(w, "geld-firma-tel", "0123 456789"); Click(w, "geld-xrechnung");
             var xr = Path.Combine(w.BusinessFolder, "Rechnungen", ERechnung.FileName(nr)); Assert.True(File.Exists(xr)); Assert.Equal(1488.01m, ERechnung.Read(File.ReadAllBytes(xr)).Gross);
             Assert.DoesNotContain(l.Opened, o => o.StartsWith("mailto:", StringComparison.OrdinalIgnoreCase)); // nichts versendet
             // Zahlung zuordnen: bezahlt, zwei Einnahmen (19 % und 7 %)

@@ -10,7 +10,7 @@ public class ERechnungTests
     static readonly XNamespace Rsm = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100", Ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
     static Invoice Inv(bool small = false) => new("2026-017", new DateOnly(2026, 11, 8), "Erika Muster\nMusterweg 1\n12345 Musterstadt", "Max Beispiel GmbH\nHauptstraße 5\n54321 Beispielort",
         [new("Stuhl Eiche", 2, 59.50m), new("Tisch rund", 1, 349m)], 19m, small);
-    static ERechnungPartei Seller() => ERechnung.Parse("Erika Muster\nMusterweg 1\n12345 Musterstadt", vatId: "DE123456789", email: "rechnung@example.org");
+    static ERechnungPartei Seller() => ERechnung.Parse("Erika Muster\nMusterweg 1\n12345 Musterstadt", vatId: "DE123456789", email: "rechnung@example.org", phone: "0123 456789");
     static ERechnungPartei Buyer() => ERechnung.Parse("Max Beispiel GmbH\nHauptstraße 5\n54321 Beispielort", email: "einkauf@example.com");
     const string Iban = "DE02 1203 0000 0000 2020 51";
 

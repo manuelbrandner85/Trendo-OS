@@ -397,7 +397,7 @@ public static partial class Rechnungen
     }
 
     /// <summary>Für die E-Rechnung: Partei aus Firma bzw. Kunde (vorhandener ERechnung-Kern).</summary>
-    public static ERechnungPartei Verkaeufer(Firma f) => ERechnung.Parse(f.Anschrift, f.UstId, f.SteuerNr, f.Email);
+    public static ERechnungPartei Verkaeufer(Firma f) => ERechnung.Parse(f.Anschrift, f.UstId, f.SteuerNr, f.Email, f.Telefon);
     /// <summary>Käufer: aus dem Kundenstamm, sonst aus der Anschrift des Belegs (Name = erste Zeile, Straße = die Zeile vor „PLZ Ort“).</summary>
     public static ERechnungPartei Kaeufer(Vorgang v, Kunde? k)
     {
