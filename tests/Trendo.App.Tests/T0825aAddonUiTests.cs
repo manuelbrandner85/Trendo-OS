@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Trendo.App;
 using Trendo.Core;
+using Trendo.Core.Entwickeln;
 using Trendo.Core.Entwickeln.Addon;
 using Trendo.Core.Programs;
 using Xunit;
@@ -53,9 +54,10 @@ public class T0825aAddon_Ui
     [AvaloniaFact(DisplayName = "T-0825a STUDIO-ADDON-01 Probe und Exporte: Obsidian-Add-on läuft in Node, Fehler im eigenen Code springt zur Zeile, nach einer Änderung gilt die Probe nicht mehr, alle Exporte nacheinander bleiben, kein Benutzerpfad; unpassendes Paket wird abgelehnt", Timeout = 300_000)]
     public async Task Probe_Export()
     {
-        if (Cli.Find("node") is null) Assert.Skip("Node.js fehlt."); var (w, _, root) = Ui.Open();
+        if (Cli.Find("node") is not { } node) { Assert.Skip("Node.js fehlt."); return; } var (w, _, root) = Ui.Open();
         try
         {
+            /* Der allererste Start von Node dauert auf einem frischen Prüfrechner manchmal länger als die 40 s der Probe (Lauf 50496449724). Er gehört nicht zur Probe. */ var warm = await EwProzess.Lauf(node, ["--version"], root, TimeSpan.FromMinutes(3), CancellationToken.None); Assert.True(warm.Ok, $"Node startet nicht (nach {warm.Dauer.TotalSeconds:0} s): {warm.Alles}");
             var d = Open(w, AD, "obsidian"); Zeige(w, d, "pruefung"); Tap(w, "ad-b-probieren"); w.Show("home"); Settle(); var wo = w.CurrentView; await T0825aHilfe.Fertig(w, AD); Assert.Equal(wo, w.CurrentView); var meldung = w.ProgramMessage(AD); Zeige(w, d, "pruefung"); Assert.True(meldung.Contains("Alle 4 Befehle laufen"), $"{meldung} Grund aus „Prüfen“: {w.TryFind<TextBox>("ad-probefehler")?.Text ?? "keiner angezeigt"}"); Assert.Contains("Läuft in Node.js", w.Find<TextBlock>("ad-probe").Text); await T0825aHilfe.Alle(w, AD, root, "paket", "quelle", "liesmich"); await Assert.ThrowsAsync<InvalidOperationException>(() => MainWindow.Programs[AD].Exports.First(e => e.Name == "vsix").WriteAsync!(d, Path.Combine(root, "x.vsix"))); Assert.False(File.Exists(Path.Combine(root, "x.vsix")));
             Zeige(w, d, "addon"); Tippe(w, "ad-version", "1.0.1"); Zeige(w, d, "pruefung"); Assert.Null(w.TryFind<TextBlock>("ad-probe"));
             d = Open(w, AD, "vscode"); var r = await T0825aHilfe.Alle(w, AD, root, "vsix", "quelle"); Assert.Contains(T0825aHilfe.Inhalt(r["vsix"]), x => x.Name == "extension/package.json");

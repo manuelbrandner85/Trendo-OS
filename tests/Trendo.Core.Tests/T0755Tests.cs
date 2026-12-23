@@ -148,9 +148,9 @@ public class T0755_Gefahren
     /// <summary>Echte Windows-Verknüpfung über die Windows-Shell anlegen (nur im eigenen Temp-Ordner).</summary>
     static void MakeLink(string lnk, string target, string args = "")
     {
-        var ps = $"$s=(New-Object -ComObject WScript.Shell).CreateShortcut('{lnk.Replace("'", "''")}');$s.TargetPath='{target.Replace("'", "''")}';$s.Arguments='{args.Replace("'", "''")}';$s.Save()";
-        var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("powershell", ["-NoProfile", "-NonInteractive", "-Command", ps]) { CreateNoWindow = true, UseShellExecute = false })!;
-        Assert.True(p.WaitForExit(60000)); Assert.True(File.Exists(lnk), "Verknüpfung wurde nicht angelegt");
+        // Direkt über COM statt je Verknüpfung eine PowerShell: deren Start hing auf dem Prüfrechner über 60 s (Lauf 50501792813).
+        dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell", true)!)!; var s = shell.CreateShortcut(lnk);
+        s.TargetPath = target; s.Arguments = args; s.Save(); Assert.True(File.Exists(lnk), "Verknüpfung wurde nicht angelegt");
     }
 
     [Fact(DisplayName = "T-0755 SPEC-12 (echt): Signaturprüfung – Windows-Datei gültig von Microsoft, eingebettete Signatur gültig, unsignierte Datei erkannt, veränderte Datei ungültig")]
