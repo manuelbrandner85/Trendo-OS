@@ -180,13 +180,14 @@ public class BlenderLinkTests
     {
         using var r = new Rig();
         var all = await Task.WhenAll(Enumerable.Range(0, 5).Select(_ => r.Link.EnsureAsync(r.Dir)));
-        Assert.All(all, s => Assert.Equal(BlenderLinkState.Verbunden, s.State));
+        // Unter Last kann eine der fünf Antworten „Blender rechnet gerade – die Verbindung steht“ lauten (Lauf 51444123002). Das ist richtig; verbunden sein muss es am Ende
+        Assert.All(all, s => Assert.True(s.Usable, s.Text)); await UntilStatus(r.Link, s => s.State == BlenderLinkState.Verbunden);
         Assert.Single(r.Host.Started); Assert.Equal(1, r.Link.Starts);
         var args = r.Host.Started[0].Args;
         Assert.Equal(r.Blend, args[0]); Assert.Equal("--python-expr", args[1]); Assert.DoesNotContain("--background", args);
         Assert.DoesNotContain("--online-mode", args); // M1: Online-Freigabe nie selbst setzen
-        Assert.True(all[0].Own); Assert.Equal(r.Host.Last.Id, r.Link.OwnPid);
-        Assert.Contains("offen: projekt.blend", all[0].Text);
+        Assert.All(all, s => Assert.True(s.Own)); Assert.Equal(r.Host.Last.Id, r.Link.OwnPid);
+        Assert.Contains("offen: projekt.blend", r.Link.Status.Text);
         Assert.False(Directory.EnumerateFiles(r.Dir, "*.py").Any()); // Skript liegt in Trendos Zustandsordner, nicht im Projekt
     }
 

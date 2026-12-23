@@ -138,6 +138,17 @@
    "lizenz": "MIT"
   },
   {
+   "paket": "System.Diagnostics.EventLog",
+   "version": "10.0.14",
+   "art": "direkt",
+   "projekte": [
+    "Trendo.App",
+    "Trendo.Core",
+    "Trendo.Companion"
+   ],
+   "lizenz": "MIT"
+  },
+  {
    "paket": "System.Security.Cryptography.Pkcs",
    "version": "10.0.14",
    "art": "direkt",
@@ -159,6 +170,18 @@
    "lizenz": "MIT"
   },
   {
+   "paket": "Wasmtime",
+   "version": "50.0.1",
+   "art": "direkt",
+   "projekte": [
+    "Trendo.App",
+    "Trendo.Core",
+    "Trendo.Api",
+    "Trendo.Companion"
+   ],
+   "lizenz": "Apache-2.0 WITH LLVM-exception"
+  },
+  {
    "paket": "WeCantSpell.Hunspell",
    "version": "7.0.1",
    "art": "direkt",
@@ -172,7 +195,7 @@
   },
   {
    "paket": "YamlDotNet",
-   "version": "16.3.0",
+   "version": "18.1.2",
    "art": "direkt",
    "projekte": [
     "Trendo.App",

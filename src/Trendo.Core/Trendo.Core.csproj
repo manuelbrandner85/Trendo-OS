@@ -16,7 +16,7 @@
     <PackageReference Include="SharpCompress" Version="0.50.7" />
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.14" />
     <PackageReference Include="WeCantSpell.Hunspell" Version="7.0.1" />
-    <PackageReference Include="YamlDotNet" Version="16.3.0" />
+    <PackageReference Include="YamlDotNet" Version="18.1.2" />
     <PackageReference Include="System.Diagnostics.EventLog" Version="10.0.14" /><!-- T-0821a: Systemprotokolle lesen, EVTX ein- und ausgeben (MIT, Microsoft/dotnet runtime), nur lesen -->
   </ItemGroup>
   <ItemGroup>

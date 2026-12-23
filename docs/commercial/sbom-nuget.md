@@ -17,10 +17,12 @@ Erzeugt mit `scripts/sbom.py` aus den Produktprojekten unter `src/`. Testprojekt
 | PDFsharp | 6.2.4 | direkt | MIT | Trendo.App, Trendo.Core, Trendo.Api, Trendo.Companion |
 | PDFtoImage | 5.2.1 | direkt | MIT | Trendo.App |
 | SharpCompress | 0.50.7 | direkt | MIT | Trendo.App, Trendo.Core, Trendo.Api, Trendo.Companion |
+| System.Diagnostics.EventLog | 10.0.14 | direkt | MIT | Trendo.App, Trendo.Core, Trendo.Companion |
 | System.Security.Cryptography.Pkcs | 10.0.14 | direkt | MIT | Trendo.App, Trendo.Core, Trendo.Api, Trendo.Companion |
 | Velopack | 1.2.161 | direkt | MIT | Trendo.App |
+| Wasmtime | 50.0.1 | direkt | Apache-2.0 WITH LLVM-exception | Trendo.App, Trendo.Core, Trendo.Api, Trendo.Companion |
 | WeCantSpell.Hunspell | 7.0.1 | direkt | Lizenzdatei im Paket: license.txt | Trendo.App, Trendo.Core, Trendo.Api, Trendo.Companion |
-| YamlDotNet | 16.3.0 | direkt | MIT | Trendo.App, Trendo.Core, Trendo.Api, Trendo.Companion |
+| YamlDotNet | 18.1.2 | direkt | MIT | Trendo.App, Trendo.Core, Trendo.Api, Trendo.Companion |
 | ZUGFeRD-csharp | 18.0.1 | direkt | Apache-2.0 | Trendo.App, Trendo.Core, Trendo.Api, Trendo.Companion |
 | Avalonia.Angle.Windows.Natives | 2.1.27548.20260419 | mittelbar | Lizenzdatei im Paket: LICENSE | Trendo.App |
 | Avalonia.BuildServices | 11.3.2 | mittelbar | MIT | Trendo.App |
